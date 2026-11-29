@@ -3671,7 +3671,7 @@ function renderDpiit() {
 document.querySelectorAll("#dseg button").forEach((b) => b.onclick = () => {
   flows.dseg = b.dataset.s;
   document.querySelectorAll("#dseg button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-  renderDpiit();
+  renderDpiit(); try { syncUrl(); } catch {}
 });
 
 function renderFlows() {
@@ -3683,11 +3683,12 @@ function renderFlows() {
   renderFlowTiles(); renderFlowCharts(); renderDpiit();
   const ft = fpiLine();
   $("fl-take").hidden = !ft; $("fl-take").innerHTML = ft;
+  try { syncUrl(); } catch {}
 }
 document.querySelectorAll("#fseg button").forEach((b) => b.onclick = () => {
   flows.seg = b.dataset.s;
   document.querySelectorAll("#fseg button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-  renderFlowCharts();
+  renderFlowCharts(); try { syncUrl(); } catch {}
 });
 $("fpreset").addEventListener("change", renderFlows);
 // Quick period buttons: set the period list and redraw; the list still offers this month and custom dates.
@@ -4305,6 +4306,9 @@ $("ov-break").addEventListener("click", (ev) => {
 
 // ---------- Shareable links: the address keeps the tab and filters ----------
 const URL_FIELDS = ["q", "preset", "from", "to", "source", "region", "stage", "flow"], URL_DEFAULT = { preset: "all", flow: "capital" };
+// The Flows tab and the directories keep their filters in the address too.
+const FLOW_PRESET0 = $("fpreset").value, ISO_DAY = /^\d{4}-\d\d-\d\d$/;
+const DIR_URL = { fpi: [["dq", "dq"], ["dc", "dcountry-f"], ["dk", "dcat-f"], ["dy", "dyear-f"]], ifsca: [["is", "iq2"], ["ig", "icat2"], ["it", "itype2"]] };
 function syncUrl() {
   if (!state.urlReady) return;
   const p = new URLSearchParams();
@@ -4319,6 +4323,14 @@ function syncUrl() {
   if (state.sort) p.set("sort", state.sort);
   if (state.itypes) p.set("itype", [...state.itypes].join(","));
   if (URL_CCY || CCY !== "INR") p.set("currency", CCY);
+  if (state.tab === "flows") {
+    const fp = $("fpreset").value;
+    if (fp && fp !== FLOW_PRESET0) p.set("fp", fp);
+    if (fp === "custom") { if ($("ffrom").value) p.set("ff", $("ffrom").value); if ($("fto").value) p.set("ft", $("fto").value); }
+    if (flows.seg !== "Total") p.set("fs", flows.seg);
+    if (flows.dseg !== "sector") p.set("fd", flows.dseg);
+  }
+  if (state.tab === "directory" || state.tab === "gift") (DIR_URL[dir.view] || []).forEach(([k, id]) => { const v = $(id) && $(id).value; if (v) p.set(k, v); });
   const s = p.toString(), url = location.pathname + (s ? `?${s}` : "") + location.hash;
   try { sessionStorage.setItem("ict-view", s); } catch {}
   // A new tab gets its own history entry so Back returns to the previous one; filter changes only update the current entry.
@@ -4339,6 +4351,22 @@ function applyUrl(fromPop) {
   state.sort = p.get("sort") === "big" ? "big" : null;
   state.itypes = p.get("itype") ? new Set(p.get("itype").split(",")) : null;
   if (p.get("ri") && ["FPI", "FDI", "FVCI", "ODI", "GIFT City"].includes(p.get("ri"))) regs.instrument = p.get("ri");
+  try {
+    const fp = p.get("fp"), ok = fp && [...$("fpreset").options].some((o) => o.value === fp);
+    if (ok) { $("fpreset").value = fp; if (fp === "custom") { $("ffrom").value = ISO_DAY.test(p.get("ff") || "") ? p.get("ff") : ""; $("fto").value = ISO_DAY.test(p.get("ft") || "") ? p.get("ft") : ""; } }
+    else if (fromPop) $("fpreset").value = FLOW_PRESET0;
+    const fsb = [...document.querySelectorAll("#fseg button")].find((b) => b.dataset.s === p.get("fs")); flows.seg = fsb ? fsb.dataset.s : "Total";
+    document.querySelectorAll("#fseg button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.s === flows.seg)));
+    flows.dseg = p.get("fd") === "state" ? "state" : "sector";
+    document.querySelectorAll("#dseg button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.s === flows.dseg)));
+    syncTf();
+    const view = p.get("tab") === "gift" ? "ifsca" : "fpi", pend = {};
+    Object.entries(DIR_URL).forEach(([vw, list]) => list.forEach(([k, id]) => {
+      const v = vw === view ? p.get(k) : null, el = $(id); if (!el) return;
+      if (el.tagName === "SELECT") { if (v != null) pend[id] = v; else if (fromPop) el.value = ""; } else el.value = v || "";
+    }));
+    dir.urlPend = Object.keys(pend).length ? pend : null;
+  } catch (e) { console.error(e); }
   const tab = p.get("tab") || (state.story || state.country || state.sector ? "feed" : null) || (fromPop ? "overview" : null);
   if (tab && tab !== "health" && tab !== "firm" && $(`tab-${tab === "gift" ? "directory" : tab}`)) setTab(tab);
   state.urlReady = true;
@@ -5613,6 +5641,11 @@ async function openDirectory() {
       dir.meta = true;
     } catch (e) { $("dir-list").innerHTML = `<div class="empty">Could not load the directory: ${esc(e.message)}</div>`; return; }
   }
+  if (dir.urlPend) {                                  // filters that came in the address, once their options exist
+    const pe = dir.urlPend; dir.urlPend = null;
+    ["dcountry-f", "dcat-f", "dyear-f", "icat2"].forEach((id) => pe[id] != null && selSet(id, pe[id]));
+    fillIfscaTypes(); if (pe.itype2 != null) selSet("itype2", pe.itype2);
+  }
   renderDirTiles(); renderAum(); runDirSearch(true); try { drawGiftViews(); } catch {}
 }
 
@@ -5797,6 +5830,7 @@ $("leads-csv").addEventListener("click", async () => {
 async function runDirSearch(reset) {
   if (reset) { dir.shown = 0; $("dir-list").innerHTML = `<div class="skl" aria-busy="true"><i></i><i></i><i></i></div>`; }
   const seq = ++dir.seq;
+  try { syncUrl(); } catch {}
   try {
     const { rows, total } = await apiPage(dirPath());
     if (seq !== dir.seq) return; // a newer search has started
@@ -7287,12 +7321,12 @@ class CommandPalette {
   constructor() {
     document.body.insertAdjacentHTML("beforeend", `<div class="cmdk" id="cmdk" hidden><div class="cmdk-box" role="dialog" aria-modal="true" aria-label="Quick search">
       <div class="cmdk-in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="cmdk-q" type="text" placeholder="Quick search investor, firm, or deal…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdk-list"><kbd>Esc</kbd></div>
+      <input id="cmdk-q" type="text" placeholder="Search investors, companies, rules or jargon…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdk-list"><kbd>Esc</kbd></div>
       <div class="cmdk-list" id="cmdk-list" role="listbox"></div>
       <div class="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>Esc</kbd> close</span></div></div></div>`);
     this.el = $("cmdk"); this.q = $("cmdk-q"); this.list = $("cmdk-list"); this.items = []; this.i = 0;
     this.el.addEventListener("mousedown", (e) => { if (e.target === this.el) this.close(); });
-    this.q.addEventListener("input", () => this.search());
+    this.q.addEventListener("input", () => { this.term = null; this.search(); });
     this.q.addEventListener("keydown", (e) => this.key(e));
     this.list.addEventListener("mousemove", (e) => { const b = e.target.closest("[data-i]"); if (b && +b.dataset.i !== this.i) this.move(+b.dataset.i - this.i); });
     this.list.addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) this.pick(+b.dataset.i); });
@@ -7308,9 +7342,12 @@ class CommandPalette {
     };
     for (const e of state.events || []) { (e.parties || []).forEach((p) => add(p.name, "Investor")); if (!e.parties?.length) add(e.investor, "Investor"); add(e.target, "Company"); }
     const sections = GNAV.flatMap((g) => gnavViews(g).filter((v) => !v[3]).map((v) => ({ name: v[1], sub: v[2], tab: v[0] })));
-    return { firms: [...firms.values()], deals: (state.events || []).slice(0, 400), sections };
+    const ev = state.events || [], when = (e) => String(e.issued_on || e.published_at || e.fetched_at || "");
+    return { firms: [...firms.values()], deals: ev.filter((e) => e.event_type !== "regulation").slice(0, 400),
+      circulars: ev.filter((e) => e.event_type === "regulation").sort((a, b) => when(b).localeCompare(when(a))),
+      terms: Object.entries(GLOSSARY).map(([term, def]) => ({ term, def })), sections };
   }
-  open() { this.data = this.index(); this.el.hidden = false; document.body.classList.add("cmdk-on"); this.q.value = ""; this.search(); this.q.focus(); }
+  open() { this.data = this.index(); this.term = null; this.el.hidden = false; document.body.classList.add("cmdk-on"); this.q.value = ""; this.search(); this.q.focus(); }
   close() { this.el.hidden = true; document.body.classList.remove("cmdk-on"); }
   // Fuzzy score: a plain substring wins (more at a word start); otherwise every query character must appear in
   // order, with runs of consecutive characters and word starts scoring higher.
@@ -7325,22 +7362,26 @@ class CommandPalette {
     }
     return s;
   }
-  search() {
+  search(keep) {
     const q = this.q.value.trim().toLowerCase(), d = this.data;
     const rank = (arr, f, n) => arr.map((x) => [x, this.score(f(x), q)]).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1] || (b[0].n || 0) - (a[0].n || 0)).slice(0, n).map(([x]) => x);
     const firms = rank(d.firms, (f) => f.name, q ? 6 : 5);
     const deals = rank(d.deals, (e) => `${e.title} ${e.investor || ""} ${e.target || ""}`, q ? 6 : 4);
+    const circ = rank(d.circulars, (e) => `${e.title} ${e.regulator || ""} ${DOC_TYPES[e.doc_type] || e.doc_type || ""} ${e.reg_doc_title || ""}`, q ? 5 : 3);
+    const terms = q ? rank(d.terms, (t) => t.term, 4) : [];
     const secs = rank(d.sections, (x) => `${x.name} ${x.sub}`, q ? 4 : 9);
     this.items = [
       ...firms.map((f) => ({ group: "Firms", html: `<b>${hl(f.name, q)}</b><small>${f.kind} · ${f.n} ${f.n === 1 ? "story" : "stories"}</small>`,
         run: () => { if (f.kind === "Investor") location.hash = `#firm/${encodeURIComponent(f.name)}`; else { $("q").value = f.name; setTab("feed"); render(); } } })),
       ...deals.map((e) => ({ group: "Recent deals", html: `${typePill(typeOf(e))}<b>${hl(e.title, q)}</b>${amtTag(e)}`, run: () => window.open(safeUrl(e.url), "_blank", "noopener") })),
+      ...circ.map((e) => ({ group: "Rules and circulars", html: `${newPill(e)}<b>${hl(e.title, q)}</b><small>${esc([e.regulator, DOC_TYPES[e.doc_type] || e.doc_type, e.issued_on && toDMY(e.issued_on)].filter(Boolean).join(" · "))}</small>`, run: () => window.open(safeUrl(e.reg_doc_url || e.url), "_blank", "noopener") })),
+      ...terms.map((t) => ({ group: "Jargon", keep: true, html: `<span style="display:block;min-width:0;flex:1"><b style="display:block">${hl(t.term, q)}</b><small style="display:block;max-width:none;margin-top:2px;white-space:${this.term === t.term ? "normal" : "nowrap"}">${esc(this.term === t.term ? t.def : t.def.slice(0, 90) + (t.def.length > 90 ? "…" : ""))}</small></span>`, run: () => { this.term = this.term === t.term ? null : t.term; this.search(this.i); } })),
       ...secs.map((x) => ({ group: "Sections", html: `<b>${hl(x.name, q)}</b><small>${esc(x.sub)}</small>`, run: () => { setTab(x.tab); toTop(); } })),
     ];
     let last = "";
     this.list.innerHTML = this.items.map((it, i) => `${it.group !== last ? `<div class="cmdk-g">${(last = it.group)}</div>` : ""}<div class="cmdk-it" role="option" data-i="${i}" id="cmdk-${i}">${it.html}</div>`).join("")
-      || `<div class="cmdk-none">No matches. The header search also looks through every registered FPI.</div>`;
-    this.i = 0; this.move(0);
+      || `<div class="cmdk-none">No matches. Try an investor, a company, a regulator or a term like FPI. The header search also looks through every registered FPI.</div>`;
+    this.i = keep != null ? Math.min(keep, Math.max(0, this.items.length - 1)) : 0; this.move(0);
   }
   move(d) {
     if (!this.items.length) return;
@@ -7354,7 +7395,7 @@ class CommandPalette {
     else if (e.key === "Enter") { e.preventDefault(); this.pick(this.i); }
     else if (e.key === "Escape") { e.preventDefault(); this.close(); }
   }
-  pick(i) { const it = this.items[i]; if (!it) return; this.close(); it.run(); }
+  pick(i) { const it = this.items[i]; if (!it) return; if (it.keep) { it.run(); return; } this.close(); it.run(); }
 }
 // Wraps the matched part of a name in <mark>; text is escaped first.
 function hl(text, q) {

@@ -6,8 +6,9 @@
     "syntax": "node syntax.js",
     "smoke": "node smoke.js",
     "a11y": "node a11y.js",
-    "test": "node syntax.js && node smoke.js && node a11y.js && node habit.js && node motion.js",
+    "test": "node syntax.js && node smoke.js && node a11y.js && node habit.js && node motion.js && node gaps.js",
     "motion": "node motion.js",
+    "gaps": "node gaps.js",
     "habit": "node habit.js"
   },
   "devDependencies": {
