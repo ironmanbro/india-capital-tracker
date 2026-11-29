@@ -1832,6 +1832,20 @@ body.preview #ov-deals .pv-row{filter:blur(5px);opacity:.45;pointer-events:none;
 #ov-deals .pv-unlock{display:none}body.preview #ov-deals .pv-unlock{display:flex}
 body.preview .ovc.gated.pv-on>:not(.ovh):not(.lockbox){display:block}
 @media (max-width:900px){.split{grid-template-columns:1fr}.kpi4{grid-template-columns:repeat(2,1fr)}.sp-grid{grid-template-columns:1fr}}
+/* ----- Trust: grade pills and jargon tooltips ----- */
+.grade{display:inline-flex;align-items:center;height:18px;padding:0 6px;border:1px solid;border-radius:4px;font:600 10px/1 var(--font-mono,"Geist Mono",monospace);letter-spacing:.06em;white-space:nowrap;vertical-align:middle}
+.grade-a{color:var(--grade-a);background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35)}
+.grade-c{color:var(--grade-c);background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35)}
+:root[data-theme="light"] .grade-a{background:rgba(5,150,105,.08);border-color:rgba(5,150,105,.35)}
+:root[data-theme="light"] .grade-c{background:rgba(180,83,9,.08);border-color:rgba(180,83,9,.35)}
+.src-tag .grade{margin-left:6px}
+.k4 .kg{margin-top:10px}
+.ovh .grade{align-self:center}
+.grades{line-height:2}
+jargon-term{border-bottom:1px dotted var(--muted);cursor:help}
+jargon-term:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+#jt-tip{position:fixed;z-index:1100;padding:10px 12px;background:var(--panel);border:1px solid var(--line-2);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.5);font:400 12.5px/1.5 Geist,system-ui,sans-serif;color:var(--ink-2);pointer-events:none}
+#jt-tip[hidden]{display:none}#jt-tip b{display:block;color:var(--hi);font-weight:600;margin-bottom:2px}
 /* Public preview: first 5 rows readable, the rest blurred behind an unlock prompt */
 body.anon .ovc.gated.pv-on>:not(.ovh):not(.lockbox){display:block}
 body.anon .ovc.gated.pv-on .lockbox{display:none}
@@ -1973,7 +1987,7 @@ body.anon .ovc.gated.pv-on .lockbox{display:none}
     </div>
     <div class="ovc" id="ov-chart-card"><div class="ovh"><div><h3>Foreign capital flows</h3></div>
         <div class="seg" role="group" aria-label="Chart" id="ov-ctabs"><button type="button" data-c="fpi" aria-pressed="true">FPI</button><button type="button" data-c="fdi" aria-pressed="false">FDI</button></div>
-        <button class="link" data-go="flows">Flows &#8599;</button></div>
+        <span class="grade grade-a" title="Grade A: NSDL daily FPI flows and DPIIT FDI fact sheet">GRADE A · OFFICIAL</span><button class="link" data-go="flows">Flows &#8599;</button></div>
       <div id="ov-pane-fpi"><div class="sub" id="ov-flow-sub">NSDL</div><div class="flowwrap"><div id="ov-flow"></div><div class="fchart" id="ov-fpibars"></div></div></div>
       <div id="ov-pane-fdi" hidden><div class="sub" id="ov-fdi-sub">DPIIT</div><div class="fchart" id="ov-fdi"></div></div>
     </div>
@@ -2276,17 +2290,14 @@ body.anon .ovc.gated.pv-on .lockbox{display:none}
     <div id="ops-more" style="margin-top:16px"></div>
     <div id="mb-queue" style="margin-top:16px"></div>
   </section>
-  <p class="note">News is collected hourly and reviewed once a day, at 9am IST, before it appears as a story. Exchange deals appear within the hour.</p>
 
-  <dialog class="gloss" id="gloss" data-lenis-prevent aria-labelledby="gloss-h"><div class="fhead"><h3 id="gloss-h" style="margin:0">Jargon explained</h3><button class="reset" id="gloss-x" type="button">Close</button></div><dl id="gloss-list"></dl></dialog>
   </main>
   <footer class="byline">
     <div><strong>Indian Capital Tracker</strong> ·
       <a href="/about.html">About and methodology</a> ·
-      <button class="link" type="button" data-gloss-open>Jargon explained</button> ·
       <a href="/rules">Rulebook</a> · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/disclaimer.html">Disclaimer</a></div>
     <div class="sub" id="fx-foot"></div>
-    <div class="sub">Source grades: <b>A</b> = published by an exchange, depository or regulator (NSE, BSE, NSDL, SEBI, RBI). <b>C</b> = reported in the news and not independently verified.</div>
+    <div class="sub grades"><span class="grade grade-a">GRADE A · OFFICIAL</span> published by an official source: exchange, depository, regulator, central bank or government department (NSE, BSE, NSDL, SEBI, RBI, IFSCA, DPIIT, ECB). <span class="grade grade-c">GRADE C · MEDIA</span> reported in the news, not independently verified. News is collected hourly and reviewed daily at 9am IST; exchange deals appear within the hour.</div>
     <div class="sub"><span class="lg">A personal project tracking cross-border capital in and out of India, built from news reports, NSE, NSDL, SEBI, RBI, IFSCA and DPIIT. Stories can be wrong: check the original. Not affiliated with any employer. Not investment advice.</span><span class="sm">A personal project tracking cross-border capital in and out of India. Stories can be wrong: check the original. Not affiliated with any employer. Not investment advice.</span></div>
   </footer>
 </div>
@@ -2706,6 +2717,7 @@ const regionTag = (e) => e.region && REGIONS[e.region] ? `<span class="src-tag" 
 const DOC_TYPES = { circular: "Circular", notification: "Notification", "consultation paper": "Consultation paper", "press note": "Press note", "master direction": "Master direction", other: "Other" };
 // Regulator, document type, instruments and dates for a regulation item.
 const regMeta = (e) => [
+  gradePill("A", "Grade A: the regulator's own document"),
   `<span class="tpill" style="--tc:var(--regulation)">${esc(e.regulator || "Regulator")}</span>`,
   e.doc_type ? `<span class="src-tag">${esc(DOC_TYPES[e.doc_type] || e.doc_type)}</span>` : "",
   ...(e.instruments || []).map((i) => `<span class="src-tag">${esc(i)}</span>`),
@@ -2790,6 +2802,9 @@ const SRC_ICON = {
   doc: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8 13h8M8 17h6"/>',
   news: '<path d="M4 5h13v14H5a1 1 0 0 1-1-1z"/><path d="M17 8h3v10a1 1 0 0 1-1 1h-2M7 9h7M7 13h7M7 16h4"/>',
 };
+// Source grades. A = official: an exchange, depository, regulator, central bank or government department. C = reported in the news.
+const GRADE = { A: ["GRADE A · OFFICIAL", "Grade A: published by an official source (exchange, depository, regulator, central bank or government department)"], C: ["GRADE C · MEDIA", "Grade C: reported in the news, not independently verified"] };
+const gradePill = (g, tip) => !GRADE[g] ? "" : `<span class="grade grade-${g.toLowerCase()}" title="${esc(tip || GRADE[g][1])}">${GRADE[g][0]}</span>`;
 const srcOf = (e) => {
   const s = String(e.source || "").toLowerCase();
   if (s.startsWith("nse")) return ["NSE", "exch"];
@@ -2799,7 +2814,7 @@ const srcOf = (e) => {
   if (s.includes("rbi")) return ["RBI", "reg"];
   return ["News", "news"];
 };
-const srcTag = (e) => { const [l, k] = srcOf(e); const lab = k === "exch" ? `Exchange · ${l}` : l; return `<span class="src-tag ${k === "news" ? "s-news" : ""}" title="${esc(k === "news" ? "Reported in the news: " + (e.source_name || l) : (e.source_name || l) + " filing")}"><svg viewBox="0 0 24 24" aria-hidden="true">${SRC_ICON[k]}</svg>${lab}<b class="gr ${k === "news" ? "gr-c" : "gr-a"}" title="${k === "news" ? "Grade C: reported in the news, not independently verified" : "Grade A: published by an exchange, depository or regulator"}">${k === "news" ? "C" : "A"}</b></span>`; };
+const srcTag = (e) => { const [l, k] = srcOf(e); const lab = k === "exch" ? `Exchange · ${l}` : l; return `<span class="src-tag ${k === "news" ? "s-news" : ""}" title="${esc(k === "news" ? "Reported in the news: " + (e.source_name || l) : (e.source_name || l) + " filing")}"><svg viewBox="0 0 24 24" aria-hidden="true">${SRC_ICON[k]}</svg>${lab}${gradePill(k === "news" ? "C" : "A")}</span>`; };
 // Placeholder cards shown while stories load, laid out like the real ones.
 const skelCards = (n = 3) => Array.from({ length: n }, () => `<div class="skel" aria-hidden="true"><div class="sk-row"><span class="skb pill" style="width:84px"></span><span class="skb pill" style="width:56px"></span></div><span class="skb line" style="width:92%"></span><span class="skb line" style="width:68%"></span><div class="sk-row"><span class="skb pill" style="width:60px"></span><span class="skb pill" style="width:110px"></span></div></div>`).join("") + `<span class="sr-only">Loading stories</span>`;
 
@@ -4126,18 +4141,22 @@ const GLOSSARY = {
   "Block deal": "A large trade agreed between two parties and done in a separate window on the exchange, outside normal trading.",
   "Bulk deal": "A day's trading in which one buyer or seller deals in more than 0.5% of a listed company's shares.",
   "VRR": "Voluntary Retention Route. Lets FPIs buy Indian debt with fewer limits, in return for keeping the money invested for a minimum period.",
+  "FAR bond": "Fully Accessible Route bond. A government bond that foreign portfolio investors can buy with no limit.",
+  "FVCI": "Foreign venture capital investor. A foreign fund registered with SEBI to invest in Indian venture capital funds and unlisted start-ups, under its own SEBI regulations and separate from the FPI route.",
+  "Category I FPI": "The lowest-risk FPI category in SEBI's rules: mainly government and government-related investors such as central banks and sovereign wealth funds, and some tightly regulated institutions.",
+  "Category II FPI": "The broader FPI category in SEBI's rules: regulated funds, and other foreign investors that do not fall in Category I.",
   "FAR": "Fully Accessible Route. Government bonds that FPIs can buy with no limit.",
   "InvIT": "Infrastructure investment trust. Owns roads, power lines or similar assets and pays their income out to unit holders.",
   "OFS": "Offer for sale. Existing shareholders sell shares, through the exchange or inside an IPO; the company raises no new money.",
   "QIP": "Qualified institutional placement. A listed company raises money by selling new shares directly to large institutions.",
   "AIF": "Alternative investment fund. A private pooled fund registered with SEBI in India, such as private equity, venture capital or hedge funds.",
 };
-const GLOSS_RE = new RegExp(`\\b(${Object.keys(GLOSSARY).map((k) => k.replace(/ /g, "\\s")).join("|")})s?\\b`, "g");
+const GLOSS_RE = new RegExp(`\\b(${Object.keys(GLOSSARY).sort((a, b) => b.length - a.length).map((k) => k.replace(/ /g, "\\s")).join("|")})s?\\b`, "g");
 // Underlines the first mention of each term in an element's text, leaving links and buttons alone.
 function glossify(root) {
   if (!root) return;
-  const seen = new Set([...root.querySelectorAll("abbr.term")].map((x) => x.dataset.term)), walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode: (n) => n.parentElement.closest("abbr,a,button,select,option,input,svg,script,style") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+  const seen = new Set([...root.querySelectorAll("jargon-term")].map((x) => x.getAttribute("term"))), walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => n.parentElement.closest("jargon-term,abbr,a,button,select,option,input,svg,script,style") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
   });
   const nodes = [];
   while (walk.nextNode()) nodes.push(walk.currentNode);
@@ -4150,8 +4169,8 @@ function glossify(root) {
       seen.add(key);
       out = out || document.createDocumentFragment();
       out.append(t.data.slice(last, m.index));
-      const a = document.createElement("abbr");
-      a.className = "term"; a.tabIndex = 0; a.title = GLOSSARY[key]; a.dataset.term = key; a.textContent = m[0];
+      const a = document.createElement("jargon-term");
+      a.setAttribute("term", key); a.textContent = m[0];
       out.append(a);
       last = m.index + m[0].length;
     }
@@ -4162,18 +4181,30 @@ function glossify(root) {
 document.addEventListener("keydown", (ev) => {
   if (ev.key === "/" && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) { ev.preventDefault(); $("gq").focus(); }
 });
-function openGloss(term) {
-  $("gloss-list").innerHTML = Object.entries(GLOSSARY).map(([k, v]) => `<dt id="g-${esc(k.replace(/\s/g, "-"))}"${k === term ? ' class="on"' : ""}>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
-  $("gloss").showModal();
-  if (term) document.getElementById(`g-${term.replace(/\s/g, "-")}`)?.scrollIntoView({ block: "center" });
+// <jargon-term term="ODI">ODI</jargon-term>: a focusable term with one shared tooltip. Hover or focus shows it; on touch, tap; Esc or tapping elsewhere closes it.
+class JargonTerm extends HTMLElement {
+  connectedCallback() { if (this.dataset.ready) return; this.dataset.ready = "1"; this.tabIndex = 0; if (!this.hasAttribute("term")) this.setAttribute("term", this.textContent.trim()); }
 }
-document.addEventListener("click", (ev) => {
-  const a = ev.target.closest("abbr.term"), g = ev.target.closest("[data-gloss-open]");
-  if (a || g) { ev.preventDefault(); openGloss(a?.dataset.term); }
-});
-document.addEventListener("keydown", (ev) => { const a = ev.target.closest?.("abbr.term"); if (a && ev.key === "Enter") openGloss(a.dataset.term); });
-$("gloss-x").onclick = () => $("gloss").close();
-const GLOSS_AREAS = ["#tab-overview .ovh .sub", "#ov-tiles .l", "#tab-flows > p", "#tab-flows .note", "#tab-flows h2", "#tab-directory .sub", "#fl-take", "#psub"];
+customElements.define("jargon-term", JargonTerm);
+var jt = { el: null, cur: null, by: "" };
+function jtShow(t) {
+  const key = Object.keys(GLOSSARY).find((k) => k.toLowerCase() === (t.getAttribute("term") || "").toLowerCase()); if (!key) return;
+  if (!jt.el) { jt.el = document.createElement("div"); jt.el.id = "jt-tip"; jt.el.setAttribute("role", "tooltip"); jt.el.hidden = true; document.body.append(jt.el); }
+  jt.cur?.removeAttribute("aria-describedby"); jt.cur = t; t.setAttribute("aria-describedby", "jt-tip");
+  jt.el.innerHTML = `<b>${esc(key)}</b><span>${esc(GLOSSARY[key])}</span>`; jt.el.style.maxWidth = Math.min(300, innerWidth - 24) + "px"; jt.el.hidden = false;
+  const r = t.getBoundingClientRect(), w = jt.el.getBoundingClientRect();
+  let y = r.bottom + 8; if (y + w.height > innerHeight - 12) y = Math.max(12, r.top - w.height - 8);
+  jt.el.style.left = Math.max(12, Math.min(r.left, innerWidth - w.width - 12)) + "px"; jt.el.style.top = y + "px";
+}
+function jtHide() { if (jt.el) jt.el.hidden = true; jt.cur?.removeAttribute("aria-describedby"); jt.cur = null; }
+document.addEventListener("pointerover", (e) => { if (e.pointerType === "touch") return; const t = e.target.closest?.("jargon-term"); if (t) jtShow(t); });
+document.addEventListener("pointerout", (e) => { const t = e.target.closest?.("jargon-term"); if (t && !t.contains(e.relatedTarget)) jtHide(); });
+document.addEventListener("focusin", (e) => { const t = e.target.closest?.("jargon-term"); if (t) { jtShow(t); jt.by = "focus"; } });
+document.addEventListener("focusout", jtHide);
+document.addEventListener("click", (e) => { const t = e.target.closest?.("jargon-term"); if (t) { if (jt.cur === t && jt.by === "click") jtHide(); else { jtShow(t); jt.by = "click"; } } else jtHide(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") jtHide(); });
+addEventListener("scroll", jtHide, { passive: true });
+const GLOSS_AREAS = ["#tab-overview .ovh .sub", "#ov-kpi4 .l", "#ov-kpi4 .s2", "#ov-digest li", "#ov-presets .sd", "#pp-go", "#ov-chart-card .sub", "#tab-odi .sub", "#tab-regulation .sub", "#tab-directory .note", "#ov-tiles .l", "#tab-flows > p", "#tab-flows .note", "#tab-flows h2", "#tab-directory .sub", "#fl-take", "#psub"];
 function glossifyPage() { document.querySelectorAll(GLOSS_AREAS.join(",")).forEach(glossify); }
 
 function route() {
@@ -4913,19 +4944,19 @@ document.querySelectorAll("#ov-ctabs button").forEach((b) => b.onclick = () => {
 function renderKpi4() {
   const box = $("ov-kpi4"); if (!box) return;
   const d = flows.daily, last = d[d.length - 1], now = Date.now();
-  const card = (l, n, s, tone) => `<div class="k4"><div class="l">${l}</div><div class="n ${tone || ""}">${n}</div><div class="s2">${s}</div></div>`, out = [];
+  const card = (l, n, s, tone, g, tip) => `<div class="k4"><div class="l">${l}</div><div class="n ${tone || ""}">${n}</div><div class="s2">${s}</div>${g ? `<div class="kg">${gradePill(g, tip)}</div>` : ""}</div>`, out = [];
   if (last) {
     const mon = d.filter((x) => x.day.startsWith(last.day.slice(0, 7))).reduce((a, x) => a + x.Total, 0);
-    out.push(card(`Net FPI flow · ${toDMY(last.day)}`, `${last.Total < 0 ? "↘" : "↗"} ${crore(last.Total)}`, `${monLabel(last.day)} to date ${crore(mon)}`, last.Total < 0 ? "out" : "in"));
+    out.push(card(`Net FPI flow · ${toDMY(last.day)}`, `${last.Total < 0 ? "↘" : "↗"} ${crore(last.Total)}`, `${monLabel(last.day)} to date ${crore(mon)}`, last.Total < 0 ? "out" : "in", "A", "Grade A: NSDL daily FPI figures"));
   } else out.push(card("Net FPI flow", "–", "No NSDL figures yet"));
   const dd = state.events.filter((e) => now - new Date(e.published_at || e.fetched_at) < 30 * 864e5 && (e.flow_kind || "capital") === "capital" && amountCr(e) && FIRM.has(e.deal_stage) && isNamedDeal(e));
   const val = dd.filter((e) => e.event_types.includes("entry")).reduce((a, e) => { const x = amountCr(e); return a + (x && x.usd <= 10000 ? x.cr : 0); }, 0);
-  out.push(card("Disclosed deals · 30D", nfmt(dd.length), val ? `${bothT(val)} into India, agreed or completed` : "Agreed or completed, with an amount"));
+  out.push(card("Disclosed deals · 30D", nfmt(dd.length), val ? `${bothT(val)} into India, agreed or completed` : "Agreed or completed, with an amount", "", dd.some((e) => srcOf(e)[1] === "news") ? "C" : "A", "A figure takes the lowest grade of its sources: this count includes deals reported in the news."));
   const m = odi.ovMonth, pm = odi.ovPrev;
-  if (m) { const chg = pm?.total ? Math.round((m.total / pm.total - 1) * 100) : null; out.push(card(`Outbound ODI · ${monLabel(m.month)}`, fmtUsd(+m.total), `${nfmt(m.deals)} investments${chg == null ? "" : ` · ${chg >= 0 ? "+" : "−"}${Math.abs(chg)}% on prior month`}`)); }
+  if (m) { const chg = pm?.total ? Math.round((m.total / pm.total - 1) * 100) : null; out.push(card(`Outbound ODI · ${monLabel(m.month)}`, fmtUsd(+m.total), `${nfmt(m.deals)} investments${chg == null ? "" : ` · ${chg >= 0 ? "+" : "−"}${Math.abs(chg)}% on prior month`}`, "", "A", "Grade A: RBI overseas direct investment data")); }
   else out.push(card("Outbound ODI", "–", "RBI figures loading"));
   const r = home.res;
-  out.push(card("USD/INR & reserves", `₹${usdInr().toFixed(2)}`, r ? `${esc(r.label)} ${fmtUsd(r.usd)}${r.on ? ` · ${esc(String(r.on))}` : ""}` : "Reserves from RBI weekly data"));
+  out.push(card("USD/INR & reserves", `₹${usdInr().toFixed(2)}`, r ? `${esc(r.label)} ${fmtUsd(r.usd)}${r.on ? ` · ${esc(String(r.on))}` : ""}` : "Reserves from RBI weekly data", "", "A", "Grade A: ECB reference rate (FBIL when fresher) and RBI reserves"));
   box.innerHTML = out.join("");
   if (!ovc.resAsked) {
     ovc.resAsked = true;
@@ -4996,6 +5027,7 @@ function renderHomeV3() {
   $("ov-pane-fpi").hidden = ovc.tab !== "fpi"; $("ov-pane-fdi").hidden = ovc.tab !== "fdi";
   renderKpi4(); renderDigest(); renderPresets();
   if (ovc.tab === "fdi") renderOvFdi();
+  try { glossifyPage(); } catch {}
 }
 function renderOverview() { renderOverviewCore(); try { renderHomeV3(); } catch (e) { console.error(e); } }
 function renderOverviewCore() {
@@ -5048,7 +5080,7 @@ function renderOverviewCore() {
       <div class="meta" style="margin-top:5px">${typePill(typeOf(e))}${srcTag(e)}<span>${ago(e.published_at || e.fetched_at)}</span></div></div>${amtTag(e)}</div>`).join("");
   if (ovRegs) {
     const rows = [...ovRegs.f.map((r) => ({ n: r.name, m: `FPI · ${r.country ? countryName(r.country) : ""} · Cat ${r.category || ""}`, d: r.registered_on, c: "var(--in)" }))].sort((a, b) => String(b.d || "").localeCompare(String(a.d || ""))).slice(0, 7);
-    $("ov-regs").innerHTML = rows.map((r) => `<div class="ovrow"><div style="min-width:0"><div class="t">${esc(r.n)}</div><div class="meta" style="margin-top:5px"><span class="tg"><i style="background:${r.c}"></i>${esc(r.m)}</span></div></div><span class="side">${toDMY(r.d)}</span></div>`).join("") || `<div class="sub">No new registrations.</div>`;
+    $("ov-regs").innerHTML = rows.map((r) => `<div class="ovrow"><div style="min-width:0"><div class="t">${esc(r.n)}</div><div class="meta" style="margin-top:5px"><span class="tg"><i style="background:${r.c}"></i>${esc(r.m)}</span> ${gradePill("A", "Grade A: NSDL register")}</div></div><span class="side">${toDMY(r.d)}</span></div>`).join("") || `<div class="sub">No new registrations.</div>`;
   }
   // The last 30 days: reported amounts by category, and investors with the most stories.
   const m30 = state.events.filter((e) => now - new Date(e.published_at || e.fetched_at) < 30 * 864e5);
