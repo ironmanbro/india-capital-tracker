@@ -6,7 +6,7 @@
 <title>Indian Capital Tracker</title>
 <meta name="description" content="Track foreign capital moving into and out of India: investments, exits, FPI and FDI flows, and offshore and GIFT City fund launches, in one place.">
 <meta name="author" content="Kishan Singhania">
-<meta name="theme-color" content="#07080B">
+<meta name="theme-color" content="#0a0c11">
 <link rel="canonical" href="https://india-capital-tracker.ironmanbro.workers.dev/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
@@ -1893,6 +1893,172 @@ body.anon .ovc.gated.pv-on .lockbox{display:none}
 html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
 :root[data-theme="light"] .grade-c{color:#92400e}
 </style>
+<style id="redesign">
+/* =====================================================================================================
+   Redesign layer (unslop pass). Direction
+   Product    : tracks foreign money moving into and out of India, for fund managers, founders and counsel.
+   Character  : exact, sober, ledger-like.
+   World      : a financial desk at night, a printed ledger by day. Ink neutrals, one accent, money in and money out.
+   Moments    : the figures on the morning tape and the flows chart carry the weight; everything else is quiet.
+   Signature  : the source-grade mark, a small square, solid for official (A) and hollow for media (C).
+   Last layer: it overrides every layer above it. Delete this block to go back to the previous look.
+   ===================================================================================================== */
+R{
+  --font-ui:Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r-sm:6px;--r:8px;--r-lg:12px;
+}
+:root:not(#r1):not(#r2):not(#r3):not([data-theme="light"]){
+  --bg:#0a0c11;--page:#0a0c11;--deep:#07090d;--panel:#10131a;--panel-2:#141821;--raised:#1a1f29;--glass:var(--panel);--glass-bg:var(--panel);
+  --ink:#eceef3;--ink-2:#a4abba;--muted:#8a92a3;--line:rgba(236,238,243,.08);--line-2:rgba(236,238,243,.15);--chip:rgba(236,238,243,.05);
+  --accent:#7cb8f4;--accent-ink:#06121e;--link:#a9cff5;
+}
+:root:not(#r1):not(#r2):not(#r3)[data-theme="light"]{
+  --bg:#f6f7f9;--page:#f6f7f9;--deep:#eef0f3;--panel:#ffffff;--panel-2:#f8f9fb;--raised:#eff1f5;--glass:var(--panel);--glass-bg:var(--panel);
+  --ink:#12151c;--ink-2:#4a5262;--muted:#5d6676;--line:rgba(18,21,28,.09);--line-2:rgba(18,21,28,.16);--chip:rgba(18,21,28,.04);
+  --accent:#1d5fb4;--accent-ink:#ffffff;--link:#1d5fb4;
+}
+
+/* ---- Type: one family, sentence case, mono only for figures that line up in columns ---- */
+:root:not(#r1):not(#r2):not(#r3) :is(.k4 .l,.tc .l,.tape-h,.tape-h *,.pp-l,.ftile .l,.kpi .l,.eyebrow,.fnav-h,.iconst-h,.ovh .sub,.sp-sec .sub,.hsum-head,.tsum .l,.isumm span,.rstats span,.cb-g span){
+  font-family:var(--font-ui)!important;text-transform:none!important;letter-spacing:0!important;font-weight:400!important;font-size:13px!important;line-height:1.4!important;color:var(--muted)!important}
+:root:not(#r1):not(#r2):not(#r3) :is(.tape-h b){color:var(--ink)!important;font-weight:500!important}
+:root:not(#r1):not(#r2):not(#r3) :is(.ovh h3,.fhead h3,.hc h3,.watch-h h3,.sp-sec h3,.sp-sec .ovh h3,.ovc h3,.fcard h3,h2.fsec,.acc-t){
+  font-family:var(--font-ui)!important;text-transform:none!important;letter-spacing:-.005em!important;font-weight:500!important;font-size:18px!important;line-height:1.3!important;color:var(--ink)!important}
+:root:not(#r1):not(#r2):not(#r3) header h1#ptitle{font-size:36px!important;line-height:1.1!important;letter-spacing:-.025em!important;font-weight:500!important}
+:root:not(#r1):not(#r2):not(#r3) header .eyebrow{display:none!important}
+:root:not(#r1):not(#r2):not(#r3) header .sub,:root:not(#r1):not(#r2):not(#r3) #psub{font-size:15px!important;line-height:1.5!important;color:var(--ink-2)!important;max-width:46rem}
+:root:not(#r1):not(#r2):not(#r3) .pg-tools{font-size:13px!important}
+:root:not(#r1):not(#r2):not(#r3) .pg-tools .link{color:var(--muted)!important;text-decoration:none}
+:root:not(#r1):not(#r2):not(#r3) .pg-tools .link:hover{color:var(--ink)!important;text-decoration:underline}
+:root:not(#r1):not(#r2):not(#r3) .sub,:root:not(#r1):not(#r2):not(#r3) .note,:root:not(#r1):not(#r2):not(#r3) .dsrc{color:var(--muted)}
+
+/* ---- Links: text colour with an underline that shows on hover; the accent is kept for actions ---- */
+:root:not(#r1):not(#r2):not(#r3) .tc a,:root:not(#r1):not(#r2):not(#r3) .ovrow a,:root:not(#r1):not(#r2):not(#r3) .digest a,:root:not(#r1):not(#r2):not(#r3) .drow a,:root:not(#r1):not(#r2):not(#r3) .card a,:root:not(#r1):not(#r2):not(#r3) td a{color:var(--ink)!important;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;text-decoration-thickness:1px}
+:root:not(#r1):not(#r2):not(#r3) .tc a:hover,:root:not(#r1):not(#r2):not(#r3) .ovrow a:hover,:root:not(#r1):not(#r2):not(#r3) .digest a:hover,:root:not(#r1):not(#r2):not(#r3) .drow a:hover,:root:not(#r1):not(#r2):not(#r3) .card a:hover,:root:not(#r1):not(#r2):not(#r3) td a:hover{text-decoration-color:var(--accent)}
+:root:not(#r1):not(#r2):not(#r3) .link{color:var(--link)}
+:root:not(#r1):not(#r2):not(#r3) jargon-term{text-decoration:underline dotted var(--line-2)!important;text-underline-offset:3px;text-decoration-thickness:1px!important}
+
+/* ---- Top strip and navigation ---- */
+:root:not(#r1):not(#r2):not(#r3) .ustrip{border-bottom:1px solid var(--line)!important;background:var(--deep)!important}
+:root:not(#r1):not(#r2):not(#r3) .ub-k,:root:not(#r1):not(#r2):not(#r3) .ub-sync{font-family:var(--font-ui)!important;font-size:12px!important;color:var(--muted)!important}
+:root:not(#r1):not(#r2):not(#r3) .pillars{background:var(--bg)!important;border-bottom:1px solid var(--line)!important}
+:root:not(#r1):not(#r2):not(#r3) .pl-mark{background:var(--ink)!important;color:var(--bg)!important;border:0!important;border-radius:6px!important;font:600 11px/1 var(--font-ui)!important;letter-spacing:0!important;padding:5px 6px!important}
+:root:not(#r1):not(#r2):not(#r3) .pl-name{color:var(--ink)!important;font-weight:500!important;font-size:15px!important;letter-spacing:-.005em}
+:root:not(#r1):not(#r2):not(#r3) .pl-btn{color:var(--muted)!important;font-weight:500!important;border-radius:8px!important}
+:root:not(#r1):not(#r2):not(#r3) .pl-btn:hover{color:var(--ink)!important;background:var(--chip)!important}
+:root:not(#r1):not(#r2):not(#r3) .pl-btn.on{color:var(--ink)!important;background:transparent!important;box-shadow:inset 0 -2px 0 var(--ink)!important;border-radius:0!important}
+
+/* ---- Search in the header: one quiet field, no box inside a box ---- */
+:root:not(#r1):not(#r2):not(#r3) .htools{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
+:root:not(#r1):not(#r2):not(#r3) .htools input#gq{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:8px!important;height:40px;padding:0 12px!important;font-size:14px!important}
+:root:not(#r1):not(#r2):not(#r3) .htools input#gq:focus{border-color:var(--line-2)!important;outline:2px solid var(--accent)!important;outline-offset:1px}
+
+/* ---- Morning tape: the figures are the bright element; the frame is a ruled strip ---- */
+:root:not(#r1):not(#r2):not(#r3) .tape{background:transparent!important;border:0!important;border-top:1px solid var(--line-2)!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;margin-top:8px}
+:root:not(#r1):not(#r2):not(#r3) .tape-h{border-bottom:0!important;padding:14px 0 4px!important;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+:root:not(#r1):not(#r2):not(#r3) .tape-cells{gap:0!important}
+:root:not(#r1):not(#r2):not(#r3) .tc{border-left:1px solid var(--line)!important;padding:8px 20px 20px!important;background:transparent!important}
+:root:not(#r1):not(#r2):not(#r3) .tc:first-child{border-left:0!important;padding-left:0!important}
+:root:not(#r1):not(#r2):not(#r3) .tc .v{font-family:var(--font-ui)!important;font-size:28px!important;line-height:1.15!important;font-weight:500!important;letter-spacing:-.02em!important;color:var(--ink)!important;margin:6px 0 8px!important;font-variant-numeric:tabular-nums}
+:root:not(#r1):not(#r2):not(#r3) .tc .v .amt-tag{font-size:inherit!important;font-weight:500!important}
+:root:not(#r1):not(#r2):not(#r3) .tc .v .amt-tag span{display:block;font-size:13px!important;font-weight:400!important;letter-spacing:0;margin:2px 0 0!important;color:var(--muted)!important}
+:root:not(#r1):not(#r2):not(#r3) .tc .s2{font-size:13px!important;line-height:1.5!important;color:var(--ink-2)!important}
+
+/* ---- Source grade: a square marker and sentence-case text, no coloured box ---- */
+:root:not(#r1):not(#r2):not(#r3) .grade{display:inline-flex!important;align-items:center;gap:6px;height:auto!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important;
+  font:400 12px/1.4 var(--font-ui)!important;letter-spacing:0!important;text-transform:none!important;color:var(--muted)!important;white-space:nowrap;margin-left:8px}
+:root:not(#r1):not(#r2):not(#r3) .grade::before{content:"";width:7px;height:7px;border-radius:2px;box-sizing:border-box;flex:none}
+:root:not(#r1):not(#r2):not(#r3) .grade-a::before{background:var(--ink-2)}
+:root:not(#r1):not(#r2):not(#r3) .grade-c::before{border:1.5px solid var(--muted)}
+:root:not(#r1):not(#r2):not(#r3) .grade-a,:root:not(#r1):not(#r2):not(#r3) .grade-c{color:var(--muted)!important}
+
+/* ---- Role chips ---- */
+:root:not(#r1):not(#r2):not(#r3) .hero{margin:16px 0 8px}
+:root:not(#r1):not(#r2):not(#r3) .pp{gap:8px!important}
+:root:not(#r1):not(#r2):not(#r3) .pp-l{margin-right:4px}
+:root:not(#r1):not(#r2):not(#r3) .pp-b{border-radius:8px!important;background:transparent!important;border:1px solid var(--line)!important;color:var(--ink-2)!important;font-weight:500!important;font-size:13px!important;padding:6px 12px!important;height:32px}
+:root:not(#r1):not(#r2):not(#r3) .pp-b:hover{border-color:var(--line-2)!important;color:var(--ink)!important}
+:root:not(#r1):not(#r2):not(#r3) .pp-b[aria-pressed="true"]{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
+:root:not(#r1):not(#r2):not(#r3) .pp-about{font-size:13px!important;color:var(--muted)!important}
+
+/* ---- Four headline numbers: plain cells on one ruled row, not four boxes ---- */
+:root:not(#r1):not(#r2):not(#r3) .kpi4{gap:0!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;margin:16px 0 24px!important}
+:root:not(#r1):not(#r2):not(#r3) .k4{background:transparent!important;border:0!important;border-left:1px solid var(--line)!important;border-radius:0!important;padding:20px 24px!important;box-shadow:none!important}
+:root:not(#r1):not(#r2):not(#r3) .k4:first-child{border-left:0!important;padding-left:0!important}
+:root:not(#r1):not(#r2):not(#r3) .k4 .n{font-family:var(--font-ui)!important;font-size:32px!important;line-height:1.1!important;font-weight:500!important;letter-spacing:-.02em!important;color:var(--ink)!important;margin:8px 0 6px!important;font-variant-numeric:tabular-nums}
+:root:not(#r1):not(#r2):not(#r3) .k4 .s2{font-size:13px!important;line-height:1.5!important;color:var(--muted)!important}
+
+/* ---- Cards ---- */
+:root:not(#r1):not(#r2):not(#r3) :is(.ovc,.kpi,.ftile,.fcard,.card,.inv,.hc,.watch,.acc,.fpi-main,.iconst,.reglib,.bcol){background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important}
+:root:not(#r1):not(#r2):not(#r3) .ovc{padding:24px!important}
+:root:not(#r1):not(#r2):not(#r3) .ovh{margin-bottom:12px!important;align-items:flex-start!important}
+:root:not(#r1):not(#r2):not(#r3) .ovh .sub{margin-top:2px}
+:root:not(#r1):not(#r2):not(#r3) .ovrow.dl{padding:12px 0!important;border-top:1px solid var(--line)!important}
+:root:not(#r1):not(#r2):not(#r3) .ovrow.dl:first-child{border-top:0!important}
+:root:not(#r1):not(#r2):not(#r3) .ovrow .rk{font:400 12px/1 var(--font-mono)!important;color:var(--muted)!important;width:20px}
+:root:not(#r1):not(#r2):not(#r3) .ovrow .t{font-size:15px!important;font-weight:500!important;line-height:1.4}
+:root:not(#r1):not(#r2):not(#r3) .ovrow .sub{font-size:13px!important;color:var(--muted)!important}
+:root:not(#r1):not(#r2):not(#r3) .amt-tag{font-family:var(--font-ui)!important;font-variant-numeric:tabular-nums;font-weight:500!important;font-size:15px!important}
+:root:not(#r1):not(#r2):not(#r3) .digest li{line-height:1.6;color:var(--ink-2)}
+:root:not(#r1):not(#r2):not(#r3) .digest li b{color:var(--ink)}
+:root:not(#r1):not(#r2):not(#r3) .reset{border-radius:8px!important;background:var(--raised)!important;border:1px solid var(--line)!important;color:var(--ink)!important;font-weight:500!important;height:32px;padding:0 12px!important;font-size:13px!important}
+:root:not(#r1):not(#r2):not(#r3) .reset:hover{border-color:var(--line-2)!important}
+
+/* ---- Money colours: in and out only ---- */
+:root:not(#r1):not(#r2):not(#r3) .arrow{color:inherit}
+:root:not(#r1):not(#r2):not(#r3) .newtag{background:none!important;border:0!important;padding:0!important;color:var(--muted)!important;font-weight:500!important}
+
+/* ---- Light theme tidy ---- */
+:root:not(#r1):not(#r2):not(#r3)[data-theme="light"] .pl-mark{background:var(--ink)!important;color:#fff!important}
+:root:not(#r1):not(#r2):not(#r3)[data-theme="light"] :is(.ovc,.kpi,.ftile,.fcard,.card,.inv,.hc,.watch,.acc,.fpi-main,.iconst,.reglib,.bcol){box-shadow:0 1px 2px rgba(18,21,28,.04)!important}
+
+/* ---- Phones ---- */
+@media (max-width:700px){
+  :root:not(#r1):not(#r2):not(#r3) header h1#ptitle{font-size:30px!important}
+  :root:not(#r1):not(#r2):not(#r3) .tape-cells{display:block!important}
+  :root:not(#r1):not(#r2):not(#r3) .tc,:root:not(#r1):not(#r2):not(#r3) .tc:first-child{border-left:0!important;border-top:1px solid var(--line)!important;padding:14px 0!important}
+  :root:not(#r1):not(#r2):not(#r3) .tc:first-child{border-top:0!important}
+  :root:not(#r1):not(#r2):not(#r3) .tc .v{font-size:24px!important}
+  :root:not(#r1):not(#r2):not(#r3) .kpi4{display:grid!important;grid-template-columns:1fr 1fr!important}
+  :root:not(#r1):not(#r2):not(#r3) .k4,:root:not(#r1):not(#r2):not(#r3) .k4:first-child{border-left:0!important;border-top:1px solid var(--line)!important;padding:16px 12px 16px 0!important}
+  :root:not(#r1):not(#r2):not(#r3) .k4:nth-child(-n+2){border-top:0!important}
+  :root:not(#r1):not(#r2):not(#r3) .k4:nth-child(even){border-left:1px solid var(--line)!important;padding-left:16px!important}
+  :root:not(#r1):not(#r2):not(#r3) .k4 .n{font-size:26px!important}
+  :root:not(#r1):not(#r2):not(#r3) .ovc{padding:16px!important}
+}
+:root:not(#r1):not(#r2):not(#r3) :is(.tc .s2,.k4 .s2,.tc a,.k4 a,.s2,.ovrow .sub,.ovrow .t,.digest,.sub,.note,.dsrc,.tape-h span){font-family:var(--font-ui)!important}
+:root:not(#r1):not(#r2):not(#r3) .tc .v{font-size:26px!important}
+:root:not(#r1):not(#r2):not(#r3) header h1#ptitle{color:var(--ink)!important}
+:root:not(#r1):not(#r2):not(#r3) :is(h1,h2,h3,.ovh h3,.acc-t){text-wrap:balance}
+:root:not(#r1):not(#r2):not(#r3) :is(button,a,select,summary,.pl-btn,.pp-b){touch-action:manipulation}
+:root:not(#r1):not(#r2):not(#r3) footer.byline .fmenu{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;margin-bottom:12px}
+:root:not(#r1):not(#r2):not(#r3) footer.byline .fmenu strong{color:var(--ink)}
+:root:not(#r1):not(#r2):not(#r3) footer.byline .fmenu a{color:var(--ink-2)}
+:root:not(#r1):not(#r2):not(#r3) .sp .l{font-family:var(--font-ui)!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:400!important;color:var(--muted)!important}
+:root:not(#r1):not(#r2):not(#r3) .sp .n{font-family:var(--font-ui)!important;font-size:32px!important;font-weight:500!important;letter-spacing:-.02em!important;color:var(--ink)!important}
+:root:not(#r1):not(#r2):not(#r3) .sp{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important}
+/* Taste pass: linked cards lift 2px, buttons step on hover and press on click. Motion off under reduced-motion. */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  :root:not(#r1):not(#r2):not(#r3) :is(.sp,.fnav button,.k4[data-go],.inv,.card[href],a.rulebook){transition:transform .18s var(--ease),border-color .15s var(--ease)!important}
+  :root:not(#r1):not(#r2):not(#r3) :is(.sp,.fnav button,.inv,.card[href],a.rulebook):hover{transform:translateY(-2px)!important;border-color:var(--line-2)!important}
+}
+:root:not(#r1):not(#r2):not(#r3) :is(.reset,.pp-b,.seg button,.link):active{transform:scale(.98)}
+:root:not(#r1):not(#r2):not(#r3) :is(.reset,.pp-b){transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease),transform .12s var(--ease)!important}
+/* Browser surfaces (impeccable): selection, caret, scrollbar and form accents come from the palette. */
+:root:not(#r1):not(#r2):not(#r3){accent-color:var(--accent);caret-color:var(--accent);scrollbar-color:var(--line-2) transparent;scrollbar-width:thin}
+:root:not(#r1):not(#r2):not(#r3) ::selection{background:color-mix(in srgb,var(--accent) 32%,transparent);color:var(--ink)}
+:root:not(#r1):not(#r2):not(#r3) :is(td,th,.num,.amt-tag,.k4 .n,.tc .v,.ovrow .t){font-variant-numeric:tabular-nums}
+:root:not(#r1):not(#r2):not(#r3) .tape{padding-inline:0;border-left:0!important;border-right:0!important}
+/* Unslop, other tabs: mono only for code and columns; counts, empty states and map labels use the interface face. */
+:root:not(#r1):not(#r2):not(#r3) :is(.empty,.empty *,.skl,.nothing){font-family:var(--font-ui)!important}
+:root:not(#r1):not(#r2):not(#r3) .netsvg text{font-family:var(--font-ui)!important;font-size:11px}
+:root:not(#r1):not(#r2):not(#r3) :is(.qviews button b,.qviews button .c,.seg button b,.fchips b,.watch button b){font-family:var(--font-ui)!important;font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1,'zero' 0}
+:root:not(#r1):not(#r2):not(#r3) :is(.sub,.lg,.sm) .dot{display:none}
+:root:not(#r1):not(#r2):not(#r3) :is(.ftile,.ftile *,.tsum,.tsum *,.watch-w td,.watch-w td *,.ftable td[colspan]){font-family:var(--font-ui)!important}
+:root:not(#r1):not(#r2):not(#r3) .ftile .n,:root:not(#r1):not(#r2):not(#r3) .tsum .n{font-feature-settings:'tnum' 1,'zero' 0;font-size:32px!important;font-weight:500!important}
+@media (prefers-reduced-motion:reduce){:root:not(#r1):not(#r2):not(#r3) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body class="noauth">
 <div class="opener" id="opener" role="dialog" aria-label="Introduction">
@@ -1919,7 +2085,6 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
 <div class="wrap">
   <header>
     <div>
-      <div class="eyebrow">Indian Capital Tracker</div>
       <h1 id="ptitle">Overview</h1>
       <div class="sub" id="psub">Foreign investments into India, exits from India, offshore fund launches, and jurisdiction moves</div>
       <div class="sub pg-tools"><button class="link" id="cp-link" type="button">Copy link</button> · <button class="link" id="cp-cite" type="button" title="Copy a citation for this page">Cite</button></div>
@@ -1941,7 +2106,7 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   <div class="qviews" id="qviews" role="group" aria-label="Quick views"></div>
   <section class="filterbar" aria-label="Filters">
     <div class="filters">
-      <input type="search" id="q" placeholder="Search investor, company, headline…" aria-label="Search">
+      <input type="search" id="q" placeholder="Search investor, company, headline…" aria-label="Search" autocomplete="off">
       <button class="ftoggle" id="ftoggle" type="button" aria-expanded="false">Filters</button>
       <select id="ftype" aria-label="Deal type"><option value="0">All deal types</option><option value="1">Investments into India</option><option value="2">Sales and exits</option><option value="3">Fund launches and moves</option><option value="4">Indian investment abroad</option></select>
       <select id="fcountry" aria-label="Investor country"><option value="">Any investor country</option></select>
@@ -1953,8 +2118,8 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
         <option value="90">Last 90 days</option>
         <option value="custom">Custom dates</option>
       </select>
-      <label class="datef adv">From <input type="text" id="from-txt" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="From date, DD/MM/YYYY"><button type="button" class="cal" data-for="from" aria-label="Pick from date">&#128197;</button><input type="date" id="from" min="2025-04-01" tabindex="-1" aria-hidden="true"></label>
-      <label class="datef adv">To <input type="text" id="to-txt" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="To date, DD/MM/YYYY"><button type="button" class="cal" data-for="to" aria-label="Pick to date">&#128197;</button><input type="date" id="to" min="2025-04-01" tabindex="-1" aria-hidden="true"></label>
+      <label class="datef adv">From <input type="text" id="from-txt" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="From date, DD/MM/YYYY" autocomplete="off"><button type="button" class="cal" data-for="from" aria-label="Pick from date">&#128197;</button><input type="date" id="from" min="2025-04-01" tabindex="-1" aria-hidden="true"></label>
+      <label class="datef adv">To <input type="text" id="to-txt" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="To date, DD/MM/YYYY" autocomplete="off"><button type="button" class="cal" data-for="to" aria-label="Pick to date">&#128197;</button><input type="date" id="to" min="2025-04-01" tabindex="-1" aria-hidden="true"></label>
       <select id="source" class="adv" aria-label="Source">
         <option value="">All sources</option>
         <option value="news">News</option>
@@ -2029,7 +2194,7 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
     </div>
     <div class="ovc" id="ov-chart-card"><div class="ovh"><div><h3>Foreign capital flows</h3></div>
         <div class="seg" role="group" aria-label="Chart" id="ov-ctabs"><button type="button" data-c="fpi" aria-pressed="true">FPI</button><button type="button" data-c="fdi" aria-pressed="false">FDI</button></div>
-        <span class="grade grade-a" title="Grade A: NSDL daily FPI flows and DPIIT FDI fact sheet">GRADE A · OFFICIAL</span><button class="link" data-go="flows">Flows &#8599;</button></div>
+        <span class="grade grade-a" title="Grade A: NSDL daily FPI flows and DPIIT FDI fact sheet">Grade A, official</span><button class="link" data-go="flows">Flows &#8599;</button></div>
       <div id="ov-pane-fpi"><div class="sub" id="ov-flow-sub">NSDL</div><div class="flowwrap"><div id="ov-flow"></div><div class="fchart" id="ov-fpibars"></div></div></div>
       <div id="ov-pane-fdi" hidden><div class="sub" id="ov-fdi-sub">DPIIT</div><div class="fchart" id="ov-fdi"></div></div>
     </div>
@@ -2067,10 +2232,10 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
       <button type="button" data-v="holders" aria-pressed="false">Filed holders</button>
     </div>
     <div class="isumm" id="isumm"></div>
-    <p class="sub" style="margin:0 0 12px"><button type="button" class="link" data-go="directory">Browse every SEBI-registered FPI →</button></p>
+    <p class="sub" style="margin:0 0 12px"><button type="button" class="link" data-go="directory">Browse the FPI register</button></p>
     <div class="qviews" id="iqviews" role="group" aria-label="Quick views"></div>
     <div class="filters">
-      <input type="search" id="iq" placeholder="Find an investor, fund or company…" aria-label="Find an investor">
+      <input type="search" id="iq" placeholder="Find an investor, fund or company…" aria-label="Find an investor" autocomplete="off">
       <select id="icat" aria-label="Category">
         <option value="">All categories</option>
         <option value="entry">Investments into India</option>
@@ -2084,7 +2249,7 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
         <option value="holdings">Most companies held</option>
         <option value="recent">Most recent</option>
         <option value="size">Biggest disclosed deal</option>
-        <option value="name">Name A–Z</option>
+        <option value="name">Name, A to Z</option>
       </select>
       <button class="reset" id="ireset" type="button">Reset</button>
     </div>
@@ -2104,7 +2269,7 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
 
   <section id="tab-network" hidden>
     <div class="filters netbar">
-      <input type="search" id="nq" list="nq-list" placeholder="Search a company or investor…" aria-label="Search a company or investor">
+      <input type="search" id="nq" list="nq-list" placeholder="Search a company or investor…" aria-label="Search a company or investor" autocomplete="off">
       <datalist id="nq-list"></datalist>
       <select id="nsel" aria-label="Choose a firm"><option value="">Choose a firm…</option></select>
       <div class="seg" id="nview" role="group" aria-label="View">
@@ -2160,8 +2325,8 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
         <option value="all">All available</option>
         <option value="custom">Custom dates</option>
       </select>
-      <label class="datef">From <input type="text" id="ffrom-txt" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="From date, DD/MM/YYYY"><button type="button" class="cal" data-for="ffrom" aria-label="Pick from date">&#128197;</button><input type="date" id="ffrom" min="2025-01-01" tabindex="-1" aria-hidden="true"></label>
-      <label class="datef">To <input type="text" id="fto-txt" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="To date, DD/MM/YYYY"><button type="button" class="cal" data-for="fto" aria-label="Pick to date">&#128197;</button><input type="date" id="fto" min="2025-01-01" tabindex="-1" aria-hidden="true"></label>
+      <label class="datef">From <input type="text" id="ffrom-txt" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="From date, DD/MM/YYYY" autocomplete="off"><button type="button" class="cal" data-for="ffrom" aria-label="Pick from date">&#128197;</button><input type="date" id="ffrom" min="2025-01-01" tabindex="-1" aria-hidden="true"></label>
+      <label class="datef">To <input type="text" id="fto-txt" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="To date, DD/MM/YYYY" autocomplete="off"><button type="button" class="cal" data-for="fto" aria-label="Pick to date">&#128197;</button><input type="date" id="fto" min="2025-01-01" tabindex="-1" aria-hidden="true"></label>
     </div>
     <p class="note fcover" id="fcover"></p>
     <div class="ftiles" id="ftiles"></div>
@@ -2258,7 +2423,7 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   </section>
 
   <section id="tab-regulation" hidden>
-    <a class="rulebook" href="/rules">Rulebook: FPI, FDI and FVCI &mdash; plain-English summaries, official documents and the latest changes <span aria-hidden="true">&rarr;</span></a>
+    <a class="rulebook" href="/rules">Rulebook: FPI, FDI and FVCI &mdash; plain-English summaries, official documents and the latest changes</a>
     <p class="sub" style="margin:0 0 12px"><span class="lg">SEBI, RBI and IFSCA documents that change the rules for foreign investment and for GIFT City: FPI, FVCI, FDI, ODI and IFSC entities. IFSCA items are listed with the official title and a link; they are not summarised. Summaries state only what changed, for whom and from when; always read the official document.</span><span class="sm">SEBI and RBI rule changes for foreign investment. Read the official document.</span></p>
     <div class="tsum" id="reg-sum"></div>
     <div id="reg-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div>
@@ -2298,13 +2463,13 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
     <div class="qviews" id="dqviews" role="group" aria-label="Quick views"></div>
     <div class="qviews" id="gqviews" role="group" aria-label="Quick views" hidden></div>
     <div class="filters" id="dir-fpi-filters">
-      <input type="search" id="dq" placeholder="Search FPI name or registration number…" aria-label="Search FPIs">
+      <input type="search" id="dq" placeholder="Search FPI name or registration number…" aria-label="Search FPIs" autocomplete="off">
       <select id="dcountry-f" aria-label="Country"><option value="">All countries</option></select>
       <select id="dcat-f" aria-label="Category"><option value="">Category I and II</option><option value="I">Category I</option><option value="II">Category II</option></select>
       <select id="dyear-f" aria-label="Year registered"><option value="">Any year</option></select>
     </div>
     <div class="filters" id="dir-ifsca-filters" hidden>
-      <input type="search" id="iq2" placeholder="Search entity or fund name…" aria-label="Search GIFT City (IFSC) entities">
+      <input type="search" id="iq2" placeholder="Search entity or fund name…" aria-label="Search GIFT City (IFSC) entities" autocomplete="off">
       <select id="icat2" aria-label="Category"></select>
       <select id="itype2" aria-label="Type"><option value="">All types</option></select>
       <button class="reset" id="leads-csv" type="button" hidden title="Only visible to you">Download all (CSV)</button>
@@ -2335,11 +2500,14 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
 
   </main>
   <footer class="byline">
-    <div><strong>Indian Capital Tracker</strong> ·
-      <a href="/about.html">About and methodology</a> ·
-      <a href="/rules">Rulebook</a> · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/disclaimer.html">Disclaimer</a></div>
+    <div class="fmenu"><strong>Indian Capital Tracker</strong>
+      <a href="/about.html">About and methodology</a>
+      <a href="/rules">Rulebook</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/disclaimer.html">Disclaimer</a></div>
     <div class="sub" id="fx-foot"></div>
-    <div class="sub grades"><span class="grade grade-a">GRADE A · OFFICIAL</span> published by an official source: exchange, depository, regulator, central bank or government department (NSE, BSE, NSDL, SEBI, RBI, IFSCA, DPIIT, ECB). <span class="grade grade-c">GRADE C · MEDIA</span> reported in the news, not independently verified. News is collected hourly and reviewed daily at 9am IST; exchange deals appear within the hour.</div>
+    <div class="sub grades"><span class="grade grade-a">Grade A, official</span> published by an official source: exchange, depository, regulator, central bank or government department (NSE, BSE, NSDL, SEBI, RBI, IFSCA, DPIIT, ECB). <span class="grade grade-c">Grade C, media</span> reported in the news, not independently verified. News is collected hourly and reviewed daily at 9am IST; exchange deals appear within the hour.</div>
     <div class="sub"><span class="lg">A personal project tracking cross-border capital in and out of India, built from news reports, NSE, NSDL, SEBI, RBI, IFSCA and DPIIT. Stories can be wrong: check the original. Not affiliated with any employer. Not investment advice.</span><span class="sm">A personal project tracking cross-border capital in and out of India. Stories can be wrong: check the original. Not affiliated with any employer. Not investment advice.</span></div>
   </footer>
 </div>
@@ -2803,7 +2971,7 @@ function renderRegs(keepFocus) {
   if (regs.soon) chips.push(["Not yet in force", "soon"]);
   if (q) chips.push([`“${regs.q.trim()}”`, "q"]);
   box.innerHTML = `<div class="qviews" role="group" aria-label="Quick views">${REG_VIEWS.map((v, i) => `<button type="button" data-rv="${i}" aria-pressed="${v[2]()}">${v[0]}</button>`).join("")}</div>` +
-    `<div class="filters"><input type="search" id="reg-q" placeholder="Search rules: KYC, custodian, VRR…" aria-label="Search rules" value="${esc(regs.q)}">${sel("reg-r", "Regulator", regs.regulator, [["SEBI", "SEBI"], ["RBI", "RBI"], ["IFSCA", "IFSCA"]])}${sel("reg-i", "Applies to", regs.instrument, ["FPI", "FDI", "FVCI", "ODI", "GIFT City"].map((x) => [x, x]))}${sel("reg-d", "Document", regs.doc, Object.entries(DOC_TYPES))}${sel("reg-y", "Year", regs.year, years.map((y) => [y, y]))}</div>` +
+    `<div class="filters"><input type="search" id="reg-q" placeholder="Search rules: KYC, custodian, VRR…" aria-label="Search rules" value="${esc(regs.q)}" autocomplete="off">${sel("reg-r", "Regulator", regs.regulator, [["SEBI", "SEBI"], ["RBI", "RBI"], ["IFSCA", "IFSCA"]])}${sel("reg-i", "Applies to", regs.instrument, ["FPI", "FDI", "FVCI", "ODI", "GIFT City"].map((x) => [x, x]))}${sel("reg-d", "Document", regs.doc, Object.entries(DOC_TYPES))}${sel("reg-y", "Year", regs.year, years.map((y) => [y, y]))}</div>` +
     `<div class="fchips">${chips.length ? `<span><b>${list.length}</b> ${list.length === 1 ? "document" : "documents"}</span>` + chips.map((c) => `<button type="button" data-rc="${c[1]}" aria-label="Remove filter: ${esc(c[0])}">${esc(c[0])} ✕</button>`).join("") + `<button type="button" class="clr" data-rc="all">Clear all</button>` : ""}</div>` +
     (list.length ? list.slice(0, regs.n).map((e) => `<article class="card scard regcard"><div class="meta">${regMeta(e)}</div>
       <div style="margin:6px 0 4px"><a class="title" href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a></div>
@@ -2848,7 +3016,7 @@ const SRC_ICON = {
   news: '<path d="M4 5h13v14H5a1 1 0 0 1-1-1z"/><path d="M17 8h3v10a1 1 0 0 1-1 1h-2M7 9h7M7 13h7M7 16h4"/>',
 };
 // Source grades. A = official: an exchange, depository, regulator, central bank or government department. C = reported in the news.
-const GRADE = { A: ["GRADE A · OFFICIAL", "Grade A: published by an official source (exchange, depository, regulator, central bank or government department)"], C: ["GRADE C · MEDIA", "Grade C: reported in the news, not independently verified"] };
+const GRADE = { A: ["Grade A, official", "Grade A: published by an official source (exchange, depository, regulator, central bank or government department)"], C: ["Grade C, media", "Grade C: reported in the news, not independently verified"] };
 const gradePill = (g, tip) => !GRADE[g] ? "" : `<span class="grade grade-${g.toLowerCase()}" title="${esc(tip || GRADE[g][1])}">${GRADE[g][0]}</span>`;
 const srcOf = (e) => {
   const s = String(e.source || "").toLowerCase();
@@ -3972,8 +4140,8 @@ $("shp-file").addEventListener("change", async () => {
       ? `<div class="shpbad"><span class="stbadge ${x.err ? "bad" : "warn"}">${x.err ? "✕ Invalid XBRL file" : "! No holders ≥1%"}</span> <b>${esc(x.f.name)}</b> <span class="sub">${esc(x.err || "Read fine, but no named holders with 1% or more.")}</span></div>`
       : `<details class="shpf" data-n="${n}" ${items.length <= 3 ? "open" : ""}><summary><span class="stbadge ok">✓ Parsed ${/nse/i.test(x.f.name) ? "NSE" : /bse/i.test(x.f.name) ? "BSE" : ""} XBRL</span> <b>${esc(x.p.company || x.f.name)}</b> · quarter ending ${esc(x.p.period_end || "?")} · <span class="shpc">${x.p.rows.filter((r) => r.foreign).length}</span> of ${x.p.rows.length} ticked <span class="sub">(${esc(x.f.name)})</span></summary>
         <div class="filters" style="margin:10px 0">
-          <label>Company <input type="text" class="shp-co" value="${esc(x.p.company)}" style="width:16em"></label>
-          <label>Symbol <input type="text" class="shp-sym" value="${esc(x.p.symbol)}" style="width:7em"></label>
+          <label>Company <input type="text" class="shp-co" value="${esc(x.p.company)}" style="width:16em" autocomplete="off"></label>
+          <label>Symbol <input type="text" class="shp-sym" value="${esc(x.p.symbol)}" style="width:7em" autocomplete="off"></label>
           <label>Quarter ending <input type="date" class="shp-date" value="${esc(x.p.period_end)}"></label></div>
         ${x.known && x.filed !== x.known.name ? `<p class="sub" style="margin:-4px 0 8px">Filed as "${esc(x.filed)}"; saved as "${esc(x.known.name)}" to match the stories. Change it above if that is wrong.</p>` : ""}
         <div class="ftable-wrap"><table class="ftable"><thead><tr><th>Save</th><th>Shareholder</th><th>Category in the file</th><th class="num">Shares</th><th class="num">Stake</th></tr></thead><tbody>
@@ -6178,7 +6346,7 @@ function drawUsers() {
       <div class="fcard"><h3>Day of week</h3>${bars(dows.map((x) => ({ n: x.n, k: x.k })).sort((a, b) => b.n - a.n).filter((x) => x.n), (r) => r.k)}</div>
       <div class="fcard"><h3>People by status</h3>${bars(["New", "Active", "Cooling", "Dormant", "Never active"].map((s) => ({ n: P.filter((p) => p.status === s).length, k: s })).filter((x) => x.n).sort((a, b) => b.n - a.n), (r) => r.k)}</div></div>
     <div class="fcard" style="margin-top:12px"><div class="fhead"><div><h3>People (${rows.length})</h3><div class="sub">Click a heading to sort, a person for their timeline. Click again to close it.</div></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="search" id="us-q" placeholder="Search name or email" aria-label="Search people" value="${esc(usQ)}"><button class="reset" id="us-csv" type="button">Download CSV</button></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="search" id="us-q" placeholder="Search name or email" aria-label="Search people" value="${esc(usQ)}" autocomplete="off"><button class="reset" id="us-csv" type="button">Download CSV</button></div></div>
       <div class="ftable-wrap"><div class="scroll"><table class="ftable" style="min-width:1250px"><thead><tr>${cols.map(([k, l]) => `<th${["events", "n", "sessions", "time", "days", "distinct", "searches", "opens"].includes(k) ? ' class="num"' : ""}><button class="link" data-sort="${k}" aria-label="Sort by ${esc(l)}">${esc(l)}${usSort.k === k ? (usSort.d > 0 ? " ▲" : " ▼") : ""}</button></th>`).join("")}</tr></thead>
         <tbody>${rows.map((u) => `<tr class="us-prow" data-u="${esc(u.id)}" tabindex="0" role="button" aria-expanded="${u.id === usSel}" style="cursor:pointer${u.id === usSel ? ";background:var(--chip)" : ""}">${cols.map(([k]) => `<td${["events", "n", "sessions", "time", "days", "distinct", "searches", "opens"].includes(k) ? ' class="num"' : ""}>${cell(u, k)}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${cols.length}" class="note">Nobody matches.</td></tr>`}</tbody></table></div></div>
       <div id="us-line" style="margin-top:10px"></div></div>`;
@@ -7601,7 +7769,7 @@ async function drawFpiWatch() {
   const q = fw.q.trim().toLowerCase(), shown = list.filter((r) => !q || [r.name, r.reg_no, r.country].some((x) => String(x || "").toLowerCase().includes(q)));
   box.innerHTML = `<div class="watch-h"><div><h3>FPI watch lists</h3><div class="sub">From NSDL's FPI register, updated daily. Registration numbers and names only.</div></div><button type="button" class="csvbtn" id="fw-csv">Download CSV (${nfmt(shown.length)})</button></div>
     <div class="qviews" role="group" aria-label="Watch list">${FW_VIEWS.map(([k, l]) => `<button type="button" data-fw="${k}" aria-pressed="${fw.view === k}">${l}<b>${nfmt((fw.data[k] || []).length)}</b></button>`).join("")}</div>
-    <div class="filters" style="margin-bottom:8px"><input type="search" id="fw-q" placeholder="Search name, registration number or country" aria-label="Search the watch list" value="${esc(fw.q)}"></div>
+    <div class="filters" style="margin-bottom:8px"><input type="search" id="fw-q" placeholder="Search name, registration number or country" aria-label="Search the watch list" value="${esc(fw.q)}" autocomplete="off"></div>
     <div class="watch-w"><table><thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${shown.slice(0, fw.n).map((r) => { const v = row(r); return `<tr>${v.map((x, i) => i === 6 && fw.view !== "new" && fw.view !== "dropped" ? `<td class="due${x != null && x <= 30 ? " soon" : ""}">${x == null ? "–" : x < 0 ? `${-x} day${x === -1 ? "" : "s"} ago` : `${x} day${x === 1 ? "" : "s"}`}</td>` : `<td>${esc(x ?? "")}</td>`).join("")}</tr>`; }).join("") || `<tr><td colspan="${cols.length}">Nothing on this list.</td></tr>`}</tbody></table></div>
     ${shown.length > fw.n ? `<div style="margin-top:8px;display:flex;gap:10px;align-items:center"><button type="button" class="reset" id="fw-more">Show 25 more</button><span class="sub">Showing ${nfmt(Math.min(fw.n, shown.length))} of ${nfmt(shown.length)}. The CSV has the full list.</span></div>` : `<div class="sub" style="margin-top:6px">Showing all ${nfmt(shown.length)}.</div>`}`;
   box.querySelectorAll("[data-fw]").forEach((b) => b.onclick = () => { fw.view = b.dataset.fw; fw.n = 25; drawFpiWatch(); });
@@ -7756,7 +7924,7 @@ async function drawMktCal() {
   else { cols = ["Company", "Symbol", "Type", "Opens", "Closes", "Price", "Size", "Status"]; rows = D.is.map((x) => [x.company, x.symbol, x.kind, x.open_date ? toDMY(x.open_date) : "", x.close_date ? toDMY(x.close_date) : "", x.price_band || "", x.issue_size || "", x.status || ""]); }
   box.innerHTML = `<div class="watch-h"><div><h3>Market calendar</h3><div class="sub">From NSE, refreshed daily at 7:10am IST.</div></div><button type="button" class="csvbtn" id="mc-csv">Download CSV (${nfmt(rows.length)})</button></div>
     <div class="qviews" role="group" aria-label="Calendar">${[["ca", "Corporate actions", D.ca.length], ["h", "Trading holidays", D.h.filter((x) => x.segment === mc.seg).length], ["is", "IPOs and issues", D.is.length]].map(([k, l, n]) => `<button type="button" data-mc="${k}" aria-pressed="${mc.view === k}">${l}<b>${nfmt(n)}</b></button>`).join("")}</div>
-    ${mc.view === "ca" ? `<div class="filters" style="margin-bottom:8px"><input type="search" id="mc-q" placeholder="Search company, symbol or action" aria-label="Search corporate actions" value="${esc(mc.q)}"></div>` : mc.view === "h" ? `<div class="filters" style="margin-bottom:8px"><select id="mc-seg" aria-label="Segment">${segs.map((x) => `<option value="${x}"${x === mc.seg ? " selected" : ""}>${SEG[x] || x}</option>`).join("")}</select></div>` : ""}
+    ${mc.view === "ca" ? `<div class="filters" style="margin-bottom:8px"><input type="search" id="mc-q" placeholder="Search company, symbol or action" aria-label="Search corporate actions" value="${esc(mc.q)}" autocomplete="off"></div>` : mc.view === "h" ? `<div class="filters" style="margin-bottom:8px"><select id="mc-seg" aria-label="Segment">${segs.map((x) => `<option value="${x}"${x === mc.seg ? " selected" : ""}>${SEG[x] || x}</option>`).join("")}</select></div>` : ""}
     <div class="watch-w"><table><thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.slice(0, 300).map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${cols.length}">${mc.view === "is" ? "No issues open or announced on NSE right now." : "Nothing to show."}</td></tr>`}</tbody></table></div>`;
   box.querySelectorAll("[data-mc]").forEach((b) => b.onclick = () => { mc.view = b.dataset.mc; drawMktCal(); });
   const qi = $("mc-q"); if (qi) qi.oninput = () => { mc.q = qi.value; drawMktCal().then(() => { const i = $("mc-q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }); };
@@ -7909,7 +8077,7 @@ function drawRegLib() {
   const groups = [...new Set(REG_LIB.map((r) => r[4]))], q = rl.q.trim().toLowerCase();
   const rows = REG_LIB.filter((r) => (!rl.group || r[4] === rl.group) && (!q || (r[1] + " " + r[3] + " " + r[5]).toLowerCase().includes(q)));
   box.innerHTML = `<div class="qviews" role="group" aria-label="Group">${[["", "All " + REG_LIB.length], ...groups.map((g) => [g, g + " " + REG_LIB.filter((r) => r[4] === g).length])].map(([g, l]) => `<button type="button" data-rg="${esc(g)}" aria-pressed="${rl.group === g}">${esc(l)}</button>`).join("")}</div>
-    <div class="filters"><input type="search" id="rl-q" placeholder="Search the list: FPI, KYC, GIFT City, tax…" aria-label="Search the list" value="${esc(rl.q)}"></div>
+    <div class="filters"><input type="search" id="rl-q" placeholder="Search the list: FPI, KYC, GIFT City, tax…" aria-label="Search the list" value="${esc(rl.q)}" autocomplete="off"></div>
     <div class="watch-w"><table><thead><tr><th>#</th><th>Law or regulation</th><th>Issued by</th><th>In the tracker</th><th>Status</th><th>Official source</th></tr></thead><tbody>${rows.map((r) => {
       const c = docs.length && r[6] ? count(r[6]) : 0, st = r[8] === "c" ? '<span class="tagc ok">Edition checked</span>' : r[8] === "t" ? '<span class="tagc ok">Seen in the tracker</span>' : '<span class="tagc">As listed</span>', sc = REG_SRC[r[7]];
       return `<tr><td class="n">${r[0]}</td><td><b>${esc(r[1])}</b><div class="cov">${esc(r[2])}. ${esc(r[5])}</div></td><td>${esc(r[3])}</td><td>${c ? `<button class="cnt" type="button" data-rk="${esc(r[6])}">${c} document${c === 1 ? "" : "s"} →</button>` : '<span class="cov">none yet</span>'}</td><td>${st}</td><td><a href="${esc(sc[1])}" target="_blank" rel="noopener">${esc(sc[0])} ↗</a></td></tr>`;
