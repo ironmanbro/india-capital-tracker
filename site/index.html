@@ -2058,6 +2058,25 @@ R{
 :root:not(#r1):not(#r2):not(#r3) :is(.ftile,.ftile *,.tsum,.tsum *,.watch-w td,.watch-w td *,.ftable td[colspan]){font-family:var(--font-ui)!important}
 :root:not(#r1):not(#r2):not(#r3) .ftile .n,:root:not(#r1):not(#r2):not(#r3) .tsum .n{font-feature-settings:'tnum' 1,'zero' 0;font-size:32px!important;font-weight:500!important}
 @media (prefers-reduced-motion:reduce){:root:not(#r1):not(#r2):not(#r3) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* ---- Capital flow globe ---- */
+.globe-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:20px;align-items:start;margin-top:12px}
+.globe-stage{position:relative;aspect-ratio:1;max-width:560px;width:100%;margin-inline:auto;border-radius:24px;background:radial-gradient(120% 120% at 50% 40%,#0B1020 0%,#07080B 70%);border:1px solid rgba(255,255,255,.08);overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none}
+.globe-stage[hidden]{display:none}
+.globe-cv{width:100%;height:100%;display:block}
+.globe-tip{position:absolute;left:0;top:0;pointer-events:none;background:rgba(15,23,42,.92);color:#F8FAFC;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 9px;font:500 12px/1.3 var(--font-ui,system-ui);white-space:nowrap;font-variant-numeric:tabular-nums;z-index:2}
+.globe-tip b{margin-right:6px}
+.globe-legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:340px;overflow:auto}
+.globe-legend button{all:unset;box-sizing:border-box;position:relative;display:flex;justify-content:space-between;gap:12px;width:100%;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:.8125rem;overflow:hidden}
+.globe-legend button:hover,.globe-legend button[aria-pressed="true"]{background:var(--chip)}
+.globe-legend button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.globe-legend .gv{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.globe-legend i{position:absolute;left:0;bottom:0;height:2px;background:#10B981;opacity:.55;border-radius:2px}
+.globe-detail{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.globe-detail h4{margin:0 0 8px;font-size:1rem}
+.globe-detail dl{margin:0 0 12px;display:grid;gap:6px}.globe-detail dl div{display:flex;justify-content:space-between;gap:12px;font-size:.8125rem}
+.globe-detail dt{color:var(--muted)}.globe-detail dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.globe-detail .reset:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:820px){.globe-wrap{grid-template-columns:1fr}.globe-legend{max-height:220px}}
 /* ---- Motion: number tickers, tape border beam, sliding pills. All off under prefers-reduced-motion. ---- */
 .tick{position:relative;display:inline-block;font-variant-numeric:tabular-nums}
 .tick-f{color:transparent;-webkit-text-fill-color:transparent}
@@ -2414,6 +2433,16 @@ R{
       <div class="hbars" id="dcountry"></div>
       <p class="dsrc" data-src="dpiit_fdi" data-what="DPIIT quarterly FDI fact sheet" data-edition="1"></p>
       <p class="note" style="margin-top:10px"><span class="lg">The ten largest source countries since 2000, ordered by the latest year. Much of the money routed through Singapore and Mauritius comes from funds based elsewhere.</span><span class="sm">Ten largest source countries since 2000, by latest year. Money routed through Singapore and Mauritius often comes from funds based elsewhere.</span></p>
+    </div>
+    <div class="fcard" id="globe-card">
+      <div class="fhead"><div><h3>Capital flow globe</h3><div class="sub" id="globe-sub">Loading country figures…</div></div>
+        <div class="seg" role="group" aria-label="Measure" id="globe-measure"><button type="button" data-m="fdi" aria-pressed="true">FDI</button><button type="button" data-m="deals" aria-pressed="false">Deals</button><button type="button" data-m="fpi" aria-pressed="false">FPIs</button></div></div>
+      <div class="seg" role="group" aria-label="Period" id="globe-opt" hidden></div>
+      <div class="globe-wrap">
+        <div class="globe-stage" id="globe-stage" role="img" aria-label="Globe of foreign capital sources"><div class="globe-tip" id="globe-tip" hidden></div></div>
+        <div class="globe-side"><ul class="globe-legend" id="globe-legend" aria-label="Countries"></ul><div class="globe-detail" id="globe-detail" aria-live="polite"></div></div>
+      </div>
+      <p class="note" id="globe-note"></p>
     </div>
     </div>
     <div class="fpane" data-p="2" hidden>
@@ -3667,6 +3696,7 @@ function renderDpiit() {
     tip: (p) => `<b>FY ${p.fy}${p.partial ? " (provisional)" : ""}</b><div class="row"><span>Total FDI</span><span>${usdBr(p.v)}</span></div><div class="row"><span>of which equity</span><span>${usdBr(p.eq)}</span></div>${p.prev ? `<div class="row"><span>Change on year</span><span>${p.v >= p.prev ? "+" : "−"}${Math.abs(Math.round((p.v / p.prev - 1) * 100))}%</span></div>` : ""}`,
   });
   $("dannual-sub").textContent = `Total FDI inflow by financial year · chosen currency · FY ${yrs[0]} to FY ${yrs[yrs.length - 1]} · lighter bar = provisional`;
+  try { window.ictGlobe && ictGlobe.refresh(); } catch {}
 }
 document.querySelectorAll("#dseg button").forEach((b) => b.onclick = () => {
   flows.dseg = b.dataset.s;
@@ -8231,6 +8261,12 @@ function drawWht() {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
+</script>
+<script>
+/* Capital flow globe: nothing loads until its card is on screen. The card reports visibility to globe.js, which frees the WebGL context when it leaves. */
+(function(){var c=document.getElementById("globe-card");if(!c||!("IntersectionObserver"in window))return;var vis=false,s=null;
+function go(){if(window.ictGlobe)window.ictGlobe.visible(vis);else window.ictGlobePending=vis;}
+new IntersectionObserver(function(es){vis=es[es.length-1].isIntersecting;if(vis&&!s){s=document.createElement("script");s.src="globe.js";s.onload=go;document.head.appendChild(s);}else go();},{rootMargin:"120px"}).observe(c);})();
 </script>
 </body>
 </html>
