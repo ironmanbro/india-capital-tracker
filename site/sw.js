@@ -1,6 +1,6 @@
 // Offline support for the installed app. Pages and data load from the network first, so they are always current;
 // when there is no signal the last copy is shown. Only public GET requests are kept; nothing else is stored.
-const CACHE = "ict-v2";
+const CACHE = "ict-v3";
 const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png"];
 const DATA = "https://urpphqybqmxlwhjghsmf.supabase.co/rest/v1/";
 const EDGE = "/sb/rest/v1/";
