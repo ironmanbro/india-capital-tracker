@@ -26,11 +26,14 @@ function weeks(html: string) {
 
 function parse(html: string) {
   const t = text(html);
-  const asOn = /As on ([A-Za-z]{3})\.? (\d{1,2}), (\d{4})/i.exec(t);
-  const row = (label: RegExp) => { const m = new RegExp(label.source + "[^0-9-]*((?:-?\\d+\\s+){7}-?\\d+)", "i").exec(t); return m ? m[1].trim().split(/\s+/).map(Number) : null; };
+  // Older tables say "As on August 23, 2019" and give figures as "30,782.5" in Rs Bn.; newer ones abbreviate the month and use Rs crore.
+  const asOn = /As on ([A-Za-z]{3})[A-Za-z]*\.? (\d{1,2}), (\d{4})/i.exec(t);
+  const bn = /Rs\.? ?Bn/i.test(t);
+  const N = "-?\\d[\\d,]*(?:\\.\\d+)?";
+  const row = (label: RegExp) => { const m = new RegExp(label.source + "[^0-9-]*((?:" + N + "\\s+){7}" + N + ")", "i").exec(t); return m ? m[1].trim().split(/\s+/).map((x) => Number(x.replace(/,/g, ""))) : null; };
   const tot = row(/Total Reserves/), fca = row(/Foreign Currency Assets #?/), gold = row(/1\.2 Gold/), sdr = row(/SDRs/), imf = row(/Reserve (?:Tranche )?Position in the IMF/);
   if (!tot) throw new Error("table not found");
-  return { week: asOn ? `${asOn[3]}-${MON[asOn[1].toLowerCase()]}-${asOn[2].padStart(2, "0")}` : null, total_cr: tot[0], total_usd_m: tot[1], wk_change_usd_m: tot[3], fca_usd_m: fca?.[1] ?? null, gold_usd_m: gold?.[1] ?? null, sdr_usd_m: sdr?.[1] ?? null, imf_usd_m: imf?.[1] ?? null };
+  return { week: asOn ? `${asOn[3]}-${MON[asOn[1].toLowerCase()]}-${asOn[2].padStart(2, "0")}` : null, total_cr: bn ? Math.round(tot[0] * 100) : tot[0], total_usd_m: tot[1], wk_change_usd_m: tot[3], fca_usd_m: fca?.[1] ?? null, gold_usd_m: gold?.[1] ?? null, sdr_usd_m: sdr?.[1] ?? null, imf_usd_m: imf?.[1] ?? null };
 }
 
 Deno.serve(async (req) => {
