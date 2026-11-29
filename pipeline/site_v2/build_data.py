@@ -54,19 +54,21 @@ def build():
     out["limits"] = rf
     # --- exchange bulk and block deals of the latest day (from the exchange files), duplicates between the two files removed
     nse = [s for s in stories() if s["source"] in ("nse_bulk", "nse_block")]
-    day = max(s["published_at"][:10] for s in nse)
-    key = dt.date.fromisoformat(day).strftime("%d-%b-%Y")
-    dl, seen = [], set()
-    # the same trade can sit in both the block and the bulk file: read the block file first so it is labelled BLOCK
-    for x in sorted(paged(f"feed_records?select=key,data&dataset=eq.nse_deals&key=ilike.*|{key}|*"), key=lambda x: (not x["key"].startswith("BLOCK"), x["key"])):
-        d = x["data"]
-        if not d.get("watp") or not d.get("qty"): continue
-        try: v = float(d["qty"]) * float(d["watp"]) / 1e7
-        except (TypeError, ValueError): continue
-        k = (d["symbol"], (d["clientName"] or "").strip(), d["buySell"], int(float(d["qty"])))
-        if k in seen: continue
-        seen.add(k)
-        dl.append(dict(d=day, kind="BLOCK" if x["key"].startswith("BLOCK") else "BULK", sym=d["symbol"], name=d["name"].strip(), client=(d["clientName"] or "").strip(), side=d["buySell"], qty=int(float(d["qty"])), px=float(d["watp"]), cr=round(v, 1)))
+    # the newest day with usable deal rows: a day's stories can appear a little before its deal rows are loaded, so fall back to the day before
+    for day in sorted({s["published_at"][:10] for s in nse}, reverse=True)[:4]:
+        key = dt.date.fromisoformat(day).strftime("%d-%b-%Y")
+        dl, seen = [], set()
+        # the same trade can sit in both the block and the bulk file: read the block file first so it is labelled BLOCK
+        for x in sorted(paged(f"feed_records?select=key,data&dataset=eq.nse_deals&key=ilike.*|{key}|*"), key=lambda x: (not x["key"].startswith("BLOCK"), x["key"])):
+            d = x["data"]
+            if not d.get("watp") or not d.get("qty"): continue
+            try: v = float(d["qty"]) * float(d["watp"]) / 1e7
+            except (TypeError, ValueError): continue
+            k = (d["symbol"], (d["clientName"] or "").strip(), d["buySell"], int(float(d["qty"])))
+            if k in seen: continue
+            seen.add(k)
+            dl.append(dict(d=day, kind="BLOCK" if x["key"].startswith("BLOCK") else "BULK", sym=d["symbol"], name=d["name"].strip(), client=(d["clientName"] or "").strip(), side=d["buySell"], qty=int(float(d["qty"])), px=float(d["watp"]), cr=round(v, 1)))
+        if dl: break
     out["deals_latest"] = sorted(dl, key=lambda x: -x["cr"])[:10]; out["deals_date"] = day
     if not out["deals_latest"]: raise BuildError("no exchange deals for " + key)
     # --- reported deals (news only; exchange rows are shown separately)
