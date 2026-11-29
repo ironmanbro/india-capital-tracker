@@ -1878,6 +1878,10 @@ body.anon .ovc.gated.pv-on .lockbox{display:none}
 @media (pointer:coarse){kbd,.cmdk-btn kbd{display:none}}
 @media (pointer:coarse){:root:not(#x) :is(.actions button,.chip,.reset,.csvbtn,.ftoggle,.cal,select,.filters input,nav.tabs button){min-height:44px;min-width:44px}}
 :root[data-theme="light"]:not(#x){--bar:#7d8699}
+/* Light theme: nav bar, headings and grade-C pill must not stay dark-theme colours (axe color-contrast) */
+:root[data-theme="light"] .topbar{background:rgba(255,255,255,.92)}
+html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
+:root[data-theme="light"] .grade-c{color:#92400e}
 </style>
 </head>
 <body class="noauth">
@@ -7042,7 +7046,7 @@ function plOpen(id) {
 }
 function drawPillars(cur) {
   const nav = $("pillars"); if (!nav) return;
-  nav.innerHTML = `<a class="pl-brand" href="/" aria-label="Indian Capital Tracker, home"><span class="pl-mark" aria-hidden="true">ICT</span><span class="pl-name">Capital Tracker</span></a><ul class="pl-list">` + GNAV.map((g) => {
+  nav.innerHTML = `<a class="pl-brand" href="/" aria-label="ICT Capital Tracker, home"><span class="pl-mark" aria-hidden="true">ICT</span> <span class="pl-name">Capital Tracker</span></a><ul class="pl-list">` + GNAV.map((g) => {
     const v = gnavViews(g), on = g.id === cur, multi = v.length > 1;
     if (!multi) return `<li data-p="${g.id}"><button type="button" class="pl-btn${on ? " on" : ""}" data-t="${v[0][0]}"${on ? ' aria-current="page"' : ""}>${g.label}</button></li>`;
     return `<li data-p="${g.id}"><button type="button" class="pl-btn${on ? " on" : ""}" aria-haspopup="menu" aria-expanded="false"${on ? ' aria-current="page"' : ""}>${g.label}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button>
