@@ -1846,6 +1846,21 @@ jargon-term{border-bottom:1px dotted var(--muted);cursor:help}
 jargon-term:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
 #jt-tip{position:fixed;z-index:1100;padding:10px 12px;background:var(--panel);border:1px solid var(--line-2);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.5);font:400 12.5px/1.5 Geist,system-ui,sans-serif;color:var(--ink-2);pointer-events:none}
 #jt-tip[hidden]{display:none}#jt-tip b{display:block;color:var(--hi);font-weight:600;margin-bottom:2px}
+/* ----- Habit hook: new-since-last-visit bar, NEW pill, morning tape ----- */
+html:root:not(#a):not(#b) .newtag{display:inline-flex!important;align-items:center;height:18px;padding:0 6px!important;border:1px solid rgba(16,185,129,.35)!important;border-radius:4px!important;background:rgba(16,185,129,.12)!important;color:var(--grade-a)!important;font:600 10px/1 var(--font-mono,"Geist Mono",monospace)!important;letter-spacing:.06em;text-transform:uppercase;margin-right:6px;vertical-align:middle}
+.newbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 10px;padding:8px 12px;border:1px solid rgba(16,185,129,.3);border-radius:8px;background:rgba(16,185,129,.07);font-size:13px}
+.newbar[hidden]{display:none}.newbar .link{font-size:13px}
+.nb-x{margin-left:auto;width:28px;height:28px;border:0;border-radius:6px;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}.nb-x:hover{background:var(--chip);color:var(--ink)}
+.tape{margin:0 0 12px;border:1px solid var(--line-2);border-radius:8px;background:rgba(255,255,255,.04);overflow:hidden}
+.tape-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:9px 16px;border-bottom:1px solid var(--line);font:500 11px var(--font-mono,"Geist Mono",monospace);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.tape-h b{color:var(--hi)}.tape-h span:last-child{margin-left:auto;text-transform:none;letter-spacing:0}
+.tape-cells{display:grid;grid-template-columns:repeat(4,1fr)}
+.tc{padding:12px 16px;border-right:1px solid var(--line);min-width:0;min-height:96px}.tc:last-child{border-right:0}
+.tc .l{font:500 11px var(--font-mono,"Geist Mono",monospace);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.tc .v{font:600 18px/1.3 var(--font-mono,"Geist Mono",monospace);margin:5px 0 4px;color:var(--hi);overflow-wrap:anywhere}.tc .v.in{color:var(--in)}.tc .v.out{color:var(--out)}
+.tc .s2{font:12px/1.55 var(--font-mono,"Geist Mono",monospace);color:var(--muted)}.tc .s2 a{color:var(--ink)}.tc small{font-size:11px;font-weight:400;color:var(--muted)}
+@media (max-width:1000px){.tape-cells{grid-template-columns:repeat(2,1fr)}.tc:nth-child(2){border-right:0}.tc:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media (max-width:520px){.tape-cells{grid-template-columns:1fr}.tc{border-right:0;border-bottom:1px solid var(--line)}.tc:last-child{border-bottom:0}.tape-h span:last-child{margin-left:0}}
 /* Public preview: first 5 rows readable, the rest blurred behind an unlock prompt */
 body.anon .ovc.gated.pv-on>:not(.ovh):not(.lockbox){display:block}
 body.anon .ovc.gated.pv-on .lockbox{display:none}
@@ -1973,6 +1988,11 @@ body.anon .ovc.gated.pv-on .lockbox{display:none}
   </nav>
 
   <section id="tab-overview">
+    <div class="newbar" id="newbar" role="status" hidden></div>
+    <section class="tape" id="ov-tape" aria-label="Morning tape">
+      <div class="tape-h"><b>Morning tape</b><span>Reviewed daily 9:00 AM IST</span><span id="tape-ts"></span></div>
+      <div class="tape-cells" id="tape-cells"><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div></div>
+    </section>
     <div class="hero" id="ov-hero">
       <div class="pp" role="group" aria-label="Tailor Home to your role"><span class="pp-l">View for</span>
         <button type="button" class="pp-b" data-persona="fm" aria-pressed="false">Global Fund Manager</button>
@@ -2439,6 +2459,8 @@ const fmtCr = (cr) => cr >= 1e5 ? `₹${+(cr / 1e5).toFixed(1)} lakh cr` : `₹$
 const CCYS = { USD: ["US dollar", "$"], INR: ["Indian rupee", "₹"], EUR: ["Euro", "€"], GBP: ["Pound", "£"], JPY: ["Yen", "¥"], AED: ["UAE dirham", "AED "] };
 let CCY = "INR", CCY_R = {};   // the rupee is the default; a visitor's own choice (kept on their device) wins
 try { const c = localStorage.getItem("ict-ccy"); if (CCYS[c]) CCY = c; CCY_R = JSON.parse(localStorage.getItem("ict-ccy-rates2") || "{}") || {}; } catch {}
+var URL_CCY = false;   // a link that names a currency wins for this visit, without overwriting the visitor's saved choice
+try { const uc = (new URLSearchParams(location.search).get("currency") || "").toUpperCase(); if (CCYS[uc]) { CCY = uc; URL_CCY = true; } } catch {}
 const effCcy = () => CCY === "USD" || CCY === "INR" || CCY_R[CCY] > 0 ? CCY : "USD";   // a currency whose rate has not loaded yet shows as US$
 function fmtBig(code, m) { return m >= 1e6 ? `${code} ${+(m / 1e6).toFixed(2)} trillion` : m >= 1000 ? `${code} ${+(m / 1000).toFixed(m >= 1e4 ? 1 : 2)} billion` : `${code} ${m >= 10 ? Math.round(m).toLocaleString("en-US") : +m.toFixed(1)} million`; }
 const fmtUsd = (u) => { const c = effCcy(); return c === "USD" ? fmtBig("USD", u) : c === "INR" ? fmtCr(u * usdInr() / 10) : fmtBig(c, u * CCY_R[c]); };
@@ -2717,6 +2739,7 @@ const regionTag = (e) => e.region && REGIONS[e.region] ? `<span class="src-tag" 
 const DOC_TYPES = { circular: "Circular", notification: "Notification", "consultation paper": "Consultation paper", "press note": "Press note", "master direction": "Master direction", other: "Other" };
 // Regulator, document type, instruments and dates for a regulation item.
 const regMeta = (e) => [
+  newPill(e),
   gradePill("A", "Grade A: the regulator's own document"),
   `<span class="tpill" style="--tc:var(--regulation)">${esc(e.regulator || "Regulator")}</span>`,
   e.doc_type ? `<span class="src-tag">${esc(DOC_TYPES[e.doc_type] || e.doc_type)}</span>` : "",
@@ -4007,7 +4030,7 @@ function renderTakeaways() {
 // ---------- Following: firms this browser follows, kept on this device only ----------
 const follows = () => { try { return JSON.parse(load("ict-follow") || "[]"); } catch { return []; } };
 const setFollows = (a) => store("ict-follow", JSON.stringify(a));
-const isNew = (e) => state.prevVisit && (e.fetched_at || e.published_at) > state.prevVisit;
+const isNew = (e) => !!state.prevVisit && new Date(e.fetched_at || e.published_at) > new Date(state.prevVisit);
 const newest = (a, b) => (b.published_at || b.fetched_at) > (a.published_at || a.fetched_at) ? 1 : -1;
 function renderFollowing() {
   if (!$("ov-follow")) return;   // the Following card was removed from Home
@@ -4079,6 +4102,7 @@ function syncUrl() {
   ["country", "sector", "story"].forEach((k) => state[k] && p.set(k, state[k]));
   if (state.sort) p.set("sort", state.sort);
   if (state.itypes) p.set("itype", [...state.itypes].join(","));
+  if (URL_CCY || CCY !== "INR") p.set("currency", CCY);
   const s = p.toString(), url = location.pathname + (s ? `?${s}` : "") + location.hash;
   try { sessionStorage.setItem("ict-view", s); } catch {}
   // A new tab gets its own history entry so Back returns to the previous one; filter changes only update the current entry.
@@ -4091,9 +4115,10 @@ function applyUrl(fromPop) {
   let saved = "";
   try { const nav = performance.getEntriesByType("navigation")[0]; if (!fromPop && !location.search && nav && nav.type !== "navigate") saved = sessionStorage.getItem("ict-view") || ""; } catch {}
   const p = new URLSearchParams(location.search || saved);
-  URL_FIELDS.forEach((id) => { if (p.has(id)) $(id).value = p.get(id); else if (fromPop) $(id).value = URL_DEFAULT[id] || ""; });
+  const setSel = (id, v) => { const e = $(id); if (e.tagName !== "SELECT") { e.value = v; return; } const o = [...e.options].find((o) => o.value.toLowerCase() === String(v).toLowerCase() || o.text.toLowerCase() === String(v).toLowerCase()); if (o) e.value = o.value; };   // ?region=Gulf and ?region=gulf both work
+  URL_FIELDS.forEach((id) => { if (p.has(id)) setSel(id, p.get(id)); else if (fromPop) $(id).value = URL_DEFAULT[id] || ""; });
   if (p.has("preset") && p.get("preset") !== "custom") applyPreset();
-  if (p.get("type")) state.types = new Set(p.get("type").split(",").filter((t) => TYPES[t]));
+  if (p.get("type")) state.types = new Set(p.get("type").split(",").map((t) => t.trim().toLowerCase()).filter((t) => TYPES[t]));
   ["country", "sector", "story"].forEach((k) => state[k] = p.get(k) || null);
   state.sort = p.get("sort") === "big" ? "big" : null;
   state.itypes = p.get("itype") ? new Set(p.get("itype").split(",")) : null;
@@ -4649,15 +4674,31 @@ function showToast(text, tab) {
   $("toast").classList.add("show");
   setTimeout(() => $("toast").classList.remove("show"), 6000);
 }
-let toastDone = false;
-function newSinceLastVisit() {
-  if (toastDone || !state.events.length) return;
-  toastDone = true;
-  const last = load("ict-last-visit");
-  store("ict-last-visit", new Date().toISOString());
-  if (!last) return;
-  const n = state.events.filter((e) => (e.fetched_at || e.published_at) > last).length;
-  if (n) setTimeout(() => showToast(`${n} new stor${n === 1 ? "y" : "ies"} since your last visit`, "feed"), 900);
+// ---------- Since your last visit: kept on this device only (localStorage, no cookie, no server) ----------
+// state.prevVisit is read once at start and stays fixed all session, so NEW marks do not vanish while you read.
+// The stamp is rewritten when the visitor leaves or hides the tab (pagehide and visibilitychange; unload is unreliable on phones).
+const LV_KEY = "ict_last_visit";
+const lvRead = () => load(LV_KEY) || load("ict-last-visit");   // the older key is read once, then retired
+function lvWrite() { store(LV_KEY, new Date().toISOString()); store("ict-last-visit", undefined); }
+addEventListener("pagehide", lvWrite);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") lvWrite(); });
+const newPill = (e) => isNew(e) ? `<span class="newtag" title="Added since your last visit">New</span>` : "";
+function renderNewBar() {
+  const bar = $("newbar"); if (!bar) return;
+  const prev = state.prevVisit; let off = false;
+  try { off = sessionStorage.getItem("ict_newbar_off") === String(prev); } catch {}
+  const deals = (state.events || []).filter((e) => e.event_type !== "regulation" && (e.flow_kind || "capital") === "capital" && isNew(e)).length;
+  const rules = (state.events || []).filter((e) => e.event_type === "regulation" && isNew(e)).length;
+  if (!prev || off || (!deals && !rules)) { bar.hidden = true; return; }
+  const part = [deals && `<b>${nfmt(deals)}</b> new deal${deals === 1 ? "" : "s"}`, rules && `<b>${nfmt(rules)}</b> rule update${rules === 1 ? "" : "s"}`].filter(Boolean).join(" &amp; ");
+  bar.innerHTML = `<span class="newtag">New</span><span>${part} since your last visit (${ago(prev)})</span>${deals ? `<button type="button" class="link" data-a="deals">See deals</button>` : ""}${rules ? `<button type="button" class="link" data-a="rules">See rules</button>` : ""}<button type="button" class="nb-x" data-a="x" aria-label="Dismiss this notice">&times;</button>`;
+  bar.hidden = false;
+  bar.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => {
+    const a = b.dataset.a;
+    if (a === "x") { try { sessionStorage.setItem("ict_newbar_off", String(prev)); } catch {} bar.hidden = true; }
+    else if (a === "rules") { setTab("regulation"); toTop(); }
+    else { $("preset").value = "custom"; $("from").value = dayStr(new Date(prev)); $("to").value = dayStr(new Date()); state.types.clear(); setTab("feed"); render(); toTop(true); }
+  });
 }
 
 // ---------- Overview ----------
@@ -4945,10 +4986,8 @@ function renderKpi4() {
   const box = $("ov-kpi4"); if (!box) return;
   const d = flows.daily, last = d[d.length - 1], now = Date.now();
   const card = (l, n, s, tone, g, tip) => `<div class="k4"><div class="l">${l}</div><div class="n ${tone || ""}">${n}</div><div class="s2">${s}</div>${g ? `<div class="kg">${gradePill(g, tip)}</div>` : ""}</div>`, out = [];
-  if (last) {
-    const mon = d.filter((x) => x.day.startsWith(last.day.slice(0, 7))).reduce((a, x) => a + x.Total, 0);
-    out.push(card(`Net FPI flow · ${toDMY(last.day)}`, `${last.Total < 0 ? "↘" : "↗"} ${crore(last.Total)}`, `${monLabel(last.day)} to date ${crore(mon)}`, last.Total < 0 ? "out" : "in", "A", "Grade A: NSDL daily FPI figures"));
-  } else out.push(card("Net FPI flow", "–", "No NSDL figures yet"));
+  const nf = ovRegs?.st?.fpi_new_30d;
+  out.push(card("New FPIs · 30D", nf != null ? nfmt(nf) : "–", "Added to the NSDL register", "", nf != null ? "A" : "", "Grade A: NSDL FPI register"));
   const dd = state.events.filter((e) => now - new Date(e.published_at || e.fetched_at) < 30 * 864e5 && (e.flow_kind || "capital") === "capital" && amountCr(e) && FIRM.has(e.deal_stage) && isNamedDeal(e));
   const val = dd.filter((e) => e.event_types.includes("entry")).reduce((a, e) => { const x = amountCr(e); return a + (x && x.usd <= 10000 ? x.cr : 0); }, 0);
   out.push(card("Disclosed deals · 30D", nfmt(dd.length), val ? `${bothT(val)} into India, agreed or completed` : "Agreed or completed, with an amount", "", dd.some((e) => srcOf(e)[1] === "news") ? "C" : "A", "A figure takes the lowest grade of its sources: this count includes deals reported in the news."));
@@ -5017,8 +5056,48 @@ function renderPresets() {
   box.innerHTML = PRESETS.map((p, i) => `<button type="button" class="sp" data-i="${i}"><span class="l">${p.h}</span><span class="n">${nfmt(p.n())}</span><span class="s2">${p.u}</span><span class="sd">${p.d}</span><span class="sg">Open network ↗</span></button>`).join("");
   box.querySelectorAll(".sp").forEach((b) => b.onclick = () => applyNetPreset(PRESETS[+b.dataset.i].f));
 }
+// ---------- Morning tape: four figures from the live series, each with its source grade ----------
+function streakOf(d) {
+  const last = d[d.length - 1]; if (!last || !last.Total) return null;
+  const sg = Math.sign(last.Total); let n = 0, sum = 0;
+  for (let i = d.length - 1; i >= 0 && Math.sign(d[i].Total) === sg; i--) { n++; sum += d[i].Total; }
+  return { n, sum, dir: sg > 0 ? "in" : "out", capped: n === d.length };   // capped: the streak runs to the start of the loaded series, so n is a lower bound
+}
+function tapeDeal() {
+  const now = Date.now(), pick = (h) => state.events.filter((e) => e.event_type !== "regulation" && now - new Date(e.published_at || e.fetched_at) < h * 36e5 && amountCr(e) && FIRM.has(e.deal_stage) && e.flow_kind !== "presence" && isNamedDeal(e)).sort((a, b) => amountCr(b).usd - amountCr(a).usd)[0];
+  const a = pick(24); if (a) return { e: a, w: "24h" };
+  const b = pick(168); return b ? { e: b, w: "7d" } : null;
+}
+function tapeRule() {
+  const d = (e) => String(e.issued_on || (e.published_at || "").slice(0, 10));
+  return state.events.filter((e) => e.event_type === "regulation").sort((a, b) => d(b).localeCompare(d(a)))[0] || null;
+}
+function renderTape() {
+  const box = $("tape-cells"); if (!box || !state.events.length) return;
+  const d = flows.daily, last = d[d.length - 1], cells = [];
+  const cell = (l, v, s, tone) => `<div class="tc"><div class="l">${l}</div><div class="v ${tone || ""}">${v}</div><div class="s2">${s}</div></div>`;
+  cells.push(last ? cell(`Net FPI flow · ${toDMY(last.day)}`, `${last.Total < 0 ? "↘" : "↗"} ${crore(last.Total)}`, `Equity ${crore(last.Equity)}<br>Debt ${crore(last.Debt)} ${gradePill("A", "Grade A: NSDL daily FPI figures")}`, last.Total < 0 ? "out" : "in")
+    : cell("Net FPI flow", "–", "No NSDL figures yet"));
+  const dl = tapeDeal();
+  cells.push(dl ? cell(`Largest disclosed deal · ${dl.w}`, amtTag(dl.e), `${newPill(dl.e)}<a href="${safeUrl(dl.e.url)}" target="_blank" rel="noopener">${esc(dl.e.investor && dl.e.target ? `${dl.e.investor} → ${dl.e.target}` : dl.e.title).slice(0, 90)}</a> ${gradePill(srcOf(dl.e)[1] === "news" ? "C" : "A")}`)
+    : cell("Largest disclosed deal", "–", "No agreed or completed deal with an amount in the last 7 days"));
+  const ru = tapeRule();
+  if (ru) {
+    const days = ru.effective_on ? Math.ceil((new Date(ru.effective_on) - Date.now()) / 864e5) : null;
+    const eff = ru.effective_on ? `Effective ${toDMY(String(ru.effective_on))}${days != null && days > 0 ? ` (in ${days} day${days === 1 ? "" : "s"})` : ""}` : "No effective date given";
+    cells.push(cell(`Latest rule update · ${esc(ru.regulator || "Regulator")}`, `${esc(ru.doc_type ? (DOC_TYPES[ru.doc_type] || ru.doc_type) : "Document")}${ru.issued_on ? ` · ${toDMY(String(ru.issued_on))}` : ""}`, `${newPill(ru)}<a href="${safeUrl(ru.url)}" target="_blank" rel="noopener">${esc(ru.title).slice(0, 90)}</a><br>${eff} ${gradePill("A", "Grade A: the regulator's own document")}`));
+  } else cells.push(cell("Latest rule update", "–", "No SEBI, RBI or IFSCA update yet"));
+  const st = streakOf(d);
+  cells.push(st ? cell("FPI streak", `${st.n}${st.capped ? "+" : ""} session${st.n === 1 ? "" : "s"}`, `Net ${st.dir === "in" ? "inflow" : "outflow"}, ${crore(st.sum)} in total${st.capped ? "<br>At least this long: the loaded series starts here" : ""}`, st.dir)
+    : cell("FPI streak", "–", "No net flow on the latest session"));
+  box.innerHTML = cells.join("");
+  const t = (k) => state.latest?.[k] ? `${istTime(state.latest[k])} IST` : "–";
+  $("tape-ts").textContent = `NSDL run ${t("nsdl_flows")} · News reviewed ${state.lastReview ? `${istTime(state.lastReview)} IST` : "–"}`;
+  try { glossify(box); } catch {}
+}
 function renderHomeV3() {
   if (!$("ov-kpi4")) return;
+  try { renderNewBar(); renderTape(); } catch (e) { console.error(e); }
   const pk = personaGet(), P = PERSONAS[pk], go = $("pp-go");
   document.querySelectorAll(".pp-b").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.persona === pk)));
   go.innerHTML = P ? `<span class="pp-about">${P.about}</span>` + P.go.map((g, i) => `<button type="button" class="pp-link" data-g="${i}">${g[0]} ${g[1].href ? "↗" : "→"}</button>`).join("") : `<span class="pp-about">Pick a view to tailor the shortcuts, the chart and the top deals.</span>`;
@@ -5073,7 +5152,7 @@ function renderOverviewCore() {
   const deals = state.events.filter((e) => t7(e) && amountCr(e) && FIRM.has(e.deal_stage) && e.flow_kind !== "presence" && isNamedDeal(e)).sort((a, b) => amountCr(b).usd - amountCr(a).usd);
   asofStamps(deals);
   const pk = personaGet(), pdeals = (pk === "pe" ? deals.filter((e) => typeOf(e) === "entry") : deals).slice(0, 10);
-  $("ov-deals").innerHTML = pdeals.length ? pdeals.map((e, i) => `<div class="ovrow dl${i >= 5 ? " pv-row" : ""}"><span class="rk">${i + 1}</span><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.investor && e.target ? `${e.investor} → ${e.target}` : e.title)}</a></div><div class="sub">${TYPES[typeOf(e)]} · ${ago(e.published_at || e.fetched_at)} ${srcTag(e)}</div></div>${amtTag(e)}</div>`).join("") +
+  $("ov-deals").innerHTML = pdeals.length ? pdeals.map((e, i) => `<div class="ovrow dl${i >= 5 ? " pv-row" : ""}"><span class="rk">${i + 1}</span><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.investor && e.target ? `${e.investor} → ${e.target}` : e.title)}</a></div><div class="sub">${newPill(e)}${TYPES[typeOf(e)]} · ${ago(e.published_at || e.fetched_at)} ${srcTag(e)}</div></div>${amtTag(e)}</div>`).join("") +
     (pdeals.length > 5 ? `<div class="pv-unlock"><b>Unlock deals 6 to ${pdeals.length}</b><span>Free. No subscription, just a login.</span><button type="button" data-login>Sign in</button></div>` : "")
     : `<div class="sub">No deals with a reported amount in the last 7 days.</div>`;
   $("ov-stories").innerHTML = state.events.slice(0, 6).map((e) => `<div class="ovrow scard"><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a></div>
@@ -5104,7 +5183,6 @@ function renderOverviewCore() {
       <p class="note" style="margin:8px 0 0">Sum of amounts for agreed or completed capital deals only: plans, pledges, talks and business-presence news are left out. Many deals disclose no amount.</p></div>
     <div>${busiest.map((r, i) => `<div class="ovrow"><span class="rank">${i + 1}</span><div style="min-width:0"><div class="t">${esc(r.name)}</div><div class="meta" style="margin-top:4px">${[...r.types].map(tg).join("")}</div></div><span class="side">${r.n} stor${r.n === 1 ? "y" : "ies"}${r.cr ? `<br>${bothH(r.cr)}` : ""}</span></div>`).join("") || `<div class="sub">No named investors in the last 30 days.</div>`}</div></div>`;
   document.querySelectorAll("#ov-tiles .ftile, #ov-cross .ftile").forEach((t) => { t.hidden = t.querySelector(".n")?.textContent.trim() === "–"; });
-  newSinceLastVisit();
   renderTakeaways(); renderFollowing(); renderBreakdown();
 }
 
@@ -5681,6 +5759,7 @@ function authBoot() {
     const c = sel.value; sel.disabled = true;
     if (c !== "USD" && c !== "INR" && !(CCY_R[c] > 0)) { const ok = await ccyLoadRates(); if (!ok) { sel.disabled = false; sel.value = CCY; $("toast-t") && ($("toast-t").textContent = "Could not load that currency's rate. Try again."); return; } }
     try { localStorage.setItem("ict-ccy", c); } catch {}
+    try { const u = new URL(location.href); u.searchParams.set("currency", c); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch {}
     location.reload();
   };
 })();
@@ -6147,7 +6226,7 @@ function drawOps() {
   $("ops-csv").onclick = () => usCsv("runs.csv", ["Started", "Finished", "Source", "Ok", "Read", "Added", "Error"], log.map((r) => [r.started_at, r.finished_at, r.source, r.ok, r.items_found, r.items_new, r.error]));
 }
 
-state.prevVisit = load("ict-last-visit");
+state.prevVisit = lvRead();
 authBoot();
 setTab("overview");
 refresh();

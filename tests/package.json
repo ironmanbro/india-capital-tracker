@@ -6,7 +6,8 @@
     "syntax": "node syntax.js",
     "smoke": "node smoke.js",
     "a11y": "node a11y.js",
-    "test": "node syntax.js && node smoke.js && node a11y.js"
+    "test": "node syntax.js && node smoke.js && node a11y.js && node habit.js",
+    "habit": "node habit.js"
   },
   "devDependencies": {
     "axe-core": "4.14.1",
