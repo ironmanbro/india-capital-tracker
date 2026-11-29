@@ -20,6 +20,11 @@
     <div class="meta"><span class="tag a">A</span> primary source &nbsp;·&nbsp; <b id="asof"></b></div>
   </div>
   <div class="grid">
+    <section class="p c12" id="s-sum" aria-labelledby="h-sum" hidden>
+      <div class="ph"><h2 id="h-sum">At a glance <span class="tag a">A</span> <span class="tag">Third party</span></h2><span class="u" id="sumd"></span></div>
+      <ul class="glance" id="glance"></ul>
+      <div class="pf"><span>Generated from the figures on this page. It states what the numbers are and how they compare with the past year. It does not say one thing caused another.</span></div>
+    </section>
     <section class="p c8" aria-labelledby="h-d">
       <div class="ph"><h2 id="h-d">FPI net investment by segment, daily <span class="tag a">A</span></h2>
         <span class="seg" role="group" aria-label="Window"><button aria-pressed="false" data-w="10">10 sessions</button><button aria-pressed="false" data-w="20">20</button><button aria-pressed="true" data-w="99" id="allw">All</button></span></div>
@@ -175,6 +180,51 @@ document.getElementById('xtbl').innerHTML='<thead><tr><th>Date</th><th class="n"
   [['us10y','s-y','c-y','--s1',v=>v.toFixed(2)+'%','US 10-year yield'],['dxy','s-d','c-d','--s2',v=>v.toFixed(2),'US dollar index'],['vix','s-v','c-v','--s3',v=>v.toFixed(2),'India VIX']].forEach(([k,sec,el,c,f,lab])=>{
     const s=M.mkt&&M.mkt[k]; if(!s||s.length<20) return; show(sec);
     ICTUI.lines(el,[{pts:s,color:c,w:1.6}],{h:170,yfmt:v=>v.toFixed(k==='dxy'?0:1),tfmt:f,label:lab,xn:4}); });
+})();
+
+/* "What is this?" buttons: one plain explanation per panel */
+(function(){
+  const X={
+   'h-d':['The money foreign portfolio investors (FPIs) put in or took out of India each day, split into equity, debt and other.','Bars above zero are net buying, below zero net selling. One bar is one trading day; use the buttons to shorten the window.','NSDL, the depository that holds FPI securities. It publishes daily.'],
+   'h-p':['The same FPI flow added up over different periods.','FYTD runs from 1 April, CYTD from 1 January. A large negative number means FPIs have taken money out over that period.','Added up from the NSDL daily and monthly tables.'],
+   'h-fy':['Net FPI investment for each financial year (April to March), all segments.','Green is a year of net inflow, red a year of net outflow. The latest bar is the year so far, so it is not a full year.','NSDL monthly table.'],
+   'h-m':['Net FPI investment for each of the last 18 months.','Use it to see whether a recent month was unusual. The last bar is the month so far.','NSDL monthly table.'],
+   'h-s':['Where FPI money moved, by sector, over the last two fortnights. AUC is the total value of FPI holdings in that sector.','Darker red is more selling, darker green more buying. The last column compares the latest fortnight with the size of holdings, so a small sector is not hidden by a big one.','NSDL fortnightly sector data. It covers classified holdings only, so it will not match the daily total.'],
+   'h-fx':['The official rupee per US dollar rate for each day.','A rising line means the rupee is weakening. A weak rupee reduces what a foreign investor earns in dollars.','FBIL, the body that publishes the official reference rate.'],
+   'h-rs':['India\'s foreign exchange reserves, the dollars and gold the RBI holds.','Reserves let the RBI defend the rupee. A falling line can mean the RBI sold dollars to calm the rupee.','RBI Weekly Statistical Supplement.'],
+   'h-fwd':['The cost of fixing today the rupee price for a future date, shown as a yearly percentage, for 1, 3 and 12 months ahead.','A foreign investor who wants to remove currency risk pays about this much a year. Higher means hedging is dearer, so returns from Indian assets shrink after hedging.','FBIL forward premia, from this site\'s own table.'],
+   'h-etfp':['How two US-listed India funds are priced. INDA tracks large and mid-sized Indian companies, EPI tracks earnings-weighted Indian companies. Both start at 100 a year ago.','Above 100 means the fund is higher than a year ago. It is a view of how American investors value India.','Yahoo Finance closing prices. Third-party data.'],
+   'h-etft':['The dollar value of those two funds traded each day.','A spike means unusual interest. It does not tell you whether buyers or sellers won, so it is not net flow.','Yahoo Finance price times volume. Third-party data.'],
+   'h-y':['What the US government pays to borrow for 10 years.','Higher US yields make US bonds more attractive, which can pull money away from markets like India.','Yahoo Finance (^TNX). Third-party data.'],
+   'h-d2':['The US dollar measured against a basket of major currencies.','A rising index means a stronger dollar, which tends to put pressure on the rupee and on flows into emerging markets.','Yahoo Finance (DX-Y.NYB). Third-party data.'],
+   'h-v':['India\'s fear gauge. It is the market\'s expectation of how much the Nifty will swing over the next 30 days, taken from option prices.','Higher means more nervous. Readings above about 20 usually mean stress.','Yahoo Finance (^INDIAVIX), built from NSE options. Third-party data.'],
+   'h-x':['A check of two independent FPI figures against each other.','The last column is the gap. Small gaps are normal because the two are built differently. A large gap is worth a second look.','NSDL (custodian reports) and NSE (provisional cash-market trading).']
+  };
+  Object.keys(X).forEach(id=>{ const h=document.getElementById(id); if(!h) return; const ph=h.closest('.ph'), p=h.closest('.p'); if(!ph||!p) return;
+    const e=document.createElement('div'); e.className='expl'; e.id='x-'+id; e.hidden=true;
+    e.innerHTML='<p><b>What it shows.</b> '+X[id][0]+'</p><p><b>How to read it.</b> '+X[id][1]+'</p><p><b>Source.</b> '+X[id][2]+'</p>';
+    const b=document.createElement('button'); b.type='button'; b.className='info'; b.textContent='?'; b.setAttribute('aria-expanded','false'); b.setAttribute('aria-controls',e.id); b.setAttribute('aria-label','What is this chart?'); b.title='What is this?';
+    b.onclick=()=>{const o=e.hidden; e.hidden=!o; b.setAttribute('aria-expanded',String(o))};
+    h.appendChild(b); ph.insertAdjacentElement('afterend',e); });
+})();
+
+/* summary at the top: facts only, built from the data on this page */
+(function(){ const M=window.ICT_MACRO, out=[], d=C.daily, f=n=>F.inr(Math.abs(n));
+  const dir=n=>n>=0?'bought':'sold';
+  const l5=S(d.slice(-5),'total');
+  out.push('FPIs net <b>'+dir(l5)+' ₹'+f(l5)+' cr</b> over the last 5 sessions (to '+F.dshort(L.d)+'); month to date they net '+dir(C.mtdTotal)+' <b>₹'+f(C.mtdTotal)+' cr</b>.');
+  if(M){
+    const rank=(a,v)=>{const s=a.slice(-52).map(x=>x[1]); const below=s.filter(x=>x<v).length; return Math.round(below/s.length*100)};
+    const p3=M.fwd&&M.fwd['3M']; if(p3&&p3.length>10){ const v=p3[p3.length-1][1], b=p3[Math.max(0,p3.length-5)][1], r=rank(p3,v);
+      out.push('The 3-month cost of hedging the rupee is <b>'+v.toFixed(2)+'% a year</b>, '+(v>=b?'up':'down')+' from '+b.toFixed(2)+'% four weeks earlier, higher than '+r+'% of weeks in the past year.'); }
+    const mk=(k,name,fmt,unit)=>{const s=M.mkt&&M.mkt[k]; if(!s||s.length<30) return; const v=s[s.length-1][1], b=s[Math.max(0,s.length-21)][1], vs=s.map(x=>x[1]), lo=Math.min(...vs), hi=Math.max(...vs);
+      return name+' is <b>'+fmt(v)+'</b>, '+(v>=b?'up':'down')+' '+(unit?Math.abs(v-b).toFixed(2)+unit:fmt(Math.abs(v-b)))+' in a month (one-year range '+fmt(lo)+' to '+fmt(hi)+').'};
+    [mk('us10y','The US 10-year yield',v=>v.toFixed(2)+'%',' percentage points'),mk('dxy','The dollar index',v=>v.toFixed(1),''),mk('vix','India VIX',v=>v.toFixed(1),'')].forEach(x=>x&&out.push(x));
+    const i=M.etf&&M.etf.inda; if(i){ const px=i.px, v=px[px.length-1][1], hi=Math.max(...px.map(x=>x[1])); out.push('INDA, the main US-listed India ETF, is at <b>'+v.toFixed(1)+'</b> (a year ago = 100), '+(hi-v<0.5?'at its one-year high':(hi-v).toFixed(1)+' points below its one-year high')+'.'); }
+  }
+  document.getElementById('glance').innerHTML=out.map(x=>'<li>'+x+'</li>').join('');
+  document.getElementById('sumd').textContent='data to '+F.dshort(L.d);
+  document.getElementById('s-sum').hidden=false;
 })();
 </script>
 </body>
