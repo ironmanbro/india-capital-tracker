@@ -2013,6 +2013,12 @@ R{
 :root:not(#r1):not(#r2):not(#r3) header h1#ptitle{color:var(--ink)!important}
 :root:not(#r1):not(#r2):not(#r3) :is(h1,h2,h3,.ovh h3,.acc-t){text-wrap:balance}
 :root:not(#r1):not(#r2):not(#r3) :is(button,a,select,summary,.pl-btn,.pp-b){touch-action:manipulation}
+:root:not(#r1):not(#r2):not(#r3) footer.byline .fmenu{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;margin-bottom:12px}
+:root:not(#r1):not(#r2):not(#r3) footer.byline .fmenu strong{color:var(--ink)}
+:root:not(#r1):not(#r2):not(#r3) footer.byline .fmenu a{color:var(--ink-2)}
+:root:not(#r1):not(#r2):not(#r3) .sp .l{font-family:var(--font-ui)!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:400!important;color:var(--muted)!important}
+:root:not(#r1):not(#r2):not(#r3) .sp .n{font-family:var(--font-ui)!important;font-size:32px!important;font-weight:500!important;letter-spacing:-.02em!important;color:var(--ink)!important}
+:root:not(#r1):not(#r2):not(#r3) .sp{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important}
 @media (prefers-reduced-motion:reduce){:root:not(#r1):not(#r2):not(#r3) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -2041,7 +2047,6 @@ R{
 <div class="wrap">
   <header>
     <div>
-      <div class="eyebrow">Indian Capital Tracker</div>
       <h1 id="ptitle">Overview</h1>
       <div class="sub" id="psub">Foreign investments into India, exits from India, offshore fund launches, and jurisdiction moves</div>
       <div class="sub pg-tools"><button class="link" id="cp-link" type="button">Copy link</button> · <button class="link" id="cp-cite" type="button" title="Copy a citation for this page">Cite</button></div>
@@ -2151,7 +2156,7 @@ R{
     </div>
     <div class="ovc" id="ov-chart-card"><div class="ovh"><div><h3>Foreign capital flows</h3></div>
         <div class="seg" role="group" aria-label="Chart" id="ov-ctabs"><button type="button" data-c="fpi" aria-pressed="true">FPI</button><button type="button" data-c="fdi" aria-pressed="false">FDI</button></div>
-        <span class="grade grade-a" title="Grade A: NSDL daily FPI flows and DPIIT FDI fact sheet">Grade A · Official</span><button class="link" data-go="flows">Flows &#8599;</button></div>
+        <span class="grade grade-a" title="Grade A: NSDL daily FPI flows and DPIIT FDI fact sheet">Grade A, official</span><button class="link" data-go="flows">Flows &#8599;</button></div>
       <div id="ov-pane-fpi"><div class="sub" id="ov-flow-sub">NSDL</div><div class="flowwrap"><div id="ov-flow"></div><div class="fchart" id="ov-fpibars"></div></div></div>
       <div id="ov-pane-fdi" hidden><div class="sub" id="ov-fdi-sub">DPIIT</div><div class="fchart" id="ov-fdi"></div></div>
     </div>
@@ -2189,7 +2194,7 @@ R{
       <button type="button" data-v="holders" aria-pressed="false">Filed holders</button>
     </div>
     <div class="isumm" id="isumm"></div>
-    <p class="sub" style="margin:0 0 12px"><button type="button" class="link" data-go="directory">Browse every SEBI-registered FPI →</button></p>
+    <p class="sub" style="margin:0 0 12px"><button type="button" class="link" data-go="directory">Browse the FPI register</button></p>
     <div class="qviews" id="iqviews" role="group" aria-label="Quick views"></div>
     <div class="filters">
       <input type="search" id="iq" placeholder="Find an investor, fund or company…" aria-label="Find an investor" autocomplete="off">
@@ -2206,7 +2211,7 @@ R{
         <option value="holdings">Most companies held</option>
         <option value="recent">Most recent</option>
         <option value="size">Biggest disclosed deal</option>
-        <option value="name">Name A–Z</option>
+        <option value="name">Name, A to Z</option>
       </select>
       <button class="reset" id="ireset" type="button">Reset</button>
     </div>
@@ -2380,7 +2385,7 @@ R{
   </section>
 
   <section id="tab-regulation" hidden>
-    <a class="rulebook" href="/rules">Rulebook: FPI, FDI and FVCI &mdash; plain-English summaries, official documents and the latest changes <span aria-hidden="true">&rarr;</span></a>
+    <a class="rulebook" href="/rules">Rulebook: FPI, FDI and FVCI &mdash; plain-English summaries, official documents and the latest changes</a>
     <p class="sub" style="margin:0 0 12px"><span class="lg">SEBI, RBI and IFSCA documents that change the rules for foreign investment and for GIFT City: FPI, FVCI, FDI, ODI and IFSC entities. IFSCA items are listed with the official title and a link; they are not summarised. Summaries state only what changed, for whom and from when; always read the official document.</span><span class="sm">SEBI and RBI rule changes for foreign investment. Read the official document.</span></p>
     <div class="tsum" id="reg-sum"></div>
     <div id="reg-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div>
@@ -2457,11 +2462,14 @@ R{
 
   </main>
   <footer class="byline">
-    <div><strong>Indian Capital Tracker</strong> ·
-      <a href="/about.html">About and methodology</a> ·
-      <a href="/rules">Rulebook</a> · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/disclaimer.html">Disclaimer</a></div>
+    <div class="fmenu"><strong>Indian Capital Tracker</strong>
+      <a href="/about.html">About and methodology</a>
+      <a href="/rules">Rulebook</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/disclaimer.html">Disclaimer</a></div>
     <div class="sub" id="fx-foot"></div>
-    <div class="sub grades"><span class="grade grade-a">Grade A · Official</span> published by an official source: exchange, depository, regulator, central bank or government department (NSE, BSE, NSDL, SEBI, RBI, IFSCA, DPIIT, ECB). <span class="grade grade-c">Grade C · Media</span> reported in the news, not independently verified. News is collected hourly and reviewed daily at 9am IST; exchange deals appear within the hour.</div>
+    <div class="sub grades"><span class="grade grade-a">Grade A, official</span> published by an official source: exchange, depository, regulator, central bank or government department (NSE, BSE, NSDL, SEBI, RBI, IFSCA, DPIIT, ECB). <span class="grade grade-c">Grade C, media</span> reported in the news, not independently verified. News is collected hourly and reviewed daily at 9am IST; exchange deals appear within the hour.</div>
     <div class="sub"><span class="lg">A personal project tracking cross-border capital in and out of India, built from news reports, NSE, NSDL, SEBI, RBI, IFSCA and DPIIT. Stories can be wrong: check the original. Not affiliated with any employer. Not investment advice.</span><span class="sm">A personal project tracking cross-border capital in and out of India. Stories can be wrong: check the original. Not affiliated with any employer. Not investment advice.</span></div>
   </footer>
 </div>
@@ -2970,7 +2978,7 @@ const SRC_ICON = {
   news: '<path d="M4 5h13v14H5a1 1 0 0 1-1-1z"/><path d="M17 8h3v10a1 1 0 0 1-1 1h-2M7 9h7M7 13h7M7 16h4"/>',
 };
 // Source grades. A = official: an exchange, depository, regulator, central bank or government department. C = reported in the news.
-const GRADE = { A: ["Grade A · Official", "Grade A: published by an official source (exchange, depository, regulator, central bank or government department)"], C: ["Grade C · Media", "Grade C: reported in the news, not independently verified"] };
+const GRADE = { A: ["Grade A, official", "Grade A: published by an official source (exchange, depository, regulator, central bank or government department)"], C: ["Grade C, media", "Grade C: reported in the news, not independently verified"] };
 const gradePill = (g, tip) => !GRADE[g] ? "" : `<span class="grade grade-${g.toLowerCase()}" title="${esc(tip || GRADE[g][1])}">${GRADE[g][0]}</span>`;
 const srcOf = (e) => {
   const s = String(e.source || "").toLowerCase();
