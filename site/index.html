@@ -1141,6 +1141,17 @@ body[data-dirview="ifsca"] #acc-fpilim,body[data-dirview="ifsca"] #acc-aum{displ
 :root:not(#x) .ovgrid-a{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:900px){:root:not(#x) .ovgrid-a{grid-template-columns:minmax(0,1fr)}}
 /* ---- Collapsible sections ("click to open"), view switches and the Flows page navigator ---- */
+.mx-sum{margin:6px 0 14px;padding:0;list-style:none;font-size:14px;line-height:1.6}
+.mx-sum li{padding:2px 0 2px 14px;position:relative}.mx-sum li:before{content:"";position:absolute;left:0;top:.7em;width:6px;height:6px;border-radius:2px;background:var(--accent)}
+.mx-note{font-size:12px;color:var(--muted);margin:0 0 14px}
+.mx-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mx-g .hc{cursor:default}.mx-g .hc h3{display:flex;align-items:center;gap:8px}
+.mx-i{width:20px;height:20px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--chip);color:var(--muted);font:600 12px/1 inherit;cursor:pointer}
+.mx-i:hover,.mx-i[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
+.mx-x{font-size:12.5px;line-height:1.5;color:var(--muted);border-left:3px solid var(--accent);padding:6px 10px;background:var(--chip);border-radius:0 8px 8px 0}
+.mx-x p{margin:0 0 4px}.mx-x p:last-child{margin:0}.mx-x b{color:var(--ink)}
+.mx-tp{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--muted);font-weight:500}
+.mx-lg{display:flex;gap:12px;font-size:12px;color:var(--muted)}.mx-lg i{display:inline-block;width:10px;height:3px;margin-right:5px;vertical-align:middle}
 .acc{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:0 0 12px}
 .acc>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:16px 18px;align-items:center;border-radius:14px}
 .acc>summary::-webkit-details-marker{display:none}
@@ -2005,6 +2016,9 @@ body{font-variant-numeric:tabular-nums}
 
     </div>
     </section>
+    <details class="acc" id="acc-mctx" open><summary><span class="acc-t">Market context</span><span class="acc-s">What is happening around FPI money: hedging cost, US rates and dollar, India VIX and US-listed India ETFs</span></summary><div class="acc-body">
+    <section class="fxd" id="mctx" aria-label="Market context"></section>
+    </div></details>
     <details class="acc" id="acc-fx"><summary><span class="acc-t">Rupee, dollar and reserves</span><span class="acc-s">Exchange rates, USD/INR against FPI money, forward premia and India’s forex reserves</span></summary><div class="acc-body">
     <section class="fxd" id="fxdesk" aria-label="FX desk"></section>
     <section class="fxd" id="fxres" aria-label="Forex reserves"></section>
@@ -2354,7 +2368,7 @@ async function refresh() {
     // would show amounts that change a moment later.
     await flowsReady;
     render();
-    try { if (state.tab === "flows") drawFxDesk(); } catch {}
+    try { if (state.tab === "flows") { drawFxDesk(); drawMctx(); } } catch {}
   } catch (e) {
     // Say so plainly instead of showing zeros that look like real data, and offer a retry.
     $("updated").innerHTML = `Couldn't load the latest data. <button class="link" type="button" id="retry-load">Try again</button>`;
@@ -4344,7 +4358,7 @@ function setTab(t) {
   if (t === "investors") setTimeout(() => { try { drawCountryBrief(); } catch {} }, 400);
   if (t === "flows") setTimeout(() => { try { drawDebtLimits(); drawIndexEvents(); } catch {} }, 400);
   if (t === "regulation") setTimeout(() => { try { drawCompCal(); } catch {} }, 400);
-  if (t === "flows") setTimeout(() => { try { drawFxDesk(); } catch {} }, 300);
+  if (t === "flows") setTimeout(() => { try { drawFxDesk(); drawMctx(); } catch {} }, 300);
   if (t === "directory") setTimeout(() => { try { drawFpiWatch(); drawFpiLimits(); } catch {} }, 300);
   if (t === "regulation") [300, 1800].forEach((ms) => setTimeout(() => { try { drawWht(); drawRegLib(); } catch {} }, ms));
   // The FPI watch lists, investment limits and FPI asset tables belong to the FPI register only; GIFT City keeps its own totals.
@@ -7217,6 +7231,64 @@ function drawFxDesk() {
       <div class="watch-w" style="max-height:360px"><table><thead><tr><th>Date</th><th>Direction</th><th>Investor</th><th>Company</th><th>Stage</th><th class="num">Amount</th></tr></thead><tbody>${bigFlows().map(({ e, dir, usd }) => `<tr><td>${toDMY(dayStr(when(e)))}</td><td class="${dir === "In" ? "dn" : "up"}" style="font-weight:700">${dir}</td><td>${esc(e.investor || "")}</td><td>${esc(e.target || "")}</td><td>${esc(STAGES[e.deal_stage]?.[0] || "")}</td><td class="num">${fmtUsd(usd)}</td></tr>`).join("") || `<tr><td colspan="6">${state.events.length ? "No deals of USD 250 million or more in the last 120 days." : "Loading deals…"}</td></tr>`}</tbody></table></div></div>`;
 }
 
+
+// ---------- Market context: forward premia history, India ETFs, US yield, dollar index, India VIX (data shared with /v2: /v2/macro.js) ----------
+const mx = { state: 0 };
+function loadMacro() {
+  if (mx.state) return; mx.state = 1;
+  const el = document.createElement("script"); el.src = "/v2/macro.js?t=" + Math.floor(Date.now() / 6e5);
+  el.onload = () => { mx.state = 2; drawMctx(); }; el.onerror = () => { mx.state = 3; };
+  document.head.appendChild(el);
+}
+const MX_INFO = {
+  fwd: ["The cost of fixing today the rupee price for a future date, as a yearly percentage, for 1, 3 and 12 months ahead.", "A foreign investor who wants to remove currency risk pays about this much a year. Higher means hedging is dearer, so returns from Indian assets shrink after hedging.", "FBIL forward premia, from this site's own table."],
+  etfp: ["How two US-listed India funds are priced. INDA tracks large and mid-sized Indian companies, EPI tracks earnings-weighted Indian companies. Both start at 100 a year ago.", "Above 100 means the fund is higher than a year ago. It shows how American investors value India.", "Yahoo Finance closing prices. Third-party data."],
+  etft: ["The dollar value of those two funds traded each day.", "A spike means unusual interest. It does not say whether buyers or sellers won, so it is not net flow.", "Yahoo Finance price times volume. Third-party data."],
+  us10y: ["What the US government pays to borrow for 10 years.", "Higher US yields make US bonds more attractive, which can pull money away from markets like India.", "Yahoo Finance (^TNX). Third-party data."],
+  dxy: ["The US dollar measured against a basket of major currencies.", "A rising index means a stronger dollar, which tends to put pressure on the rupee and on flows into emerging markets.", "Yahoo Finance (DX-Y.NYB). Third-party data."],
+  vix: ["India's fear gauge: the market's expectation of how much the Nifty will swing over the next 30 days, taken from option prices.", "Higher means more nervous. Readings above about 20 usually mean stress.", "Yahoo Finance (^INDIAVIX), built from NSE options. Third-party data."],
+};
+function mxChart(series, o = {}) {
+  const W = 520, H = 200, m = { l: 52, r: 8, t: 8, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const xs = [...new Set(series.flatMap((l) => l.pts.map((p) => p[0])))].sort(), X = (d) => m.l + iw * xs.indexOf(d) / Math.max(1, xs.length - 1);
+  const all = series.flatMap((l) => l.pts.map((p) => p[1])); let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * .08 || 1; lo -= pad; hi += pad; if (o.min != null) lo = Math.max(lo, o.min);
+  const Y = (v) => m.t + ih * (1 - (v - lo) / (hi - lo)), step = (hi - lo) / 3;
+  const grid = [0, 1, 2, 3].map((i) => { const v = lo + step * i; return `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${(o.y || ((x) => x.toFixed(0)))(v)}</text>`; }).join("");
+  const n = Math.min(5, xs.length), xt = Array.from({ length: n }, (_, i) => xs[Math.round(i * (xs.length - 1) / Math.max(1, n - 1))]).map((d) => `<text x="${X(d)}" y="${H - 7}" text-anchor="middle">${esc(o.span === "long" ? MONTH_ABBR[+d.slice(5, 7) - 1] + " " + d.slice(2, 4) : toDMY(d).replace(/ \d{4}$/, ""))}</text>`).join("");
+  const lines = series.map((l) => `<path d="${l.pts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("")}" fill="none" stroke="${l.c}" stroke-width="${l.w || 1.8}"/>`).join("");
+  const w = iw / xs.length, hits = xs.map((d) => { const parts = series.map((l) => { const p = l.pts.find((q) => q[0] === d); return p ? `${l.n ? l.n + " " : ""}${(o.tip || ((x) => x.toFixed(2)))(p[1])}` : null; }).filter(Boolean); return parts.length ? `<g class="cb" data-tip="${esc(toDMY(d) + ": " + parts.join(" · "))}"><rect class="hit" x="${X(d) - w / 2}" y="${m.t}" width="${w}" height="${ih}" fill="transparent"/></g>` : ""; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || "chart")}" style="width:100%;height:auto"><g fill="var(--muted)" font-size="15">${grid}${xt}</g>${lines}${hits}</svg>`;
+}
+function mxSummary(M) {
+  const out = [], d = flows.daily || [], f = (n) => nfmt(Math.round(Math.abs(n))), dir = (n) => n >= 0 ? "bought" : "sold";
+  if (d.length >= 5) { const last = d[d.length - 1], l5 = d.slice(-5).reduce((a, x) => a + x.Total, 0), mt = d.filter((x) => x.day.slice(0, 7) === last.day.slice(0, 7)).reduce((a, x) => a + x.Total, 0);
+    out.push(`FPIs net <b>${dir(l5)} ₹${f(l5)} cr</b> over the last 5 sessions (to ${toDMY(last.day)}); month to date they net ${dir(mt)} <b>₹${f(mt)} cr</b>.`); }
+  const p3 = M.fwd && M.fwd["3M"];
+  if (p3 && p3.length > 10) { const v = p3[p3.length - 1][1], b = p3[Math.max(0, p3.length - 5)][1], yr = p3.slice(-52).map((x) => x[1]); out.push(`The 3-month cost of hedging the rupee is <b>${v.toFixed(2)}% a year</b>, ${v >= b ? "up" : "down"} from ${b.toFixed(2)}% four weeks earlier, higher than ${Math.round(yr.filter((x) => x < v).length / yr.length * 100)}% of weeks in the past year.`); }
+  const mk = (k, name, fmt, unit) => { const s = M.mkt && M.mkt[k]; if (!s || s.length < 30) return; const v = s[s.length - 1][1], b = s[Math.max(0, s.length - 21)][1], vs = s.map((x) => x[1]);
+    out.push(`${name} is <b>${fmt(v)}</b>, ${v >= b ? "up" : "down"} ${unit ? Math.abs(v - b).toFixed(2) + unit : fmt(Math.abs(v - b))} in a month (one-year range ${fmt(Math.min(...vs))} to ${fmt(Math.max(...vs))}).`); };
+  mk("us10y", "The US 10-year yield", (v) => v.toFixed(2) + "%", " percentage points"); mk("dxy", "The dollar index", (v) => v.toFixed(1), ""); mk("vix", "India VIX", (v) => v.toFixed(1), "");
+  const i = M.etf && M.etf.inda; if (i) { const px = i.px, v = px[px.length - 1][1], hi = Math.max(...px.map((x) => x[1])); out.push(`INDA, the main US-listed India ETF, is at <b>${v.toFixed(1)}</b> (a year ago = 100), ${hi - v < 0.5 ? "at its one-year high" : (hi - v).toFixed(1) + " points below its one-year high"}.`); }
+  return out;
+}
+function drawMctx() {
+  const box = $("mctx"); if (!box || state.tab !== "flows") return;
+  const M = window.ICT_MACRO; if (!M) { loadMacro(); if (mx.state === 3) box.innerHTML = ""; return; }
+  const E = M.etf || {}, card = (id, title, tp, body, foot) => `<div class="hc"><h3>${title}${tp ? ' <span class="mx-tp">Third party</span>' : ""}<button type="button" class="mx-i" data-mx="${id}" aria-expanded="false" aria-label="What is this chart?" title="What is this?">?</button></h3><div class="mx-x" id="mx-${id}" hidden>${MX_INFO[id].map((t, i) => `<p><b>${["What it shows", "How to read it", "Source"][i]}.</b> ${esc(t)}</p>`).join("")}</div>${body}<div class="s">${foot}</div></div>`;
+  const cards = [];
+  if (M.fwd && M.fwd["3M"] && M.fwd["3M"].length > 10) cards.push(card("fwd", "Rupee forward premia", false, mxChart([{ n: "1M", pts: M.fwd["1M"], c: "var(--c-out)", w: 1.2 }, { n: "3M", pts: M.fwd["3M"], c: "var(--accent)", w: 2 }, { n: "12M", pts: M.fwd["12M"], c: "var(--muted)", w: 1.2 }], { min: 0, span: "long", y: (v) => v.toFixed(0) + "%", tip: (v) => v.toFixed(2) + "%", label: "Forward premia" }) + `<div class="mx-lg"><span><i style="background:var(--accent)"></i>3M</span><span><i style="background:var(--c-out)"></i>1M</span><span><i style="background:var(--muted)"></i>12M</span></div>`, "Annualised %, weekly since 2018. FBIL."));
+  const ls = [["inda", "INDA", "var(--accent)"], ["epi", "EPI", "var(--muted)"]].filter((x) => E[x[0]]);
+  if (ls.length) {
+    cards.push(card("etfp", "India ETFs, price indexed to 100", true, mxChart(ls.map((x) => ({ n: x[1], pts: E[x[0]].px, c: x[2] })), { tip: (v) => v.toFixed(1), label: "India ETF prices" }), "INDA " + E.inda?.last?.toFixed(2) + " on " + toDMY(E.inda?.asof) + ". Yahoo Finance."));
+    cards.push(card("etft", "India ETFs, value traded", true, mxChart(ls.map((x) => ({ n: x[1], pts: E[x[0]].traded, c: x[2], w: 1.2 })), { min: 0, tip: (v) => "US$ " + v.toFixed(0) + " mn", label: "India ETF value traded" }), "US$ mn a day. Activity, not net flow."));
+  }
+  [["us10y", "US 10-year yield", (v) => v.toFixed(1) + "%", "var(--accent)"], ["dxy", "US dollar index", (v) => v.toFixed(0), "var(--muted)"], ["vix", "India VIX", (v) => v.toFixed(0), "var(--c-out)"]].forEach(([k, t, yf, c]) => {
+    const s = M.mkt && M.mkt[k]; if (s && s.length > 20) cards.push(card(k, t, true, mxChart([{ pts: s, c }], { y: yf, span: "long", tip: (v) => v.toFixed(2), label: t }), "One year. Yahoo Finance."));
+  });
+  if (!cards.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `<ul class="mx-sum">${mxSummary(M).map((x) => `<li>${x}</li>`).join("")}</ul><p class="mx-note">Facts and comparisons only. Nothing here says one thing caused another. Data to ${toDMY((M.fwd["3M"].slice(-1)[0] || [])[0])}; Yahoo Finance series are third-party. Built ${esc(M.built || "")}.</p><div class="mx-g">${cards.join("")}</div>`;
+  box.querySelectorAll("[data-mx]").forEach((b) => b.onclick = () => { const e = $("mx-" + b.dataset.mx), open = e.hidden; e.hidden = !open; b.setAttribute("aria-expanded", String(open)); });
+}
 // ---------- Market calendar (NSE): holidays, corporate actions, issues ----------
 const mc = { view: "ca", q: "", seg: "CM" };
 async function drawMktCal() {
