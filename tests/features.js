@@ -30,6 +30,21 @@ const T = {
     check(!errs.length, "no script errors on Markets"); if (process.env.SHOT) { await p.evaluate(() => { const b = [...document.querySelectorAll("#mk-body .ftiles")].find((x) => /Days foreign investors sold/.test(x.textContent)); b.closest("details")?.setAttribute("open", ""); b.scrollIntoView({ block: "center" }); }); await p.waitForTimeout(600); await p.screenshot({ path: process.env.SHOT + "/cushion.png" }); }
     await ctx.close();
   },
+  async gift(browser, base) {
+    const { ctx, p, errs } = await open(browser, base, "/?tab=gift", () => document.querySelectorAll("#gift-hub .ftile").length === 4 && !!document.querySelector("#gift-hub-chart svg"));
+    const r = await p.evaluate(() => {
+      const tiles = [...document.querySelectorAll("#gift-hub .ftile .n")].map((x) => x.textContent.trim()), byType = (list) => (dir.types || []).filter((x) => x.category === "Fund Management" && list.includes(x.sub_category)).reduce((a, x) => a + x.n, 0);
+      const d30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+      return { tiles, fme: nfmt(byType(GIFT_FME)), aif: nfmt(byType(GIFT_AIF)), new30: nfmt(giftHub.rows.filter((x) => x.reg_date >= d30).length), rows: document.querySelectorAll("#gift-hub table.ftable tbody tr").length, bars: document.querySelectorAll("#gift-hub-chart svg rect").length };
+    });
+    check(r.tiles[0] === r.fme, `FME tile ${r.tiles[0]} equals the type-count view ${r.fme}`);
+    check(r.tiles[1] === r.aif, `AIF tile ${r.tiles[1]} equals the type-count view ${r.aif}`);
+    check(r.tiles[2] === r.new30, `last-30-days tile ${r.tiles[2]} equals recount ${r.new30}`);
+    check(r.rows === 15, "newest-registrations table has 15 rows"); check(r.bars >= 12, `monthly chart draws bars (${r.bars} shapes)`);
+    check(!errs.length, "no script errors on the GIFT tab");
+    if (process.env.SHOT) { await p.evaluate(() => document.getElementById("gift-hub").scrollIntoView()); await p.waitForTimeout(500); await p.screenshot({ path: process.env.SHOT + "/gift.png" }); }
+    await ctx.close();
+  },
 };
 (async () => {
   const { srv, base } = await serve(), browser = await chromium.launch();

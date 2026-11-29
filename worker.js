@@ -45,6 +45,12 @@ async function bundle(req, env, ctx) {
 
 async function handle(req, env, ctx) {
     const url = new URL(req.url);
+    // /investors/<slug> is the same single-page app: serve the home page and let it open that investor's tear sheet.
+    if (url.pathname.startsWith("/investors/") && (req.method === "GET" || req.method === "HEAD")) {
+      const r = await env.ASSETS.fetch(new Request(new URL("/", url), { method: req.method, headers: req.headers }));
+      const h = new Headers(r.headers); h.set("Cache-Control", "public, max-age=120, stale-while-revalidate=604800");
+      return new Response(r.body, { status: r.status, headers: h });
+    }
     if (url.pathname === "/sb/bundle") return bundle(req, env, ctx);
     const path = url.pathname.slice(3); // drop "/sb"
     if (!path.startsWith("/rest/v1/")) return new Response("not found", { status: 404 });

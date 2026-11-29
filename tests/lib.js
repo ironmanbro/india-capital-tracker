@@ -9,7 +9,7 @@ const STATIC_PAGES = ["about.html", "rules.html", "privacy.html", "terms.html", 
 function serve() {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
-      let p = decodeURIComponent(req.url.split("?")[0]); if (p === "/") p = "/index.html";
+      let p = decodeURIComponent(req.url.split("?")[0]); if (p === "/" || p.startsWith("/investors/")) p = "/index.html";   // /investors/<slug> is served by the Worker in production
       let f = path.join(ROOT, p); if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
       if (!fs.existsSync(f) && fs.existsSync(f + ".html")) f += ".html";
       if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end("not found"); }

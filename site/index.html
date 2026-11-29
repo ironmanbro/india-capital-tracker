@@ -1096,7 +1096,7 @@ body[data-dirview="ifsca"] #acc-fpilim,body[data-dirview="ifsca"] #acc-aum{displ
 /* Keep the footer below the first screen while a page is still loading, so it does not jump down when the content arrives. */
 #main{min-height:100vh;min-height:100dvh}
 </style>
-<script src="vendor/lenis.min.js" integrity="sha384-HW3Ly4XWKJet3D65KqJnRL8BXjzJvMnPqdFMx+d3/VIFGc7APZsMC2Z6KNvLgwO6" crossorigin="anonymous" defer></script>
+<script src="/vendor/lenis.min.js" integrity="sha384-HW3Ly4XWKJet3D65KqJnRL8BXjzJvMnPqdFMx+d3/VIFGc7APZsMC2Z6KNvLgwO6" crossorigin="anonymous" defer></script>
 <style>
 .install-btn{margin-right:8px}
 .rulebook{display:block;margin:0 0 14px;padding:12px 16px;border:1px solid var(--line,#2a2f3a);border-radius:12px;background:var(--panel,#14171c);color:var(--ink,#e8ebf0);font-weight:600;text-decoration:none}.rulebook:hover{border-color:var(--accent,#3b82f6)}
@@ -2486,6 +2486,7 @@ R{
       </div>
     </div>
     <div class="ftiles" id="dir-tiles"></div>
+    <section class="gift-hub" id="gift-hub" aria-label="GIFT City fund tracker" hidden></section>
     <section class="watch" id="fpiwatch" aria-label="FPI watch lists"></section>
     <div class="qviews" id="dqviews" role="group" aria-label="Quick views"></div>
     <div class="qviews" id="gqviews" role="group" aria-label="Quick views" hidden></div>
@@ -3998,7 +3999,8 @@ function renderFirm() {
         <div class="sub">${others.length ? `Also written as ${others.map(esc).join(", ")} · ` : ""}First seen ${dmy(first)} · latest ${dmy(last)}</div></div>
       <div class="pf-actions"><button class="reset" id="firm-follow" type="button" aria-pressed="${follows().includes(n.key)}">${follows().includes(n.key) ? "★ Following" : "☆ Follow"}</button>
         <button class="reset" id="firm-graph" type="button">Show in constellation</button>
-        <button class="reset" id="firm-feed" type="button">All deals</button></div></div>
+        <button class="reset" id="firm-feed" type="button">All deals</button>
+        <button class="reset" id="firm-tear" type="button">Tear sheet</button></div></div>
     <div class="ftiles">
       ${tile("Stories", list.length, Object.entries(cats).map(([k, v]) => `${v} ${(CAT_WORDS[k] || [k, k])[v === 1 ? 0 : 1]}`).join(" · "))}
       ${big ? tile("Largest disclosed deal", esc(money(big)), esc(big.title)) : ""}
@@ -4022,6 +4024,7 @@ function renderFirm() {
   paneSwitch("firm-views", (v) => showPane(box, v));
   egoMap(n.key, $("ego-map"));
   if (buy || sell) mbMount(n.key, n.name, "firm");   // the meeting brief is for investors, not for companies that were invested in
+  $("firm-tear").onclick = () => openTearSheet(n.key);
   $("firm-follow").onclick = () => {
     const f = follows(), on = f.includes(n.key);
     setFollows(on ? f.filter((k) => k !== n.key) : [...f, n.key]);
@@ -4054,6 +4057,7 @@ async function loadHoldings() {
     if (state.tab === "network") renderNetwork();
     if (state.tab === "investors") renderInvestors();
   } catch {}
+  state.holdReady = true;                              // the investor tear sheet waits for this
 }
 // The latest filing for each company, as rows where this firm is the holder or the company.
 function firmStakes(key) {
@@ -5652,7 +5656,39 @@ async function openDirectory() {
 
 
 // GIFT City quick views: the biggest licence categories, plus the entities registered in the last 30 days.
+// ---------- GIFT City fund tracker: newly registered fund managers (FMEs) and AIFs, from IFSCA's own directory ----------
+const GIFT_FME = ["Registered FME (Non-Retail)", "Registered FME (Retail)", "Authorised FME"], GIFT_AIF = ["Category I AIF", "Category II AIF", "Category III AIF"];
+const giftHub = { rows: null, p: null, key: "" };
+async function drawGiftHub() {
+  const box = $("gift-hub"); if (!box) return;
+  const on = state.tab === "gift"; box.hidden = !on; if (!on) return;
+  if (!giftHub.rows) {
+    if (!box.firstChild) box.innerHTML = `<div class="skl" aria-busy="true"><i></i><i></i><i></i></div>`;
+    const list = encodeURIComponent(`in.(${[...GIFT_FME, ...GIFT_AIF].map((s) => `"${s}"`).join(",")})`);
+    try { giftHub.rows = await (giftHub.p ||= api(`ifsca_entities?select=name,sub_category,reg_no,reg_date&category=eq.Fund%20Management&sub_category=${list}&reg_date=not.is.null&order=reg_date.desc&limit=2000`)); }
+    catch (e) { giftHub.p = null; box.innerHTML = `<div class="empty">Could not load the fund tracker: ${esc(e.message)}</div>`; return; }
+  }
+  const rows = giftHub.rows, key = rows.length + "|" + (rows[0]?.reg_date || "") + "|" + CCY;
+  if (giftHub.key === key) return; giftHub.key = key;
+  const today = new Date(), iso = (d) => d.toISOString().slice(0, 10), d30 = iso(new Date(today - 30 * 864e5)), yr = String(today.getFullYear());
+  const isFme = (r) => GIFT_FME.includes(r.sub_category), n = (f) => rows.filter(f).length;
+  const months = []; for (let i = 11; i >= 0; i--) { const d = new Date(Date.UTC(today.getFullYear(), today.getMonth() - i, 1)); months.push({ m: d.toISOString().slice(0, 7), lab: `${MONTH_ABBR[d.getUTCMonth()]}${d.getUTCMonth() === 0 ? " " + String(d.getUTCFullYear()).slice(2) : ""}` }); }
+  const pts = months.map((o) => { const inM = rows.filter((r) => String(r.reg_date).slice(0, 7) === o.m); const fme = inM.filter(isFme).length; return { ...o, fme, aif: inM.length - fme, v: inM.length }; });
+  const typeRow = (r) => r.sub_category.replace("Registered ", "").replace(" (Non-Retail)", " · non-retail").replace(" (Retail)", " · retail");
+  box.innerHTML = `<div class="ftiles">${[
+    tile("Fund management entities (FMEs)", nfmt(n(isFme)), "Registered and authorised, as listed by IFSCA", 0),
+    tile("Alternative investment funds (AIFs)", nfmt(rows.length - n(isFme)), "Category I, II and III", 0),
+    tile("Registered in the last 30 days", nfmt(n((r) => r.reg_date >= d30)), `${nfmt(n((r) => r.reg_date >= d30 && isFme(r)))} FMEs · ${nfmt(n((r) => r.reg_date >= d30 && !isFme(r)))} AIFs`, 0),
+    tile(`Registered in ${yr}`, nfmt(n((r) => String(r.reg_date).startsWith(yr))), `${nfmt(n((r) => String(r.reg_date).startsWith(yr) && isFme(r)))} FMEs · ${nfmt(n((r) => String(r.reg_date).startsWith(yr) && !isFme(r)))} AIFs`, 0)].join("")}</div>
+    <div class="fcard"><div class="fhead"><div><h3>New fund managers and AIFs by month</h3><div class="sub">Registration date in IFSCA's directory of regulated entities · last 12 months</div></div></div><div class="fchart" id="gift-hub-chart"></div></div>
+    <div class="fcard"><div class="fhead"><div><h3>Most recently registered</h3><div class="sub">Fund managers and AIFs, newest first</div></div></div>${mkTable(["Name", "Type", "Reg. no.", "Registered"], rows.slice(0, 15).map((r) => [r.name, typeRow(r), r.reg_no || "–", toDMY(r.reg_date)]), 2)}
+      <p class="dsrc" data-src="ifsca_directory" data-what="IFSCA Directory of Regulated Entities"></p></div>`;
+  barChart($("gift-hub-chart"), pts, { height: 200, label: (p) => p.lab, axis: (v) => nfmt(v), line: { kind: "cum", name: "12-month running total", full: (v) => nfmt(v) },
+    tip: (p) => `<b>${esc(p.lab)}</b><div class="row"><span>Fund managers (FMEs)</span><span>${nfmt(p.fme)}</span></div><div class="row"><span>AIFs</span><span>${nfmt(p.aif)}</span></div>` });
+  try { renderSources(); } catch {}
+}
 function drawGiftViews() {
+  try { drawGiftHub(); } catch (e) { console.error(e); }
   const box = $("gqviews"); if (!box) return;
   const on = state.tab === "gift" && dir.meta;
   box.hidden = !on; if (!on) return;
@@ -8294,6 +8330,14 @@ function drawWht() {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
+</script>
+<script>
+/* Investor tear sheet: /investors/<slug>. The Worker serves this same page for that path; the dossier code loads only when one is opened. */
+function openTearSheet(key, opts) {
+  return (window.ictInvestor ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/investor-profile.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }))
+    .then(function () { return ictInvestor.open(key, opts || { push: true }); });
+}
+(function () { var m = location.pathname.match(/^\/investors\/([^/]+)/); if (m) openTearSheet(decodeURIComponent(m[1]), { slug: true }); })();
 </script>
 </body>
 </html>
