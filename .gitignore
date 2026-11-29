@@ -10,3 +10,4 @@ data/
 pipeline/digest/digest_preview.html
 
 node_modules/
+.playwright-mcp/
