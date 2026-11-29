@@ -2019,6 +2019,13 @@ R{
 :root:not(#r1):not(#r2):not(#r3) .sp .l{font-family:var(--font-ui)!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:400!important;color:var(--muted)!important}
 :root:not(#r1):not(#r2):not(#r3) .sp .n{font-family:var(--font-ui)!important;font-size:32px!important;font-weight:500!important;letter-spacing:-.02em!important;color:var(--ink)!important}
 :root:not(#r1):not(#r2):not(#r3) .sp{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important}
+/* Taste pass: linked cards lift 2px, buttons step on hover and press on click. Motion off under reduced-motion. */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  :root:not(#r1):not(#r2):not(#r3) :is(.sp,.fnav button,.k4[data-go],.inv,.card[href],a.rulebook){transition:transform .18s var(--ease),border-color .15s var(--ease)!important}
+  :root:not(#r1):not(#r2):not(#r3) :is(.sp,.fnav button,.inv,.card[href],a.rulebook):hover{transform:translateY(-2px)!important;border-color:var(--line-2)!important}
+}
+:root:not(#r1):not(#r2):not(#r3) :is(.reset,.pp-b,.seg button,.link):active{transform:scale(.98)}
+:root:not(#r1):not(#r2):not(#r3) :is(.reset,.pp-b){transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease),transform .12s var(--ease)!important}
 @media (prefers-reduced-motion:reduce){:root:not(#r1):not(#r2):not(#r3) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
