@@ -1679,8 +1679,8 @@ body{font-variant-numeric:tabular-nums}
   :root:not(#ds1):not(#ds2) .m-dots i{width:6px;height:6px;border-radius:50%;background:var(--line-2);transition:background-color .15s var(--ease)}
   :root:not(#ds1):not(#ds2) .m-dots i.on{width:16px;border-radius:3px;background:var(--ink-2)}
   /* 2. Home is short on a phone: the day's flow, the week's deals and a few stories; the rest opens on request */
-  :root:not(#ds1):not(#ds2) body:not(.home-more) #tab-overview :is(.hsum-head,#hsum,.ovgrid:not(.ovgrid-a),.dsrc,#fx-home){display:none!important}
-  :root:not(#ds1):not(#ds2) #tab-overview #ov-stories>*:nth-child(n+4),:root:not(#ds1):not(#ds2) #tab-overview #ov-deals>*:nth-child(n+4){display:none}
+  :root:not(#ds1):not(#ds2) body.zz-never #tab-overview :is(.hsum-head,#hsum,.ovgrid:not(.ovgrid-a),.dsrc,#fx-home){display:none!important}
+  :root:not(#ds1):not(#ds2) #tab-overview #ov-stories>*:nth-child(n+4){display:none}
   :root:not(#ds1):not(#ds2) body.home-more #tab-overview #ov-stories>*,:root:not(#ds1):not(#ds2) body.home-more #tab-overview #ov-deals>*{display:revert}
   :root:not(#ds1):not(#ds2) .m-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:4px 0 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--panel);color:var(--ink);font:500 15px var(--font-ui);cursor:pointer}
   :root:not(#ds1):not(#ds2) body.home-more .m-more{display:none}
@@ -1792,6 +1792,46 @@ html:root:not(#a):not(#b) .subtabs{scroll-margin-top:var(--topbar-h)}
   .gnav{grid-template-columns:repeat(5,1fr)!important}
 }
 @media (prefers-reduced-motion:reduce){.pl-btn svg{transition:none}}
+/* ----- Home: role pills, key-figure row, split, tabbed chart, network cards, collapsed extras ----- */
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:0 0 14px}
+.pp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pp-l{font:500 11px var(--font-mono,"Geist Mono",monospace);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:4px}
+.pp-b{height:30px;padding:0 14px;border:1px solid var(--line-2);border-radius:999px;background:none;color:var(--muted);font:500 13px Geist,system-ui,sans-serif;cursor:pointer}
+.pp-b:hover{color:var(--ink)}.pp-b[aria-pressed=true]{background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.45);color:var(--hi)}
+.pp-go{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:13px;color:var(--muted)}
+.pp-link{background:none;border:0;padding:4px 0;color:var(--accent);font:500 13px Geist,system-ui,sans-serif;cursor:pointer}
+.kpi4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.k4{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:14px 16px;min-width:0;min-height:104px}
+.k4 .l{font:500 11px var(--font-mono,"Geist Mono",monospace);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.k4 .n{font:600 21px/1.2 var(--font-mono,"Geist Mono",monospace);letter-spacing:-.02em;margin:6px 0 4px;color:var(--hi);overflow-wrap:anywhere}
+.k4 .n.in{color:var(--in)}.k4 .n.out{color:var(--out)}.k4 small{font-size:11px;font-weight:400;color:var(--muted)}
+.k4 .s2{font:12px/1.45 var(--font-mono,"Geist Mono",monospace);color:var(--muted)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;align-items:start}
+.digest{list-style:none;margin:0;padding:0}
+.digest li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.55}.digest li:last-child{border-bottom:0}
+.ovh .reset{height:30px;min-height:0;padding:0 12px;border-radius:6px}
+#ov-deals .ovrow.dl{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+#ov-deals .ovrow.dl:last-of-type{border-bottom:0}
+.rk{flex:none;width:18px;text-align:right;font:500 12px var(--font-mono,"Geist Mono",monospace);color:var(--muted)}
+#ov-deals .dl .t{font-size:13.5px}#ov-deals .dl .sub{font-size:12px}
+#ov-chart-card{margin-bottom:12px}
+.sp-sec{margin:20px 0 12px}
+.sp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sp{display:flex;flex-direction:column;gap:2px;text-align:left;padding:16px 18px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .2s}
+.sp:hover,.sp:focus-visible{border-color:rgba(56,189,248,.5)}
+.sp .l{font:500 11px var(--font-mono,"Geist Mono",monospace);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.sp .n{font:600 26px/1.2 var(--font-mono,"Geist Mono",monospace);letter-spacing:-.02em;color:var(--hi);margin-top:6px}
+.sp .s2{font:12px var(--font-mono,"Geist Mono",monospace);color:var(--muted)}.sp .sd{font-size:13px;color:var(--ink-2);margin-top:8px}.sp .sg{font-size:12.5px;color:var(--accent);margin-top:10px}
+.ovmore{margin-top:20px;border-top:1px solid var(--line);padding-top:6px}
+.ovmore>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;cursor:pointer;list-style:none;padding:12px 0;font-weight:600;color:var(--hi)}
+.ovmore>summary::-webkit-details-marker{display:none}
+.ovmore>summary::before{content:"+";font:500 16px var(--font-mono,"Geist Mono",monospace);color:var(--accent);width:14px}
+.ovmore[open]>summary::before{content:"\2212"}
+.ovmore>summary small{font-weight:400;color:var(--muted);font-size:12.5px}
+body.preview #ov-deals .pv-row{filter:blur(5px);opacity:.45;pointer-events:none;user-select:none}
+#ov-deals .pv-unlock{display:none}body.preview #ov-deals .pv-unlock{display:flex}
+body.preview .ovc.gated.pv-on>:not(.ovh):not(.lockbox){display:block}
+@media (max-width:900px){.split{grid-template-columns:1fr}.kpi4{grid-template-columns:repeat(2,1fr)}.sp-grid{grid-template-columns:1fr}}
 /* Public preview: first 5 rows readable, the rest blurred behind an unlock prompt */
 body.anon .ovc.gated.pv-on>:not(.ovh):not(.lockbox){display:block}
 body.anon .ovc.gated.pv-on .lockbox{display:none}
@@ -1803,7 +1843,7 @@ body.anon .ovc.gated.pv-on .lockbox{display:none}
 @media (max-width:700px){html:root:not(#a):not(#b) .filterbar{top:0;border-radius:0!important}}
 </style>
 </head>
-<body class="noauth">
+<body>
 <div class="opener" id="opener" role="dialog" aria-label="Introduction">
   <canvas id="op-canvas" aria-hidden="true"></canvas>
   <div class="op-ticker" id="op-ticker" aria-hidden="true"></div>
@@ -1919,30 +1959,41 @@ body.anon .ovc.gated.pv-on .lockbox{display:none}
   </nav>
 
   <section id="tab-overview">
-    <a class="rulebook" href="/rules">Rulebook: FPI, FDI and FVCI &mdash; plain-English summaries, official documents and the latest changes <span aria-hidden="true">&rarr;</span></a>
-    <div class="alerts" id="ov-alerts" role="region" aria-label="Alerts"></div>
-    <p class="takeaway" id="ov-take"></p>
-    <div class="ftiles" id="ov-tiles"></div>
-    <div class="ftiles" id="ov-cross"></div>
-    <div class="ovbanner"><div><b>Sign in to see everything on Home.</b> <span>Free. No subscription, just a login.</span></div><button class="reset" type="button" data-login>Sign in</button></div>
-    <h2 class="sr-only">Latest activity</h2>
-    <div class="ovgrid ovgrid-a">
-      <div class="ovc span2"><div class="ovh"><div><h3>Latest FPI flow</h3><div class="sub" id="ov-flow-sub">NSDL</div></div><button class="link" data-go="flows">Flows ↗</button></div><div class="flowwrap"><div id="ov-flow"></div><div class="fchart" id="ov-fpibars"></div></div></div>
-      <div class="ovc"><div class="ovh"><div><h3>Biggest deals this week</h3><div class="sub">Largest agreed or completed deals, last 7 days<span class="asof" id="asof-deals"></span></div></div><button class="link" data-go="feed" data-view="week">See these deals ↗</button></div><div id="ov-deals"><!--skel--></div></div>
-      <div class="ovc"><div class="ovh"><div><h3>Latest stories</h3><div class="sub">News collected hourly, reviewed daily at 9am IST<span class="asof" id="asof-stories"></span></div></div><button class="link" data-go="feed">All stories</button></div><div id="ov-stories"><!--skel--></div></div>
+    <div class="hero" id="ov-hero">
+      <div class="pp" role="group" aria-label="Tailor Home to your role"><span class="pp-l">View for</span>
+        <button type="button" class="pp-b" data-persona="fm" aria-pressed="false">Global Fund Manager</button>
+        <button type="button" class="pp-b" data-persona="pe" aria-pressed="false">PE/VC &amp; Founders</button>
+        <button type="button" class="pp-b" data-persona="lc" aria-pressed="false">Legal &amp; Compliance</button></div>
+      <div class="pp-go" id="pp-go" aria-live="polite"></div>
     </div>
+    <div class="kpi4" id="ov-kpi4" role="region" aria-label="Key figures"><div class="k4 skl-k"></div><div class="k4 skl-k"></div><div class="k4 skl-k"></div><div class="k4 skl-k"></div></div>
+    <div class="split">
+      <div class="ovc" id="ov-week-card"><div class="ovh"><div><h3>This week in Indian capital</h3><div class="sub" id="ov-wk-sub">Deals, FPI flows and rule changes</div></div><button class="reset" type="button" id="ov-copy">Copy brief</button></div><ul class="digest" id="ov-digest"><li class="sub">Loading the week&hellip;</li></ul></div>
+      <div class="ovc" id="ov-deals-card"><div class="ovh"><div><h3>Top deals this week</h3><div class="sub">Agreed or completed, by reported amount<span class="asof" id="asof-deals"></span></div></div><button class="link" data-go="feed" data-view="week">All deals &#8599;</button></div><div id="ov-deals"><!--skel--></div></div>
+    </div>
+    <div class="ovc" id="ov-chart-card"><div class="ovh"><div><h3>Foreign capital flows</h3></div>
+        <div class="seg" role="group" aria-label="Chart" id="ov-ctabs"><button type="button" data-c="fpi" aria-pressed="true">FPI</button><button type="button" data-c="fdi" aria-pressed="false">FDI</button></div>
+        <button class="link" data-go="flows">Flows &#8599;</button></div>
+      <div id="ov-pane-fpi"><div class="sub" id="ov-flow-sub">NSDL</div><div class="flowwrap"><div id="ov-flow"></div><div class="fchart" id="ov-fpibars"></div></div></div>
+      <div id="ov-pane-fdi" hidden><div class="sub" id="ov-fdi-sub">DPIIT</div><div class="fchart" id="ov-fdi"></div></div>
+    </div>
+    <section class="sp-sec" aria-labelledby="sp-h"><div class="ovh"><div><h3 id="sp-h">Explore the network</h3><div class="sub">Open the connections view already filtered</div></div></div><div class="sp-grid" id="ov-presets"></div></section>
+    <details class="ovmore" id="ov-more"><summary><span>More on Home</span><small>Latest stories, registrations, rule changes, GIFT City, 30-day breakdown</small></summary>
     <div class="hsum-head"><h2>The whole picture</h2><div style="display:flex;gap:8px;align-items:center"><button type="button" class="csvbtn" id="wbrief-open">Weekly brief</button><span class="fxchip" id="fxchip" hidden></span></div></div>
     <div class="hsum" id="hsum"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div>
     <div class="ovgrid">
+      <div class="ovc"><div class="ovh"><div><h3>Latest stories</h3><div class="sub">News collected hourly, reviewed daily at 9am IST<span class="asof" id="asof-stories"></span></div></div><button class="link" data-go="feed">All stories</button></div><div id="ov-stories"><!--skel--></div></div>
       <div class="ovc"><div class="ovh"><div><h3>What changed this month</h3><div class="sub">SEBI, RBI and IFSCA rules for foreign investment</div></div><button class="link" data-go="regulation" data-view="regyear">This year's rules ↗</button></div><div id="ov-regchg"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div></div>
       <div class="ovc"><div class="ovh"><div><h3>New FPI registrations</h3><div class="sub">Latest additions to the NSDL register</div></div><button class="link" data-go="directory">FPIs ↗</button></div><div id="ov-regs"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div></div>
-      <div class="ovc more-d"><div class="ovh"><div><h3>Indian investment abroad</h3><div class="sub">RBI overseas direct investment, latest month</div></div><button class="link" data-go="odi">Outbound ↗</button></div><div id="ov-odi"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div></div>
-      <div class="ovc more-d gated"><div class="ovh"><div><h3>Where the money comes from</h3><div class="sub">Capital deals in the last 90 days. Tap a row to see them.<span class="asof" id="asof-where"></span></div></div></div><div class="lockbox"><b>Sign in to see this</b><span>Free. No subscription, just a login.</span><button class="reset" type="button" data-login>Sign in</button></div><div id="ov-break"></div></div>
-      <div class="ovc more-d span2 gated"><div class="ovh"><div><h3>The last 30 days</h3><div class="sub">Reported deal value by category, and the most active investors<span class="asof" id="asof-30"></span></div></div><button class="link" data-go="investors">Investors ↗</button></div><div class="lockbox"><b>Sign in to see this</b><span>Free. No subscription, just a login.</span><button class="reset" type="button" data-login>Sign in</button></div><div id="ov-week"></div></div>
-      <button id="d-more" type="button">Show 3 more panels from today</button>
+      <div class="ovc"><div class="ovh"><div><h3>Indian investment abroad</h3><div class="sub">RBI overseas direct investment, latest month</div></div><button class="link" data-go="odi">Outbound ↗</button></div><div id="ov-odi"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div></div>
+      <div class="ovc gated"><div class="ovh"><div><h3>Where the money comes from</h3><div class="sub">Capital deals in the last 90 days. Tap a row to see them.<span class="asof" id="asof-where"></span></div></div></div><div class="lockbox"><b>Sign in to see this</b><span>Free. No subscription, just a login.</span><button class="reset" type="button" data-login>Sign in</button></div><div id="ov-break"></div></div>
+      <div class="ovc span2 gated"><div class="ovh"><div><h3>The last 30 days</h3><div class="sub">Reported deal value by category, and the most active investors<span class="asof" id="asof-30"></span></div></div><button class="link" data-go="investors">Investors ↗</button></div><div class="lockbox"><b>Sign in to see this</b><span>Free. No subscription, just a login.</span><button class="reset" type="button" data-login>Sign in</button></div><div id="ov-week"></div></div>
     </div>
-    <p class="dsrc" data-src="review,nsdl_flows,nsdl_fpi_list" data-what="Sources: news reports, NSE, NSDL and DPIIT. Each section shows its own source and update time" style="margin:-4px 0 14px"></p>
-    <p class="dsrc" id="fx-home" style="margin:-6px 0 14px" hidden></p>
+    
+    </details>
+    <div id="ov-legacy" hidden>
+      <div class="alerts" id="ov-alerts"></div><p class="takeaway" id="ov-take"></p><div class="ftiles" id="ov-tiles"></div><div class="ftiles" id="ov-cross"></div><p class="dsrc" id="fx-home"></p>
+    </div>
   </section>
 
   <section id="tab-feed" hidden>
@@ -3736,7 +3787,7 @@ async function loadHoldings() {
       all.push(...part);
       if (part.length < 1000) break;
     }
-    state.holdings = all;
+    state.holdings = all; try { renderPresets(); } catch {}
     mergeFirms();
     // Facts about each holder: the SEBI register (matched by name) and Wikidata/Wikipedia for the best known.
     const [reg, prof] = await Promise.all([api("holder_registry?select=*&limit=1000").catch(() => []), api("investor_profiles?select=*&limit=1000").catch(() => [])]);
@@ -4817,6 +4868,7 @@ function renderAlerts() {
   if (big.length) items.push({ k: "Deals", t: `${big.length} large deal${big.length === 1 ? "" : "s"} of ₹500 cr or more in the last 3 days`, s: `${big[0].investor} → ${big[0].target}: ${fmtCr(amountCr(big[0]).cr)}`, go: "feed", tone: "info" });
   const dueSoon = fw.data && (fw.data.expiring || []).filter((r) => r.valid_upto && (new Date(r.valid_upto) - now) / 864e5 <= 7).length;
   if (dueSoon) items.push({ k: "FPI register", t: `${dueSoon} FPI registration${dueSoon === 1 ? "" : "s"} expire within 7 days`, s: "Renewal is due; late fees apply after expiry", go: "directory", tone: "warn" });
+  state.homeAlerts = items; try { renderDigest(); } catch {}
   box.hidden = !items.length;
   box.innerHTML = items.map((a) => `<button type="button" class="alert ${a.tone}" data-go="${a.go}"><b>${esc(a.k)}</b><span class="at">${esc(a.t)}</span><span class="as">${esc(a.s)}</span></button>`).join("");
   box.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => { setTab(b.dataset.go); toTop(); });
@@ -4835,7 +4887,118 @@ function fixHeadingLevels() {
     });
   });
 }
-function renderOverview() {
+// ---------- Home: role pills, key-figure row, weekly digest, one tabbed FPI/FDI chart, network story cards ----------
+const PERSONAS = {
+  fm: { label: "Global Fund Manager", chart: "fpi", about: "FPI flows, debt limits and the register.", go: [["FPI flows", { tab: "flows" }], ["Debt limits and FAR bonds", { tab: "flows", open: "acc-debt" }], ["FPI register", { tab: "directory" }]] },
+  pe: { label: "PE/VC & Founders", chart: "fdi", about: "Deals into India, who is investing, who invests together.", go: [["Investments into India", { tab: "feed", set: { ftype: "1" } }], ["Private equity investors", { tab: "investors", set: { icat: "", itype: "pe_vc", isort: "active" } }], ["Connections", { tab: "network" }]] },
+  lc: { label: "Legal & Compliance", chart: "fpi", about: "New rules, effective dates and the FPI register.", go: [["Rules and circulars", { tab: "regulation" }], ["FPI register", { tab: "directory" }], ["Rulebook", { href: "/rules" }]] },
+};
+const personaGet = () => { try { return localStorage.getItem("ict-persona") || ""; } catch { return ""; } };
+const personaSet = (k) => { try { k ? localStorage.setItem("ict-persona", k) : localStorage.removeItem("ict-persona"); } catch {} };
+var ovc = { tab: (PERSONAS[personaGet()] || {}).chart || "fpi", tries: 0, resAsked: false };
+function goSpec(sp) {
+  if (sp.href) { location.href = sp.href; return; }
+  setTab(sp.tab); toTop();
+  setTimeout(() => {
+    if (sp.set) { Object.entries(sp.set).forEach(([id, v]) => selSet(id, v)); selFire(...Object.keys(sp.set).slice(-1)); }
+    if (sp.open && $(sp.open)) { $(sp.open).open = true; $(sp.open).scrollIntoView({ block: "start" }); }
+  }, 150);
+}
+document.querySelectorAll(".pp-b").forEach((b) => b.onclick = () => {
+  const k = b.dataset.persona === personaGet() ? "" : b.dataset.persona;
+  personaSet(k); ovc.tab = (PERSONAS[k] || {}).chart || "fpi"; renderOverview();
+});
+document.querySelectorAll("#ov-ctabs button").forEach((b) => b.onclick = () => { ovc.tab = b.dataset.c; renderOverview(); });
+
+function renderKpi4() {
+  const box = $("ov-kpi4"); if (!box) return;
+  const d = flows.daily, last = d[d.length - 1], now = Date.now();
+  const card = (l, n, s, tone) => `<div class="k4"><div class="l">${l}</div><div class="n ${tone || ""}">${n}</div><div class="s2">${s}</div></div>`, out = [];
+  if (last) {
+    const mon = d.filter((x) => x.day.startsWith(last.day.slice(0, 7))).reduce((a, x) => a + x.Total, 0);
+    out.push(card(`Net FPI flow · ${toDMY(last.day)}`, `${last.Total < 0 ? "↘" : "↗"} ${crore(last.Total)}`, `${monLabel(last.day)} to date ${crore(mon)}`, last.Total < 0 ? "out" : "in"));
+  } else out.push(card("Net FPI flow", "–", "No NSDL figures yet"));
+  const dd = state.events.filter((e) => now - new Date(e.published_at || e.fetched_at) < 30 * 864e5 && (e.flow_kind || "capital") === "capital" && amountCr(e) && FIRM.has(e.deal_stage) && isNamedDeal(e));
+  const val = dd.filter((e) => e.event_types.includes("entry")).reduce((a, e) => { const x = amountCr(e); return a + (x && x.usd <= 10000 ? x.cr : 0); }, 0);
+  out.push(card("Disclosed deals · 30D", nfmt(dd.length), val ? `${bothT(val)} into India, agreed or completed` : "Agreed or completed, with an amount"));
+  const m = odi.ovMonth, pm = odi.ovPrev;
+  if (m) { const chg = pm?.total ? Math.round((m.total / pm.total - 1) * 100) : null; out.push(card(`Outbound ODI · ${monLabel(m.month)}`, fmtUsd(+m.total), `${nfmt(m.deals)} investments${chg == null ? "" : ` · ${chg >= 0 ? "+" : "−"}${Math.abs(chg)}% on prior month`}`)); }
+  else out.push(card("Outbound ODI", "–", "RBI figures loading"));
+  const r = home.res;
+  out.push(card("USD/INR & reserves", `₹${usdInr().toFixed(2)}`, r ? `${esc(r.label)} ${fmtUsd(r.usd)}${r.on ? ` · ${esc(String(r.on))}` : ""}` : "Reserves from RBI weekly data"));
+  box.innerHTML = out.join("");
+  if (!ovc.resAsked) {
+    ovc.resAsked = true;
+    api("feed_records?select=key,as_of,data&dataset=eq.rbi_reserves&order=as_of.desc.nullslast&limit=1").then((rows) => {
+      const it = rows[0]?.data?.items || {}, k = Object.keys(it).find((x) => /total/i.test(x)) || Object.keys(it)[0];
+      if (k && it[k] && isFinite(+it[k].usd_mn)) { home.res = { usd: +it[k].usd_mn, label: /total/i.test(k) ? "Reserves" : k, on: rows[0].data.as_on }; renderKpi4(); }
+    }).catch(() => {});
+  }
+}
+function renderDigest() {
+  const ul = $("ov-digest"); if (!ul || !state.events.length) return;
+  const rows = [];
+  try { rows.push({ h: dealsLine() }); } catch {}
+  try { const f = fpiLine(); if (f) rows.push({ h: f }); } catch {}
+  (state.homeAlerts || []).forEach((a) => rows.push({ h: `<b>${esc(a.k)}:</b> ${esc(a.t)}. ${esc(a.s)}`, go: a.go }));
+  const nf = ovRegs?.st?.fpi_new_30d; if (nf != null) rows.push({ h: `<b>${nfmt(nf)}</b> new FPIs registered in the last 30 days (NSDL register).`, go: "directory" });
+  ul.innerHTML = rows.map((r, i) => `<li>${r.h}${r.go ? ` <button type="button" class="link" data-i="${i}">Open ↗</button>` : ""}</li>`).join("");
+  ul.querySelectorAll("button[data-i]").forEach((b) => b.onclick = () => { setTab(rows[+b.dataset.i].go); toTop(); });
+  const tmp = document.createElement("div");
+  state.digestText = rows.map((r) => { tmp.innerHTML = r.h; return "• " + tmp.textContent.replace(/\s+/g, " ").trim(); });
+  $("ov-wk-sub").textContent = `Week to ${toDMY(dayStr(new Date()))}`;
+}
+$("ov-copy")?.addEventListener("click", async () => {
+  const lines = state.digestText || []; if (!lines.length) return;
+  const text = `Indian Capital Tracker · This week in Indian capital (${toDMY(dayStr(new Date()))})\n\n${lines.join("\n")}\n\nSources: NSDL, NSE, SEBI, RBI and DPIIT (official); news reports (not independently verified).\n${location.origin}${location.pathname}`;
+  try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch {} t.remove(); }
+  const b = $("ov-copy"); b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy brief"; }, 1800); showToast("Brief copied to clipboard", "overview");
+});
+function renderOvFdi() {
+  const el = $("ov-fdi"); if (!el) return;
+  const rows = (flows.dpiit || []).filter((r) => r.kind === "annual"), yrs = [...new Set(rows.map((r) => r.fy))].sort();
+  if (!yrs.length) { el.innerHTML = `<div class="sub">FDI figures from DPIIT have not loaded yet.</div>`; return; }
+  if (!el.clientWidth) { if (++ovc.tries < 30) requestAnimationFrame(renderOvFdi); return; }
+  ovc.tries = 0;
+  const av = (fy, name) => rows.find((r) => r.fy === fy && r.name === name)?.usd_m ?? 0;
+  const pts = yrs.map((fy, i) => ({ fy, v: av(fy, "Total FDI"), eq: av(fy, "Equity"), prev: i ? av(yrs[i - 1], "Total FDI") : null, partial: i === yrs.length - 1 }));
+  el.dataset.title = "Total FDI into India by financial year";
+  barChart(el, pts, { height: 190, line: pctLine("Change on previous year"), label: (p) => `FY${p.fy.slice(5)}`,
+    tip: (p) => `<b>FY ${p.fy}${p.partial ? " (provisional)" : ""}</b><div class="row"><span>Total FDI</span><span>${usdBr(p.v)}</span></div><div class="row"><span>of which equity</span><span>${usdBr(p.eq)}</span></div>` });
+  $("ov-fdi-sub").textContent = `DPIIT · total FDI by financial year, FY ${yrs[0]} to FY ${yrs[yrs.length - 1]} · lighter bar = provisional`;
+}
+const PRESETS = [
+  { h: "Who is buying", d: "Foreign investors and the Indian companies they backed, last 90 days", f: { type: "entry", period: "90" }, n: () => stCount("entry"), u: "investments" },
+  { h: "Who is selling", d: "Sellers and exits, and who stands on the other side, last 90 days", f: { type: "exit", period: "90" }, n: () => stCount("exit"), u: "sales and exits" },
+  { h: "Stakes of 1% or more", d: "Holders named in company shareholding filings, with the deals around them", f: { links: "stakes" }, n: () => (state.holdings || []).length, u: "filed holdings" },
+];
+const stCount = (t) => state.events.filter((e) => Date.now() - new Date(e.published_at || e.fetched_at) < 90 * 864e5 && (e.flow_kind || "capital") === "capital" && e.event_types.includes(t)).length;
+function applyNetPreset(f) {
+  setTab("network"); toTop();
+  setTimeout(() => {
+    $("nview")?.querySelector('[data-v="all"]')?.click();
+    Object.entries({ ntype: f.type || "all", nperiod: f.period || "all", nlinks: f.links || "all", nkind: "all" }).forEach(([id, v]) => { const e = $(id); if (e) { e.value = v; e.dispatchEvent(new Event("change", { bubbles: true })); } });
+    const nm = $("netmore"); if (nm) nm.open = true;
+  }, 150);
+}
+function renderPresets() {
+  const box = $("ov-presets"); if (!box) return;
+  box.innerHTML = PRESETS.map((p, i) => `<button type="button" class="sp" data-i="${i}"><span class="l">${p.h}</span><span class="n">${nfmt(p.n())}</span><span class="s2">${p.u}</span><span class="sd">${p.d}</span><span class="sg">Open network ↗</span></button>`).join("");
+  box.querySelectorAll(".sp").forEach((b) => b.onclick = () => applyNetPreset(PRESETS[+b.dataset.i].f));
+}
+function renderHomeV3() {
+  if (!$("ov-kpi4")) return;
+  const pk = personaGet(), P = PERSONAS[pk], go = $("pp-go");
+  document.querySelectorAll(".pp-b").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.persona === pk)));
+  go.innerHTML = P ? `<span class="pp-about">${P.about}</span>` + P.go.map((g, i) => `<button type="button" class="pp-link" data-g="${i}">${g[0]} ${g[1].href ? "↗" : "→"}</button>`).join("") : `<span class="pp-about">Pick a view to tailor the shortcuts, the chart and the top deals.</span>`;
+  go.querySelectorAll("[data-g]").forEach((b) => b.onclick = () => goSpec(P.go[+b.dataset.g][1]));
+  document.querySelectorAll("#ov-ctabs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === ovc.tab)));
+  $("ov-pane-fpi").hidden = ovc.tab !== "fpi"; $("ov-pane-fdi").hidden = ovc.tab !== "fdi";
+  renderKpi4(); renderDigest(); renderPresets();
+  if (ovc.tab === "fdi") renderOvFdi();
+}
+function renderOverview() { renderOverviewCore(); try { renderHomeV3(); } catch (e) { console.error(e); } }
+function renderOverviewCore() {
   renderHome();
   renderAlerts();
   renderOvRegChanges();
@@ -4877,9 +5040,9 @@ function renderOverview() {
   // Biggest deals of the week by reported amount.
   const deals = state.events.filter((e) => t7(e) && amountCr(e) && FIRM.has(e.deal_stage) && e.flow_kind !== "presence" && isNamedDeal(e)).sort((a, b) => amountCr(b).usd - amountCr(a).usd);
   asofStamps(deals);
-  $("ov-deals").innerHTML = deals.length ? `<div class="feat"><small>${TYPES[typeOf(deals[0])]} · ${ago(deals[0].published_at || deals[0].fetched_at)}</small>
-      <div class="t"><a href="${safeUrl(deals[0].url)}" target="_blank" rel="noopener">${esc(deals[0].title)}</a></div><div class="scard-foot">${amtTag(deals[0])}${srcTag(deals[0])}</div></div>` +
-    deals.slice(1, 4).map((e) => `<div class="ovrow"><span class="stripe" style="background:${color(typeOf(e))}"></span><div><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.investor || e.title)}</a></div><div class="sub">${esc(e.target || e.title).slice(0, 80)}</div></div>${amtTag(e)}</div>`).join("")
+  const pk = personaGet(), pdeals = (pk === "pe" ? deals.filter((e) => typeOf(e) === "entry") : deals).slice(0, 10);
+  $("ov-deals").innerHTML = pdeals.length ? pdeals.map((e, i) => `<div class="ovrow dl${i >= 5 ? " pv-row" : ""}"><span class="rk">${i + 1}</span><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.investor && e.target ? `${e.investor} → ${e.target}` : e.title)}</a></div><div class="sub">${TYPES[typeOf(e)]} · ${ago(e.published_at || e.fetched_at)} ${srcTag(e)}</div></div>${amtTag(e)}</div>`).join("") +
+    (pdeals.length > 5 ? `<div class="pv-unlock"><b>Unlock deals 6 to ${pdeals.length}</b><span>Free. No subscription, just a login.</span><button type="button" data-login>Sign in</button></div>` : "")
     : `<div class="sub">No deals with a reported amount in the last 7 days.</div>`;
   $("ov-stories").innerHTML = state.events.slice(0, 6).map((e) => `<div class="ovrow scard"><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a></div>
       <div class="meta" style="margin-top:5px">${typePill(typeOf(e))}${srcTag(e)}<span>${ago(e.published_at || e.fetched_at)}</span></div></div>${amtTag(e)}</div>`).join("");
@@ -5401,7 +5564,7 @@ var auth = { session: null, next: null, timer: null, notice: "", recovery: false
 // Login is optional for now. Set LOGIN_REQUIRED to true to lock every tab but Home again.
 const LOGIN_REQUIRED = false;
 // Sign-in is switched off for now: no button, banner or unlock prompt, and the dialog never opens. Set true to bring it back.
-const SIGNIN_ENABLED = false;
+const SIGNIN_ENABLED = true;
 const OPEN_TABS = ["overview"];
 function authAllowed(t) { if (t === "users") return !!auth.admin; if (t === "health") return !!auth.admin || !!load("ict-owner"); return !LOGIN_REQUIRED || OPEN_TABS.includes(t) || !!auth.session; }
 const AUTH_KEY = "ict-auth";
@@ -5491,6 +5654,7 @@ function authBoot() {
 function authUi() {
   const u = auth.session && auth.session.user, who = u && ((u.user_metadata && u.user_metadata.name) || u.email);
   document.body.classList.toggle("anon", LOGIN_REQUIRED && !auth.session);
+  document.body.classList.toggle("preview", SIGNIN_ENABLED && !auth.session);
   const a = $("acct");
   if (a) {
     a.innerHTML = auth.session ? `Signed in${who ? ` as <b>${esc(who)}</b>` : ""} · <button class="link" id="acct-act" type="button">My activity</button> · <button class="link" id="acct-mail" type="button">Daily email</button> · <button class="link" id="acct-priv" type="button">Privacy</button> · <button class="link" id="acct-out" type="button">Sign out</button>` : `<button class="reset signin" id="acct-in" type="button">Sign in</button>`;
@@ -6584,7 +6748,8 @@ async function loadOvOdi() {
   try {
     const months = await api("odi_monthly?select=*&order=month.desc&limit=2");
     if (!months.length) { box.innerHTML = `<div class="sub">No RBI outbound data yet.</div>`; return; }
-    const [m, prev] = months, top = await api(`odi_deals?select=indian_party,jv_name,country,total&month=eq.${m.month}&is_individual=eq.false&order=total.desc&limit=4`);
+    const [m, prev] = months; odi.ovMonth = m; odi.ovPrev = prev; try { renderKpi4(); } catch {}
+    const top = await api(`odi_deals?select=indian_party,jv_name,country,total&month=eq.${m.month}&is_individual=eq.false&order=total.desc&limit=4`);
     const chg = prev?.total ? Math.round((m.total / prev.total - 1) * 100) : null;
     box.innerHTML = `<div class="feat"><small>${esc(monLabel(m.month))} · RBI</small><div class="t">Indian companies committed <b class="amt-tag">${fmtUsd(+m.total)}</b> abroad across ${nfmt(m.deals)} investments${chg == null ? "" : `, ${chg >= 0 ? "up" : "down"} ${Math.abs(chg)}% on ${esc(monLabel(prev.month))}`}.</div></div>` +
       top.map((r) => `<div class="ovrow"><span class="stripe" style="background:var(--outbound)"></span><div style="min-width:0"><div class="t">${firmLink(r.indian_party, titleCase(r.indian_party))}</div><div class="sub">${esc(titleCase(r.jv_name))} · ${esc(countryName(r.country))}</div></div><b class="amt-tag">${fmtUsd(+r.total)}</b></div>`).join("");
@@ -7633,8 +7798,9 @@ function drawWht() {
 /* Public preview: when signed out, gated Home cards show 5 rows, then a blurred remainder and an unlock prompt. */
 (function(){
   function apply(){
+    document.querySelectorAll("#ov-deals .pv-row").forEach(function(r){document.body.classList.contains("preview")?r.setAttribute("aria-hidden","true"):r.removeAttribute("aria-hidden")});
     document.querySelectorAll(".ovc.gated").forEach(function(c){
-      var rows=c.querySelectorAll(".bkrow,.m30row"), on=document.body.classList.contains("anon");
+      var rows=c.querySelectorAll(".bkrow,.m30row"), on=document.body.classList.contains("preview");
       c.querySelectorAll(".pv-unlock").forEach(function(n){n.remove()});
       rows.forEach(function(r,i){var b=on&&i>=5;r.classList.toggle("pv-blur",b);b?r.setAttribute("aria-hidden","true"):r.removeAttribute("aria-hidden")});
       c.classList.toggle("pv-on",on&&rows.length>0);
@@ -7643,7 +7809,7 @@ function drawWht() {
   }
   var t;function q(){clearTimeout(t);t=setTimeout(apply,60)}
   new MutationObserver(q).observe(document.body,{attributes:true,attributeFilter:["class"]});
-  ["ov-break","ov-week"].forEach(function(id){var e=document.getElementById(id);if(e)new MutationObserver(q).observe(e,{childList:true})});
+  ["ov-break","ov-week","ov-deals"].forEach(function(id){var e=document.getElementById(id);if(e)new MutationObserver(q).observe(e,{childList:true})});
   q();
 })();
 </script>
