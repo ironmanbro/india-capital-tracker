@@ -422,6 +422,11 @@ async function runShp(deadline: number) {
       if (it.xbrl) {
         try {
           const r = await fetch(it.xbrl, { headers: { ...NSE_HEADERS, accept: "application/xml,*/*" } });
+          if (r.status === 404 && it.date && Date.now() - +new Date(it.date) > 3 * 864e5) {
+            // The exchange never published (or withdrew) this file: record it as dead so it is not retried, and not counted as a failure, on every run.
+            await db.from("shp_filings").upsert({ link: it.link, company: it.title.slice(0, 200), xbrl: it.xbrl, filed_at: it.date, status: "xbrl_404", rows: 0 });
+            continue;
+          }
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           const f = parseShp(await r.text(), FOREIGN, DOMESTIC);
           const company = (f.company || it.title).slice(0, 200);
