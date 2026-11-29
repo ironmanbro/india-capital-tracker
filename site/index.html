@@ -6,7 +6,7 @@
 <title>Indian Capital Tracker</title>
 <meta name="description" content="Track foreign capital moving into and out of India: investments, exits, FPI and FDI flows, and offshore and GIFT City fund launches, in one place.">
 <meta name="author" content="Kishan Singhania">
-<meta name="theme-color" content="#07080B">
+<meta name="theme-color" content="#0a0c11">
 <link rel="canonical" href="https://india-capital-tracker.ironmanbro.workers.dev/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
@@ -2011,6 +2011,8 @@ R{
 :root:not(#r1):not(#r2):not(#r3) :is(.tc .s2,.k4 .s2,.tc a,.k4 a,.s2,.ovrow .sub,.ovrow .t,.digest,.sub,.note,.dsrc,.tape-h span){font-family:var(--font-ui)!important}
 :root:not(#r1):not(#r2):not(#r3) .tc .v{font-size:26px!important}
 :root:not(#r1):not(#r2):not(#r3) header h1#ptitle{color:var(--ink)!important}
+:root:not(#r1):not(#r2):not(#r3) :is(h1,h2,h3,.ovh h3,.acc-t){text-wrap:balance}
+:root:not(#r1):not(#r2):not(#r3) :is(button,a,select,summary,.pl-btn,.pp-b){touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){:root:not(#r1):not(#r2):not(#r3) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -2061,7 +2063,7 @@ R{
   <div class="qviews" id="qviews" role="group" aria-label="Quick views"></div>
   <section class="filterbar" aria-label="Filters">
     <div class="filters">
-      <input type="search" id="q" placeholder="Search investor, company, headline…" aria-label="Search">
+      <input type="search" id="q" placeholder="Search investor, company, headline…" aria-label="Search" autocomplete="off">
       <button class="ftoggle" id="ftoggle" type="button" aria-expanded="false">Filters</button>
       <select id="ftype" aria-label="Deal type"><option value="0">All deal types</option><option value="1">Investments into India</option><option value="2">Sales and exits</option><option value="3">Fund launches and moves</option><option value="4">Indian investment abroad</option></select>
       <select id="fcountry" aria-label="Investor country"><option value="">Any investor country</option></select>
@@ -2073,8 +2075,8 @@ R{
         <option value="90">Last 90 days</option>
         <option value="custom">Custom dates</option>
       </select>
-      <label class="datef adv">From <input type="text" id="from-txt" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="From date, DD/MM/YYYY"><button type="button" class="cal" data-for="from" aria-label="Pick from date">&#128197;</button><input type="date" id="from" min="2025-04-01" tabindex="-1" aria-hidden="true"></label>
-      <label class="datef adv">To <input type="text" id="to-txt" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="To date, DD/MM/YYYY"><button type="button" class="cal" data-for="to" aria-label="Pick to date">&#128197;</button><input type="date" id="to" min="2025-04-01" tabindex="-1" aria-hidden="true"></label>
+      <label class="datef adv">From <input type="text" id="from-txt" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="From date, DD/MM/YYYY" autocomplete="off"><button type="button" class="cal" data-for="from" aria-label="Pick from date">&#128197;</button><input type="date" id="from" min="2025-04-01" tabindex="-1" aria-hidden="true"></label>
+      <label class="datef adv">To <input type="text" id="to-txt" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="To date, DD/MM/YYYY" autocomplete="off"><button type="button" class="cal" data-for="to" aria-label="Pick to date">&#128197;</button><input type="date" id="to" min="2025-04-01" tabindex="-1" aria-hidden="true"></label>
       <select id="source" class="adv" aria-label="Source">
         <option value="">All sources</option>
         <option value="news">News</option>
@@ -2190,7 +2192,7 @@ R{
     <p class="sub" style="margin:0 0 12px"><button type="button" class="link" data-go="directory">Browse every SEBI-registered FPI →</button></p>
     <div class="qviews" id="iqviews" role="group" aria-label="Quick views"></div>
     <div class="filters">
-      <input type="search" id="iq" placeholder="Find an investor, fund or company…" aria-label="Find an investor">
+      <input type="search" id="iq" placeholder="Find an investor, fund or company…" aria-label="Find an investor" autocomplete="off">
       <select id="icat" aria-label="Category">
         <option value="">All categories</option>
         <option value="entry">Investments into India</option>
@@ -2224,7 +2226,7 @@ R{
 
   <section id="tab-network" hidden>
     <div class="filters netbar">
-      <input type="search" id="nq" list="nq-list" placeholder="Search a company or investor…" aria-label="Search a company or investor">
+      <input type="search" id="nq" list="nq-list" placeholder="Search a company or investor…" aria-label="Search a company or investor" autocomplete="off">
       <datalist id="nq-list"></datalist>
       <select id="nsel" aria-label="Choose a firm"><option value="">Choose a firm…</option></select>
       <div class="seg" id="nview" role="group" aria-label="View">
@@ -2280,8 +2282,8 @@ R{
         <option value="all">All available</option>
         <option value="custom">Custom dates</option>
       </select>
-      <label class="datef">From <input type="text" id="ffrom-txt" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="From date, DD/MM/YYYY"><button type="button" class="cal" data-for="ffrom" aria-label="Pick from date">&#128197;</button><input type="date" id="ffrom" min="2025-01-01" tabindex="-1" aria-hidden="true"></label>
-      <label class="datef">To <input type="text" id="fto-txt" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="To date, DD/MM/YYYY"><button type="button" class="cal" data-for="fto" aria-label="Pick to date">&#128197;</button><input type="date" id="fto" min="2025-01-01" tabindex="-1" aria-hidden="true"></label>
+      <label class="datef">From <input type="text" id="ffrom-txt" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="From date, DD/MM/YYYY" autocomplete="off"><button type="button" class="cal" data-for="ffrom" aria-label="Pick from date">&#128197;</button><input type="date" id="ffrom" min="2025-01-01" tabindex="-1" aria-hidden="true"></label>
+      <label class="datef">To <input type="text" id="fto-txt" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" aria-label="To date, DD/MM/YYYY" autocomplete="off"><button type="button" class="cal" data-for="fto" aria-label="Pick to date">&#128197;</button><input type="date" id="fto" min="2025-01-01" tabindex="-1" aria-hidden="true"></label>
     </div>
     <p class="note fcover" id="fcover"></p>
     <div class="ftiles" id="ftiles"></div>
@@ -2418,13 +2420,13 @@ R{
     <div class="qviews" id="dqviews" role="group" aria-label="Quick views"></div>
     <div class="qviews" id="gqviews" role="group" aria-label="Quick views" hidden></div>
     <div class="filters" id="dir-fpi-filters">
-      <input type="search" id="dq" placeholder="Search FPI name or registration number…" aria-label="Search FPIs">
+      <input type="search" id="dq" placeholder="Search FPI name or registration number…" aria-label="Search FPIs" autocomplete="off">
       <select id="dcountry-f" aria-label="Country"><option value="">All countries</option></select>
       <select id="dcat-f" aria-label="Category"><option value="">Category I and II</option><option value="I">Category I</option><option value="II">Category II</option></select>
       <select id="dyear-f" aria-label="Year registered"><option value="">Any year</option></select>
     </div>
     <div class="filters" id="dir-ifsca-filters" hidden>
-      <input type="search" id="iq2" placeholder="Search entity or fund name…" aria-label="Search GIFT City (IFSC) entities">
+      <input type="search" id="iq2" placeholder="Search entity or fund name…" aria-label="Search GIFT City (IFSC) entities" autocomplete="off">
       <select id="icat2" aria-label="Category"></select>
       <select id="itype2" aria-label="Type"><option value="">All types</option></select>
       <button class="reset" id="leads-csv" type="button" hidden title="Only visible to you">Download all (CSV)</button>
@@ -2923,7 +2925,7 @@ function renderRegs(keepFocus) {
   if (regs.soon) chips.push(["Not yet in force", "soon"]);
   if (q) chips.push([`“${regs.q.trim()}”`, "q"]);
   box.innerHTML = `<div class="qviews" role="group" aria-label="Quick views">${REG_VIEWS.map((v, i) => `<button type="button" data-rv="${i}" aria-pressed="${v[2]()}">${v[0]}</button>`).join("")}</div>` +
-    `<div class="filters"><input type="search" id="reg-q" placeholder="Search rules: KYC, custodian, VRR…" aria-label="Search rules" value="${esc(regs.q)}">${sel("reg-r", "Regulator", regs.regulator, [["SEBI", "SEBI"], ["RBI", "RBI"], ["IFSCA", "IFSCA"]])}${sel("reg-i", "Applies to", regs.instrument, ["FPI", "FDI", "FVCI", "ODI", "GIFT City"].map((x) => [x, x]))}${sel("reg-d", "Document", regs.doc, Object.entries(DOC_TYPES))}${sel("reg-y", "Year", regs.year, years.map((y) => [y, y]))}</div>` +
+    `<div class="filters"><input type="search" id="reg-q" placeholder="Search rules: KYC, custodian, VRR…" aria-label="Search rules" value="${esc(regs.q)}" autocomplete="off">${sel("reg-r", "Regulator", regs.regulator, [["SEBI", "SEBI"], ["RBI", "RBI"], ["IFSCA", "IFSCA"]])}${sel("reg-i", "Applies to", regs.instrument, ["FPI", "FDI", "FVCI", "ODI", "GIFT City"].map((x) => [x, x]))}${sel("reg-d", "Document", regs.doc, Object.entries(DOC_TYPES))}${sel("reg-y", "Year", regs.year, years.map((y) => [y, y]))}</div>` +
     `<div class="fchips">${chips.length ? `<span><b>${list.length}</b> ${list.length === 1 ? "document" : "documents"}</span>` + chips.map((c) => `<button type="button" data-rc="${c[1]}" aria-label="Remove filter: ${esc(c[0])}">${esc(c[0])} ✕</button>`).join("") + `<button type="button" class="clr" data-rc="all">Clear all</button>` : ""}</div>` +
     (list.length ? list.slice(0, regs.n).map((e) => `<article class="card scard regcard"><div class="meta">${regMeta(e)}</div>
       <div style="margin:6px 0 4px"><a class="title" href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a></div>
@@ -4092,8 +4094,8 @@ $("shp-file").addEventListener("change", async () => {
       ? `<div class="shpbad"><span class="stbadge ${x.err ? "bad" : "warn"}">${x.err ? "✕ Invalid XBRL file" : "! No holders ≥1%"}</span> <b>${esc(x.f.name)}</b> <span class="sub">${esc(x.err || "Read fine, but no named holders with 1% or more.")}</span></div>`
       : `<details class="shpf" data-n="${n}" ${items.length <= 3 ? "open" : ""}><summary><span class="stbadge ok">✓ Parsed ${/nse/i.test(x.f.name) ? "NSE" : /bse/i.test(x.f.name) ? "BSE" : ""} XBRL</span> <b>${esc(x.p.company || x.f.name)}</b> · quarter ending ${esc(x.p.period_end || "?")} · <span class="shpc">${x.p.rows.filter((r) => r.foreign).length}</span> of ${x.p.rows.length} ticked <span class="sub">(${esc(x.f.name)})</span></summary>
         <div class="filters" style="margin:10px 0">
-          <label>Company <input type="text" class="shp-co" value="${esc(x.p.company)}" style="width:16em"></label>
-          <label>Symbol <input type="text" class="shp-sym" value="${esc(x.p.symbol)}" style="width:7em"></label>
+          <label>Company <input type="text" class="shp-co" value="${esc(x.p.company)}" style="width:16em" autocomplete="off"></label>
+          <label>Symbol <input type="text" class="shp-sym" value="${esc(x.p.symbol)}" style="width:7em" autocomplete="off"></label>
           <label>Quarter ending <input type="date" class="shp-date" value="${esc(x.p.period_end)}"></label></div>
         ${x.known && x.filed !== x.known.name ? `<p class="sub" style="margin:-4px 0 8px">Filed as "${esc(x.filed)}"; saved as "${esc(x.known.name)}" to match the stories. Change it above if that is wrong.</p>` : ""}
         <div class="ftable-wrap"><table class="ftable"><thead><tr><th>Save</th><th>Shareholder</th><th>Category in the file</th><th class="num">Shares</th><th class="num">Stake</th></tr></thead><tbody>
@@ -6283,7 +6285,7 @@ function drawUsers() {
       <div class="fcard"><h3>Day of week</h3>${bars(dows.map((x) => ({ n: x.n, k: x.k })).sort((a, b) => b.n - a.n).filter((x) => x.n), (r) => r.k)}</div>
       <div class="fcard"><h3>People by status</h3>${bars(["New", "Active", "Cooling", "Dormant", "Never active"].map((s) => ({ n: P.filter((p) => p.status === s).length, k: s })).filter((x) => x.n).sort((a, b) => b.n - a.n), (r) => r.k)}</div></div>
     <div class="fcard" style="margin-top:12px"><div class="fhead"><div><h3>People (${rows.length})</h3><div class="sub">Click a heading to sort, a person for their timeline. Click again to close it.</div></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="search" id="us-q" placeholder="Search name or email" aria-label="Search people" value="${esc(usQ)}"><button class="reset" id="us-csv" type="button">Download CSV</button></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="search" id="us-q" placeholder="Search name or email" aria-label="Search people" value="${esc(usQ)}" autocomplete="off"><button class="reset" id="us-csv" type="button">Download CSV</button></div></div>
       <div class="ftable-wrap"><div class="scroll"><table class="ftable" style="min-width:1250px"><thead><tr>${cols.map(([k, l]) => `<th${["events", "n", "sessions", "time", "days", "distinct", "searches", "opens"].includes(k) ? ' class="num"' : ""}><button class="link" data-sort="${k}" aria-label="Sort by ${esc(l)}">${esc(l)}${usSort.k === k ? (usSort.d > 0 ? " ▲" : " ▼") : ""}</button></th>`).join("")}</tr></thead>
         <tbody>${rows.map((u) => `<tr class="us-prow" data-u="${esc(u.id)}" tabindex="0" role="button" aria-expanded="${u.id === usSel}" style="cursor:pointer${u.id === usSel ? ";background:var(--chip)" : ""}">${cols.map(([k]) => `<td${["events", "n", "sessions", "time", "days", "distinct", "searches", "opens"].includes(k) ? ' class="num"' : ""}>${cell(u, k)}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${cols.length}" class="note">Nobody matches.</td></tr>`}</tbody></table></div></div>
       <div id="us-line" style="margin-top:10px"></div></div>`;
@@ -7706,7 +7708,7 @@ async function drawFpiWatch() {
   const q = fw.q.trim().toLowerCase(), shown = list.filter((r) => !q || [r.name, r.reg_no, r.country].some((x) => String(x || "").toLowerCase().includes(q)));
   box.innerHTML = `<div class="watch-h"><div><h3>FPI watch lists</h3><div class="sub">From NSDL's FPI register, updated daily. Registration numbers and names only.</div></div><button type="button" class="csvbtn" id="fw-csv">Download CSV (${nfmt(shown.length)})</button></div>
     <div class="qviews" role="group" aria-label="Watch list">${FW_VIEWS.map(([k, l]) => `<button type="button" data-fw="${k}" aria-pressed="${fw.view === k}">${l}<b>${nfmt((fw.data[k] || []).length)}</b></button>`).join("")}</div>
-    <div class="filters" style="margin-bottom:8px"><input type="search" id="fw-q" placeholder="Search name, registration number or country" aria-label="Search the watch list" value="${esc(fw.q)}"></div>
+    <div class="filters" style="margin-bottom:8px"><input type="search" id="fw-q" placeholder="Search name, registration number or country" aria-label="Search the watch list" value="${esc(fw.q)}" autocomplete="off"></div>
     <div class="watch-w"><table><thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${shown.slice(0, fw.n).map((r) => { const v = row(r); return `<tr>${v.map((x, i) => i === 6 && fw.view !== "new" && fw.view !== "dropped" ? `<td class="due${x != null && x <= 30 ? " soon" : ""}">${x == null ? "–" : x < 0 ? `${-x} day${x === -1 ? "" : "s"} ago` : `${x} day${x === 1 ? "" : "s"}`}</td>` : `<td>${esc(x ?? "")}</td>`).join("")}</tr>`; }).join("") || `<tr><td colspan="${cols.length}">Nothing on this list.</td></tr>`}</tbody></table></div>
     ${shown.length > fw.n ? `<div style="margin-top:8px;display:flex;gap:10px;align-items:center"><button type="button" class="reset" id="fw-more">Show 25 more</button><span class="sub">Showing ${nfmt(Math.min(fw.n, shown.length))} of ${nfmt(shown.length)}. The CSV has the full list.</span></div>` : `<div class="sub" style="margin-top:6px">Showing all ${nfmt(shown.length)}.</div>`}`;
   box.querySelectorAll("[data-fw]").forEach((b) => b.onclick = () => { fw.view = b.dataset.fw; fw.n = 25; drawFpiWatch(); });
@@ -7861,7 +7863,7 @@ async function drawMktCal() {
   else { cols = ["Company", "Symbol", "Type", "Opens", "Closes", "Price", "Size", "Status"]; rows = D.is.map((x) => [x.company, x.symbol, x.kind, x.open_date ? toDMY(x.open_date) : "", x.close_date ? toDMY(x.close_date) : "", x.price_band || "", x.issue_size || "", x.status || ""]); }
   box.innerHTML = `<div class="watch-h"><div><h3>Market calendar</h3><div class="sub">From NSE, refreshed daily at 7:10am IST.</div></div><button type="button" class="csvbtn" id="mc-csv">Download CSV (${nfmt(rows.length)})</button></div>
     <div class="qviews" role="group" aria-label="Calendar">${[["ca", "Corporate actions", D.ca.length], ["h", "Trading holidays", D.h.filter((x) => x.segment === mc.seg).length], ["is", "IPOs and issues", D.is.length]].map(([k, l, n]) => `<button type="button" data-mc="${k}" aria-pressed="${mc.view === k}">${l}<b>${nfmt(n)}</b></button>`).join("")}</div>
-    ${mc.view === "ca" ? `<div class="filters" style="margin-bottom:8px"><input type="search" id="mc-q" placeholder="Search company, symbol or action" aria-label="Search corporate actions" value="${esc(mc.q)}"></div>` : mc.view === "h" ? `<div class="filters" style="margin-bottom:8px"><select id="mc-seg" aria-label="Segment">${segs.map((x) => `<option value="${x}"${x === mc.seg ? " selected" : ""}>${SEG[x] || x}</option>`).join("")}</select></div>` : ""}
+    ${mc.view === "ca" ? `<div class="filters" style="margin-bottom:8px"><input type="search" id="mc-q" placeholder="Search company, symbol or action" aria-label="Search corporate actions" value="${esc(mc.q)}" autocomplete="off"></div>` : mc.view === "h" ? `<div class="filters" style="margin-bottom:8px"><select id="mc-seg" aria-label="Segment">${segs.map((x) => `<option value="${x}"${x === mc.seg ? " selected" : ""}>${SEG[x] || x}</option>`).join("")}</select></div>` : ""}
     <div class="watch-w"><table><thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.slice(0, 300).map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${cols.length}">${mc.view === "is" ? "No issues open or announced on NSE right now." : "Nothing to show."}</td></tr>`}</tbody></table></div>`;
   box.querySelectorAll("[data-mc]").forEach((b) => b.onclick = () => { mc.view = b.dataset.mc; drawMktCal(); });
   const qi = $("mc-q"); if (qi) qi.oninput = () => { mc.q = qi.value; drawMktCal().then(() => { const i = $("mc-q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }); };
@@ -8014,7 +8016,7 @@ function drawRegLib() {
   const groups = [...new Set(REG_LIB.map((r) => r[4]))], q = rl.q.trim().toLowerCase();
   const rows = REG_LIB.filter((r) => (!rl.group || r[4] === rl.group) && (!q || (r[1] + " " + r[3] + " " + r[5]).toLowerCase().includes(q)));
   box.innerHTML = `<div class="qviews" role="group" aria-label="Group">${[["", "All " + REG_LIB.length], ...groups.map((g) => [g, g + " " + REG_LIB.filter((r) => r[4] === g).length])].map(([g, l]) => `<button type="button" data-rg="${esc(g)}" aria-pressed="${rl.group === g}">${esc(l)}</button>`).join("")}</div>
-    <div class="filters"><input type="search" id="rl-q" placeholder="Search the list: FPI, KYC, GIFT City, tax…" aria-label="Search the list" value="${esc(rl.q)}"></div>
+    <div class="filters"><input type="search" id="rl-q" placeholder="Search the list: FPI, KYC, GIFT City, tax…" aria-label="Search the list" value="${esc(rl.q)}" autocomplete="off"></div>
     <div class="watch-w"><table><thead><tr><th>#</th><th>Law or regulation</th><th>Issued by</th><th>In the tracker</th><th>Status</th><th>Official source</th></tr></thead><tbody>${rows.map((r) => {
       const c = docs.length && r[6] ? count(r[6]) : 0, st = r[8] === "c" ? '<span class="tagc ok">Edition checked</span>' : r[8] === "t" ? '<span class="tagc ok">Seen in the tracker</span>' : '<span class="tagc">As listed</span>', sc = REG_SRC[r[7]];
       return `<tr><td class="n">${r[0]}</td><td><b>${esc(r[1])}</b><div class="cov">${esc(r[2])}. ${esc(r[5])}</div></td><td>${esc(r[3])}</td><td>${c ? `<button class="cnt" type="button" data-rk="${esc(r[6])}">${c} document${c === 1 ? "" : "s"} →</button>` : '<span class="cov">none yet</span>'}</td><td>${st}</td><td><a href="${esc(sc[1])}" target="_blank" rel="noopener">${esc(sc[0])} ↗</a></td></tr>`;
