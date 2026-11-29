@@ -4291,7 +4291,7 @@ watchGroups("mk-body", { mode: "acc", open: ["Daily FII and DII net flows"], dro
   ["Filings", ["SEBI takeover filings", "SEBI public issue filings", "SEBI enforcement orders"]],
   ["News", ["Funding and deal news"]]] });
 // The Flows navigator: one tile per section; a tile opens the section and scrolls to it.
-const FL_NAV = [["sec-fpi", "FPI flows", "Net investment by day, month, quarter and year"], ["acc-fx", "Rupee and reserves", "Exchange rates, USD/INR and forex reserves"], ["acc-debt", "Debt limits and bonds", "FPI limits used, FAR bond holdings"],
+const FL_NAV = [["sec-fpi", "FPI flows", "Net investment by day, month, quarter and year"], ["acc-mctx", "Market context", "Hedging cost, US rates, dollar, India VIX, India ETFs"], ["acc-fx", "Rupee and reserves", "Exchange rates, USD/INR and forex reserves"], ["acc-debt", "Debt limits and bonds", "FPI limits used, FAR bond holdings"],
   ["acc-fdi", "FDI", "Foreign direct investment by country, sector, state"], ["acc-big", "Large deals and indices", "Deals over USD 250 million, index changes"]];
 function drawFlowsNav() {
   const box = $("fl-nav"); if (!box || box.dataset.done) return; box.dataset.done = "1";
