@@ -1748,6 +1748,50 @@ html:root:not(#a):not(#b) .filterbar .filters>*{flex:0 0 auto}
 html:root:not(#a):not(#b) .filterbar .filters>input[type=search]{flex:1 1 240px;min-width:160px}
 html:root:not(#a):not(#b) .filterbar :is(input,select,button.reset,.ftoggle,.cal){border-radius:6px!important;height:34px;font-size:13px}
 html:root:not(#a):not(#b) #fchips:empty{display:none}
+/* ===== Top bar: 36px utility strip + five-pillar nav (the old left rail is retired; its buttons stay in the DOM for the tab logic) ===== */
+html:root:not(#a):not(#b){--strip-h:36px;--pill-h:44px;--topbar-h:80px}
+nav.tabs{display:none!important}
+html:root:not(#a):not(#b):not(#c) .wrap{margin:0 auto!important;max-width:1240px!important;padding:20px 28px 64px!important}
+.topbar{position:sticky;top:0;z-index:60;background:rgba(7,8,11,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.ustrip{height:var(--strip-h);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;border-bottom:1px solid var(--line);font:12px/1 var(--font-mono,"Geist Mono",monospace);color:var(--muted)}
+.ub-sync{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
+.ub-dot{width:6px;height:6px;border-radius:50%;background:var(--good);flex:none}.ub-dot.stale{background:var(--warn)}
+.ub-k{font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}.ub-sep{opacity:.5}
+.ub-tools{display:flex;align-items:center;gap:6px;flex:none}
+.ub-tools :is(select,button){height:26px!important;min-height:0!important;border-radius:6px!important;border:1px solid var(--line)!important;background:var(--chip)!important;color:var(--ink)!important;font:500 12px var(--font-mono,"Geist Mono",monospace)!important;padding:0 10px!important;width:auto!important;max-width:none!important;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.ub-tools [hidden]{display:none!important}
+.ub-tools select{padding-right:24px!important}
+.ub-tools .cmdk-btn kbd{font-size:10.5px;padding:2px 5px}
+.pillars{height:var(--pill-h);display:flex;align-items:center;gap:20px;padding:0 20px}
+.pl-brand{display:flex;align-items:center;gap:10px;color:var(--hi);text-decoration:none;font-weight:600;letter-spacing:-.02em;margin-right:8px}
+.pl-mark{font:600 11px var(--font-mono,"Geist Mono",monospace);letter-spacing:.06em;border:1px solid var(--line-2);border-radius:5px;padding:3px 6px;color:var(--accent)}
+.pl-list{display:flex;gap:2px;list-style:none;margin:0;padding:0}
+.pl-list>li{position:relative}
+.pl-btn{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border:0;border-radius:6px;background:none;color:var(--muted);font:500 13.5px Geist,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.pl-btn:hover,.pl-btn[aria-expanded=true]{color:var(--ink);background:var(--chip)}
+.pl-btn.on{color:var(--hi);box-shadow:inset 0 -2px 0 var(--accent);border-radius:6px 6px 0 0}
+.pl-btn svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.pl-btn[aria-expanded=true] svg{transform:rotate(180deg)}
+.pl-btn:focus-visible,.pl-menu button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pl-menu{position:absolute;left:0;top:calc(100% + 4px);min-width:300px;padding:6px;background:var(--panel);border:1px solid var(--line-2);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.5);z-index:70}
+.pl-menu[hidden]{display:none}
+.pl-menu button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.pl-menu button b{display:block;font-weight:600;font-size:13.5px}
+.pl-menu button small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.pl-menu button:hover,.pl-menu button.on{background:var(--chip)}
+.pl-menu button.on b{color:var(--accent)}
+html:root:not(#a):not(#b) .filterbar{top:calc(var(--topbar-h) + 8px)}
+html:root:not(#a):not(#b) .subtabs{scroll-margin-top:var(--topbar-h)}
+@media (max-width:700px){
+  html:root:not(#a):not(#b){--topbar-h:36px}
+  .pillars{display:none}
+  .ustrip{padding:0 12px;gap:8px}.ub-sync{font-size:11px;gap:6px}
+  .ub-tools{gap:4px}.ub-tools .cmdk-btn kbd{display:none}.ub-tools #theme{padding:0 8px!important}
+  html:root:not(#a):not(#b):not(#c) .wrap{padding:14px 14px 96px!important}
+  html:root:not(#a):not(#b) .filterbar{top:36px}
+  .gnav{grid-template-columns:repeat(5,1fr)!important}
+}
+@media (prefers-reduced-motion:reduce){.pl-btn svg{transition:none}}
 /* Public preview: first 5 rows readable, the rest blurred behind an unlock prompt */
 body.anon .ovc.gated.pv-on>:not(.ovh):not(.lockbox){display:block}
 body.anon .ovc.gated.pv-on .lockbox{display:none}
@@ -1774,6 +1818,13 @@ body.anon .ovc.gated.pv-on .lockbox{display:none}
   <button class="op-enter" id="op-enter" type="button">Enter the tracker</button>
 </div>
 <a class="skip" href="#main">Skip to content</a>
+<div class="topbar" id="topbar">
+  <div class="ustrip" role="region" aria-label="Data status and tools">
+    <div class="ub-sync"><span class="ub-dot" aria-hidden="true"></span><span id="ub-nsdl" class="ub-k">NSDL …</span><span class="ub-sep" aria-hidden="true">·</span><span id="updated" class="ub-k"><span class="skl-inline" aria-hidden="true"></span></span></div>
+    <div class="ub-tools"><select class="ccy" id="ccy" aria-label="Currency" title="Show every amount in this currency"><option value="USD">USD</option><option value="INR">INR</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="JPY">JPY</option><option value="AED">AED</option></select><button class="cmdk-btn" id="cmdk-open" type="button" aria-label="Quick search ⌘K" title="Quick search investors, firms or deals (Ctrl or Cmd + K)"><span>Search</span><kbd>⌘K</kbd></button><button class="cmdk-btn install-btn" id="install-app" type="button" hidden title="Install as an app on this device"><span>Install app</span></button><button class="ib" id="theme" type="button" aria-label="Switch light or dark" title="Light or dark">&#9788;</button></div>
+  </div>
+  <nav class="pillars" id="pillars" aria-label="Sections"></nav>
+</div>
 <div class="wrap">
   <header>
     <div>
@@ -1786,12 +1837,8 @@ body.anon .ovc.gated.pv-on .lockbox{display:none}
       <div class="htools">
         <input type="search" id="gq" title="Press / to search" placeholder="Search firms, FPIs, deals…" aria-label="Search everything" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gdrop">
         <div id="gdrop" role="listbox" hidden></div>
-        <button class="cmdk-btn install-btn" id="install-app" type="button" hidden title="Install as an app on this device"><span>Install app</span></button>
-        <button class="cmdk-btn" id="cmdk-open" type="button" aria-label="Quick search ⌘K" title="Quick search investors, firms or deals (Ctrl or Cmd + K)"><span>Quick search</span><kbd>⌘K</kbd></button>
-        <select class="ccy" id="ccy" aria-label="Currency" title="Show every amount in this currency"><option value="USD">USD · US dollar</option><option value="INR">INR · Indian rupee</option><option value="EUR">EUR · Euro</option><option value="GBP">GBP · Pound</option><option value="JPY">JPY · Yen</option><option value="AED">AED · UAE dirham</option></select>
-        <button class="ib" id="theme" type="button" aria-label="Switch light or dark" title="Light or dark">&#9788;</button>
       </div>
-      <div class="hstatus"><div class="sub" id="updated"><span class="skl-inline" aria-hidden="true"></span></div><div class="sub" id="visits"></div><div class="sub" id="acct"></div></div>
+      <div class="hstatus"><div class="sub" id="visits"></div><div class="sub" id="acct"></div></div>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -2592,7 +2639,7 @@ function renderKpis() {
     setTab("feed");
     render();
   });
-  $("updated").textContent = `Last updated: ${state.lastReview ? `${istTime(state.lastReview)} IST (${ago(state.lastReview)})` : "not yet"}`;
+  $("updated").textContent = `News ${state.lastReview ? ago(state.lastReview) : "not yet"}`; $("updated").title = state.lastReview ? `News reviewed ${istTime(state.lastReview)} IST` : "";
   const shown = filtered().length;
   const pool = state.events.filter((e) => e.event_type !== "regulation").length;   // deal stories only: rule documents have their own tab
   $("kpi-note").textContent = `${shown === pool ? `${fmt(shown)} deal stories` : `Showing ${fmt(shown)} of ${fmt(pool)} deal stories (the rest are outside the filters above: period, deal type, country, and "capital deals only" by default)`}. Tap a box to filter. Counts follow the filters above; a deal reported by several outlets counts once. Data from ${firstMonth()} to date.`;
@@ -4466,7 +4513,7 @@ const TITLES = {
   regulation: ["Rules and circulars", "The rules for foreign money in India, in plain English, and what changed recently"],
   directory: ["FPI register", "Every foreign fund SEBI allows to invest in Indian markets (FPIs), and what they hold"],
   gift: ["GIFT City", "India's international finance hub in Gujarat: every fund manager, fund and bank registered there"],
-  health: ["Sources", "When each source last ran"],
+  health: ["Data & Tools", "When each source last ran, and add a shareholding pattern (owner only)"],
 };
 function setTitle() {
   const t = state.tab;
@@ -4555,6 +4602,9 @@ function renderSources() {
     el.textContent = txt;
     el.classList.toggle("stale", !!t && Date.now() - new Date(t) > 3 * 864e5);
   });
+  const ns = state.latest?.nsdl_flows, un = $("ub-nsdl");
+  if (un) { un.textContent = `NSDL ${ns ? ago(ns) : "–"}`; un.title = ns ? `NSDL flows collected ${istTime(ns)} IST` : ""; }
+  const dot = document.querySelector(".ub-dot"); if (dot) dot.classList.toggle("stale", [ns, state.lastReview].some((t) => !t || Date.now() - new Date(t) > 3 * 864e5));
 }
 
 // Putting identical HTML back replays the cards' fade-in, which shows as flicker. These blocks are re-rendered
@@ -6614,20 +6664,22 @@ var gnav = { open: null };
 // Six sections, each answering one question a reader brings. "also" lists pages a section owns (they highlight it) without
 // showing them as sub-tabs. Tab ids are unchanged, so old links (#feed, #network, ...) still open the right view.
 const GNAV = [
-  { id: "home", label: "Today", icon: "overview", views: [["overview", "Today", "What happened today, in a few lines"]] },
-  { id: "deals", label: "Deals", icon: "feed", views: [["feed", "Deals", "Every investment, sale and new fund"]] },
-  { id: "who", label: "Investors", icon: "investors", views: [["investors", "Investors", "One page per foreign investor"], ["network", "Connections", "Who invests alongside whom"], ["directory", "FPI register", "Foreign funds allowed to invest in Indian markets"], ["gift", "GIFT City register", "Fund managers, banks and insurers in GIFT City"]], also: ["firm", "entity"] },
-  { id: "money", label: "Flows", icon: "flows", views: [["flows", "FPI flows", "Are foreign funds buying or selling?"], ["markets", "Market data", "Big trades and daily buying and selling"]] },
-  { id: "abroad", label: "Outbound", icon: "odi", views: [["odi", "Outbound investment", "Indian companies investing overseas"]] },
-  { id: "rules", label: "Rules", icon: "regulation", views: [["regulation", "Rules and circulars", "The rules for foreign money, in plain English"]] },
+  { id: "home", label: "Overview", icon: "overview", views: [["overview", "Overview", "What happened today, in a few lines"]] },
+  { id: "money", label: "Capital Flows", icon: "flows", views: [["flows", "FPI and FDI flows", "Are foreign funds buying or selling?"], ["feed", "Deals", "Every investment, sale and new fund"], ["odi", "Outbound investment", "Indian companies investing overseas"], ["markets", "Market data", "Big trades and daily buying and selling"]] },
+  { id: "who", label: "Entities & Network", icon: "investors", views: [["investors", "Investors", "One page per foreign investor"], ["network", "Connections", "Who invests alongside whom"], ["directory", "FPI register", "Foreign funds allowed to invest in Indian markets"]], also: ["firm", "entity"] },
+  { id: "policy", label: "Policy & GIFT City", icon: "regulation", views: [["regulation", "Rules and circulars", "The rules for foreign money, in plain English"], ["gift", "GIFT City register", "Fund managers, banks and insurers in GIFT City"]] },
+  { id: "tools", label: "Data & Tools", icon: "health", views: [] },
 ];
 const gnavOwner = (t) => GNAV.find((g) => gnavViews(g).some((v) => v[0] === t) || (g.also || []).includes(t));
 function gnavViews(g) {
   const v = g.views.slice();
-  // The Sources tab shows for the owner only.
-  const src = document.querySelector('nav.tabs button[data-tab="health"]');
-  if (g.id === "home" && src && !src.hidden) v.push(["health", "Sources", "When each source last ran"]);
-  if (g.id === "home" && auth.admin) v.push(["users", "Users", "Who signs in and what they open"]);
+  if (g.id === "tools") {
+    // Owner pages (source runs, shareholding uploader, users) show only to the owner or an admin; the rest are public.
+    if (auth.admin || load("ict-owner")) v.push(["health", "Sources and uploads", "When each source last ran, and add a shareholding pattern"]);
+    if (auth.admin) v.push(["users", "Users", "Who signs in and what they open"]);
+    v.push(["a:brief", "Weekly brief", "One page you can copy or print", { act: "brief" }], ["a:rules", "Rulebook", "FPI, FDI and FVCI rules in plain English", { href: "/rules" }],
+      ["a:about", "About and methods", "Where the data comes from and how it is graded", { href: "/about" }], ["a:disc", "Disclaimer", "Not investment advice", { href: "/disclaimer" }]);
+  }
   return v;
 }
 function drawGnav() {
@@ -6638,6 +6690,7 @@ function drawGnav() {
     bar = $("gnav");
   }
   const cur = gnavOwner(state.tab)?.id;
+  try { drawPillars(cur); } catch (e) { console.error(e); }
   bar.innerHTML = GNAV.map((g) => {
     const svg = document.querySelector(`nav.tabs button[data-tab="${g.icon}"] svg`)?.outerHTML || "";
     const multi = gnavViews(g).length > 1;
@@ -6650,24 +6703,72 @@ function drawGnav() {
   });
   const og = GNAV.find((g) => g.id === gnav.open);
   $("gsheet").innerHTML = og ? `<h4>${og.label}</h4>` + gnavViews(og).map((v) => `<button type="button" role="menuitem" data-t="${v[0]}" class="${state.tab === v[0] ? "on" : ""}">${v[1]}<small>${v[2]}</small></button>`).join("") : "";
-  $("gsheet").querySelectorAll("button").forEach((b) => b.onclick = () => { gnav.open = null; setTab(b.dataset.t); toTop(); });
+  $("gsheet").querySelectorAll("button").forEach((b) => b.onclick = () => { gnav.open = null; navTo(b.dataset.t); });
   document.body.classList.toggle("gopen", !!og);
   // Desktop rail: one button per group (its first view), and a strip of the group's views above the section.
   const grp = GNAV.find((g) => g.id === cur);
   document.querySelectorAll("nav.tabs button[data-tab]").forEach((b) => {
     const g = gnavOwner(b.dataset.tab);
     if (!g) return;
-    const lead = gnavViews(g)[0][0] === b.dataset.tab;
+    const lead = gnavViews(g)[0]?.[0] === b.dataset.tab;
     if (!lead) b.hidden = true;
     else { b.setAttribute("aria-selected", g === grp); b.lastChild.textContent = g.label; }
   });
   let strip = $("subtabs");
   if (!strip) { ($("qviews") || document.querySelector("section#tab-overview")).insertAdjacentHTML("beforebegin", '<div class="subtabs" id="subtabs" role="tablist" aria-label="Views"></div>'); strip = $("subtabs"); }
-  const views = grp ? gnavViews(grp) : [];
+  const views = grp ? gnavViews(grp).filter((v) => !v[3]) : [];
   strip.hidden = views.length < 2;
   strip.innerHTML = views.map((v) => `<button type="button" role="tab" data-t="${v[0]}" aria-selected="${state.tab === v[0]}">${v[1]}</button>`).join("");
   strip.querySelectorAll("button").forEach((b) => b.onclick = () => setTab(b.dataset.t));
 }
+// ---------- Top navigation: five pillars with dropdowns, built from GNAV ----------
+// navTo: a pillar item is a tab id, a link ("a:" items with href) or an action (the weekly brief).
+function navTo(id) {
+  const it = GNAV.flatMap(gnavViews).find((v) => v[0] === id);
+  if (it && it[3]?.href) { location.href = it[3].href; return; }
+  if (it && it[3]?.act === "brief") { $("wbrief-open")?.click(); return; }
+  setTab(id); toTop();
+}
+var pl = { open: null, t: 0, hover: false };
+function plClose(focusBtn) {
+  const was = pl.open; pl.open = null;
+  document.querySelectorAll("#pillars .pl-btn[aria-expanded=true]").forEach((b) => { b.setAttribute("aria-expanded", "false"); if (focusBtn) b.focus(); });
+  document.querySelectorAll("#pillars .pl-menu").forEach((m) => m.hidden = true);
+  return was;
+}
+function plOpen(id) {
+  plClose(); const li = document.querySelector(`#pillars [data-p="${id}"]`); if (!li) return;
+  pl.open = id; li.querySelector(".pl-btn").setAttribute("aria-expanded", "true"); li.querySelector(".pl-menu").hidden = false;
+}
+function drawPillars(cur) {
+  const nav = $("pillars"); if (!nav) return;
+  nav.innerHTML = `<a class="pl-brand" href="/" aria-label="Indian Capital Tracker, home"><span class="pl-mark" aria-hidden="true">ICT</span><span class="pl-name">Capital Tracker</span></a><ul class="pl-list">` + GNAV.map((g) => {
+    const v = gnavViews(g), on = g.id === cur, multi = v.length > 1;
+    if (!multi) return `<li data-p="${g.id}"><button type="button" class="pl-btn${on ? " on" : ""}" data-t="${v[0][0]}"${on ? ' aria-current="page"' : ""}>${g.label}</button></li>`;
+    return `<li data-p="${g.id}"><button type="button" class="pl-btn${on ? " on" : ""}" aria-haspopup="menu" aria-expanded="false"${on ? ' aria-current="page"' : ""}>${g.label}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button>
+      <div class="pl-menu" role="menu" aria-label="${g.label}" hidden>${v.map((x) => `<button type="button" role="menuitem" data-t="${x[0]}" class="${state.tab === x[0] ? "on" : ""}"><b>${x[1]}${x[3]?.href ? " ↗" : ""}</b><small>${x[2]}</small></button>`).join("")}</div></li>`;
+  }).join("") + "</ul>";
+  nav.querySelectorAll("li").forEach((li) => {
+    const btn = li.querySelector(".pl-btn"), menu = li.querySelector(".pl-menu");
+    if (!menu) { btn.onclick = () => { plClose(); navTo(btn.dataset.t); }; return; }
+    btn.onclick = () => { if (pl.open === li.dataset.p && !pl.hover) plClose(); else { plOpen(li.dataset.p); pl.hover = false; } };
+    btn.onkeydown = (e) => { if (e.key === "ArrowDown") { e.preventDefault(); plOpen(li.dataset.p); menu.querySelector("button")?.focus(); } };
+    li.onmouseenter = () => { if (matchMedia("(hover:hover)").matches) { clearTimeout(pl.t); if (pl.open !== li.dataset.p) { plOpen(li.dataset.p); pl.hover = true; } } };
+    li.onmouseleave = () => { if (matchMedia("(hover:hover)").matches) { clearTimeout(pl.t); pl.t = setTimeout(() => plClose(), 160); } };
+    menu.querySelectorAll("button").forEach((b) => b.onclick = () => { plClose(); navTo(b.dataset.t); });
+    menu.onkeydown = (e) => {
+      const items = [...menu.querySelectorAll("button")], i = items.indexOf(document.activeElement);
+      if (e.key === "Escape") { e.preventDefault(); plClose(true); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+      else if (e.key === "Home") { e.preventDefault(); items[0].focus(); }
+      else if (e.key === "End") { e.preventDefault(); items[items.length - 1].focus(); }
+      else if (e.key === "Tab") plClose();
+    };
+  });
+}
+document.addEventListener("click", (e) => { if (pl.open && !e.target.closest("#pillars")) plClose(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pl.open) plClose(true); });
 drawGnav();
 
 // ---------- Command palette (Ctrl/Cmd + K) ----------
@@ -6696,7 +6797,7 @@ class CommandPalette {
       const k = n.toLowerCase(), f = firms.get(k) || { name: n, kind, n: 0 }; f.n++; firms.set(k, f);
     };
     for (const e of state.events || []) { (e.parties || []).forEach((p) => add(p.name, "Investor")); if (!e.parties?.length) add(e.investor, "Investor"); add(e.target, "Company"); }
-    const sections = GNAV.flatMap((g) => gnavViews(g).map((v) => ({ name: v[1], sub: v[2], tab: v[0] })));
+    const sections = GNAV.flatMap((g) => gnavViews(g).filter((v) => !v[3]).map((v) => ({ name: v[1], sub: v[2], tab: v[0] })));
     return { firms: [...firms.values()], deals: (state.events || []).slice(0, 400), sections };
   }
   open() { this.data = this.index(); this.el.hidden = false; document.body.classList.add("cmdk-on"); this.q.value = ""; this.search(); this.q.focus(); }
