@@ -1724,6 +1724,36 @@ body{font-variant-numeric:tabular-nums}
 :root:not(#a):not(#b):not(#c) :is(button,input,select,a):focus-visible{outline:2px solid var(--in)!important;outline-offset:2px;box-shadow:none!important}
 :root:not(#a):not(#b):not(#c) header .eyebrow{display:none!important}
 :root:not(#a):not(#b):not(#c) .csvbtn{background:none!important;border-color:var(--line-2)!important}
+
+/* ===== Terminal skin (Linear/Bloomberg): obsidian canvas, hairlines, mono numerics, sticky one-row filters, public preview ===== */
+html:root:not(#a):not(#b){--bg:#07080B;--page:#07080B;--panel:#0C0F14;--chip:#141922;--line:rgba(255,255,255,.07);--ink:#E6EAF0;--muted:#8A94A6;--accent:#38BDF8;--r-lg:8px;--r-sm:6px;--glass:none;--shadow:none}
+html:root:not(#a):not(#b) body{background:#07080B;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:22px 22px;letter-spacing:-.005em}
+html:root:not(#a):not(#b) h1,html:root:not(#a):not(#b) h2,html:root:not(#a):not(#b) h3{letter-spacing:-.03em;color:#F8FAFC}
+html:root:not(#a):not(#b) :is(.kpi,.ftile,.fcard,.inv,.card,.drow,.ftable-wrap,.ovc,.bcol,.bk,.empty,.takeaway,.htools){background:rgba(255,255,255,.025)!important;border:1px solid var(--line)!important;border-radius:8px!important;box-shadow:none!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+html:root:not(#a):not(#b) :is(.ovc,.fcard){padding:16px 18px!important}
+html:root:not(#a):not(#b) .ovh h3,html:root:not(#a):not(#b) .ftile .l,html:root:not(#a):not(#b) .kpi .l,html:root:not(#a):not(#b) .rstats span{font-family:var(--font-mono,"Geist Mono",monospace);font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+/* Numbers: one tabular, right-aligned mono system for every FPI/FDI/deal metric */
+html:root:not(#a):not(#b) :is(.ftile .n,.ftile .s,.kpi .n,.kpi .s,.rstats b,.amt,.ovrow .amt,.ovrow .side,.hval,.m30v,.m30v .sub,.bkrow b,.irow .ic b,.inv .stats b,.dmeta,.fwhen,.fchg b,.fchg,.tsum b,.tsum .n,.amt-tag,td.num,th.num,.num,.asof,#tab-flows td,#tab-flows th,#tab-flows .n,#tab-flows .s,#tab-flows .l+*,#fl-sum *,#ftiles *,#ov-tiles .n,#ov-tiles .s,#ov-cross .n,#ov-cross .s,.hsum b,.hsum .big){font-family:var(--font-mono,"Geist Mono",ui-monospace,monospace)!important;font-variant-numeric:tabular-nums lining-nums!important;font-feature-settings:"tnum","lnum","zero" 0!important}
+html:root:not(#a):not(#b) :is(td.num,th.num,.hval,.m30v,.ovrow .amt,.ovrow .side,.bkrow b,#tab-flows td:not(:first-child)){text-align:right;white-space:nowrap}
+html:root:not(#a):not(#b) svg text,html:root:not(#a):not(#b) .fchart .axis{font-family:var(--font-mono,"Geist Mono",monospace);font-variant-numeric:tabular-nums}
+html:root:not(#a):not(#b) .ftile .n{font-size:22px;letter-spacing:-.02em}
+/* Single sticky filter row */
+html:root:not(#a):not(#b) .filterbar{position:sticky;top:8px;z-index:40;padding:6px 8px!important;border-radius:8px!important;background:rgba(7,8,11,.82)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+html:root:not(#a):not(#b) .filterbar .filters{flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none;margin:0}
+html:root:not(#a):not(#b) .filterbar .filters::-webkit-scrollbar{display:none}
+html:root:not(#a):not(#b) .filterbar .filters>*{flex:0 0 auto}
+html:root:not(#a):not(#b) .filterbar .filters>input[type=search]{flex:1 1 240px;min-width:160px}
+html:root:not(#a):not(#b) .filterbar :is(input,select,button.reset,.ftoggle,.cal){border-radius:6px!important;height:34px;font-size:13px}
+html:root:not(#a):not(#b) #fchips:empty{display:none}
+/* Public preview: first 5 rows readable, the rest blurred behind an unlock prompt */
+body.anon .ovc.gated.pv-on>:not(.ovh):not(.lockbox){display:block}
+body.anon .ovc.gated.pv-on .lockbox{display:none}
+.ovc.pv-on{position:relative}
+.pv-blur{filter:blur(5px);opacity:.45;pointer-events:none;user-select:none}
+.pv-unlock{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:18px 12px 6px;margin-top:-84px;position:relative;background:linear-gradient(180deg,transparent,#07080B 62%)}
+.pv-unlock b{font-size:14px;color:#F8FAFC}.pv-unlock span{color:var(--muted);font-size:12.5px}
+.pv-unlock button{background:var(--accent);color:#04121A;border:0;font-weight:600;padding:8px 16px;border-radius:6px;cursor:pointer;font:inherit;font-weight:600}
+@media (max-width:700px){html:root:not(#a):not(#b) .filterbar{top:0;border-radius:0!important}}
 </style>
 </head>
 <body>
@@ -3172,7 +3202,7 @@ function barChart(el, points, opts) {
   }
   // Line key and its latest value.
   const last = lv[lv.length - 1], lastLab = label(points[points.length - 1], points.length - 1) || "";
-  const key = canLine && showLine ? `<span style="color:var(--accent)">━ ${esc(lineSpec.name)}${both ? " (right axis)" : ""}</span> · ` : "";
+  const key = canLine && showLine ? `<span style="color:var(--accent)">━ ${both ? "Right axis" : esc(lineSpec.name)}</span> · ` : "";
   const latest = lineSpec.kind === "cum" ? `${esc(lineSpec.name)} to ${esc(lastLab)}: <b>${lineSpec.full(last)}</b>` : last == null ? "" : `Latest ${esc(lastLab)} against the one before: <b style="color:var(--${last >= 0 ? "in" : "out"})">${fmtPct(last)}</b>`;
   // The switch lives inside the chart box, so it never becomes a cell of the card's own grid.
   const tog = canLine ? `<div class="seg ctog" role="group" aria-label="Chart type">${[["bar", "Bars"], ["line", "Line"], ["both", "Both"]].map(([m, l]) => `<button data-m="${m}" aria-pressed="${m === mode}">${l}</button>`).join("")}</div>` : "";
@@ -3849,7 +3879,7 @@ function fpiLine() {
 }
 function renderTakeaways() {
   const fresh = state.prevVisit ? state.events.filter((e) => (e.fetched_at || e.published_at) > state.prevVisit).length : 0;
-  $("ov-take").innerHTML = [dealsLine(), fpiLine()].filter(Boolean).map((s) => `<span>${s}</span>`).join(" ") +
+  $("ov-take").innerHTML = [dealsLine()].filter(Boolean).map((s) => `<span>${s}</span>`).join(" ") +
     (fresh ? ` <button class="link" id="newsince">${fresh} new since your last visit →</button>` : "");
   $("newsince")?.addEventListener("click", () => {
     $("preset").value = "custom"; $("from").value = dayStr(new Date(state.prevVisit)); $("to").value = dayStr(new Date());
@@ -4764,15 +4794,15 @@ function renderOverview() {
   const mon = last ? d.filter((x) => x.day.startsWith(last.day.slice(0, 7))).reduce((a, x) => a + x.Total, 0) : null;
   const st = ovRegs?.st || {};
   $("ov-tiles").innerHTML = [
-    last && tile(`FPI net, ${toDMY(last.day)}`, crore(last.Total), `Equity ${crore(last.Equity)} · Debt ${crore(last.Debt)}`, Math.sign(last.Total)),
-    last && tile(`FPI net, ${monLabel(last.day)} so far`, crore(mon), "All segments", Math.sign(mon)),
+    last && tile(`FPI net, ${toDMY(last.day)}`, crore(last.Total), "Latest session", Math.sign(last.Total)),
+    last && tile(`FPI net, ${monLabel(last.day)} so far`, crore(mon), "Month to date", Math.sign(mon)),
     tile("New FPIs, last 30 days", st.fpi_new_30d != null ? nfmt(st.fpi_new_30d) : "–", "NSDL register", 0),
   ].filter(Boolean).join("");
   // Rings: the size of equity and debt flows against the larger of the two.
   if (last) {
     const big = Math.max(Math.abs(last.Equity), Math.abs(last.Debt), 1), C1 = 2 * Math.PI * 60, C2 = 2 * Math.PI * 40;
     const ring = (r, v, c, C) => `<circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--chip)" stroke-width="14"/><circle cx="75" cy="75" r="${r}" fill="none" stroke="${v < 0 ? "var(--out)" : "var(--in)"}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${Math.max(4, Math.abs(v) / big * C * .92)} ${C}" transform="rotate(-90 75 75)"/>`;
-    $("ov-flow-sub").textContent = `NSDL · ${toDMY(last.day)} · outer ring equity, inner ring debt`;
+    $("ov-flow-sub").textContent = `NSDL · ${toDMY(last.day)}`;
     $("ov-flow").innerHTML = `<div class="rings"><svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="Equity and debt flows">${ring(60, last.Equity, 0, C1)}${ring(40, last.Debt, 0, C2)}</svg>
       <div class="rstats"><div style="border-color:${last.Equity < 0 ? "var(--out)" : "var(--in)"}"><span>Equity</span><b>${crore(last.Equity)}</b></div>
       <div style="border-color:${last.Debt < 0 ? "var(--out)" : "var(--in)"}"><span>Debt</span><b>${crore(last.Debt)}</b></div>
@@ -7491,6 +7521,24 @@ function drawWht() {
   new MutationObserver(() => { if (headT) return; headT = setTimeout(() => { headT = 0; try { fixHeadingLevels(); } catch {} }, 700); }).observe(document.body, { childList: true, subtree: true });
   setTimeout(() => { try { fixHeadingLevels(); } catch {} }, 1500);
 }
+</script>
+<script>
+/* Public preview: when signed out, gated Home cards show 5 rows, then a blurred remainder and an unlock prompt. */
+(function(){
+  function apply(){
+    document.querySelectorAll(".ovc.gated").forEach(function(c){
+      var rows=c.querySelectorAll(".bkrow,.m30row"), on=document.body.classList.contains("anon");
+      c.querySelectorAll(".pv-unlock").forEach(function(n){n.remove()});
+      rows.forEach(function(r,i){var b=on&&i>=5;r.classList.toggle("pv-blur",b);b?r.setAttribute("aria-hidden","true"):r.removeAttribute("aria-hidden")});
+      c.classList.toggle("pv-on",on&&rows.length>0);
+      if(on&&rows.length>5){var u=document.createElement("div");u.className="pv-unlock";u.innerHTML='<b>Unlock the full breakdown</b><span>Free. No subscription, just a login.</span><button type="button" data-login>Sign in</button>';c.appendChild(u)}
+    });
+  }
+  var t;function q(){clearTimeout(t);t=setTimeout(apply,60)}
+  new MutationObserver(q).observe(document.body,{attributes:true,attributeFilter:["class"]});
+  ["ov-break","ov-week"].forEach(function(id){var e=document.getElementById(id);if(e)new MutationObserver(q).observe(e,{childList:true})});
+  q();
+})();
 </script>
 </body>
 </html>
