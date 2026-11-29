@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terminal mockups · all tabs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#07080B;--panel:rgba(255,255,255,.025);--line:rgba(255,255,255,.07);--ink:#E6EAF0;--hi:#F8FAFC;--muted:#8A94A6;--accent:#38BDF8;--in:#38BDF8;--out:#F59E0B;--mono:"Geist Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/22px 22px;color:var(--ink);font:14px/1.5 Geist,system-ui,sans-serif}
+.rail{position:fixed;left:0;top:0;bottom:0;width:72px;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 0;background:rgba(7,8,11,.9)}
+.rail a{width:54px;height:34px;border-radius:7px;display:grid;place-items:center;color:var(--muted);font:500 10px var(--mono);letter-spacing:.06em;text-decoration:none}
+.rail a.on{background:rgba(56,189,248,.12);color:var(--accent)}
+main{margin-left:72px;max-width:1260px;padding:20px 28px 70px}
+header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+h1{margin:0;font-size:22px;letter-spacing:-.03em;color:var(--hi)}
+.sub{color:var(--muted);font-size:13px}.mono{font-family:var(--mono);font-variant-numeric:tabular-nums lining-nums}
+.bar{position:sticky;top:8px;z-index:5;display:flex;gap:6px;padding:6px;border:1px solid var(--line);border-radius:8px;background:rgba(7,8,11,.82);backdrop-filter:blur(16px);margin-bottom:16px;overflow:hidden}
+.bar>*{height:34px;border:1px solid var(--line);border-radius:6px;background:#10141b;color:var(--muted);font:13px Geist;padding:0 12px;display:flex;align-items:center;white-space:nowrap}
+.bar .s{flex:1 1 240px;min-width:0}.bar .on{color:var(--accent);border-color:rgba(56,189,248,.4)}
+.grid{display:grid;gap:12px;margin-bottom:12px}.c4{grid-template-columns:repeat(4,1fr)}.c3{grid-template-columns:repeat(3,1fr)}.c2{grid-template-columns:1fr 1fr}.w{grid-template-columns:1.6fr 1fr}
+.card{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:16px 18px;position:relative;min-width:0}
+.l{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.n{font:600 24px var(--mono);letter-spacing:-.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums;color:var(--hi)}.n.in{color:var(--in)}.n.out{color:var(--out)}
+.s2{font:12px var(--mono);color:var(--muted)}
+.h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.h a{font-size:12px;color:var(--accent)}
+table{width:100%;border-collapse:collapse}
+th{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:left;padding:6px 0;border-bottom:1px solid var(--line)}
+td{padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+td.num,th.num{text-align:right;font:500 13px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:12px}
+td small{display:block;color:var(--muted);font-size:12px}
+.tag{font:500 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border:1px solid var(--line);border-radius:4px;color:var(--muted);margin-right:6px}
+.tag.e{color:var(--in);border-color:rgba(56,189,248,.35)}.tag.x{color:var(--out);border-color:rgba(245,158,11,.35)}
+.br{display:grid;grid-template-columns:130px 1fr 44px;gap:10px;align-items:center;padding:6px 0;font-size:13px}
+.br i{display:block;height:6px;border-radius:3px;background:var(--in);opacity:.8}.br b{font:500 13px var(--mono);text-align:right}
+svg{width:100%;display:block}svg text{font:10px var(--mono);fill:var(--muted)}
+.smp{font:11px var(--mono);color:var(--muted);margin-top:16px}
+.big{font:600 34px var(--mono);letter-spacing:-.03em}
+@media(max-width:900px){.rail{display:none}main{margin:0;padding:14px 16px}.c4,.c3,.c2,.w{grid-template-columns:1fr}}
+</style></head><body>
+<nav class="rail" id="rail"></nav><main id="app"></main>
+<script>
+const T=[["overview","TDY","Today","Sunday 29 November · 76 stories in the last 7 days"],["deals","DLS","Deals","962 stories in 2026 · capital deals"],["investors","INV","Investors","537 investors named in the last 12 months"],["network","NET","Network","Who appears in the same deals"],["directory","DIR","Directory","Every SEBI-registered FPI and IFSCA entity"],["flows","FLW","Flows","FPI daily from NSDL · FDI by financial year from DPIIT"],["markets","MKT","Markets","Exchange events and index changes"],["odi","ODI","Outbound","Indian investment abroad · RBI overseas direct investment"],["gift","GFT","GIFT City","2,427 entities regulated by IFSCA"],["regulation","RUL","Rules","190 SEBI, RBI and IFSCA documents in 2026"]];
+const tile=(l,n,s,c="")=>`<div class="card"><div class="l">${l}</div><div class="n ${c}">${n}</div><div class="s2">${s}</div></div>`;
+const bars=(rows,max)=>rows.map(([a,b])=>`<div class="br"><span>${a}</span><span><i style="width:${b/max*100}%"></i></span><b>${b}</b></div>`).join("");
+const tbl=(h,rows,numFrom=1)=>`<table><tr>${h.map((x,i)=>`<th class="${i>=numFrom?'num':''}">${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map((x,i)=>`<td class="${i>=numFrom?'num':''}">${x}</td>`).join("")}</tr>`).join("")}</table>`;
+const bar=(...c)=>`<div class="bar"><div class="s">${c[0]}</div>${c.slice(1).map((x,i)=>`<div class="${x.startsWith('*')?'on':''}">${x.replace('*','')}</div>`).join("")}</div>`;
+const col=(v,H=170,line=true)=>{const W=640,m=Math.max(...v.map(Math.abs)),bw=W/v.length,z=H/2;let g=`<line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="rgba(255,255,255,.1)"/>`,c=0,p=[];v.forEach((x,i)=>{const h=Math.abs(x)/m*(z-12);g+=`<rect x="${i*bw+3}" y="${x>=0?z-h:z}" width="${bw-6}" height="${h}" rx="2" fill="${x>=0?'#38BDF8':'#F59E0B'}" opacity=".75"/>`;c+=x;p.push(`${i*bw+bw/2},${H-8-(c+10)/Math.max(...v.map((_,k)=>v.slice(0,k+1).reduce((a,b)=>a+b,0)+10))*(H-20)}`)});if(line)g+=`<polyline fill="none" stroke="#7DD3FC" stroke-width="2" points="${p.join(' ')}"/>`;return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:${H}px">${g}</svg>`};
+const D=[2,-1,3,5,-2,4,6,3,-1,7,9,4,-3,8,6,10,5,-2,9,11,7,4,8];
+const smp='<p class="smp">Mockup. Headline figures are from the live site on 29 Nov 2026. Rows or bars marked SAMPLE are placeholders, not data.</p>';
+const SM='<span class="tag">Sample</span>';
+const V={
+overview:()=>`${bar("Search investor, company, headline…","All deal types","Any country","All time","More filters")}
+<div class="grid c4">${tile("FPI net · 27 Nov","+₹8,787 cr","USD 945 million","in")}${tile("FPI net · Nov to date","+₹1.6 lakh cr","USD 17.5 billion","in")}${tile("New FPIs · 30 days","62","NSDL register")}${tile("Largest FPI country","US","41.5% of FPI assets")}</div>
+<div class="grid w"><div class="card"><div class="h"><div><div class="l">Latest FPI flow</div><div class="sub">NSDL · 27 Nov 2026</div></div><a>Flows ↗</a></div>${col(D)}<div class="s2">━ Right axis · Running total to 27 Nov: +₹1.7 lakh cr</div></div>
+<div class="card"><div class="h"><div class="l">Biggest deals · 7 days</div><a>All ↗</a></div>${tbl(["Deal","₹ cr"],[["Mizuho · Avendus","4,966"],["Schaeffler (promoter) → Schaeffler India","3,720"],["Schaeffler Schweinfurt → Schaeffler India","3,549"],["LG Electronics Inc → LG Electronics India","2,396"]])}</div></div>
+<div class="grid c3"><div class="card"><div class="l">Deals in 2026 · 962</div>${bars([["Investments in",646],["Sales and exits",231],["Fund launches",63],["Indian abroad",40]],646)}</div><div class="card"><div class="l">FPI registrations</div><div class="n">12,401</div><div class="s2">registered FPIs</div></div><div class="card"><div class="l">GIFT City</div><div class="n">2,427</div><div class="s2">IFSCA-regulated entities</div></div></div>${smp}`,
+deals:()=>`${bar("Search investor, company, headline…","*Capital deals","All deal types","Any stage","Last 7 days","List")}
+<div class="grid c4">${tile("Investments into India","646","2026 to date","in")}${tile("Sales and exits","231","2026 to date","out")}${tile("Fund launches and moves","63","2026 to date")}${tile("Indian investment abroad","40","2026 to date")}</div>
+<div class="card">${tbl(["Story","₹ cr","USD m"],[
+[`<span class="tag e">Entry</span>Norges Bank, ICICI Prudential MF, ValueQuest lead ₹570 cr Quality Power QIP<small>1d ago · News</small>`,"595","64"],
+[`<span class="tag">Abroad</span>ACG capsules to move production to US after Trump trade crackdown<small>1d ago · News</small>`,"1,163","125"],
+[`<span class="tag e">Entry</span>Chubu Electric Power completes ~¥23 bn investment in Continuum Green Energy<small>2d ago · News</small>`,"1,395","150"],
+[`<span class="tag e">Entry</span>Dunzo founder's AI startup M raises $9 million, led by RTP<small>2d ago · News</small>`,"83.7","9"],
+[`<span class="tag e">Entry</span>XEBO.ai attracts $10.5 M from Emirates Growth Fund<small>2d ago · News</small>`,"97.7","11"],
+[`<span class="tag x">Exit</span>Blackstone sells 1.55% stake in IGI for ₹280 crore<small>2d ago · News</small>`,"280","30"]])}</div>${smp}`,
+investors:()=>`${bar("Find an investor, fund or company…","*All","In the news","Filed holders","All types","Most active")}
+<div class="grid w"><div class="card"><div class="l">Investors by home country · 537 in 12 months</div>${bars([["United States",98],["Singapore",33],["Japan",30],["United Kingdom",25],["UAE",16],["India (GIFT City)",16]],98)}</div>
+<div class="card"><div class="l">Most active ${SM}</div>${tbl(["Investor","Deals"],[["Investor A","14"],["Investor B","11"],["Investor C","9"],["Investor D","7"],["Investor E","6"]])}</div></div>${smp}`,
+network:()=>{const N=[["Schaeffler",300,160,26],["Schaeffler India",450,90,20],["LG Electronics",500,250,18],["Blackstone",120,90,20],["IGI",110,230,14],["Mizuho",560,150,18],["Avendus",640,70,15],["Norges Bank",220,300,16],["Quality Power",340,330,15],["ICICI Pru MF",430,340,14]],E=[[0,1],[0,2],[3,4],[5,6],[7,8],[9,8],[2,1],[0,8]];
+return `${bar("Search a company or investor…","*One firm","Top firms","1 hop","2 hops","Path finder")}<div class="grid w"><div class="card"><div class="l">Network · same-deal links</div><svg viewBox="0 0 760 400" style="height:400px">${E.map(([a,b])=>`<line x1="${N[a][1]}" y1="${N[a][2]}" x2="${N[b][1]}" y2="${N[b][2]}" stroke="rgba(255,255,255,.18)"/>`).join("")}${N.map(([t,x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${r>17?'rgba(56,189,248,.25)':'rgba(255,255,255,.08)'}" stroke="${r>17?'#38BDF8':'rgba(255,255,255,.3)'}"/><text x="${x}" y="${y+r+13}" text-anchor="middle">${t}</text>`).join("")}</svg><div class="s2">A line means two firms appeared in the same deal story. It is not an ownership record.</div></div>
+<div class="card"><div class="l">Selected · Schaeffler</div><div class="n">3</div><div class="s2">linked firms</div><div style="margin-top:12px">${tbl(["Linked firm","₹ cr"],[["Schaeffler India","3,720"],["LG Electronics India","2,396"],["Quality Power","${SM}"]].map((r,i)=>i==2?["Quality Power","–"]:r))}</div></div></div>${smp}`},
+directory:()=>`${bar("Search FPI name, country, category…","*FPIs","IFSCA entities","Any country","Category","Newest")}
+<div class="grid c3">${tile("Registered FPIs","12,401","NSDL register")}${tile("Largest country","US","41.5% of FPI assets")}${tile("New in 30 days","62","NSDL register","in")}</div>
+<div class="card"><div class="l">Newest registrations</div>${tbl(["FPI","Country","Registered"],[["First Trust Global ICAV · Rising Dividend Achievers UCITS ETF","Ireland","27 Nov 2026"],["JPMorgan ETFs (Ireland) ICAV · Global Value Active UCITS ETF","Ireland","26 Nov 2026"],["Amana Developing World ETF","United States","26 Nov 2026"],["Earthrite Insurance IFSC Ltd","GIFT City (IFSCA)","26 Nov 2026"]],1)}</div>${smp}`,
+flows:()=>`${bar("FPI","*30D","90D","YTD","FY","All segments")}
+<div class="grid c4">${tile("FPI net · 27 Nov","+₹8,787 cr","Equity +₹8,397 cr · Debt +₹426 cr","in")}${tile("FPI net · Nov to date","+₹1.6 lakh cr","USD 17.5 billion","in")}${tile("FPI net · 2026, Jan to Nov","−₹67,857 cr","Net outflow","out")}${tile("Largest foreign buy · 27 Nov","₹30 cr","USD 3.2 million")}</div>
+<div class="card"><div class="h"><div><div class="l">FPI net investment by day</div><div class="sub">Equity, debt, all segments · bars are daily, line is running total</div></div><span class="s2">USD 1 = ₹93.00 · ECB</span></div>${col([...D,...D.slice(0,6).map(x=>-x)],230)}</div>
+<div class="grid c2" style="margin-top:12px"><div class="card"><div class="l">FDI by financial year · DPIIT ${SM}</div>${col([4,6,5,8,7,9],130,false)}</div><div class="card"><div class="l">Monthly FPI ${SM}</div>${col([-3,5,2,-6,4,8,-2,3,-5,6],130,false)}</div></div>${smp}`,
+markets:()=>`${bar("Search a stock or event…","*Index events","Bulk and block","Any exchange","30 days")}
+<div class="grid c3">${tile("Large block deals · 3 days","3","₹500 cr or more","in")}${tile("Exchange rate","₹93.00","USD 1 · ECB, 27 Nov")}${tile("Index events","–","Inclusion and exclusion calendar")}</div>
+<div class="card"><div class="l">NSE bulk and block deals · ₹25 cr or more</div>${tbl(["Deal","₹ cr"],[["Schaeffler (promoter) → Schaeffler India","3,720"],["Schaeffler Schweinfurt Beteiligungs GmbH → Schaeffler India Ltd","3,549"],["LG Electronics Inc → LG Electronics India Ltd","2,396"],["CITIGROUP GLOBAL MARKETS SINGAPORE → Intl Gemological Inst Ltd (largest foreign buy)","30"]])}</div>${smp}`,
+odi:()=>`${bar("Search a company or country…","*Latest month","By country","By sector","12 months")}
+<div class="grid c3">${tile("Indian investment abroad","40","Stories in 2026","")}${tile("Latest reported move","₹1,163 cr","ACG capsules · US production","out")}${tile("RBI ODI, latest month ${''}","–","Figure shown from RBI release")}</div>
+<div class="card"><div class="l">Recent outbound stories</div>${tbl(["Story","₹ cr","USD m"],[["India-based ACG capsules to move production to US after trade crackdown<small>1d ago · News</small>","1,163","125"]])}</div>
+<div class="card" style="margin-top:12px"><div class="l">ODI by month ${SM}</div>${col([3,4,2,5,6,4,7,5],140,false)}</div>${smp}`,
+gift:()=>`${bar("Search an IFSCA entity…","*Entities","Fund managers","Banks","By year","Newest")}
+<div class="grid c3">${tile("IFSCA-regulated entities","2,427","Funds, managers, banks, others","")}${tile("New FPIs from GIFT City","–","NSDL register")}${tile("Latest entity","Earthrite Insurance IFSC","26 Nov 2026")}</div>
+<div class="card"><div class="l">New entities by registration year ${SM}</div>${col([1,2,3,5,6,9,13],170,false)}</div>${smp}`,
+regulation:()=>`${bar("Search a rule, circular or number…","*All","SEBI","RBI","IFSCA","This year")}
+<div class="grid c3">${tile("Documents in 2026","190","SEBI, RBI, IFSCA","")}${tile("Take effect in 14 days","2","1 Dec · KYC review periodicity for FPIs","out")}${tile("Added this month","14","What changed")}</div>
+<div class="card"><div class="l">What changed this month</div>${tbl(["Document","Issuer","Issued"],[["Guidelines on critical issues for Public Interest Directors of Market Infrastructure Institutions","IFSCA · Circular","25 Nov 2026"],["Amendment to the Master Circular for recognised Stock Exchanges and Clearing Corporations","IFSCA · Circular","25 Nov 2026"],["Adherence to advisories and vulnerability notes issued by CERT-In","IFSCA · Circular","25 Nov 2026"],["Consultation Paper on Additional Disclosure Framework for FPIs","SEBI · Consultation","20 Nov 2026"]],2)}</div>${smp}`};
+function go(){const k=(location.hash||"#overview").slice(1),t=T.find(x=>x[0]==k)||T[0];
+rail.innerHTML=T.map(x=>`<a href="#${x[0]}" class="${x[0]==t[0]?'on':''}">${x[1]}</a>`).join("");
+app.innerHTML=`<header><div><h1>${t[2]}</h1><div class="sub">${t[3]}</div></div><div class="mono sub">Updated 29 Nov 2026, 5:20 pm IST</div></header>`+V[t[0]]()}
+addEventListener("hashchange",go);go();
+</script></body></html>
