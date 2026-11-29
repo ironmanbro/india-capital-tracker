@@ -1,11 +1,11 @@
 // WCAG 2.1 A/AA and best-practice scan (axe-core) of every page in the dark and light themes. Any violation fails the run.
 const fs = require("fs"), path = require("path"), { chromium } = require("playwright");
-const { TABS, STATIC_PAGES, serve } = require("./lib");
+const { TABS, STATIC_PAGES, serve, routeDb } = require("./lib");
 const axeSrc = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 (async () => {
   const { srv, base } = await serve(); const browser = await chromium.launch(); let total = 0;
   for (const scheme of ["dark", "light"]) {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: scheme }); const page = await ctx.newPage();
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: scheme }); await routeDb(ctx); const page = await ctx.newPage();
     const urls = [...TABS.map((t) => `/?tab=${t}`), ...STATIC_PAGES.map((f) => `/${f}`)];
     for (const u of urls) {
       await page.goto(base + u, { waitUntil: "load" }).catch(() => {}); await page.waitForTimeout(u.includes("markets") ? 10000 : 6500);

@@ -73,7 +73,7 @@ function shell(active,sub){
    '</div></div>';
   if(CFG.classicUrl){ const ft=document.querySelector('.foot'); if(ft) ft.insertAdjacentHTML('beforeend','<span class="classic-foot"><a href="'+CFG.classicUrl+'">Classic site</a></span>') }
   const root=document.documentElement;
-  try{const s=localStorage.getItem('ict-theme'); if(s) root.setAttribute('data-theme',s);}catch(e){}
+  try{root.setAttribute('data-theme',localStorage.getItem('ict-theme')||'dark');}catch(e){root.setAttribute('data-theme','dark')}
   const b=document.getElementById('theme');
   const sync=()=>b.textContent=root.getAttribute('data-theme')==='dark'?'Light':'Dark';
   sync();

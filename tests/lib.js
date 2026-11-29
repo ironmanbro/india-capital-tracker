@@ -18,4 +18,10 @@ function serve() {
     srv.listen(0, "127.0.0.1", () => resolve({ srv, base: `http://127.0.0.1:${srv.address().port}` }));
   });
 }
-module.exports = { ROOT, TABS, STATIC_PAGES, serve };
+// ICT_VIA_WORKER=1 sends the page's direct database calls through the deployed Worker's cache. Use it on machines that cannot reach the database.
+const DB = /urpphqybqmxlwhjghsmf\.supabase\.co/, WORKER = "https://india-capital-tracker.ironmanbro.workers.dev/sb/";
+async function routeDb(ctx) {
+  if (!process.env.ICT_VIA_WORKER) return;
+  await ctx.route(DB, async (r) => { try { await r.fulfill({ response: await r.fetch({ url: r.request().url().replace(/https:\/\/[^/]+\//, WORKER) }) }); } catch { await r.abort(); } });
+}
+module.exports = { ROOT, TABS, STATIC_PAGES, serve, routeDb };

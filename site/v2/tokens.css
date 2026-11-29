@@ -1,8 +1,8 @@
-/* ICT v2 design tokens + base components. Light is the primary theme; dark is an option.
+/* ICT v2 design tokens + base components. Dark terminal is the default; light is one click away.
    Rules: 2px radius, no shadows/gradients/blur, 1px hairlines, one accent, numbers in mono. */
 :root{
-  --font-sans:"IBM Plex Sans","Helvetica Neue",Arial,system-ui,sans-serif;
-  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --font-sans:"Geist","Helvetica Neue",Arial,system-ui,sans-serif;
+  --font-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 
   /* surfaces */
   --bg:#f3f3ef;        /* page */
@@ -33,17 +33,18 @@
   --row:28px;
 }
 :root[data-theme="dark"]{
-  --bg:#0e1116; --surface:#151a21; --surface-2:#1a2029;
-  --line:#2a323d; --line-strong:#3a4452;
-  --ink:#e8ebef; --ink-2:#aab3bf; --ink-3:#8b95a3;
-  --accent:#8fb4f0; --accent-bg:#1b2a42;
-  --pos:#3fb982; --neg:#f2766d; --warn:#e0b04a;
-  --pos-bg:#12281f; --neg-bg:#2d1816; --warn-bg:#2b2412;
-  --bar:#6f7b8a; --focus:#8fb4f0;
-  --s1:#6f9be0; --s2:#7d8795; --s3:#d7a43a;
+  --bg:#07080B; --surface:#0C0F14; --surface-2:#12151B;
+  --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.16);
+  --ink:#E6EAF0; --ink-2:#A6AEBD; --ink-3:#8A94A6;
+  --accent:#38BDF8; --accent-bg:rgba(56,189,248,.12);
+  --pos:#10B981; --neg:#F43F5E; --warn:#F59E0B;
+  --pos-bg:rgba(16,185,129,.12); --neg-bg:rgba(244,63,94,.12); --warn-bg:rgba(245,158,11,.12);
+  --bar:#8b93a7; --focus:#38BDF8;
+  --s1:#38BDF8; --s2:#8A94A6; --s3:#F59E0B;
 }
 
 *{box-sizing:border-box}
+body{font-variant-numeric:tabular-nums lining-nums}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--t-13)/1.45 var(--font-sans);
   font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased}

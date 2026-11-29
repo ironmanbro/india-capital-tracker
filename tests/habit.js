@@ -2,12 +2,11 @@
 // the morning tape (every figure recomputed from the raw series), and bookmarkable filter + currency URLs.
 // Set ICT_VIA_WORKER=1 to send database calls through the deployed Worker (for machines that cannot reach the database directly).
 const { chromium } = require("playwright");
-const { serve } = require("./lib");
-const WORKER = "https://india-capital-tracker.ironmanbro.workers.dev/sb/", DB = /urpphqybqmxlwhjghsmf\.supabase\.co/;
+const { serve, routeDb } = require("./lib");
 const fails = []; const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL ") + msg); if (!ok) fails.push(msg); };
 async function ctxFor(browser, init) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  if (process.env.ICT_VIA_WORKER) await ctx.route(DB, async (r) => { try { await r.fulfill({ response: await r.fetch({ url: r.request().url().replace(/https:\/\/[^/]+\//, WORKER) }) }); } catch { await r.abort(); } });
+  await routeDb(ctx);
   await ctx.addInitScript(init); return ctx;
 }
 const ready = (p) => p.waitForFunction(() => typeof state !== "undefined" && state.events.length > 0 && flows.daily.length > 0, null, { timeout: 60000 });
@@ -50,5 +49,13 @@ const ready = (p) => p.waitForFunction(() => typeof state !== "undefined" && sta
   await p.evaluate(() => { stage.value = "agreed"; ["input", "change"].forEach((t) => stage.dispatchEvent(new Event(t, { bubbles: true }))); }); await p.waitForTimeout(800);
   const after = await p.evaluate(() => ({ q: location.search, h: history.length }));
   check(/stage=agreed/.test(after.q) && after.h === h0, "changing a filter updates the address without adding history entries (replaceState)"); await ctx.close();
+  // 4. phone: the top strip has no empty boxes and its sync text is not clipped
+  ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await routeDb(ctx);
+  await ctx.addInitScript(() => { localStorage.setItem("ict-opener-last", String(Date.now())); });
+  p = await ctx.newPage(); await p.goto(base + "/"); await ready(p); await p.waitForTimeout(1000);
+  const strip = await p.evaluate(() => { const i = document.getElementById("install-app"); if (i) i.hidden = false;   // Chrome shows it when the site is installable
+    return { empty: [...document.querySelectorAll(".ub-tools > *")].filter((e) => getComputedStyle(e).display !== "none" && !e.innerText.trim() && getComputedStyle(e).backgroundImage === "none").map((e) => e.id), clipped: [...document.querySelectorAll(".ub-k")].some((e) => e.scrollWidth > e.clientWidth), overflow: document.documentElement.scrollWidth > innerWidth }; });
+  check(strip.empty.length === 0, "phone strip has no empty boxes" + (strip.empty.length ? ` (${strip.empty})` : ""));
+  check(!strip.clipped && !strip.overflow, "phone strip text is not clipped and the page does not scroll sideways"); await ctx.close();
   await browser.close(); srv.close(); console.log(fails.length ? `${fails.length} problem(s)` : "habit checks passed"); process.exit(fails.length ? 1 : 0);
 })();
