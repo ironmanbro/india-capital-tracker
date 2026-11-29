@@ -2026,6 +2026,11 @@ R{
 }
 :root:not(#r1):not(#r2):not(#r3) :is(.reset,.pp-b,.seg button,.link):active{transform:scale(.98)}
 :root:not(#r1):not(#r2):not(#r3) :is(.reset,.pp-b){transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease),transform .12s var(--ease)!important}
+/* Browser surfaces (impeccable): selection, caret, scrollbar and form accents come from the palette. */
+:root:not(#r1):not(#r2):not(#r3){accent-color:var(--accent);caret-color:var(--accent);scrollbar-color:var(--line-2) transparent;scrollbar-width:thin}
+:root:not(#r1):not(#r2):not(#r3) ::selection{background:color-mix(in srgb,var(--accent) 32%,transparent);color:var(--ink)}
+:root:not(#r1):not(#r2):not(#r3) :is(td,th,.num,.amt-tag,.k4 .n,.tc .v,.ovrow .t){font-variant-numeric:tabular-nums}
+:root:not(#r1):not(#r2):not(#r3) .tape{padding-inline:0;border-left:0!important;border-right:0!important}
 @media (prefers-reduced-motion:reduce){:root:not(#r1):not(#r2):not(#r3) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
