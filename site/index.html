@@ -7650,11 +7650,11 @@ function drawFxDesk() {
 }
 
 
-// ---------- Market context: forward premia history, India ETFs, US yield, dollar index, India VIX (data shared with /v2: /v2/macro.js) ----------
+// ---------- Market context: forward premia history, India ETFs, US yield, dollar index, India VIX (data file: /data/macro.js, refreshed by the "Refresh the market context data" workflow) ----------
 const mx = { state: 0 };
 function loadMacro() {
   if (mx.state) return; mx.state = 1;
-  const el = document.createElement("script"); el.src = "/v2/macro.js?t=" + Math.floor(Date.now() / 6e5);
+  const el = document.createElement("script"); el.src = "/data/macro.js?t=" + Math.floor(Date.now() / 6e5);
   el.onload = () => { mx.state = 2; drawMctx(); }; el.onerror = () => { mx.state = 3; };
   document.head.appendChild(el);
 }

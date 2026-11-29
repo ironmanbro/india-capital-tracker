@@ -57,5 +57,13 @@ const ready = (p) => p.waitForFunction(() => typeof state !== "undefined" && sta
     return { empty: [...document.querySelectorAll(".ub-tools > *")].filter((e) => getComputedStyle(e).display !== "none" && !e.innerText.trim() && getComputedStyle(e).backgroundImage === "none").map((e) => e.id), clipped: [...document.querySelectorAll(".ub-k")].some((e) => e.scrollWidth > e.clientWidth), overflow: document.documentElement.scrollWidth > innerWidth }; });
   check(strip.empty.length === 0, "phone strip has no empty boxes" + (strip.empty.length ? ` (${strip.empty})` : ""));
   check(!strip.clipped && !strip.overflow, "phone strip text is not clipped and the page does not scroll sideways"); await ctx.close();
+  // 5. market context data lives in /data/macro.js; the old /v2 pages are gone
+  ctx = await ctxFor(browser, () => { localStorage.setItem("ict-opener-last", String(Date.now())); }); p = await ctx.newPage();
+  const seen404 = []; p.on("response", (r) => { if (r.status() === 404 && /\/(data|v2)\//.test(r.url())) seen404.push(r.url()); });
+  await p.goto(base + "/?tab=flows"); await p.waitForFunction(() => typeof mx !== "undefined" && mx.state >= 2, null, { timeout: 30000 }).catch(() => {});
+  check(await p.evaluate(() => mx.state === 2 && !!window.ICT_MACRO && !!window.ICT_MACRO.fwd), "Flows market context loads /data/macro.js");
+  check(seen404.length === 0, "no 404 for /data or /v2 files" + (seen404.length ? ` (${seen404})` : ""));
+  const gone = await p.evaluate(async () => (await fetch("/v2/", { cache: "no-store" })).status);
+  check(gone === 404, `/v2/ no longer exists (status ${gone})`); await ctx.close();
   await browser.close(); srv.close(); console.log(fails.length ? `${fails.length} problem(s)` : "habit checks passed"); process.exit(fails.length ? 1 : 0);
 })();
