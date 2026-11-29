@@ -2031,6 +2031,13 @@ R{
 :root:not(#r1):not(#r2):not(#r3) ::selection{background:color-mix(in srgb,var(--accent) 32%,transparent);color:var(--ink)}
 :root:not(#r1):not(#r2):not(#r3) :is(td,th,.num,.amt-tag,.k4 .n,.tc .v,.ovrow .t){font-variant-numeric:tabular-nums}
 :root:not(#r1):not(#r2):not(#r3) .tape{padding-inline:0;border-left:0!important;border-right:0!important}
+/* Unslop, other tabs: mono only for code and columns; counts, empty states and map labels use the interface face. */
+:root:not(#r1):not(#r2):not(#r3) :is(.empty,.empty *,.skl,.nothing){font-family:var(--font-ui)!important}
+:root:not(#r1):not(#r2):not(#r3) .netsvg text{font-family:var(--font-ui)!important;font-size:11px}
+:root:not(#r1):not(#r2):not(#r3) :is(.qviews button b,.qviews button .c,.seg button b,.fchips b,.watch button b){font-family:var(--font-ui)!important;font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1,'zero' 0}
+:root:not(#r1):not(#r2):not(#r3) :is(.sub,.lg,.sm) .dot{display:none}
+:root:not(#r1):not(#r2):not(#r3) :is(.ftile,.ftile *,.tsum,.tsum *,.watch-w td,.watch-w td *,.ftable td[colspan]){font-family:var(--font-ui)!important}
+:root:not(#r1):not(#r2):not(#r3) .ftile .n,:root:not(#r1):not(#r2):not(#r3) .tsum .n{font-feature-settings:'tnum' 1,'zero' 0;font-size:32px!important;font-weight:500!important}
 @media (prefers-reduced-motion:reduce){:root:not(#r1):not(#r2):not(#r3) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
