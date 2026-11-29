@@ -118,15 +118,17 @@ function bars(id,rows,series,o={}){ mount(id,(el,W)=>{
 /* Line chart. lines=[{pts:[[iso,val]],color,w}] */
 function lines(id,ls,o={}){ mount(id,(el,W)=>{
   const H=o.h||180, m={l:48,r:8,t:8,b:22}, iw=W-m.l-m.r, ih=H-m.t-m.b;
-  const all=ls.flatMap(l=>l.pts.map(p=>p[1])); let lo=Math.min(...all), hi=Math.max(...all); const pad=(hi-lo)*.08||1; lo-=pad; hi+=pad;
+  const all=ls.flatMap(l=>l.pts.map(p=>p[1])); let lo=Math.min(...all), hi=Math.max(...all); const pad=(hi-lo)*.08||1; lo-=pad; hi+=pad; if(o.min!=null) lo=Math.max(lo,o.min);
   const T=niceTicks(lo,hi,o.ticks||3), y0=T[0], y1=T[T.length-1], Y=v=>m.t+ih*(1-(v-y0)/(y1-y0));
   const xs=[...new Set(ls.flatMap(l=>l.pts.map(p=>p[0])))].sort(), X=d=>m.l+iw*xs.indexOf(d)/Math.max(1,xs.length-1);
   let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(o.label||'chart')+'">';
   T.forEach(v=>{s+='<line class="grid-l" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(m.l-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+(o.yfmt?o.yfmt(v):v)+'</text>'});
-  const lab=Math.max(1,Math.floor(xs.length/(o.xn||5))); xs.forEach((d,i)=>{if(i%lab===0) s+='<text x="'+X(d)+'" y="'+(H-6)+'" text-anchor="middle">'+dnum(d)+'</text>'});
+  const lab=Math.max(1,Math.floor(xs.length/(o.xn||5))); xs.forEach((d,i)=>{if(i%lab===0) s+='<text x="'+X(d)+'" y="'+(H-6)+'" text-anchor="middle">'+(o.xfmt?o.xfmt(d):dnum(d))+'</text>'});
   ls.forEach(l=>{s+='<polyline fill="none" stroke="'+css(l.color)+'" stroke-width="'+(l.w||1.5)+'" points="'+l.pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')+'"/>'});
-  xs.forEach((d,i)=>{const l=ls[0], p=l.pts.find(q=>q[0]===d); if(!p) return; const w=iw/xs.length;
-    s+='<rect class="hit" x="'+(X(d)-w/2)+'" y="'+m.t+'" width="'+w+'" height="'+ih+'" fill="transparent" data-tip="'+dshort(d)+' · '+(o.tfmt?o.tfmt(p[1]):p[1])+'"/>'});
+  xs.forEach((d,i)=>{const w=iw/xs.length; let tip;
+    if(ls.some(l=>l.name)){ const parts=ls.map(l=>{const p=l.pts.find(q=>q[0]===d); return p?(l.name||'')+' '+(o.tfmt?o.tfmt(p[1]):p[1]):null}).filter(Boolean); if(!parts.length) return; tip=dshort(d)+'<br>'+parts.join('<br>'); }
+    else { const p=ls[0].pts.find(q=>q[0]===d); if(!p) return; tip=dshort(d)+' · '+(o.tfmt?o.tfmt(p[1]):p[1]); }
+    s+='<rect class="hit" x="'+(X(d)-w/2)+'" y="'+m.t+'" width="'+w+'" height="'+ih+'" fill="transparent" data-tip="'+tip+'"/>'});
   el.insertAdjacentHTML('afterbegin',s+'</svg>'); }); }
 
 /* Heat table: rows=[{name,cells:[n]}], cols=[labels] */

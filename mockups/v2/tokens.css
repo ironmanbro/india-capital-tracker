@@ -205,3 +205,4 @@ button{font:inherit;color:inherit}
   .nav{order:3;flex:1 0 100%;height:34px;justify-content:space-between;overflow:visible}
   .nav a{padding:0 3px;font-size:12px}
 }
+.p[hidden]{display:none}

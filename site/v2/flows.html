@@ -63,6 +63,37 @@
       <div class="pf"><span>Source: RBI Weekly Statistical Supplement, table 2</span><span id="rsl"></span></div>
     </section>
 
+    <section class="p c12" id="s-fwd" aria-labelledby="h-fwd" hidden>
+      <div class="ph"><h2 id="h-fwd">Rupee forward premia, annualised <span class="tag a">A</span></h2><span class="u">% a year, weekly</span></div>
+      <div class="pb"><div id="c-fwd"></div></div>
+      <div class="pf"><span>Source: FBIL forward premia. Roughly the cost to hedge rupee assets. Lines: 3M dark blue, 1M gold, 12M grey</span><span id="fwdl"></span></div>
+    </section>
+    <section class="p c6" id="s-etfp" aria-labelledby="h-etfp" hidden>
+      <div class="ph"><h2 id="h-etfp">India ETFs, price indexed to 100 <span class="tag">Third party</span></h2><span class="u">US-listed, one year</span></div>
+      <div class="pb"><div id="c-etfp"></div></div>
+      <div class="pf"><span>INDA dark blue, EPI grey. Source: Yahoo Finance, closing prices of INDA (iShares MSCI India) and EPI (WisdomTree India Earnings)</span><span id="etfl"></span></div>
+    </section>
+    <section class="p c6" id="s-etft" aria-labelledby="h-etft" hidden>
+      <div class="ph"><h2 id="h-etft">India ETFs, value traded <span class="tag">Third party</span></h2><span class="u">US$ mn a day</span></div>
+      <div class="pb"><div id="c-etft"></div></div>
+      <div class="pf"><span>INDA dark blue, EPI grey. Close times volume. This is trading activity, not creations or redemptions, so it is not net flow</span></div>
+    </section>
+    <section class="p c4" id="s-y" aria-labelledby="h-y" hidden>
+      <div class="ph"><h2 id="h-y">US 10-year yield <span class="tag">Third party</span></h2><span class="u">%</span></div>
+      <div class="pb"><div id="c-y"></div></div>
+      <div class="pf"><span>Source: Yahoo Finance (^TNX)</span></div>
+    </section>
+    <section class="p c4" id="s-d" aria-labelledby="h-d2" hidden>
+      <div class="ph"><h2 id="h-d2">US dollar index <span class="tag">Third party</span></h2><span class="u">DXY</span></div>
+      <div class="pb"><div id="c-d"></div></div>
+      <div class="pf"><span>Source: Yahoo Finance (DX-Y.NYB)</span></div>
+    </section>
+    <section class="p c4" id="s-v" aria-labelledby="h-v" hidden>
+      <div class="ph"><h2 id="h-v">India VIX <span class="tag">Third party</span></h2><span class="u">index points</span></div>
+      <div class="pb"><div id="c-v"></div></div>
+      <div class="pf"><span>Source: Yahoo Finance (^INDIAVIX), derived from NSE Nifty options</span></div>
+    </section>
+
     <section class="p c12" aria-labelledby="h-x">
       <div class="ph"><h2 id="h-x">Cross-check: NSDL against NSE provisional <span class="tag a">A</span></h2><span class="u">₹ cr</span></div>
       <div class="tw"><table class="tbl" id="xtbl"></table></div>
@@ -72,7 +103,7 @@
 </main>
 <div class="foot"><span>India Capital Monitor (beta)</span></div>
 
-<script src="data.js"></script>
+<script src="data.js"></script><script src="macro.js"></script>
 <script src="config.js"></script><script src="ui.js"></script>
 <script>
 const D=ICT, F=window.F, C=ICTUI.calc, L=C.daily[C.daily.length-1];
@@ -127,6 +158,24 @@ const nse=Object.fromEntries(D.nse_fiidii.filter(r=>r.fii).map(r=>[r.d,r.fii.net
 const xr=C.daily.filter(r=>nse[r.d]!=null).reverse();
 document.getElementById('xtbl').innerHTML='<thead><tr><th>Date</th><th class="n">NSDL equity</th><th class="n">NSDL all segments</th><th class="n">NSE FII/FPI cash, provisional</th><th class="n">NSDL equity minus NSE</th></tr></thead><tbody>'+
  xr.map(r=>'<tr><td class="num">'+F.dshort(r.d)+'</td><td class="n">'+F.sg(r.eq)+'</td><td class="n">'+F.sg(r.total)+'</td><td class="n">'+F.sg(nse[r.d])+'</td><td class="n">'+F.sg(r.eq-nse[r.d])+'</td></tr>').join('')+'</tbody>';
+
+/* market context (macro.js). Each panel appears only if its data is there */
+(function(){ const M=window.ICT_MACRO; if(!M) return;
+  const show=id=>document.getElementById(id).hidden=false;
+  if(M.fwd&&M.fwd['3M']&&M.fwd['3M'].length>10){ show('s-fwd');
+    ICTUI.lines('c-fwd',[{name:'1M',pts:M.fwd['1M'],color:'--s3',w:1.1},{name:'3M',pts:M.fwd['3M'],color:'--accent',w:1.8},{name:'12M',pts:M.fwd['12M'],color:'--s2',w:1.1}],{h:220,xn:8,min:0,xfmt:d=>F.dshort(d).slice(3),yfmt:v=>v.toFixed(0)+'%',tfmt:v=>v.toFixed(2)+'%',label:'Forward premia 1, 3 and 12 months'});
+    const l=M.fwd['3M'][M.fwd['3M'].length-1], l1=M.fwd['1M'][M.fwd['1M'].length-1], l12=M.fwd['12M'][M.fwd['12M'].length-1];
+    document.getElementById('fwdl').textContent='Latest '+F.dshort(l[0])+': 1M '+l1[1].toFixed(2)+'%, 3M '+l[1].toFixed(2)+'%, 12M '+l12[1].toFixed(2)+'%'; }
+  const E=M.etf||{};
+  if(E.inda||E.epi){ show('s-etfp'); show('s-etft');
+    const ls=[['inda','INDA','--accent'],['epi','EPI','--s2']].filter(x=>E[x[0]]);
+    ICTUI.lines('c-etfp',ls.map(x=>({name:x[1],pts:E[x[0]].px,color:x[2],w:1.6})),{h:200,yfmt:v=>v.toFixed(0),tfmt:v=>v.toFixed(1),label:'India ETF prices indexed to 100'});
+    ICTUI.lines('c-etft',ls.map(x=>({name:x[1],pts:E[x[0]].traded,color:x[2],w:1.2})),{h:200,min:0,yfmt:v=>v.toFixed(0),tfmt:v=>'US$ '+v.toFixed(0)+' mn',label:'India ETF value traded'});
+    document.getElementById('etfl').textContent=ls.map(x=>x[1]+' '+E[x[0]].last.toFixed(2)).join(' · ')+' on '+F.dshort(E[ls[0][0]].asof); }
+  [['us10y','s-y','c-y','--s1',v=>v.toFixed(2)+'%','US 10-year yield'],['dxy','s-d','c-d','--s2',v=>v.toFixed(2),'US dollar index'],['vix','s-v','c-v','--s3',v=>v.toFixed(2),'India VIX']].forEach(([k,sec,el,c,f,lab])=>{
+    const s=M.mkt&&M.mkt[k]; if(!s||s.length<20) return; show(sec);
+    ICTUI.lines(el,[{pts:s,color:c,w:1.6}],{h:170,yfmt:v=>v.toFixed(k==='dxy'?0:1),tfmt:f,label:lab,xn:4}); });
+})();
 </script>
 </body>
 </html>
