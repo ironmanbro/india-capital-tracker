@@ -6,7 +6,7 @@
 <title>Indian Capital Tracker</title>
 <meta name="description" content="Track foreign capital moving into and out of India: investments, exits, FPI and FDI flows, and offshore and GIFT City fund launches, in one place.">
 <meta name="author" content="Kishan Singhania">
-<meta name="theme-color" content="#0b0d12">
+<meta name="theme-color" content="#07080B">
 <link rel="canonical" href="https://india-capital-tracker.ironmanbro.workers.dev/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
@@ -1224,14 +1224,14 @@ body[data-dirview="ifsca"] #acc-fpilim,body[data-dirview="ifsca"] #acc-aum{displ
 .hc .k{font-size:22px;font-weight:700;line-height:1.2}
 .hc .k small{font-size:13px;font-weight:500;color:var(--muted)}
 .hc .s{font-size:12px;color:var(--muted)}
-.hc .go{font-size:13px;color:var(--accent,#7b9cf5);margin-top:auto}
+.hc .go{font-size:13px;color:var(--accent);margin-top:auto}
 .hc svg{width:100%;height:auto;max-height:150px;display:block;overflow:visible}
 .hc svg text{fill:var(--muted);font-size:10px}
 .hc .rows{display:flex;flex-direction:column;gap:6px;font-size:13px}
 .hc .row{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr) auto;gap:8px;align-items:center}
 .hc .row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hc .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
-.hc .bar i{display:block;height:100%;border-radius:4px;background:#7b9cf5}
+.hc .bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
 
 .isumm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
 @media (max-width:900px){.isumm{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1380,7 +1380,7 @@ body{font-variant-numeric:tabular-nums}
 .watch table{width:100%;border-collapse:collapse;font-size:13px;background:none;border:0;box-shadow:none}
 .watch th{position:sticky;top:0;background:var(--panel);text-align:left;font-size:11px;color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--line);font-weight:600}
 .watch td{padding:9px 12px;border-bottom:1px solid var(--line)}
-.watch td.due{font-weight:700}.watch td.due.soon{color:#f0884a}
+.watch td.due{font-weight:700}.watch td.due.soon{color:var(--warn)}
 .csvbtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .csvbar{display:flex;justify-content:flex-end;margin:0 0 6px}
 
@@ -1392,7 +1392,7 @@ body{font-variant-numeric:tabular-nums}
 .fxd .fxc .c{font-size:12px;color:var(--muted)}
 .fxd .fxc .r{font-size:22px;font-weight:700;margin:2px 0}
 .fxd .fxc .d{font-size:12px}
-.fxd .up{color:#f0884a}.fxd .dn{color:#34c27a}
+.fxd .up{color:var(--bad)}.fxd .dn{color:var(--good)}
 .fxd .fxrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
 @media (max-width:900px){.fxd .fxrow{grid-template-columns:minmax(0,1fr)}}
 .fxd table{width:100%;border-collapse:collapse;font-size:13px}
@@ -1424,19 +1424,20 @@ body{font-variant-numeric:tabular-nums}
    else that shouts. This block comes last and overrides the older layers above it.
    ===================================================================================================== */
 :root:not([data-theme="light"]):not(#x){
-  --bg:#0b0d12;--page:#0b0d12;--deep:#08090d;--panel:#11141b;--panel-2:#161a22;--raised:#1b1f28;--glass:var(--panel);--glass-bg:var(--panel);
-  --ink:#eceef3;--ink-2:#a6acba;--muted:#8d95a8;--line:rgba(236,238,243,.08);--line-2:rgba(236,238,243,.14);--chip:rgba(236,238,243,.05);
-  --accent:#eceef3;--accent-ink:#0b0d12;--link:#c9cfdc;
-  --in:#5b8cff;--out:#e8a33a;--c-in:#5b8cff;--c-out:#e8a33a;--good:#4cc38a;--bad:#e5484d;
-  --entry:#5b8cff;--exit:#e8a33a;--fund_launch:#4fb3a9;--relocation:#9d90f0;--outbound:#c98a5e;--regulation:#a6acba;--other:#7c8497;
+  --bg:#07080B;--page:#07080B;--deep:#050608;--panel:#0D0F13;--panel-2:#12151B;--raised:#171B22;--glass:var(--panel);--glass-bg:var(--panel);
+  --ink:#E6EAF0;--ink-2:#A6AEBD;--muted:#8A94A6;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.14);--chip:rgba(255,255,255,.05);
+  --card:rgba(255,255,255,.03);
+  --accent:#38BDF8;--accent-ink:#04121A;--link:#7DD3FC;
+  --in:#10B981;--out:#F43F5E;--c-in:#10B981;--c-out:#F43F5E;--good:#10B981;--bad:#F43F5E;--pos:#10B981;--warn:#F59E0B;--grade-a:#10B981;--grade-c:#F59E0B;
+  --entry:#10B981;--exit:#F43F5E;--fund_launch:#38BDF8;--relocation:#9d90f0;--outbound:#7DD3FC;--regulation:#A6AEBD;--other:#7c8497;
   --shadow:none;--bar:#8b93a7;
 }
 :root[data-theme="light"]:not(#x){
   --bg:#f5f6f8;--page:#f5f6f8;--deep:#eceef2;--panel:#ffffff;--panel-2:#f7f8fa;--raised:#eef0f4;--glass:var(--panel);--glass-bg:var(--panel);
   --ink:#12151c;--ink-2:#4b5565;--muted:#5c6577;--line:rgba(18,21,28,.08);--line-2:rgba(18,21,28,.14);--chip:rgba(18,21,28,.04);
   --accent:#12151c;--accent-ink:#ffffff;--link:#2a3242;
-  --in:#2f5fd0;--out:#8f5300;--c-in:#2f5fd0;--c-out:#8f5300;--good:#16a34a;--bad:#dc2626;
-  --entry:#2f5fd0;--exit:#8f5300;--fund_launch:#0b7a70;--relocation:#5b4bc4;--outbound:#8f4f20;--regulation:#4b5565;--other:#6b7487;
+  --in:#059669;--out:#E11D48;--c-in:#059669;--c-out:#E11D48;--good:#059669;--bad:#E11D48;--pos:#047857;--warn:#B45309;--grade-a:#047857;--grade-c:#B45309;--card:#fff;
+  --entry:#059669;--exit:#E11D48;--fund_launch:#0b7a70;--relocation:#5b4bc4;--outbound:#8f4f20;--regulation:#4b5565;--other:#6b7487;
   --shadow:none;--bar:#a3abbb;
 }
 :root:not(#x){--font-ui:Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--font-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--font-code:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -1715,8 +1716,7 @@ body{font-variant-numeric:tabular-nums}
   :root:not(#ds1):not(#ds2) #feed .scard .meta{margin:0!important}
 }
 /* ---- Unslop pass: custom blue, tinted light surfaces, body-face labels, no card lift, no stripes ---- */
-:root:not(#a):not(#b):not(#c){--in:#3f95e0;--c-in:#3f95e0;--entry:#3f95e0}
-:root[data-theme="light"]:not(#a):not(#b):not(#c){--in:#1f6fb8;--c-in:#1f6fb8;--entry:#1f6fb8;--panel:#fbfcfd;--bg:#f3f5f7;--page:#f3f5f7;--muted:#5d6678}
+:root[data-theme="light"]:not(#a):not(#b):not(#c){--panel:#fbfcfd;--bg:#f3f5f7;--page:#f3f5f7;--muted:#5d6678}
 :root:not(#a):not(#b):not(#c) :is(.kpi,.card,.inv,.ovc,.scard):hover{transform:none!important;box-shadow:none!important;border-color:var(--line-2)!important}
 :root:not(#a):not(#b):not(#c) .rstats div{border-left:1px solid var(--line)!important}
 :root:not(#a):not(#b):not(#c) :is(.amt-tag,.tpill,.stbadge,.dname .new,.tfseg button){font-family:var(--font-ui)!important;letter-spacing:0!important;text-transform:none!important}
@@ -1727,12 +1727,14 @@ body{font-variant-numeric:tabular-nums}
 
 body.noauth :is(#acct,.ovbanner,.lockbox,.pv-unlock,[data-login]){display:none!important}
 /* ===== Terminal skin (Linear/Bloomberg): obsidian canvas, hairlines, mono numerics, sticky one-row filters, public preview ===== */
-html:root:not(#a):not(#b){--bg:#07080B;--page:#07080B;--panel:#0C0F14;--chip:#141922;--line:rgba(255,255,255,.07);--ink:#E6EAF0;--muted:#8A94A6;--accent:#38BDF8;--r-lg:8px;--r-sm:6px;--glass:none;--shadow:none}
-html:root:not(#a):not(#b) body{background:#07080B;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:22px 22px;letter-spacing:-.005em}
+html:root:not(#a):not(#b){--r-lg:8px;--r-sm:6px}
+html:root:not(#a):not(#b) body{background:var(--bg);background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:22px 22px;letter-spacing:-.005em}
 html:root:not(#a):not(#b) h1,html:root:not(#a):not(#b) h2,html:root:not(#a):not(#b) h3{letter-spacing:-.03em;color:#F8FAFC}
-html:root:not(#a):not(#b) :is(.kpi,.ftile,.fcard,.inv,.card,.drow,.ftable-wrap,.ovc,.bcol,.bk,.empty,.takeaway,.htools){background:rgba(255,255,255,.025)!important;border:1px solid var(--line)!important;border-radius:8px!important;box-shadow:none!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+html:root:not(#a):not(#b) :is(.kpi,.ftile,.fcard,.inv,.card,.drow,.ftable-wrap,.ovc,.bcol,.bk,.empty,.takeaway,.htools){background:var(--card)!important;border:1px solid var(--line)!important;border-radius:8px!important;box-shadow:none!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 html:root:not(#a):not(#b) :is(.ovc,.fcard){padding:16px 18px!important}
 html:root:not(#a):not(#b) .ovh h3,html:root:not(#a):not(#b) .ftile .l,html:root:not(#a):not(#b) .kpi .l,html:root:not(#a):not(#b) .rstats span{font-family:var(--font-mono,"Geist Mono",monospace);font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+/* Tabular numerals on every figure: inherited from the root, and re-applied where the browser resets font-variant (form controls, tables, SVG text). */
+html:root:not(#a):not(#b),html:root:not(#a):not(#b) :is(table,th,td,button,input,select,textarea,svg text,.term){font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum","lnum"}
 /* Numbers: one tabular, right-aligned mono system for every FPI/FDI/deal metric */
 html:root:not(#a):not(#b) :is(.ftile .n,.ftile .s,.kpi .n,.kpi .s,.rstats b,.amt,.ovrow .amt,.ovrow .side,.hval,.m30v,.m30v .sub,.bkrow b,.irow .ic b,.inv .stats b,.dmeta,.fwhen,.fchg b,.fchg,.tsum b,.tsum .n,.amt-tag,td.num,th.num,.num,.asof,#tab-flows td,#tab-flows th,#tab-flows .n,#tab-flows .s,#tab-flows .l+*,#fl-sum *,#ftiles *,#ov-tiles .n,#ov-tiles .s,#ov-cross .n,#ov-cross .s,.hsum b,.hsum .big){font-family:var(--font-mono,"Geist Mono",ui-monospace,monospace)!important;font-variant-numeric:tabular-nums lining-nums!important;font-feature-settings:"tnum","lnum","zero" 0!important}
 html:root:not(#a):not(#b) :is(td.num,th.num,.hval,.m30v,.ovrow .amt,.ovrow .side,.bkrow b,#tab-flows td:not(:first-child)){text-align:right;white-space:nowrap}
@@ -1753,7 +1755,7 @@ body.anon .ovc.gated.pv-on .lockbox{display:none}
 .pv-blur{filter:blur(5px);opacity:.45;pointer-events:none;user-select:none}
 .pv-unlock{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:18px 12px 6px;margin-top:-84px;position:relative;background:linear-gradient(180deg,transparent,#07080B 62%)}
 .pv-unlock b{font-size:14px;color:#F8FAFC}.pv-unlock span{color:var(--muted);font-size:12.5px}
-.pv-unlock button{background:var(--accent);color:#04121A;border:0;font-weight:600;padding:8px 16px;border-radius:6px;cursor:pointer;font:inherit;font-weight:600}
+.pv-unlock button{background:var(--accent);color:var(--accent-ink);border:0;font-weight:600;padding:8px 16px;border-radius:6px;cursor:pointer;font:inherit;font-weight:600}
 @media (max-width:700px){html:root:not(#a):not(#b) .filterbar{top:0;border-radius:0!important}}
 </style>
 </head>
@@ -1942,7 +1944,7 @@ body.anon .ovc.gated.pv-on .lockbox{display:none}
       <div class="iconst-h"><div><h3>Constellation</h3><div class="sub">Who invested in what, and who else is in the same companies. Click any dot to open its profile. Hold Shift (or Ctrl) while clicking to move the chart to that dot, or pick a firm from the list.</div></div>
         <div class="iconst-ctl"><select id="cpick" aria-label="Centre the chart on"></select><select id="chops" aria-label="Hops"><option value="2">2 hops</option><option value="3">3 hops</option></select></div></div>
       <div class="iconst-w" id="iconst"></div>
-      <div class="iconst-k"><span><i style="background:#7b9cf5"></i>Investor</span><span><i style="background:#5cc6b0"></i>Indian company</span><span><i style="background:#f0884a;border-radius:2px"></i>Exit link</span><span>Numbers on the lines: largest agreed or completed deal, and the stake held where a shareholding filing shows one</span></div>
+      <div class="iconst-k"><span><i style="background:var(--accent)"></i>Investor</span><span><i style="background:#5cc6b0"></i>Indian company</span><span><i style="background:var(--exit);border-radius:2px"></i>Exit link</span><span>Numbers on the lines: largest agreed or completed deal, and the stake held where a shareholding filing shows one</span></div>
     </section>
   </section>
 
@@ -2941,13 +2943,13 @@ function drawConst() {
     const tip = m ? `${G.name(a)} and ${G.name(b)}: ${m.n} stor${m.n === 1 ? "y" : "ies"}${m.usd > 0 ? `, largest agreed or completed deal ${fmtUsd(m.usd)}` : ""}${m.pct > 0 ? `, holds ${(+m.pct).toFixed(2)}% (shareholding filing)` : ""}` : "";
     // The label sits 58% of the way from the parent toward the child, so labels of neighbouring links rarely meet.
     const lx = x1 + (x2 - x1) * 0.58, ly = y1 + (y2 - y1) * 0.58;
-    return `<g><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ex ? "#f0884a" : "var(--line)"}" stroke-width="${ex ? 1.6 : 1.2}"${ex ? ' stroke-dasharray="4 3"' : ""}/>` +
+    return `<g><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ex ? "var(--exit)" : "var(--line)"}" stroke-width="${ex ? 1.6 : 1.2}"${ex ? ' stroke-dasharray="4 3"' : ""}/>` +
       (tip ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="10"><title>${esc(tip)}</title></line>` : "") +
       (t ? `<text class="el" x="${lx}" y="${ly - 3}" text-anchor="middle">${esc(t)}</text>` : "") + `</g>`; }).join("");
   const nodes = [...pos].map(([k, [x, y]]) => {
     const isC = k === cst.center, isInv = k.startsWith("i:"), r = isC ? 16 : Math.min(12, 5 + Math.sqrt(G.adj.get(k)?.size || 1) * 1.6);
     const nm = G.name(k), mx = narrow ? 14 : 22, lab = nm.length > mx ? nm.slice(0, mx - 1) + "…" : nm, right = x >= cx;
-    return `<g class="nd" data-k="${esc(k)}" tabindex="0" role="button"><title>${esc(nm)} · ${G.adj.get(k)?.size || 0} links · click to open the profile</title><circle cx="${x}" cy="${y}" r="${r}" fill="${isInv ? "#7b9cf5" : "#5cc6b0"}"${isC ? ' stroke="var(--ink)" stroke-width="2"' : ""}/>` +
+    return `<g class="nd" data-k="${esc(k)}" tabindex="0" role="button"><title>${esc(nm)} · ${G.adj.get(k)?.size || 0} links · click to open the profile</title><circle cx="${x}" cy="${y}" r="${r}" fill="${isInv ? "var(--accent)" : "#5cc6b0"}"${isC ? ' stroke="var(--ink)" stroke-width="2"' : ""}/>` +
       `<text x="${isC ? x : x + (right ? r + 4 : -r - 4)}" y="${isC ? y + r + 14 : y + 4}" text-anchor="${isC ? "middle" : right ? "start" : "end"}"${isC ? ' style="font-weight:700;font-size:13px"' : ""}>${esc(lab)}</text></g>`;
   }).join("");
   box.innerHTML = `<svg viewBox="-70 0 ${W + 140} ${H}" role="group" aria-label="Constellation centred on ${esc(G.name(cst.center))}">${lines}${nodes}</svg>`;
@@ -4612,8 +4614,8 @@ function drawTabSums() {
     const oy = H.odi_by_year || [];
     $("fl-sum").innerHTML = card(`FPI net investment, ${fy[0].y} to ${CYr}`, "", vbars(fy.map((r) => r.cr == null ? { v: null, l: `'${String(r.y).slice(2)}`, t: `${r.y}: not available` } : { v: usdOfYear(r.cr, r.y), l: `'${String(r.y).slice(2)}`, t: `${r.y}: ${u(r)}` }), { signed: true, money: true, labelEvery: innerWidth < 700 ? 4 : 1, W: innerWidth < 700 ? 300 : 900 }),
         `Largest inflow: ${best.y}, ${u(best)}. Largest outflow: ${worst.y}, ${u(worst)}. Past years at that year's average rate.`, true) +
-      card("Indian investment abroad", "", vbars(oy.filter((r) => r.months >= 6).map((r) => ({ v: r.usd_m, l: String(r.y), t: `${r.y}: ${fmtUsd(r.usd_m)}${r.months < 12 ? ` (${r.months} months)` : ""}. Opens the deals`, a: () => { setTab("odi"); toTop(); } })), { color: "#f0884a", money: true }), "Committed each year, from RBI.") +
-      card(`Where it goes, ${CYr}`, "", hrows((H.odi_top_country || []).map((c) => ({ l: countryName(c.c), v: c.usd_m, r: fmtUsd(c.usd_m), c: "#f0884a" }))), "Top destinations of Indian overseas investment.");
+      card("Indian investment abroad", "", vbars(oy.filter((r) => r.months >= 6).map((r) => ({ v: r.usd_m, l: String(r.y), t: `${r.y}: ${fmtUsd(r.usd_m)}${r.months < 12 ? ` (${r.months} months)` : ""}. Opens the deals`, a: () => { setTab("odi"); toTop(); } })), { color: "var(--outbound)", money: true }), "Committed each year, from RBI.") +
+      card(`Where it goes, ${CYr}`, "", hrows((H.odi_top_country || []).map((c) => ({ l: countryName(c.c), v: c.usd_m, r: fmtUsd(c.usd_m), c: "var(--outbound)" }))), "Top destinations of Indian overseas investment.");
   }
   if (state.tab === "regulation" && $("reg-sum")) {
     const today = dayStr(new Date());
@@ -7249,7 +7251,7 @@ function drawFxDesk() {
   const W = 900, H = 220, n = pts.length, bw = W / n - 2, maxU = Math.max(1, ...pts.map((x) => Math.abs(x.usd || 0))), fxs = pts.map((x) => x.fx), lo = Math.min(...fxs) - 1, hi = Math.max(...fxs) + 1;
   const yfx = (v) => 10 + (hi - v) / (hi - lo) * (H - 20), mid = H / 2;
   const bars = pts.map((x, i) => { if (x.usd == null) return ""; const h = Math.abs(x.usd) / maxU * (H / 2 - 12), X = i * (W / n);
-    return `<g class="cb" data-tip="${esc(`${monLabel(x.k + "-01")}: FPI ${x.usd < 0 ? "−" : "+"}${fmtUsd(Math.abs(x.usd))}, USD/INR average ₹${x.fx.toFixed(2)}`)}"><rect class="hit" x="${X}" y="0" width="${W / n}" height="${H}" fill="transparent"/><rect class="v" x="${X + 1}" y="${x.usd < 0 ? mid : mid - h}" width="${bw}" height="${h}" rx="1.5" fill="${x.usd < 0 ? "#f0884a" : "#7b9cf5"}" opacity=".8"/></g>`; }).join("");
+    return `<g class="cb" data-tip="${esc(`${monLabel(x.k + "-01")}: FPI ${x.usd < 0 ? "−" : "+"}${fmtUsd(Math.abs(x.usd))}, USD/INR average ₹${x.fx.toFixed(2)}`)}"><rect class="hit" x="${X}" y="0" width="${W / n}" height="${H}" fill="transparent"/><rect class="v" x="${X + 1}" y="${x.usd < 0 ? mid : mid - h}" width="${bw}" height="${h}" rx="1.5" fill="${x.usd < 0 ? "var(--out)" : "var(--in)"}" opacity=".8"/></g>`; }).join("");
   const line = pts.map((x, i) => `${i ? "L" : "M"}${(i + 0.5) * (W / n)},${yfx(x.fx)}`).join("");
   const ticks = pts.map((x, i) => x.k.endsWith("-01") ? `<text x="${(i + 0.5) * (W / n)}" y="${H + 14}" text-anchor="middle">${x.k.slice(0, 4)}</text>` : "").join("");
   const fwdRows = (fxd.fwd || []).filter((r) => ["1M", "2M", "3M", "6M", "9M", "12M", "1Y"].includes(r.tenor));
@@ -7457,7 +7459,7 @@ async function drawDebtLimits() {
   const box = $("debtlim"); if (!box || state.tab !== "flows") return;
   if (!dl.data) { if (dl.loading) return; dl.loading = true; try { dl.data = (await api("ccil_fpi?select=day,limits,securities&order=day.desc&limit=1"))[0] || null; } catch { dl.data = null; } dl.loading = false; if (!dl.data) { box.innerHTML = ""; return; } }
   const D = dl.data, cr = (v) => fmtUsd(usdMOf(v));   // main currency; the second currency goes in brackets
-  const lim = D.limits.map((l) => `<div class="fxc"><div class="c">${esc(l.instrument)} · ${esc(l.route)} limit</div><div class="r">${(+l.used_pct).toFixed(2)}% used</div><div class="bar" style="height:8px;border-radius:4px;background:var(--line);margin:6px 0"><i style="display:block;height:100%;width:${Math.min(100, +l.used_pct)}%;background:#7b9cf5;border-radius:4px"></i></div><div class="d">${cr(l.total_cr)} of ${cr(l.limit_cr)} (${fmtAlt(l.total_cr)} of ${fmtAlt(l.limit_cr)}) · ${cr(l.available_cr)} available${+l.vrr_cr ? ` · VRR ${cr(l.vrr_cr)}` : ""}</div></div>`).join("");
+  const lim = D.limits.map((l) => `<div class="fxc"><div class="c">${esc(l.instrument)} · ${esc(l.route)} limit</div><div class="r">${(+l.used_pct).toFixed(2)}% used</div><div class="bar" style="height:8px;border-radius:4px;background:var(--line);margin:6px 0"><i style="display:block;height:100%;width:${Math.min(100, +l.used_pct)}%;background:var(--accent);border-radius:4px"></i></div><div class="d">${cr(l.total_cr)} of ${cr(l.limit_cr)} (${fmtAlt(l.total_cr)} of ${fmtAlt(l.limit_cr)}) · ${cr(l.available_cr)} available${+l.vrr_cr ? ` · VRR ${cr(l.vrr_cr)}` : ""}</div></div>`).join("");
   const kinds = ["FAR", "G-sec", "SDL", "T-bill"], rows = D.securities.filter((x) => x.kind === dl.view).sort((a, b) => b.fpi_cr - a.fpi_cr);
   const cols = ["Security", "ISIN", "FPI holding (₹ cr)", "Outstanding (₹ cr)", "FPI share"];
   const data = rows.map((x) => [x.security, x.isin, Math.round(x.fpi_cr).toLocaleString("en-IN"), x.outstanding_cr ? Math.round(x.outstanding_cr).toLocaleString("en-IN") : "–", x.outstanding_cr ? `${(+x.pct).toFixed(2)}%` : "–"]);
