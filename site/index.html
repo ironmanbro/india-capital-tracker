@@ -225,7 +225,7 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
 #dir-tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 #dir-tiles .ftile .n{font-size:1.25rem}
 .hbars{display:grid;gap:9px;margin-top:10px}
-.hrow{display:grid;grid-template-columns:minmax(110px,200px) 1fr 104px;gap:10px;align-items:center;font-size:0.8125rem}
+.hrow{display:grid;grid-template-columns:minmax(110px,200px) minmax(0,1fr) minmax(104px,max-content);gap:10px;align-items:center;font-size:0.8125rem}
 .hname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .htrack{display:grid;gap:3px}
 .htrack i{display:block;border-radius:0 4px 4px 0;min-width:2px}
@@ -3280,7 +3280,7 @@ function barChart(el, points, opts) {
   const canLine = lvals.length > 1;
   const mode = canLine ? el.dataset.mode || "both" : "bar";
   const showBars = mode !== "line", showLine = mode !== "bar", both = showBars && showLine;
-  const W = Math.max(320, el.clientWidth || 800), H = height, L = 56, R = both ? 56 : 8, B = 26;
+  const W = Math.max(320, el.clientWidth || 800), H = height, L = 72, R = both ? 88 : 8, B = 26;
   // Numbers sit on the bars when each bar has room for one (about 40px); crowded charts keep the hover.
   const labelled = showBars && opts.vals !== false && (W - L - R) / points.length >= 40, T = labelled ? 22 : 10;
   const fmt = (v) => v === 0 ? "0" : Math.abs(v) >= 1000 ? `${v < 0 ? "−" : ""}${(Math.abs(v) / 1000).toLocaleString("en-IN", { maximumFractionDigits: 1 })}k` : `${v < 0 ? "−" : ""}${Math.abs(v)}`;
