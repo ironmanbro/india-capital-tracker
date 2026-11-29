@@ -7024,7 +7024,7 @@ function plOpen(id) {
 }
 function drawPillars(cur) {
   const nav = $("pillars"); if (!nav) return;
-  nav.innerHTML = `<a class="pl-brand" href="/" aria-label="Indian Capital Tracker, home"><span class="pl-mark" aria-hidden="true">ICT</span><span class="pl-name">Capital Tracker</span></a><ul class="pl-list">` + GNAV.map((g) => {
+  nav.innerHTML = `<a class="pl-brand" href="/" aria-label="ICT Capital Tracker, home"><span class="pl-mark" aria-hidden="true">ICT</span><span class="pl-name">Capital Tracker</span></a><ul class="pl-list">` + GNAV.map((g) => {
     const v = gnavViews(g), on = g.id === cur, multi = v.length > 1;
     if (!multi) return `<li data-p="${g.id}"><button type="button" class="pl-btn${on ? " on" : ""}" data-t="${v[0][0]}"${on ? ' aria-current="page"' : ""}>${g.label}</button></li>`;
     return `<li data-p="${g.id}"><button type="button" class="pl-btn${on ? " on" : ""}" aria-haspopup="menu" aria-expanded="false"${on ? ' aria-current="page"' : ""}>${g.label}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button>
