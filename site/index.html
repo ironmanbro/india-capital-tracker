@@ -1436,7 +1436,7 @@ body{font-variant-numeric:tabular-nums}
   --bg:#f5f6f8;--page:#f5f6f8;--deep:#eceef2;--panel:#ffffff;--panel-2:#f7f8fa;--raised:#eef0f4;--glass:var(--panel);--glass-bg:var(--panel);
   --ink:#12151c;--ink-2:#4b5565;--muted:#5c6577;--line:rgba(18,21,28,.08);--line-2:rgba(18,21,28,.14);--chip:rgba(18,21,28,.04);
   --accent:#12151c;--accent-ink:#ffffff;--link:#2a3242;
-  --in:#059669;--out:#E11D48;--c-in:#059669;--c-out:#E11D48;--good:#059669;--bad:#E11D48;--pos:#047857;--warn:#B45309;--grade-a:#047857;--grade-c:#B45309;--card:#fff;
+  --in:#047857;--out:#BE123C;--c-in:#047857;--c-out:#BE123C;--good:#047857;--bad:#BE123C;--pos:#047857;--warn:#92400E;--grade-a:#047857;--grade-c:#92400E;--card:#fff;
   --entry:#059669;--exit:#E11D48;--fund_launch:#0b7a70;--relocation:#5b4bc4;--outbound:#8f4f20;--regulation:#4b5565;--other:#6b7487;
   --shadow:none;--bar:#a3abbb;
 }
@@ -1849,6 +1849,8 @@ jargon-term{border-bottom:1px dotted var(--muted);cursor:help}
 jargon-term:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
 #jt-tip{position:fixed;z-index:1100;padding:10px 12px;background:var(--panel);border:1px solid var(--line-2);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.5);font:400 12.5px/1.5 Geist,system-ui,sans-serif;color:var(--ink-2);pointer-events:none}
 #jt-tip[hidden]{display:none}#jt-tip b{display:block;color:var(--hi);font-weight:600;margin-bottom:2px}
+/* one search: the quick-search palette in the top strip (press / or Ctrl/Cmd+K); the old header box is retired */
+html:root:not(#a):not(#b) .htools{display:none!important}
 /* ----- Habit hook: new-since-last-visit bar, NEW pill, morning tape ----- */
 html:root:not(#a):not(#b) .newtag{display:inline-flex!important;align-items:center;height:18px;padding:0 6px!important;border:1px solid rgba(16,185,129,.35)!important;border-radius:4px!important;background:rgba(16,185,129,.12)!important;color:var(--grade-a)!important;font:600 10px/1 var(--font-mono,"Geist Mono",monospace)!important;letter-spacing:.06em;text-transform:uppercase;margin-right:6px;vertical-align:middle}
 .newbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 10px;padding:8px 12px;border:1px solid rgba(16,185,129,.3);border-radius:8px;background:rgba(16,185,129,.07);font-size:13px}
@@ -1864,6 +1866,14 @@ html:root:not(#a):not(#b) .newtag{display:inline-flex!important;align-items:cent
 .tc .s2{font:12px/1.55 var(--font-mono,"Geist Mono",monospace);color:var(--muted)}.tc .s2 a{color:var(--ink)}.tc small{font-size:11px;font-weight:400;color:var(--muted)}
 @media (max-width:1000px){.tape-cells{grid-template-columns:repeat(2,1fr)}.tc:nth-child(2){border-right:0}.tc:nth-child(-n+2){border-bottom:1px solid var(--line)}}
 @media (max-width:520px){.tape-cells{grid-template-columns:1fr}.tc{border-right:0;border-bottom:1px solid var(--line)}.tc:last-child{border-bottom:0}.tape-h span:last-child{margin-left:0}}
+/* ----- Light theme: the new surfaces and titles follow the theme (they were hard-coded dark) ----- */
+html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
+html:root[data-theme="light"]:not(#a):not(#b) .topbar{background:rgba(255,255,255,.92)}
+html:root[data-theme="light"]:not(#a):not(#b) .filterbar{background:rgba(255,255,255,.92)!important}
+html:root[data-theme="light"]:not(#a):not(#b) .pv-unlock{background:linear-gradient(180deg,transparent,#f3f5f7 62%)}
+html:root[data-theme="light"]:not(#a):not(#b) :is(.k4 .n,.tc .v,.sp .n,.pl-btn.on,.pl-brand,.tape-h b,.pv-unlock b,#jt-tip b){color:var(--ink)}
+html:root[data-theme="light"]:not(#a):not(#b) :is(.k4 .n.in,.tc .v.in){color:var(--in)}
+html:root[data-theme="light"]:not(#a):not(#b) :is(.k4 .n.out,.tc .v.out){color:var(--out)}
 /* Public preview: first 5 rows readable, the rest blurred behind an unlock prompt */
 body.anon .ovc.gated.pv-on>:not(.ovh):not(.lockbox){display:block}
 body.anon .ovc.gated.pv-on .lockbox{display:none}
@@ -4207,7 +4217,7 @@ function glossify(root) {
 }
 // "/" jumps to the search box (Ctrl/Cmd+K opens the quick-search palette).
 document.addEventListener("keydown", (ev) => {
-  if (ev.key === "/" && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) { ev.preventDefault(); $("gq").focus(); }
+  if (ev.key === "/" && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) { ev.preventDefault(); cmdk.open(); }
 });
 // <jargon-term term="ODI">ODI</jargon-term>: a focusable term with one shared tooltip. Hover or focus shows it; on touch, tap; Esc or tapping elsewhere closes it.
 class JargonTerm extends HTMLElement {
@@ -7022,7 +7032,7 @@ function plOpen(id) {
 }
 function drawPillars(cur) {
   const nav = $("pillars"); if (!nav) return;
-  nav.innerHTML = `<a class="pl-brand" href="/" aria-label="Indian Capital Tracker, home"><span class="pl-mark" aria-hidden="true">ICT</span><span class="pl-name">Capital Tracker</span></a><ul class="pl-list">` + GNAV.map((g) => {
+  nav.innerHTML = `<a class="pl-brand" href="/" title="Home"><span class="pl-mark">ICT</span> <span class="pl-name">Capital Tracker</span></a><ul class="pl-list">` + GNAV.map((g) => {
     const v = gnavViews(g), on = g.id === cur, multi = v.length > 1;
     if (!multi) return `<li data-p="${g.id}"><button type="button" class="pl-btn${on ? " on" : ""}" data-t="${v[0][0]}"${on ? ' aria-current="page"' : ""}>${g.label}</button></li>`;
     return `<li data-p="${g.id}"><button type="button" class="pl-btn${on ? " on" : ""}" aria-haspopup="menu" aria-expanded="false"${on ? ' aria-current="page"' : ""}>${g.label}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button>
@@ -7648,11 +7658,11 @@ function drawFxDesk() {
 }
 
 
-// ---------- Market context: forward premia history, India ETFs, US yield, dollar index, India VIX (data shared with /v2: /v2/macro.js) ----------
+// ---------- Market context: forward premia history, India ETFs, US yield, dollar index, India VIX (data file: /data/macro.js, refreshed by the "Refresh the market context data" workflow) ----------
 const mx = { state: 0 };
 function loadMacro() {
   if (mx.state) return; mx.state = 1;
-  const el = document.createElement("script"); el.src = "/v2/macro.js?t=" + Math.floor(Date.now() / 6e5);
+  const el = document.createElement("script"); el.src = "/data/macro.js?t=" + Math.floor(Date.now() / 6e5);
   el.onload = () => { mx.state = 2; drawMctx(); }; el.onerror = () => { mx.state = 3; };
   document.head.appendChild(el);
 }

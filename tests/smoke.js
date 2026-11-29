@@ -1,12 +1,12 @@
 // Opens every page at desktop and phone width and fails on: a script error, sideways scrolling, a missing page title or heading,
 // or a missing/duplicated main landmark. Data comes from the live public database, so a slow reply is not a failure; a script error is.
 const { chromium } = require("playwright");
-const { TABS, STATIC_PAGES, serve } = require("./lib");
+const { TABS, STATIC_PAGES, serve, routeDb } = require("./lib");
 (async () => {
   const { srv, base } = await serve(); const browser = await chromium.launch(); const fails = [];
   const note = (m) => { fails.push(m); console.error("FAIL " + m); };
   for (const [label, width] of [["desktop", 1440], ["phone", 390]]) {
-    const ctx = await browser.newContext({ viewport: { width, height: 900 } }); const page = await ctx.newPage();
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } }); await routeDb(ctx); const page = await ctx.newPage();
     const errors = []; page.on("pageerror", (e) => errors.push(e.message.slice(0, 160)));
     for (const t of TABS) {
       errors.length = 0;
