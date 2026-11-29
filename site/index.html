@@ -2058,6 +2058,32 @@ R{
 :root:not(#r1):not(#r2):not(#r3) :is(.ftile,.ftile *,.tsum,.tsum *,.watch-w td,.watch-w td *,.ftable td[colspan]){font-family:var(--font-ui)!important}
 :root:not(#r1):not(#r2):not(#r3) .ftile .n,:root:not(#r1):not(#r2):not(#r3) .tsum .n{font-feature-settings:'tnum' 1,'zero' 0;font-size:32px!important;font-weight:500!important}
 @media (prefers-reduced-motion:reduce){:root:not(#r1):not(#r2):not(#r3) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* ---- Motion: number tickers, tape border beam, sliding pills. All off under prefers-reduced-motion. ---- */
+.tick{position:relative;display:inline-block;font-variant-numeric:tabular-nums}
+.tick-f{color:transparent;-webkit-text-fill-color:transparent}
+.tick-a{position:absolute;left:0;top:0;white-space:nowrap}
+:root:not(#r1):not(#r2):not(#r3):not(#r4) .tape{position:relative;border:1px solid var(--line-2)!important;border-radius:14px!important;padding-inline:16px!important;background:color-mix(in srgb,var(--ink) 3%,transparent)!important}
+.tape-beam{position:absolute;inset:0;border-radius:inherit;border:1px solid transparent;pointer-events:none;
+  -webkit-mask-image:linear-gradient(transparent,transparent),linear-gradient(#000,#000);-webkit-mask-clip:padding-box,border-box;-webkit-mask-composite:xor;
+  mask-image:linear-gradient(transparent,transparent),linear-gradient(#000,#000);mask-clip:padding-box,border-box;mask-composite:intersect}
+@supports (offset-path:rect(0 auto auto 0 round 14px)){
+  .tape-beam::after{content:"";position:absolute;width:140px;aspect-ratio:1;background:linear-gradient(to left,#10B981,#6366F1,transparent);opacity:.5;
+    offset-anchor:90% 50%;offset-path:rect(0 auto auto 0 round 14px);animation:tapeBeam 16s linear infinite}
+}
+@keyframes tapeBeam{from{offset-distance:0%}to{offset-distance:100%}}
+:is(.seg,.subtabs){position:relative}
+:is(.seg,.subtabs).has-pill>button{position:relative;z-index:1}
+:is(.seg,.subtabs).has-pill::before{content:"";position:absolute;left:0;top:0;width:var(--pw,0);height:var(--ph,0);border-radius:var(--pr,999px);pointer-events:none;
+  background:rgba(255,255,255,.16);transform:translate(var(--px,0),var(--py,0));
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1),height .28s cubic-bezier(.2,.8,.2,1)}
+:is(.seg,.subtabs).has-pill.pill-still::before{transition:none}
+:root[data-theme="light"] .seg.has-pill::before{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.subtabs.has-pill::before{background:var(--raised,var(--chip));box-shadow:inset 0 0 0 1px var(--line-2)}
+:root:not(#r1):not(#r2):not(#r3):not(#r4) :is(.seg,.subtabs).has-pill>button:is([aria-pressed="true"],[aria-selected="true"]){background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+@media (prefers-reduced-motion:reduce){
+  .tape-beam::after{animation:none;display:none}
+  :is(.seg,.subtabs).has-pill::before{transition:none}
+}
 </style>
 </head>
 <body class="noauth">
@@ -2176,7 +2202,7 @@ R{
 
   <section id="tab-overview">
     <div class="newbar" id="newbar" role="status" hidden></div>
-    <section class="tape" id="ov-tape" aria-label="Morning tape">
+    <section class="tape" id="ov-tape" aria-label="Morning tape"><span class="tape-beam" aria-hidden="true"></span>
       <div class="tape-h"><b>Morning tape</b><span>Reviewed daily 9:00 AM IST</span><span id="tape-ts"></span></div>
       <div class="tape-cells" id="tape-cells"><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div></div>
     </section>
@@ -5202,6 +5228,7 @@ function renderKpi4() {
   const r = home.res;
   out.push(card("USD/INR & reserves", `₹${usdInr().toFixed(2)}`, r ? `${esc(r.label)} ${fmtUsd(r.usd)}${r.on ? ` · ${esc(String(r.on))}` : ""}` : "Reserves from RBI weekly data", "", "A", "Grade A: ECB reference rate (FBIL when fresher) and RBI reserves"));
   box.innerHTML = out.join("");
+  try { window.ictTick && ictTick(box, ["kpi4", ".k4:nth-child(1) .n", ".k4:nth-child(2) .n", ".k4:nth-child(3) .n", ".k4:nth-child(4) .n"]); } catch {}
   if (!ovc.resAsked) {
     ovc.resAsked = true;
     api("feed_records?select=key,as_of,data&dataset=eq.rbi_reserves&order=as_of.desc.nullslast&limit=1").then((rows) => {
@@ -5299,6 +5326,7 @@ function renderTape() {
   const t = (k) => state.latest?.[k] ? `${istTime(state.latest[k])} IST` : "–";
   $("tape-ts").textContent = `NSDL run ${t("nsdl_flows")} · News reviewed ${state.lastReview ? `${istTime(state.lastReview)} IST` : "–"}`;
   try { glossify(box); } catch {}
+  try { window.ictTick && ictTick(box, ["tape", ".tc:nth-child(1) .v", ".tc:nth-child(2) .v", ".tc:nth-child(4) .v"]); } catch {}
 }
 function renderHomeV3() {
   if (!$("ov-kpi4")) return;
@@ -8127,6 +8155,81 @@ function drawWht() {
   new MutationObserver(q).observe(document.body,{attributes:true,attributeFilter:["class"]});
   ["ov-break","ov-week","ov-deals"].forEach(function(id){var e=document.getElementById(id);if(e)new MutationObserver(q).observe(e,{childList:true})});
   q();
+})();
+</script>
+<script>
+/* Motion layer. Display only: every ticker ends by restoring the original text node, so no figure is ever changed. */
+(function () {
+  var RM = matchMedia("(prefers-reduced-motion: reduce)");   // vanilla stand-in for MotionConfig reducedMotion="user"
+  var NUM = /\d[\d,]*(?:\.\d+)?/, seen = {}, DUR = 900;
+  function fmtNum(v, dec, grouped, indian) {
+    return v.toLocaleString(indian ? "en-IN" : "en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: grouped });
+  }
+  function tickEl(el, key, delay) {
+    if (!el || el.querySelector(".tick")) return;
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, m;
+    while ((n = w.nextNode())) { m = NUM.exec(n.data); if (m) break; }
+    if (!n || !m) return;
+    var raw = m[0], val = parseFloat(raw.replace(/,/g, ""));
+    if (!isFinite(val)) return;
+    var pre = n.data.slice(0, m.index), suf = n.data.slice(m.index + raw.length);
+    var p = seen[key]; seen[key] = { pre: pre, suf: suf, raw: raw, val: val };
+    if (p && p.raw === raw && p.pre === pre && p.suf === suf) return;       // same figure re-rendered: leave it alone
+    if (RM.matches || val === 0) return;
+    var from = p && p.pre === pre && p.suf === suf ? p.val : 0;
+    if (from === val) return;
+    var dec = (raw.split(".")[1] || "").length, grouped = raw.indexOf(",") > -1, indian = /,\d\d,/.test(raw);
+    var parent = n.parentNode, a = document.createTextNode(pre), b = document.createTextNode(suf);
+    var wrap = document.createElement("span"), f = document.createElement("span"), t = document.createElement("span");
+    wrap.className = "tick"; f.className = "tick-f"; f.textContent = raw; t.className = "tick-a"; t.setAttribute("aria-hidden", "true");
+    t.textContent = fmtNum(from, dec, grouped, indian); wrap.appendChild(f); wrap.appendChild(t);
+    parent.insertBefore(a, n); parent.insertBefore(wrap, n); parent.insertBefore(b, n); parent.removeChild(n);
+    function done() { if (wrap.parentNode !== parent) return; parent.insertBefore(n, a); parent.removeChild(a); parent.removeChild(wrap); parent.removeChild(b); }
+    var t0 = performance.now() + (delay || 0);
+    (function step(now) {
+      if (!wrap.isConnected) return;
+      var k = Math.min(1, Math.max(0, (now - t0) / DUR));
+      if (k >= 1) return done();
+      var e = 1 - Math.pow(1 - k, 4);                                           // ease-out quart: fast start, soft landing
+      t.textContent = fmtNum(from + (val - from) * e, dec, grouped, indian);
+      requestAnimationFrame(step);
+    })(performance.now());
+  }
+  window.ictTick = function (root, sels) {
+    var id = sels[0];
+    for (var i = 1; i < sels.length; i++) tickEl(root.querySelector(sels[i]), id + i + "|" + (document.getElementById("ccy") || {}).value, i * 60);
+  };
+
+  // Sliding pill: one ::before per group, moved by CSS custom properties (the vanilla layoutId).
+  var PG = ".seg,.subtabs", pend = new Set(), raf = 0;
+  function place(g, animate) {
+    var on = g.querySelectorAll('[aria-pressed="true"],[aria-selected="true"]');
+    if (on.length !== 1) { g.classList.remove("has-pill"); return; }
+    var b = on[0];
+    if (!g._ro && window.ResizeObserver) { g._ro = new ResizeObserver(function () { place(g, false); }); g._ro.observe(g); }
+    if (!g.offsetWidth || !b.offsetWidth) return;
+    var first = !g.classList.contains("has-pill"), still = first || !animate || RM.matches;
+    if (still) g.classList.add("pill-still");
+    g.style.setProperty("--px", b.offsetLeft + "px"); g.style.setProperty("--py", b.offsetTop + "px");
+    g.style.setProperty("--pw", b.offsetWidth + "px"); g.style.setProperty("--ph", b.offsetHeight + "px");
+    g.style.setProperty("--pr", getComputedStyle(b).borderTopLeftRadius);
+    g.classList.add("has-pill");
+    if (still) { void g.offsetWidth; requestAnimationFrame(function () { g.classList.remove("pill-still"); }); }
+  }
+  function flush() { raf = 0; pend.forEach(function (g) { place(g, true); }); pend.clear(); }
+  function scan() { document.querySelectorAll(PG).forEach(function (g) { if (!pend.has(g)) place(g, false); }); }
+  var st = 0;
+  function later() { clearTimeout(st); st = setTimeout(scan, 80); }
+  function start() {
+    scan();
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) { var g = m.target.closest && m.target.closest(PG); if (g) pend.add(g); });
+      if (pend.size && !raf) raf = requestAnimationFrame(flush);
+    }).observe(document.body, { attributes: true, attributeFilter: ["aria-pressed", "aria-selected"], subtree: true });
+    new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("load", later); if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
 </script>
 </body>
