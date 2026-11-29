@@ -4717,7 +4717,7 @@ function watchGroups(id, o) {
 }
 watchGroups("odi-body", { mode: "tabs", labels: { "Each month": "By month", "Top destinations": "Top destinations", "Every investment": "All investments" } });
 watchGroups("mk-body", { mode: "acc", open: ["Daily FII and DII net flows"], drop: ["India's foreign exchange reserves", "Who invested in whom", "Most-pledged promoter holdings", "FPI debt limits"], panes: [
-  ["Flows", ["Daily FII and DII net flows", "FII / FPI activity", "Derivatives positions"]],
+  ["Flows", ["Daily FII and DII net flows", "Did domestic buying cushion foreign selling?", "FII / FPI activity", "Derivatives positions"]],
   ["Deals", ["Bulk and block deals", "Competition Commission approvals", "Exchange announcements"]],
   ["Holdings", ["Largest FPI government-bond holdings", "FPI equity by sector"]],
   ["Filings", ["SEBI takeover filings", "SEBI public issue filings", "SEBI enforcement orders"]],
@@ -6561,6 +6561,26 @@ async function xRegistry(names) {
 }
 const lgsm = (a) => Array.isArray(a) ? `<span class="lg">${esc(a[0])}</span><span class="sm">${esc(a[1])}</span>` : esc(a);
 const mkSec = (title, note, body) => `<h2 class="fsec">${esc(normDatesIn(title))}</h2><p class="note">${lgsm(note)}</p>${body}`;
+// Did domestic institutions absorb foreign selling? DII net buying set against FII/FPI net selling, day by day.
+// Figures are NSE cash-market net values as published (₹ crore); nothing here is estimated.
+function mkCushion(pts) {
+  const days = pts.filter((p) => p.v != null && p.dii != null);
+  if (days.length < 5) return "";
+  const state = (p) => p.v >= 0 ? "FII bought" : p.dii >= -p.v ? "Absorbed" : p.dii > 0 ? "Partly absorbed" : "Both selling";
+  const sell = days.filter((p) => p.v < 0), sold = sell.reduce((a, p) => a - p.v, 0), bought = sell.reduce((a, p) => a + p.dii, 0);
+  const full = sell.filter((p) => p.dii >= -p.v).length, part = sell.filter((p) => p.dii > 0 && p.dii < -p.v).length, both = sell.length - full - part;
+  const cumF = days.reduce((a, p) => a + p.v, 0), cumD = days.reduce((a, p) => a + p.dii, 0), pct = sold > 0 ? Math.round(bought / sold * 100) : null;
+  const sg = (v) => `${v < 0 ? "−" : "+"}${bothH(Math.abs(v))}`;
+  const tile = (l, v, s) => `<div class="ftile"><div class="l">${l}</div><div class="n">${v}</div><div class="s">${s}</div></div>`;
+  const tiles = `<div class="ftiles">
+    ${tile("Days foreign investors sold", `${sell.length} of ${days.length}`, sell.length ? `${full} fully absorbed · ${part} partly · ${both} both selling` : "Foreign investors bought on every day")}
+    ${tile("Domestic cover on those days", pct == null ? "–" : bought <= 0 ? "None" : pct > 300 ? "Over 300%" : `${pct}%`, pct == null ? "No foreign selling days in this window" : `DIIs net ${bought < 0 ? "sold " : "bought "}${bothH(Math.abs(bought))} on the days FIIs sold ${bothH(sold)}`)}
+    ${tile("FII/FPI net, whole window", sg(cumF), `${days.length} trading days`)}
+    ${tile("DII net, whole window", sg(cumD), `${days.length} trading days`)}</div>`;
+  const rows = days.slice(-10).reverse().map((p) => [p.day, mkUsd(p.v), mkUsd(p.dii), mkUsd(p.v + p.dii), state(p)]);
+  return mkSec("Did domestic buying cushion foreign selling?", "A day counts as absorbed when DII net buying was at least as large as FII/FPI net selling. NSE cash market, in the currency you chose, with a second currency in brackets.",
+    tiles + mkTable(["Date", "FII/FPI net", "DII net", "Both together", "Cushion"], rows));
+}
 
 // ---------- Outbound (ODI) ----------
 const odi = { loaded: false, rows: [], months: [], month: null, q: "", country: "" };
@@ -6639,6 +6659,7 @@ async function renderMarkets() {
   const flowPts = [...byDay.values()].sort((a, b) => dt(a.day) - dt(b.day)).slice(-30);
   out.push(mkSec("Daily FII and DII net flows", "Net buying (above zero) or selling (below) in the NSE cash market each day, in the currency you chose, with the second currency in the hover. The line is the running total over the last 30 trading days.",
     `<div class="fchart" id="mk-fii-chart"></div>`));
+  try { out.push(mkCushion(flowPts)); } catch (e) { console.error(e); }
   out.push(mkSec("FII / FPI activity", "Daily foreign investor buying and selling in the cash market, in the currency you chose, with a second currency in brackets (NSE).",
     mkTable(["Date · category", "Buy", "Sell", "Net"], fii.map((r) => [`${r.date} · ${r.category}`, mkUsd(mkNum(r.buyValue)), mkUsd(mkNum(r.sellValue)), mkUsd(mkNum(r.netValue))]))));
   const deals = [
