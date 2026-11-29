@@ -1725,6 +1725,7 @@ body{font-variant-numeric:tabular-nums}
 :root:not(#a):not(#b):not(#c) header .eyebrow{display:none!important}
 :root:not(#a):not(#b):not(#c) .csvbtn{background:none!important;border-color:var(--line-2)!important}
 
+body.noauth :is(#acct,.ovbanner,.lockbox,.pv-unlock,[data-login]){display:none!important}
 /* ===== Terminal skin (Linear/Bloomberg): obsidian canvas, hairlines, mono numerics, sticky one-row filters, public preview ===== */
 html:root:not(#a):not(#b){--bg:#07080B;--page:#07080B;--panel:#0C0F14;--chip:#141922;--line:rgba(255,255,255,.07);--ink:#E6EAF0;--muted:#8A94A6;--accent:#38BDF8;--r-lg:8px;--r-sm:6px;--glass:none;--shadow:none}
 html:root:not(#a):not(#b) body{background:#07080B;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:22px 22px;letter-spacing:-.005em}
@@ -1756,7 +1757,7 @@ body.anon .ovc.gated.pv-on .lockbox{display:none}
 @media (max-width:700px){html:root:not(#a):not(#b) .filterbar{top:0;border-radius:0!important}}
 </style>
 </head>
-<body>
+<body class="noauth">
 <div class="opener" id="opener" role="dialog" aria-label="Introduction">
   <canvas id="op-canvas" aria-hidden="true"></canvas>
   <div class="op-ticker" id="op-ticker" aria-hidden="true"></div>
@@ -5347,6 +5348,8 @@ async function countVisit() {
 var auth = { session: null, next: null, timer: null, notice: "", recovery: false };
 // Login is optional for now. Set LOGIN_REQUIRED to true to lock every tab but Home again.
 const LOGIN_REQUIRED = false;
+// Sign-in is switched off for now: no button, banner or unlock prompt, and the dialog never opens. Set true to bring it back.
+const SIGNIN_ENABLED = false;
 const OPEN_TABS = ["overview"];
 function authAllowed(t) { if (t === "users") return !!auth.admin; if (t === "health") return !!auth.admin || !!load("ict-owner"); return !LOGIN_REQUIRED || OPEN_TABS.includes(t) || !!auth.session; }
 const AUTH_KEY = "ict-auth";
@@ -5559,6 +5562,7 @@ function authPitch() {
 }
 const aPerksMobile = () => `<details class="a-mperks"><summary>What you get when you sign in</summary><ul class="a-perks">${aPerkList()}</ul></details>`;
 function openAuth(screen = "choose", data = {}) {
+  if (!SIGNIN_ENABLED) return;
   let box = $("auth");
   if (!box) {
     document.body.insertAdjacentHTML("beforeend", `<div class="auth" id="auth" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
