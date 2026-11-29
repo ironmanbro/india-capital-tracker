@@ -1874,6 +1874,145 @@ body.anon .ovc.gated.pv-on .lockbox{display:none}
 .pv-unlock button{background:var(--accent);color:var(--accent-ink);border:0;font-weight:600;padding:8px 16px;border-radius:6px;cursor:pointer;font:inherit;font-weight:600}
 @media (max-width:700px){html:root:not(#a):not(#b) .filterbar{top:0;border-radius:0!important}}
 </style>
+<style id="redesign">
+/* =====================================================================================================
+   Redesign layer (unslop pass). Direction
+   Product    : tracks foreign money moving into and out of India, for fund managers, founders and counsel.
+   Character  : exact, sober, ledger-like.
+   World      : a financial desk at night, a printed ledger by day. Ink neutrals, one accent, money in and money out.
+   Moments    : the figures on the morning tape and the flows chart carry the weight; everything else is quiet.
+   Signature  : the source-grade mark, a small square, solid for official (A) and hollow for media (C).
+   Last layer: it overrides every layer above it. Delete this block to go back to the previous look.
+   ===================================================================================================== */
+R{
+  --font-ui:Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r-sm:6px;--r:8px;--r-lg:12px;
+}
+:root:not(#r1):not(#r2):not(#r3):not([data-theme="light"]){
+  --bg:#0a0c11;--page:#0a0c11;--deep:#07090d;--panel:#10131a;--panel-2:#141821;--raised:#1a1f29;--glass:var(--panel);--glass-bg:var(--panel);
+  --ink:#eceef3;--ink-2:#a4abba;--muted:#8a92a3;--line:rgba(236,238,243,.08);--line-2:rgba(236,238,243,.15);--chip:rgba(236,238,243,.05);
+  --accent:#7cb8f4;--accent-ink:#06121e;--link:#a9cff5;
+}
+:root:not(#r1):not(#r2):not(#r3)[data-theme="light"]{
+  --bg:#f6f7f9;--page:#f6f7f9;--deep:#eef0f3;--panel:#ffffff;--panel-2:#f8f9fb;--raised:#eff1f5;--glass:var(--panel);--glass-bg:var(--panel);
+  --ink:#12151c;--ink-2:#4a5262;--muted:#5d6676;--line:rgba(18,21,28,.09);--line-2:rgba(18,21,28,.16);--chip:rgba(18,21,28,.04);
+  --accent:#1d5fb4;--accent-ink:#ffffff;--link:#1d5fb4;
+}
+
+/* ---- Type: one family, sentence case, mono only for figures that line up in columns ---- */
+:root:not(#r1):not(#r2):not(#r3) :is(.k4 .l,.tc .l,.tape-h,.tape-h *,.pp-l,.ftile .l,.kpi .l,.eyebrow,.fnav-h,.iconst-h,.ovh .sub,.sp-sec .sub,.hsum-head,.tsum .l,.isumm span,.rstats span,.cb-g span){
+  font-family:var(--font-ui)!important;text-transform:none!important;letter-spacing:0!important;font-weight:400!important;font-size:13px!important;line-height:1.4!important;color:var(--muted)!important}
+:root:not(#r1):not(#r2):not(#r3) :is(.tape-h b){color:var(--ink)!important;font-weight:500!important}
+:root:not(#r1):not(#r2):not(#r3) :is(.ovh h3,.fhead h3,.hc h3,.watch-h h3,.sp-sec h3,.sp-sec .ovh h3,.ovc h3,.fcard h3,h2.fsec,.acc-t){
+  font-family:var(--font-ui)!important;text-transform:none!important;letter-spacing:-.005em!important;font-weight:500!important;font-size:18px!important;line-height:1.3!important;color:var(--ink)!important}
+:root:not(#r1):not(#r2):not(#r3) header h1#ptitle{font-size:36px!important;line-height:1.1!important;letter-spacing:-.025em!important;font-weight:500!important}
+:root:not(#r1):not(#r2):not(#r3) header .eyebrow{display:none!important}
+:root:not(#r1):not(#r2):not(#r3) header .sub,:root:not(#r1):not(#r2):not(#r3) #psub{font-size:15px!important;line-height:1.5!important;color:var(--ink-2)!important;max-width:46rem}
+:root:not(#r1):not(#r2):not(#r3) .pg-tools{font-size:13px!important}
+:root:not(#r1):not(#r2):not(#r3) .pg-tools .link{color:var(--muted)!important;text-decoration:none}
+:root:not(#r1):not(#r2):not(#r3) .pg-tools .link:hover{color:var(--ink)!important;text-decoration:underline}
+:root:not(#r1):not(#r2):not(#r3) .sub,:root:not(#r1):not(#r2):not(#r3) .note,:root:not(#r1):not(#r2):not(#r3) .dsrc{color:var(--muted)}
+
+/* ---- Links: text colour with an underline that shows on hover; the accent is kept for actions ---- */
+:root:not(#r1):not(#r2):not(#r3) .tc a,:root:not(#r1):not(#r2):not(#r3) .ovrow a,:root:not(#r1):not(#r2):not(#r3) .digest a,:root:not(#r1):not(#r2):not(#r3) .drow a,:root:not(#r1):not(#r2):not(#r3) .card a,:root:not(#r1):not(#r2):not(#r3) td a{color:var(--ink)!important;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;text-decoration-thickness:1px}
+:root:not(#r1):not(#r2):not(#r3) .tc a:hover,:root:not(#r1):not(#r2):not(#r3) .ovrow a:hover,:root:not(#r1):not(#r2):not(#r3) .digest a:hover,:root:not(#r1):not(#r2):not(#r3) .drow a:hover,:root:not(#r1):not(#r2):not(#r3) .card a:hover,:root:not(#r1):not(#r2):not(#r3) td a:hover{text-decoration-color:var(--accent)}
+:root:not(#r1):not(#r2):not(#r3) .link{color:var(--link)}
+:root:not(#r1):not(#r2):not(#r3) jargon-term{text-decoration:underline dotted var(--line-2)!important;text-underline-offset:3px;text-decoration-thickness:1px!important}
+
+/* ---- Top strip and navigation ---- */
+:root:not(#r1):not(#r2):not(#r3) .ustrip{border-bottom:1px solid var(--line)!important;background:var(--deep)!important}
+:root:not(#r1):not(#r2):not(#r3) .ub-k,:root:not(#r1):not(#r2):not(#r3) .ub-sync{font-family:var(--font-ui)!important;font-size:12px!important;color:var(--muted)!important}
+:root:not(#r1):not(#r2):not(#r3) .pillars{background:var(--bg)!important;border-bottom:1px solid var(--line)!important}
+:root:not(#r1):not(#r2):not(#r3) .pl-mark{background:var(--ink)!important;color:var(--bg)!important;border:0!important;border-radius:6px!important;font:600 11px/1 var(--font-ui)!important;letter-spacing:0!important;padding:5px 6px!important}
+:root:not(#r1):not(#r2):not(#r3) .pl-name{color:var(--ink)!important;font-weight:500!important;font-size:15px!important;letter-spacing:-.005em}
+:root:not(#r1):not(#r2):not(#r3) .pl-btn{color:var(--muted)!important;font-weight:500!important;border-radius:8px!important}
+:root:not(#r1):not(#r2):not(#r3) .pl-btn:hover{color:var(--ink)!important;background:var(--chip)!important}
+:root:not(#r1):not(#r2):not(#r3) .pl-btn.on{color:var(--ink)!important;background:transparent!important;box-shadow:inset 0 -2px 0 var(--ink)!important;border-radius:0!important}
+
+/* ---- Search in the header: one quiet field, no box inside a box ---- */
+:root:not(#r1):not(#r2):not(#r3) .htools{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
+:root:not(#r1):not(#r2):not(#r3) .htools input#gq{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:8px!important;height:40px;padding:0 12px!important;font-size:14px!important}
+:root:not(#r1):not(#r2):not(#r3) .htools input#gq:focus{border-color:var(--line-2)!important;outline:2px solid var(--accent)!important;outline-offset:1px}
+
+/* ---- Morning tape: the figures are the bright element; the frame is a ruled strip ---- */
+:root:not(#r1):not(#r2):not(#r3) .tape{background:transparent!important;border:0!important;border-top:1px solid var(--line-2)!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;margin-top:8px}
+:root:not(#r1):not(#r2):not(#r3) .tape-h{border-bottom:0!important;padding:14px 0 4px!important;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+:root:not(#r1):not(#r2):not(#r3) .tape-cells{gap:0!important}
+:root:not(#r1):not(#r2):not(#r3) .tc{border-left:1px solid var(--line)!important;padding:8px 20px 20px!important;background:transparent!important}
+:root:not(#r1):not(#r2):not(#r3) .tc:first-child{border-left:0!important;padding-left:0!important}
+:root:not(#r1):not(#r2):not(#r3) .tc .v{font-family:var(--font-ui)!important;font-size:28px!important;line-height:1.15!important;font-weight:500!important;letter-spacing:-.02em!important;color:var(--ink)!important;margin:6px 0 8px!important;font-variant-numeric:tabular-nums}
+:root:not(#r1):not(#r2):not(#r3) .tc .v .amt-tag{font-size:inherit!important;font-weight:500!important}
+:root:not(#r1):not(#r2):not(#r3) .tc .v .amt-tag span{display:block;font-size:13px!important;font-weight:400!important;letter-spacing:0;margin:2px 0 0!important;color:var(--muted)!important}
+:root:not(#r1):not(#r2):not(#r3) .tc .s2{font-size:13px!important;line-height:1.5!important;color:var(--ink-2)!important}
+
+/* ---- Source grade: a square marker and sentence-case text, no coloured box ---- */
+:root:not(#r1):not(#r2):not(#r3) .grade{display:inline-flex!important;align-items:center;gap:6px;height:auto!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important;
+  font:400 12px/1.4 var(--font-ui)!important;letter-spacing:0!important;text-transform:none!important;color:var(--muted)!important;white-space:nowrap;margin-left:8px}
+:root:not(#r1):not(#r2):not(#r3) .grade::before{content:"";width:7px;height:7px;border-radius:2px;box-sizing:border-box;flex:none}
+:root:not(#r1):not(#r2):not(#r3) .grade-a::before{background:var(--ink-2)}
+:root:not(#r1):not(#r2):not(#r3) .grade-c::before{border:1.5px solid var(--muted)}
+:root:not(#r1):not(#r2):not(#r3) .grade-a,:root:not(#r1):not(#r2):not(#r3) .grade-c{color:var(--muted)!important}
+
+/* ---- Role chips ---- */
+:root:not(#r1):not(#r2):not(#r3) .hero{margin:16px 0 8px}
+:root:not(#r1):not(#r2):not(#r3) .pp{gap:8px!important}
+:root:not(#r1):not(#r2):not(#r3) .pp-l{margin-right:4px}
+:root:not(#r1):not(#r2):not(#r3) .pp-b{border-radius:8px!important;background:transparent!important;border:1px solid var(--line)!important;color:var(--ink-2)!important;font-weight:500!important;font-size:13px!important;padding:6px 12px!important;height:32px}
+:root:not(#r1):not(#r2):not(#r3) .pp-b:hover{border-color:var(--line-2)!important;color:var(--ink)!important}
+:root:not(#r1):not(#r2):not(#r3) .pp-b[aria-pressed="true"]{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
+:root:not(#r1):not(#r2):not(#r3) .pp-about{font-size:13px!important;color:var(--muted)!important}
+
+/* ---- Four headline numbers: plain cells on one ruled row, not four boxes ---- */
+:root:not(#r1):not(#r2):not(#r3) .kpi4{gap:0!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;margin:16px 0 24px!important}
+:root:not(#r1):not(#r2):not(#r3) .k4{background:transparent!important;border:0!important;border-left:1px solid var(--line)!important;border-radius:0!important;padding:20px 24px!important;box-shadow:none!important}
+:root:not(#r1):not(#r2):not(#r3) .k4:first-child{border-left:0!important;padding-left:0!important}
+:root:not(#r1):not(#r2):not(#r3) .k4 .n{font-family:var(--font-ui)!important;font-size:32px!important;line-height:1.1!important;font-weight:500!important;letter-spacing:-.02em!important;color:var(--ink)!important;margin:8px 0 6px!important;font-variant-numeric:tabular-nums}
+:root:not(#r1):not(#r2):not(#r3) .k4 .s2{font-size:13px!important;line-height:1.5!important;color:var(--muted)!important}
+
+/* ---- Cards ---- */
+:root:not(#r1):not(#r2):not(#r3) :is(.ovc,.kpi,.ftile,.fcard,.card,.inv,.hc,.watch,.acc,.fpi-main,.iconst,.reglib,.bcol){background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important}
+:root:not(#r1):not(#r2):not(#r3) .ovc{padding:24px!important}
+:root:not(#r1):not(#r2):not(#r3) .ovh{margin-bottom:12px!important;align-items:flex-start!important}
+:root:not(#r1):not(#r2):not(#r3) .ovh .sub{margin-top:2px}
+:root:not(#r1):not(#r2):not(#r3) .ovrow.dl{padding:12px 0!important;border-top:1px solid var(--line)!important}
+:root:not(#r1):not(#r2):not(#r3) .ovrow.dl:first-child{border-top:0!important}
+:root:not(#r1):not(#r2):not(#r3) .ovrow .rk{font:400 12px/1 var(--font-mono)!important;color:var(--muted)!important;width:20px}
+:root:not(#r1):not(#r2):not(#r3) .ovrow .t{font-size:15px!important;font-weight:500!important;line-height:1.4}
+:root:not(#r1):not(#r2):not(#r3) .ovrow .sub{font-size:13px!important;color:var(--muted)!important}
+:root:not(#r1):not(#r2):not(#r3) .amt-tag{font-family:var(--font-ui)!important;font-variant-numeric:tabular-nums;font-weight:500!important;font-size:15px!important}
+:root:not(#r1):not(#r2):not(#r3) .digest li{line-height:1.6;color:var(--ink-2)}
+:root:not(#r1):not(#r2):not(#r3) .digest li b{color:var(--ink)}
+:root:not(#r1):not(#r2):not(#r3) .reset{border-radius:8px!important;background:var(--raised)!important;border:1px solid var(--line)!important;color:var(--ink)!important;font-weight:500!important;height:32px;padding:0 12px!important;font-size:13px!important}
+:root:not(#r1):not(#r2):not(#r3) .reset:hover{border-color:var(--line-2)!important}
+
+/* ---- Money colours: in and out only ---- */
+:root:not(#r1):not(#r2):not(#r3) .arrow{color:inherit}
+:root:not(#r1):not(#r2):not(#r3) .newtag{background:none!important;border:0!important;padding:0!important;color:var(--muted)!important;font-weight:500!important}
+
+/* ---- Light theme tidy ---- */
+:root:not(#r1):not(#r2):not(#r3)[data-theme="light"] .pl-mark{background:var(--ink)!important;color:#fff!important}
+:root:not(#r1):not(#r2):not(#r3)[data-theme="light"] :is(.ovc,.kpi,.ftile,.fcard,.card,.inv,.hc,.watch,.acc,.fpi-main,.iconst,.reglib,.bcol){box-shadow:0 1px 2px rgba(18,21,28,.04)!important}
+
+/* ---- Phones ---- */
+@media (max-width:700px){
+  :root:not(#r1):not(#r2):not(#r3) header h1#ptitle{font-size:30px!important}
+  :root:not(#r1):not(#r2):not(#r3) .tape-cells{display:block!important}
+  :root:not(#r1):not(#r2):not(#r3) .tc,:root:not(#r1):not(#r2):not(#r3) .tc:first-child{border-left:0!important;border-top:1px solid var(--line)!important;padding:14px 0!important}
+  :root:not(#r1):not(#r2):not(#r3) .tc:first-child{border-top:0!important}
+  :root:not(#r1):not(#r2):not(#r3) .tc .v{font-size:24px!important}
+  :root:not(#r1):not(#r2):not(#r3) .kpi4{display:grid!important;grid-template-columns:1fr 1fr!important}
+  :root:not(#r1):not(#r2):not(#r3) .k4,:root:not(#r1):not(#r2):not(#r3) .k4:first-child{border-left:0!important;border-top:1px solid var(--line)!important;padding:16px 12px 16px 0!important}
+  :root:not(#r1):not(#r2):not(#r3) .k4:nth-child(-n+2){border-top:0!important}
+  :root:not(#r1):not(#r2):not(#r3) .k4:nth-child(even){border-left:1px solid var(--line)!important;padding-left:16px!important}
+  :root:not(#r1):not(#r2):not(#r3) .k4 .n{font-size:26px!important}
+  :root:not(#r1):not(#r2):not(#r3) .ovc{padding:16px!important}
+}
+:root:not(#r1):not(#r2):not(#r3) :is(.tc .s2,.k4 .s2,.tc a,.k4 a,.s2,.ovrow .sub,.ovrow .t,.digest,.sub,.note,.dsrc,.tape-h span){font-family:var(--font-ui)!important}
+:root:not(#r1):not(#r2):not(#r3) .tc .v{font-size:26px!important}
+:root:not(#r1):not(#r2):not(#r3) header h1#ptitle{color:var(--ink)!important}
+@media (prefers-reduced-motion:reduce){:root:not(#r1):not(#r2):not(#r3) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body class="noauth">
 <div class="opener" id="opener" role="dialog" aria-label="Introduction">
@@ -2010,7 +2149,7 @@ body.anon .ovc.gated.pv-on .lockbox{display:none}
     </div>
     <div class="ovc" id="ov-chart-card"><div class="ovh"><div><h3>Foreign capital flows</h3></div>
         <div class="seg" role="group" aria-label="Chart" id="ov-ctabs"><button type="button" data-c="fpi" aria-pressed="true">FPI</button><button type="button" data-c="fdi" aria-pressed="false">FDI</button></div>
-        <span class="grade grade-a" title="Grade A: NSDL daily FPI flows and DPIIT FDI fact sheet">GRADE A · OFFICIAL</span><button class="link" data-go="flows">Flows &#8599;</button></div>
+        <span class="grade grade-a" title="Grade A: NSDL daily FPI flows and DPIIT FDI fact sheet">Grade A · Official</span><button class="link" data-go="flows">Flows &#8599;</button></div>
       <div id="ov-pane-fpi"><div class="sub" id="ov-flow-sub">NSDL</div><div class="flowwrap"><div id="ov-flow"></div><div class="fchart" id="ov-fpibars"></div></div></div>
       <div id="ov-pane-fdi" hidden><div class="sub" id="ov-fdi-sub">DPIIT</div><div class="fchart" id="ov-fdi"></div></div>
     </div>
@@ -2320,7 +2459,7 @@ body.anon .ovc.gated.pv-on .lockbox{display:none}
       <a href="/about.html">About and methodology</a> ·
       <a href="/rules">Rulebook</a> · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/disclaimer.html">Disclaimer</a></div>
     <div class="sub" id="fx-foot"></div>
-    <div class="sub grades"><span class="grade grade-a">GRADE A · OFFICIAL</span> published by an official source: exchange, depository, regulator, central bank or government department (NSE, BSE, NSDL, SEBI, RBI, IFSCA, DPIIT, ECB). <span class="grade grade-c">GRADE C · MEDIA</span> reported in the news, not independently verified. News is collected hourly and reviewed daily at 9am IST; exchange deals appear within the hour.</div>
+    <div class="sub grades"><span class="grade grade-a">Grade A · Official</span> published by an official source: exchange, depository, regulator, central bank or government department (NSE, BSE, NSDL, SEBI, RBI, IFSCA, DPIIT, ECB). <span class="grade grade-c">Grade C · Media</span> reported in the news, not independently verified. News is collected hourly and reviewed daily at 9am IST; exchange deals appear within the hour.</div>
     <div class="sub"><span class="lg">A personal project tracking cross-border capital in and out of India, built from news reports, NSE, NSDL, SEBI, RBI, IFSCA and DPIIT. Stories can be wrong: check the original. Not affiliated with any employer. Not investment advice.</span><span class="sm">A personal project tracking cross-border capital in and out of India. Stories can be wrong: check the original. Not affiliated with any employer. Not investment advice.</span></div>
   </footer>
 </div>
@@ -2829,7 +2968,7 @@ const SRC_ICON = {
   news: '<path d="M4 5h13v14H5a1 1 0 0 1-1-1z"/><path d="M17 8h3v10a1 1 0 0 1-1 1h-2M7 9h7M7 13h7M7 16h4"/>',
 };
 // Source grades. A = official: an exchange, depository, regulator, central bank or government department. C = reported in the news.
-const GRADE = { A: ["GRADE A · OFFICIAL", "Grade A: published by an official source (exchange, depository, regulator, central bank or government department)"], C: ["GRADE C · MEDIA", "Grade C: reported in the news, not independently verified"] };
+const GRADE = { A: ["Grade A · Official", "Grade A: published by an official source (exchange, depository, regulator, central bank or government department)"], C: ["Grade C · Media", "Grade C: reported in the news, not independently verified"] };
 const gradePill = (g, tip) => !GRADE[g] ? "" : `<span class="grade grade-${g.toLowerCase()}" title="${esc(tip || GRADE[g][1])}">${GRADE[g][0]}</span>`;
 const srcOf = (e) => {
   const s = String(e.source || "").toLowerCase();
