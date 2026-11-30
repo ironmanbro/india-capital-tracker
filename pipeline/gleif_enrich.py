@@ -140,20 +140,29 @@ def names_from_supabase(limit_top=400):
     def page(q):
         out, off = [], 0
         while True:
-            req = urllib.request.Request(f"{base}{q}&limit=1000&offset={off}", headers={"apikey": key})
+            req = urllib.request.Request(f"{base}{q}&limit=1000&offset={off}", headers={"apikey": key, "User-Agent": "indian-capital-tracker-lei/1.0"})
             with urllib.request.urlopen(req, timeout=60) as r:
                 rows = json.load(r)
             out += rows
             if len(rows) < 1000:
                 return out
             off += 1000
-    names = {r["holder"] for r in page("shareholdings?select=holder&pct=gte.1")}
-    names |= {r["registry_name"] for r in page("holder_registry?select=registry_name") if r.get("registry_name")}
+    # Most useful first: holders of 1%+ stakes, then the most-named investors in the stories, then the rest of the FPI register.
+    holders = sorted({r["holder"] for r in page("shareholdings?select=holder&pct=gte.1")})
     counts = {}
     for r in page("stories?select=investor&investor=not.is.null&flow_kind=eq.capital"):
         counts[r["investor"]] = counts.get(r["investor"], 0) + 1
-    names |= {n for n, _ in sorted(counts.items(), key=lambda x: -x[1])[:limit_top]}
-    return sorted(n for n in names if n and len(n) > 2)
+    top = [n for n, _ in sorted(counts.items(), key=lambda x: -x[1])[:limit_top]]
+    reg = sorted({r["registry_name"] for r in page("holder_registry?select=registry_name") if r.get("registry_name")})
+    return [n for n in dict.fromkeys(holders + top + reg) if n and len(n) > 2]
+
+
+def write_out(cache, out):
+    entries = [{"names": sorted({v["input"]}), **{x: y for x, y in v.items() if x not in ("input", "checked_on")}, "checkedOn": v["checked_on"]} for v in cache.values() if v.get("lei")]
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump({"version": 1, "generated": today(), "source": "GLEIF public API (api.gleif.org), CC0", "entries": sorted(entries, key=lambda e: e["legalName"] or "")}, f, ensure_ascii=False, indent=1)
+    return len(entries)
 
 
 def main():
@@ -192,13 +201,12 @@ def main():
         spent += 1
         cache[k] = {**(rec or {"lei": None}), "input": n, "checked_on": today()}
         if spent % 10 == 0:
-            save_cache(cache)
+            save_cache(cache); write_out(cache, a.out)
+        if spent % 50 == 0:
+            print(f"  {spent} looked up, {sum(1 for v in cache.values() if v.get('lei'))} with an LEI so far", flush=True)
     save_cache(cache)
-    entries = [{"names": sorted({v["input"]}), **{x: y for x, y in v.items() if x not in ("input", "checked_on")}, "checkedOn": v["checked_on"]} for v in cache.values() if v.get("lei")]
-    os.makedirs(os.path.dirname(a.out), exist_ok=True)
-    with open(a.out, "w", encoding="utf-8") as f:
-        json.dump({"version": 1, "generated": today(), "source": "GLEIF public API (api.gleif.org), CC0", "entries": sorted(entries, key=lambda e: e["legalName"] or "")}, f, ensure_ascii=False, indent=1)
-    print(f"{len(uniq)} names · {spent} looked up now · {len(entries)} with an LEI in the cache" + (f" · {stopped}" if stopped else ""))
+    n_lei = write_out(cache, a.out)
+    print(f"{len(uniq)} names · {spent} looked up now · {n_lei} with an LEI in the cache" + (f" · {stopped}" if stopped else ""))
 
 
 if __name__ == "__main__":

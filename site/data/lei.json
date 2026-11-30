@@ -1,0 +1,250 @@
+{
+ "version": 1,
+ "generated": "2026-11-30",
+ "source": "GLEIF public API (api.gleif.org), CC0",
+ "entries": [
+  {
+   "names": [
+    "1 ARIEL WAY TENANT LIMITED"
+   ],
+   "lei": "254900SP3LOOFC19OV40",
+   "legalName": "1 Ariel Way Tenant Limited",
+   "jurisdiction": "GB",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "10 York Road"
+    ],
+    "city": "London",
+    "country": "GB",
+    "postalCode": "SE1 7ND"
+   },
+   "headquarters": {
+    "lines": [
+     "10 York Road"
+    ],
+    "city": "London",
+    "country": "GB",
+    "postalCode": "SE1 7ND"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "1729 CAPITAL"
+   ],
+   "lei": "254900YQ9VL7VOWQFA97",
+   "legalName": "1729 Capital",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6th Floor, Two Tribeca, Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "6th Floor, Two Tribeca, Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "238 PLAN ASSOCIATES LLC"
+   ],
+   "lei": "IFD7Q131WRHLIWBLJJ87",
+   "legalName": "238 PLAN ASSOCIATES LLC",
+   "jurisdiction": "US-MA",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O COGENCY GLOBAL INC.",
+     "45 SCHOOL STREET",
+     "SUITE 202"
+    ],
+    "city": "BOSTON",
+    "region": "US-MA",
+    "country": "US",
+    "postalCode": "02108"
+   },
+   "headquarters": {
+    "lines": [
+     "ONE BROADWAY 9TH FLOOR",
+     "SUITE 200"
+    ],
+    "city": "CAMBRIDGE",
+    "region": "US-MA",
+    "country": "US",
+    "postalCode": "02142"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "2I CAPITAL PCC"
+   ],
+   "lei": "254900JZ5SJZ6NVPSR08",
+   "legalName": "2I CAPITAL PCC",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "5th Floor",
+     "The CORE",
+     "No. 62 ICT Avenue",
+     "Cybercity, Ebene"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "5th Floor",
+     "The CORE",
+     "62 ICT Avenue",
+     "Cybercity, Ebene"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "3M COMPANY"
+   ],
+   "lei": "LUZQVYP4VS22CLWDAR65",
+   "legalName": "3M COMPANY",
+   "jurisdiction": "US-DE",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O CORPORATION SERVICE COMPANY",
+     "251 LITTLE FALLS DRIVE"
+    ],
+    "city": "WILMINGTON",
+    "region": "US-DE",
+    "country": "US",
+    "postalCode": "19808"
+   },
+   "headquarters": {
+    "lines": [
+     "3M Center"
+    ],
+    "city": "St. Paul",
+    "region": "US-MN",
+    "country": "US",
+    "postalCode": "55144"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ABRIDGE INVESTMENTS LTD"
+   ],
+   "lei": "213800E1E52CK5MOH113",
+   "legalName": "ABRIDGE INVESTMENTS LTD",
+   "jurisdiction": "GB",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "3RD FLOOR",
+     "5 LLOYDS AVENUE"
+    ],
+    "city": "LONDON",
+    "region": "GB-LND",
+    "country": "GB",
+    "postalCode": "EC3N 3AE"
+   },
+   "headquarters": {
+    "lines": [
+     "3RD FLOOR",
+     "5 LLOYDS AVENUE"
+    ],
+    "city": "LONDON",
+    "region": "GB-LND",
+    "country": "GB",
+    "postalCode": "EC3N 3AE"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ACADIAN EMERGING MARKETS MICRO-CAP EQUITY MASTER FUND"
+   ],
+   "lei": "25490099ONMZYRFUTZ68",
+   "legalName": "Acadian Emerging Markets Micro-Cap Equity Master Fund",
+   "jurisdiction": "KY",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O Maples Corporate Services Limited",
+     "P.O Box 309",
+     "Ugland House"
+    ],
+    "city": "George Town",
+    "country": "KY",
+    "postalCode": "KY1-1104"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O Acadian Asset Management LLC",
+     "260 Franklin Street"
+    ],
+    "city": "Boston",
+    "region": "US-MA",
+    "country": "US",
+    "postalCode": "02110"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  }
+ ]
+}
