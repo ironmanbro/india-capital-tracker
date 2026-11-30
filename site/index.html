@@ -2307,12 +2307,8 @@ R{
     <div id="investors"></div>
     <div style="text-align:center;margin-top:12px"><button class="reset" id="imore" hidden>Show more investors</button></div>
     <section class="watch" id="cbrief" aria-label="Country briefing"></section>
-    <section class="iconst" aria-label="Investor constellation">
-      <div class="iconst-h"><div><h3>Constellation</h3><div class="sub">Who invested in what, and who else is in the same companies. Click any dot to open its profile. Hold Shift (or Ctrl) while clicking to move the chart to that dot, or pick a firm from the list.</div></div>
-        <div class="iconst-ctl"><select id="cpick" aria-label="Centre the chart on"></select><select id="chops" aria-label="Hops"><option value="2">2 hops</option><option value="3">3 hops</option></select></div></div>
-      <div class="iconst-w" id="iconst"></div>
-      <div class="iconst-k"><span><i style="background:var(--accent)"></i>Investor</span><span><i style="background:#5cc6b0"></i>Indian company</span><span><i style="background:var(--exit);border-radius:2px"></i>Exit link</span><span>Thicker line = bigger deal.</span><span>Numbers on the lines: largest agreed or completed deal, and the stake held where a shareholding filing shows one</span></div>
-    </section>
+    <section class="iconst" aria-label="Investor network"><div class="iconst-h"><div><h3>Network</h3><div class="sub">Who invested in what, and who else is in the same companies, with filters, a path finder and stakes from filings.</div></div>
+      <div class="iconst-ctl"><button class="reset" id="open-net" type="button">Open the network</button></div></div></section>
   </section>
 
   <section id="tab-network" hidden>
@@ -3271,92 +3267,6 @@ document.querySelectorAll("#iview button").forEach((b) => b.onclick = () => {
   document.querySelectorAll("#iview button").forEach((x) => x.setAttribute("aria-pressed", x === b));
   renderInvestors();
 });
-// ---------- Investors: summary of all investors and the constellation ----------
-const cst = { center: null, hops: 2 };
-const coKey = (n) => String(n || "").toLowerCase().replace(/['’]s\b/g, "").replace(/\b(ltd|limited|pvt|private|india)\b\.?/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-function constGraph() {
-  // Investor ↔ company links from every reviewed deal story (not regulation).
-  const inv = new Map(), co = new Map(), adj = new Map(), meta = new Map(), link = (a, b, ex) => { (adj.get(a) || adj.set(a, new Map()).get(a)).set(b, ex); (adj.get(b) || adj.set(b, new Map()).get(b)).set(a, ex); };
-  state.events.forEach((e) => {
-    // Named Indian companies only: no exchanges, no unnamed "hospital chain" or "two assets" targets.
-    if (e.event_type === "regulation" || !e.target || /^[a-z]/.test(e.target) || /stock exchange|^bse\b|^nse\b|\b(chain|assets?|company|firm|startup|projects?|portfolio|platform)$/i.test(e.target.trim())) return;
-    const ck = "c:" + coKey(e.target); if (ck === "c:") return;
-    if (!co.has(ck)) co.set(ck, e.target);
-    const ppl = e.parties.length ? e.parties : e.investor ? [{ name: e.investor }] : [];
-    ppl.forEach((p) => { const k = invKey(p.name || ""); if (!k || GENERIC.test(p.name || "") || "c:" + coKey(p.name) === ck) return; const ik = "i:" + k;
-      if (!inv.has(ik)) inv.set(ik, p.name); link(ik, ck, e.event_types.includes("exit") && !e.event_types.includes("entry"));
-      // The deal value belongs to this investor only if nobody else is on the same side of the deal (e.g. one of several IPO anchors).
-      const mk = ik + "|" + ck, m = meta.get(mk) || { n: 0, usd: 0, pct: 0 }, side = (x) => x.role === "seller" ? "sell" : "buy", am = amountCr(e);
-      m.n++; if (am && FIRM.has(e.deal_stage) && ppl.filter((x) => side(x) === side(p)).length === 1 && am.usd > m.usd) m.usd = am.usd;
-      meta.set(mk, m); });
-  });
-  // Stake held, from the shareholding filings (latest period of each company), where the same investor and company are linked above.
-  const latestP = new Map(); (state.holdings || []).forEach((h) => { if (!latestP.has(h.company) || h.period_end > latestP.get(h.company)) latestP.set(h.company, h.period_end); });
-  (state.holdings || []).filter((h) => h.period_end === latestP.get(h.company)).forEach((h) => {
-    const ik = "i:" + invKey(h.holder), ck = "c:" + coKey(h.company), m = meta.get(ik + "|" + ck);
-    if (m && adj.get(ik)?.has(ck)) m.pct = Math.max(m.pct, +h.pct || 0);
-  });
-  return { inv, co, adj, meta, name: (k) => inv.get(k) || co.get(k) || k.slice(2) };
-}
-function drawConst() {
-  const box = $("iconst"); if (!box || !state.events.length) return;
-  const G = constGraph();
-  const ranked = [...G.inv.keys()].map((k) => [k, G.adj.get(k)?.size || 0]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]);
-  if (!ranked.length) { box.innerHTML = '<div class="empty">No linked deals yet.</div>'; return; }
-  if (!cst.center || !G.adj.has(cst.center)) cst.center = ranked[0][0];
-  const pick = $("cpick");
-  const opts = ranked.slice(0, 60).map(([k, n]) => `<option value="${esc(k)}">${esc(G.name(k))} (${n})</option>`).join("");
-  pick.innerHTML = (ranked.slice(0, 60).some(([k]) => k === cst.center) ? "" : `<option value="${esc(cst.center)}">${esc(G.name(cst.center))}</option>`) + opts;
-  pick.value = cst.center; $("chops").value = String(cst.hops);
-  // Breadth-first rings, capped so the chart stays readable.
-  const narrow = innerWidth < 700, CAP = narrow ? [1, 8, 12, 12] : [1, 14, 22, 26], ring = [[cst.center]], seen = new Set([cst.center]), parent = new Map();
-  for (let h = 1; h <= cst.hops; h++) {
-    const next = [];
-    ring[h - 1].forEach((a) => [...(G.adj.get(a) || new Map()).keys()].sort((x, y) => (G.adj.get(y)?.size || 0) - (G.adj.get(x)?.size || 0)).forEach((b) => {
-      if (seen.has(b) || next.length >= CAP[h]) return; seen.add(b); next.push(b); parent.set(b, a);
-    }));
-    if (!next.length) break; ring.push(next);
-  }
-  const W = 900, H = 560, cx = W / 2, cy = H / 2, R = [0, 120, 210, 268];
-  const pos = new Map([[cst.center, [cx, cy]]]);
-  for (let h = 1; h < ring.length; h++) {
-    // Keep children near their parent: order by the parent's angle.
-    const ang = (k) => { const p = pos.get(parent.get(k)); return p ? Math.atan2(p[1] - cy, p[0] - cx) : 0; };
-    const list = ring[h].slice().sort((a, b) => ang(a) - ang(b)), n = list.length;
-    list.forEach((k, i) => { const t = -Math.PI / 2 + (i + 0.5) * 2 * Math.PI / n; pos.set(k, [cx + R[h] * Math.cos(t) * 1.45, cy + R[h] * Math.sin(t)]); });
-  }
-  const edgeInfo = (a, b) => G.meta.get(a.startsWith("i:") ? a + "|" + b : b + "|" + a);
-  const edgeText = (m) => m ? [m.usd > 0 ? fmtUsdS(m.usd) : "", m.pct > 0 ? `${+m.pct.toFixed(m.pct >= 10 ? 1 : 2)}% stake` : ""].filter(Boolean).join(" · ") : "";
-  const lines = [...parent].map(([b, a]) => { const [x1, y1] = pos.get(a), [x2, y2] = pos.get(b), ex = G.adj.get(a).get(b), m = edgeInfo(a, b), t = edgeText(m);
-    const tip = m ? `${G.name(a)} and ${G.name(b)}: ${m.n} stor${m.n === 1 ? "y" : "ies"}${m.usd > 0 ? `, largest agreed or completed deal ${fmtUsd(m.usd)}` : ""}${m.pct > 0 ? `, holds ${(+m.pct).toFixed(2)}% (shareholding filing)` : ""}` : "";
-    // The label sits 58% of the way from the parent toward the child, so labels of neighbouring links rarely meet.
-    const lx = x1 + (x2 - x1) * 0.58, ly = y1 + (y2 - y1) * 0.58;
-    const sw = (m && m.usd > 0 ? 1.2 + Math.min(3.4, Math.log10(1 + m.usd / 1e7) * 0.9) : ex ? 1.6 : 1.2).toFixed(2);
-    return `<g class="ed" data-a="${esc(a)}" data-b="${esc(b)}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ex ? "var(--exit)" : "var(--line)"}" stroke-width="${sw}"${ex ? ' stroke-dasharray="4 3"' : ""}/>` +
-      (tip ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="10"><title>${esc(tip)}</title></line>` : "") +
-      (t ? `<text class="el" x="${lx}" y="${ly - 3}" text-anchor="middle">${esc(t)}</text>` : "") + `</g>`; }).join("");
-  const nodes = [...pos].map(([k, [x, y]]) => {
-    const isC = k === cst.center, isInv = k.startsWith("i:"), r = isC ? 16 : Math.min(12, 5 + Math.sqrt(G.adj.get(k)?.size || 1) * 1.6);
-    const nm = G.name(k), mx = narrow ? 14 : 22, lab = nm.length > mx ? nm.slice(0, mx - 1) + "…" : nm, right = x >= cx;
-    return `<g class="nd" data-k="${esc(k)}" tabindex="0" role="button"><title>${esc(nm)} · ${G.adj.get(k)?.size || 0} links · click to open the profile</title><circle cx="${x}" cy="${y}" r="${r}" fill="${isInv ? "var(--accent)" : "#5cc6b0"}"${isC ? ' stroke="var(--ink)" stroke-width="2"' : ""}/>` +
-      `<text x="${isC ? x : x + (right ? r + 4 : -r - 4)}" y="${isC ? y + r + 14 : y + 4}" text-anchor="${isC ? "middle" : right ? "start" : "end"}"${isC ? ' style="font-weight:700;font-size:0.8125rem"' : ""}>${esc(lab)}</text></g>`;
-  }).join("");
-  box.innerHTML = `<svg viewBox="-70 0 ${W + 140} ${H}" role="group" aria-label="Constellation centred on ${esc(G.name(cst.center))}">${lines}${nodes}</svg>`;
-  // Hover or focus a dot: dim everything except that dot, its direct links and its neighbours.
-  const lit = (k) => { const svg = box.querySelector("svg"); if (!svg) return; svg.classList.toggle("hl", !!k);
-    const near = new Set(k ? [k] : []); if (k) box.querySelectorAll(".ed").forEach((e) => { const on = e.dataset.a === k || e.dataset.b === k; e.classList.toggle("on", on); if (on) { near.add(e.dataset.a); near.add(e.dataset.b); } });
-    else box.querySelectorAll(".ed.on").forEach((e) => e.classList.remove("on"));
-    box.querySelectorAll(".nd").forEach((n) => n.classList.toggle("on", near.has(n.dataset.k))); };
-  box.querySelectorAll(".nd").forEach((g) => { g.onmouseenter = () => lit(g.dataset.k); g.onmouseleave = () => lit(null); g.onfocus = () => lit(g.dataset.k); g.onblur = () => lit(null); });
-  box.querySelectorAll(".nd").forEach((g) => { const go = (ev) => {
-    const k = g.dataset.k, nm = G.name(k);
-    // Holding Shift, Ctrl or Alt while clicking moves the chart to that dot; a plain click opens its profile.
-    if (ev && (ev.shiftKey || ev.ctrlKey || ev.altKey || ev.metaKey) && k !== cst.center) { cst.center = k; drawConst(); return; }
-    location.hash = `#firm/${encodeURIComponent(invKey(nm))}`;
-  }; g.onclick = (ev) => go(ev); g.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(ev); } }; });
-}
-$("cpick")?.addEventListener("change", (ev) => { cst.center = ev.target.value; drawConst(); });
-$("chops")?.addEventListener("change", (ev) => { cst.hops = +ev.target.value; drawConst(); });
 function drawInvSummary(news) {
   const box = $("isumm"); if (!box) return;
   const yr = Date.now() - 365 * 864e5, act = news.filter((r) => r.last && new Date(r.last) >= yr);
@@ -3372,7 +3282,6 @@ function drawInvSummary(news) {
 }
 
 function renderInvestors() {
-  if (state.tab === "investors") { try { drawConst(); } catch {} }
   const news = buildInvestors(), holders = buildHolders();
   try { drawInvSummary(news); } catch {}
   // The type list offers only the types present in the current results.
@@ -4039,7 +3948,7 @@ function renderFirm() {
         <div class="pf-chips">${ptype ? `<span class="pf-chip">${esc(ptype)}</span>` : ""}${pcountry ? `<span class="pf-chip">${esc(pcountry)}</span>` : ""}${held.length ? `<span class="pf-chip">Holds ${held.length} listed ${held.length === 1 ? "company" : "companies"}</span>` : ""}${target ? `<span class="pf-chip">Invested in by others</span>` : ""}</div>
         <div class="sub">${others.length ? `Also written as ${others.map(esc).join(", ")} · ` : ""}First seen ${dmy(first)} · latest ${dmy(last)}</div></div>
       <div class="pf-actions"><button class="reset" id="firm-follow" type="button" aria-pressed="${follows().includes(n.key)}">${follows().includes(n.key) ? "★ Following" : "☆ Follow"}</button>
-        <button class="reset" id="firm-graph" type="button">Show in constellation</button>
+        <button class="reset" id="firm-graph" type="button">Show in network</button>
         <button class="reset" id="firm-feed" type="button">All deals</button>
         <button class="reset" id="firm-tear" type="button">Tear sheet</button></div></div>
     <div class="ftiles">
@@ -4073,7 +3982,7 @@ function renderFirm() {
   };
   $("firm-back").onclick = () => { location.hash = ""; setTab(net.back && net.back !== "firm" ? net.back : "investors"); toTop(true); };
   $("firm-feed").onclick = () => { $("q").value = n.name; state.types.clear(); location.hash = ""; setTab("feed"); render(); };
-  $("firm-graph").onclick = () => { cst.center = "i:" + n.key; location.hash = ""; setTab("investors"); setTimeout(() => { try { drawConst(); $("iconst").scrollIntoView({ behavior: "smooth", block: "center" }); } catch {} }, 500); };
+  $("firm-graph").onclick = () => { location.hash = ""; setTab("network"); toTop(); setTimeout(() => { net.center = n.key; net.edge = null; net.view = "one"; renderNetwork(); }, 150); };
   firmXrefs(n);
   setTitle();
 }
@@ -4587,6 +4496,7 @@ document.addEventListener("click", (ev) => {
   const left = hid.length - n, bar = box.querySelector(".pgbar"), total = box.querySelectorAll("li,tbody tr").length;
   if (left <= 0) bar.remove(); else { bar.querySelector(".sub").textContent = `Showing ${total - left} of ${total}`; b.parentNode.querySelector('[data-pg="10"]').textContent = `View ${Math.min(10, left)} more`; }
 });
+$("open-net")?.addEventListener("click", () => { setTab("network"); toTop(); });
 $("net-panel").addEventListener("click", (ev) => {
   if (ev.target.closest("[data-clear]")) { net.focus = null; return renderNetwork(); }
   const fk = ev.target.closest("[data-f]")?.dataset.f;
@@ -7965,7 +7875,6 @@ document.addEventListener("click", (e) => {
   body.appendChild(copy); apply(); document.body.appendChild(o); document.body.style.overflow = "hidden";
   if (zoomable) { body.scrollLeft = (body.scrollWidth - body.clientWidth) / 2; body.scrollTop = (body.scrollHeight - body.clientHeight) / 2; }
   // Taps on constellation dots re-centre the real chart, then redraw the full-screen copy.
-  copy.querySelectorAll(".nd").forEach((g) => g.addEventListener("click", (ev) => { ev.stopPropagation(); const k = g.dataset.k; if (k === cst.center) return; cst.center = k; drawConst(); close(); setTimeout(() => document.querySelector(".iconst > .cx-btn")?.click(), 50); }));
   const close = () => { o.remove(); document.body.style.overflow = ""; };
   o.querySelector("[data-x]").onclick = close;
   o.querySelectorAll("[data-z]").forEach((x) => x.onclick = () => { z = Math.min(4, Math.max(1, z + (+x.dataset.z) * 0.5)); apply(); });
