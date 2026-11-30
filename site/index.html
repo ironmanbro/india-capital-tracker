@@ -2058,9 +2058,7 @@ R{
 :root:not(#r1):not(#r2):not(#r3) :is(.ftile,.ftile *,.tsum,.tsum *,.watch-w td,.watch-w td *,.ftable td[colspan]){font-family:var(--font-ui)!important}
 :root:not(#r1):not(#r2):not(#r3) .ftile .n,:root:not(#r1):not(#r2):not(#r3) .tsum .n{font-feature-settings:'tnum' 1,'zero' 0;font-size:32px!important;font-weight:500!important}
 :root:not(#r1):not(#r2):not(#r3) main :is(h2,h3,h4){color:var(--ink)!important}
-/* Colour with a meaning (ui-craft): money in and money out on the figures, one dot for the kind of deal. Everything else stays neutral. */
-:root:not(#r1):not(#r2):not(#r3) :is(.tc .v,.k4 .n).in{color:var(--in)!important}
-:root:not(#r1):not(#r2):not(#r3) :is(.tc .v,.k4 .n).out{color:var(--out)!important}
+/* Colour with a meaning (ui-craft): one dot for the kind of deal. Figures and changes stay neutral text, with no arrows (colour would imply a judgement). */
 :root:not(#r1):not(#r2):not(#r3) .dir{color:var(--ink-2)}
 :root:not(#r1):not(#r2):not(#r3) .dir::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:.1em;background:var(--tc,var(--muted))}
 :root:not(#r1):not(#r2):not(#r3) .dir-entry{--tc:var(--entry)}:root:not(#r1):not(#r2):not(#r3) .dir-exit{--tc:var(--exit)}:root:not(#r1):not(#r2):not(#r3) .dir-outbound{--tc:var(--outbound)}:root:not(#r1):not(#r2):not(#r3) .dir-fund_launch{--tc:var(--fund_launch)}:root:not(#r1):not(#r2):not(#r3) .dir-relocation{--tc:var(--relocation)}:root:not(#r1):not(#r2):not(#r3) .dir-regulation{--tc:var(--regulation)}
@@ -3483,7 +3481,7 @@ async function loadFlows() {
 }
 
 function tile(label, value, sub, sign) {
-  const arrow = sign > 0 ? `<span class="arrow" style="color:var(--in)" aria-hidden="true">↗</span>` : sign < 0 ? `<span class="arrow" style="color:var(--out)" aria-hidden="true">↘</span>` : "";
+  const arrow = "";
   return `<div class="ftile"><div class="l">${label}</div><div class="n">${arrow}${value}</div><div class="s">${sub}</div></div>`;
 }
 
@@ -3527,7 +3525,7 @@ function renderFlowTiles() {
 //  kind "pct": the change on the previous period, for levels that stay positive (growth).
 // With Both, bars use the left axis and the line uses its own axis on the right.
 const pctChg = (v, prev) => prev == null || prev === 0 || v == null ? null : (v - prev) / Math.abs(prev) * 100;
-const fmtPct = (c) => c == null ? "–" : `${c >= 0 ? "↗ +" : "↘ −"}${Math.abs(c) >= 100 ? Math.round(Math.abs(c)).toLocaleString("en-IN") : Math.abs(c).toFixed(1)}%`;
+const fmtPct = (c) => c == null ? "–" : `${c >= 0 ? "+" : "−"}${Math.abs(c) >= 100 ? Math.round(Math.abs(c)).toLocaleString("en-IN") : Math.abs(c).toFixed(1)}%`;
 const cumLine = (name = "Running total") => ({ kind: "cum", name, full: (m) => `${m < 0 ? "−" : "+"}${usdBr(Math.abs(m))}` });
 const pctLine = (name = "Change on previous") => ({ kind: "pct", name, full: fmtPct });
 function niceScale(vals) {
@@ -5445,7 +5443,7 @@ function renderTape() {
   const box = $("tape-cells"); if (!box || !state.events.length) return;
   const d = flows.daily, last = d[d.length - 1], cells = [];
   const cell = (l, v, s, tone) => `<div class="tc"><div class="l">${l}</div><div class="v ${tone || ""}">${v}</div><div class="s2">${s}</div></div>`;
-  cells.push(last ? cell(`Net FPI flow · ${toDMY(last.day)}`, `${last.Total < 0 ? "↘" : "↗"} ${crore(last.Total)}`, `Equity ${crore(last.Equity)}<br>Debt ${crore(last.Debt)} ${gradePill("A", "Grade A: NSDL daily FPI figures")}`, last.Total < 0 ? "out" : "in")
+  cells.push(last ? cell(`Net FPI flow · ${toDMY(last.day)}`, `${crore(last.Total)}`, `Equity ${crore(last.Equity)}<br>Debt ${crore(last.Debt)} ${gradePill("A", "Grade A: NSDL daily FPI figures")}`, last.Total < 0 ? "out" : "in")
     : cell("Net FPI flow", "–", "No NSDL figures yet"));
   const dl = tapeDeal();
   cells.push(dl ? cell(`Largest disclosed deal · ${dl.w}`, amtTag(dl.e), `${newPill(dl.e)}<a href="${safeUrl(dl.e.url)}" target="_blank" rel="noopener">${esc(dl.e.investor && dl.e.target ? `${dl.e.investor} → ${dl.e.target}` : dl.e.title).slice(0, 90)}</a> ${gradePill(srcOf(dl.e)[1] === "news" ? "C" : "A")}`)
