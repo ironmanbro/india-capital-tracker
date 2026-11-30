@@ -6244,6 +6244,39 @@
   },
   {
    "names": [
+    "Einstein Work Pte. Limited"
+   ],
+   "lei": "984500B3513ECF765113",
+   "legalName": "EINSTEIN WORK PTE. LIMITED",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "391B ORCHARD ROAD #22-21",
+     "NGEE ANN CITY"
+    ],
+    "city": "Singapore",
+    "country": "SG",
+    "postalCode": "238874"
+   },
+   "headquarters": {
+    "lines": [
+     "391B ORCHARD ROAD #22-21",
+     "NGEE ANN CITY"
+    ],
+    "city": "Singapore",
+    "country": "SG",
+    "postalCode": "238874"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "ELANA HOLDINGS PTE LTD."
    ],
    "lei": "984500G895E0B5FECA82",
@@ -6271,6 +6304,40 @@
     "region": "SG-01",
     "country": "SG",
     "postalCode": "018983"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Elara India Opportunities Fund Limited"
+   ],
+   "lei": "549300BPVQANR67F1285",
+   "legalName": "ELARA INDIA OPPORTUNITIES FUND LIMITED",
+   "jurisdiction": "MU",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6TH FLOOR, TWO TRIBECA, TRIBECA CENTRAL, TRIANON"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O APEX FUND SERVICES (MAURITIUS) LTD",
+     "6TH FLOOR, TWO TRIBECA, TRIBECA CENTRAL, TRIANON"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
    },
    "matchedBy": "legal name, exact after cleaning",
    "directParent": null,
@@ -6442,6 +6509,41 @@
     "city": "London",
     "country": "GB",
     "postalCode": "SW1Y 5EA"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Envestcom Holding Rsc Ltd"
+   ],
+   "lei": "9845005AEC65BXA0DB87",
+   "legalName": "ENVESTCOM HOLDING RSC LTD",
+   "jurisdiction": "AE-AZ",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "جزء من الوحدة 5901 والوحدة 5902, الطابق 59, برج أداكس بورت للمكاتب",
+     "شارع الرفاعة",
+     "جزيرة الريم"
+    ],
+    "city": "أبو ظبي",
+    "region": "AE-AZ",
+    "country": "AE"
+   },
+   "headquarters": {
+    "lines": [
+     "Part of Unit 5901 and Unit 5902, Floor 59, Addax Port Office Tower",
+     "Al Rayfa Street",
+     "Al Reem Island"
+    ],
+    "city": "Abu Dhabi",
+    "region": "AE-AZ",
+    "country": "AE"
    },
    "matchedBy": "legal name, exact after cleaning",
    "directParent": null,
@@ -6858,6 +6960,787 @@
     "legalName": "M.I.H. International Ltd.",
     "jurisdiction": "VG"
    },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Essar Telecom Limited"
+   ],
+   "lei": "2549008X6BLU62R3VT37",
+   "legalName": "Essar Telecom Limited",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Essar House",
+     "10 Frere Felix De Valois Street"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11411"
+   },
+   "headquarters": {
+    "lines": [
+     "Essar House",
+     "10 Frere Felix De Valois Street"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11411"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": {
+    "lei": "254900NDNTZLW43WWI56",
+    "legalName": "Essar Global Fund Limited",
+    "jurisdiction": "KY"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "EVOLVENCE INDIA FUND II LTD"
+   ],
+   "lei": "254900U9GEDMWCAL8O52",
+   "legalName": "Evolvence India Fund II Ltd",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6th Floor, Two Tribeca, Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "6th Floor, Two Tribeca, Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "EVOLVENCE INDIA FUND IV LTD"
+   ],
+   "lei": "254900YTZE7RLY49U553",
+   "legalName": "Evolvence India Fund IV Ltd",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6th Floor, Two Tribeca Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "6th Floor, Two Tribeca Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "EXPLEO TECHNOLOGY GERMANY GMBH"
+   ],
+   "lei": "391200ZJ7BHI3GTU6S09",
+   "legalName": "Expleo Technology Germany GmbH",
+   "jurisdiction": "DE",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Stollwerckstr. 11"
+    ],
+    "city": "Köln",
+    "country": "DE",
+    "postalCode": "51149"
+   },
+   "headquarters": {
+    "lines": [
+     "Stollwerckstr. 11"
+    ],
+    "city": "Köln",
+    "country": "DE",
+    "postalCode": "51149"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "FAIRBRIDGE CAPITAL MAURITIUS LIMITED"
+   ],
+   "lei": "5493001TM0H67HG6MW09",
+   "legalName": "FAIRBRIDGE CAPITAL (MAURITIUS) LIMITED",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "LEVEL 1",
+     "MAEVA TOWER SILICON AVENUE",
+     "CYBERCITY",
+     "EBENE"
+    ],
+    "city": "QUATRE BORNES",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "LEVEL 1",
+     "MAEVA TOWER SILICON AVENUE",
+     "CYBERCITY",
+     "EBENE"
+    ],
+    "city": "QUATRE BORNES",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "GLS7OQD0WOEDI8YAP031",
+    "legalName": "FAIRFAX FINANCIAL HOLDINGS LIMITED",
+    "jurisdiction": "CA"
+   },
+   "ultimateParent": {
+    "lei": "GLS7OQD0WOEDI8YAP031",
+    "legalName": "FAIRFAX FINANCIAL HOLDINGS LIMITED",
+    "jurisdiction": "CA"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Fc Vi India Venture Mauritius Ltd"
+   ],
+   "lei": "254900KBVQHBSYYUNW28",
+   "legalName": "FC VI India Venture (Mauritius) Ltd.",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6th Floor, Two Tribeca, Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-MO",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "6th Floor, Two Tribeca, Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-MO",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "FEDERAL MOGUL HOLDINGS LTD."
+   ],
+   "lei": "54930075ELV6LPOVQL39",
+   "legalName": "FEDERAL-MOGUL HOLDINGS, LTD.",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "4TH FLOOR TOWER A",
+     "1 EXCHANGE SQUARE"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O CITCO (MAURITIUS) LIMITED",
+     "4TH FLOOR, TOWER A, 1 EXCHANGE SQUARE"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "549300U0EXXFAQFAD785",
+    "legalName": "TENNECO LLC",
+    "jurisdiction": "US-DE"
+   },
+   "ultimateParent": {
+    "lei": "549300U0EXXFAQFAD785",
+    "legalName": "TENNECO LLC",
+    "jurisdiction": "US-DE"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Federal - Mogul Pty Ltd"
+   ],
+   "lei": "8945007COKKIBQPEA145",
+   "legalName": "FEDERAL-MOGUL PTY LTD",
+   "jurisdiction": "AU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "1 Garrett Ave"
+    ],
+    "city": "Glenhaven NSW",
+    "country": "AU",
+    "postalCode": "2156"
+   },
+   "headquarters": {
+    "lines": [
+     "1 Garrett Ave"
+    ],
+    "city": "Glenhaven NSW",
+    "country": "AU",
+    "postalCode": "2156"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "FIDELITY ASIAN VALUES PLC"
+   ],
+   "lei": "54930094CXNYINSNOQ96",
+   "legalName": "FIDELITY ASIAN VALUES PLC",
+   "jurisdiction": "GB",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Beech Gate Millfield Lane",
+     "Lower Kingswood"
+    ],
+    "city": "Tadworth",
+    "country": "GB",
+    "postalCode": "KT20 6RP"
+   },
+   "headquarters": {
+    "lines": [
+     "Beech Gate Millfield Lane",
+     "Lower Kingswood"
+    ],
+    "city": "Tadworth",
+    "country": "GB",
+    "postalCode": "KT20 6RP"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "FIH Private Investments Ltd"
+   ],
+   "lei": "54930005EDBKS6F36T42",
+   "legalName": "FIH PRIVATE INVESTMENTS LTD",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "LEVEL 1, MAEVA TOWER",
+     "SILICON AVENUE",
+     "CYBERCITY",
+     "EBENE"
+    ],
+    "city": "QUATRE BORNES",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "LEVEL 1, MAEVA TOWER",
+     "SILICON AVENUE",
+     "CYBERCITY",
+     "EBENE"
+    ],
+    "city": "QUATRE BORNES",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "549300K2JHXU7AX7CV78",
+    "legalName": "FAIRFAX INDIA HOLDINGS CORPORATION",
+    "jurisdiction": "CA"
+   },
+   "ultimateParent": {
+    "lei": "GLS7OQD0WOEDI8YAP031",
+    "legalName": "FAIRFAX FINANCIAL HOLDINGS LIMITED",
+    "jurisdiction": "CA"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "FLC INVESTCO, LLC"
+   ],
+   "lei": "254900MDY1M65CEIB041",
+   "legalName": "FLC InvestCo, LLC",
+   "jurisdiction": "KY",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O Walkers Corporate Limited",
+     "190 Elgin Avenue"
+    ],
+    "city": "George Town",
+    "country": "KY",
+    "postalCode": "KY1-9008"
+   },
+   "headquarters": {
+    "lines": [
+     "190 Elgin Avenue"
+    ],
+    "city": "George Town",
+    "country": "KY",
+    "postalCode": "KY1-9008"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "FMV Holdings Pte Ltd"
+   ],
+   "lei": "984500F2AE586FI43E30",
+   "legalName": "FMV HOLDINGS PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "LAPSED",
+   "legalAddress": {
+    "lines": [
+     "71 AYER RAJAH CRESCENT",
+     "#03-04/05"
+    ],
+    "city": "Singapore",
+    "country": "SG",
+    "postalCode": "139951"
+   },
+   "headquarters": {
+    "lines": [
+     "71 AYER RAJAH CRESCENT",
+     "#03-04/05"
+    ],
+    "city": "Singapore",
+    "country": "SG",
+    "postalCode": "139951"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "FORBES EMF"
+   ],
+   "lei": "254900PZ3SI84315BT05",
+   "legalName": "FORBES EMF",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "SUITE 305 3RD FLOOR",
+     "NG TOWER",
+     "EBENE CYBERCITY"
+    ],
+    "city": "QUATRE BORNES",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "SUITE 305 3RD FLOOR",
+     "NG TOWER",
+     "EBENE CYBERCITY"
+    ],
+    "city": "QUATRE BORNES",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Fosun Pharma Industrial Pte. Ltd"
+   ],
+   "lei": "254900OS3DKKNMNWA721",
+   "legalName": "FOSUN PHARMA INDUSTRIAL PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "9 RAFFLES PLACE",
+     "#26-01",
+     "REPUBLIC PLAZA"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "048619"
+   },
+   "headquarters": {
+    "lines": [
+     "80 ROBINSON ROAD",
+     "02-00"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068898"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "FIDELITY EMERGING MARKETS FUND"
+   ],
+   "lei": "549300LG72CB10JKHQ24",
+   "legalName": "Fidelity Emerging Markets Fund",
+   "jurisdiction": "CA",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "77 King St. West",
+     "Suite 1400"
+    ],
+    "city": "Toronto",
+    "region": "CA-ON",
+    "country": "CA",
+    "postalCode": "M5K 1B9"
+   },
+   "headquarters": {
+    "lines": [
+     "77 King St. West",
+     "Suite 1400"
+    ],
+    "city": "Toronto",
+    "region": "CA-ON",
+    "country": "CA",
+    "postalCode": "M5K 1B9"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "FIRST WATER FUND"
+   ],
+   "lei": "549300XV376UHWJ7VK07",
+   "legalName": "First Water Fund",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "10th Floor Standard Chartered Tower",
+     "19 Cybercity"
+    ],
+    "city": "Ebene",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "10th Floor Standard Chartered Tower",
+     "19 Cybercity"
+    ],
+    "city": "Ebene",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "FLORENCE INVESTMENT LTD"
+   ],
+   "lei": "254900DV22QGENNI9N75",
+   "legalName": "Florence Investment Ltd",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Les Cascades",
+     "Edith Cavell Street"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "headquarters": {
+    "lines": [
+     "Les Cascades",
+     "Edith Cavell Street"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "FLOURISHING TRADE AND INVESTMENT LTD"
+   ],
+   "lei": "894500SZ5TN63ZJ0Y632",
+   "legalName": "Flourishing Trade and Investment Ltd",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Level 3, Nexera Tower, Lot 7, Cote D'Or, Technopole, Minissy"
+    ],
+    "city": "Moka",
+    "country": "MU",
+    "postalCode": "80829"
+   },
+   "headquarters": {
+    "lines": [
+     "Level 3, Nexera Tower, Lot 7, Cote D'Or, Technopole, Minissy"
+    ],
+    "city": "Moka",
+    "country": "MU",
+    "postalCode": "80829"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "FORTITUDE TRADE AND INVESTMENT LTD"
+   ],
+   "lei": "89450041I9KA85ATU667",
+   "legalName": "Fortitude Trade and Investment Ltd",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Level 3, Nexera Tower, Lot 7, Cote D'Or, Technopole, Minissy"
+    ],
+    "city": "Moka",
+    "country": "MU",
+    "postalCode": "80829"
+   },
+   "headquarters": {
+    "lines": [
+     "Level 3, Nexera Tower, Lot 7, Cote D'Or, Technopole, Minissy"
+    ],
+    "city": "Moka",
+    "country": "MU",
+    "postalCode": "80829"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "French Wilbert Ltd"
+   ],
+   "lei": "391200NV1ARLAT7KE149",
+   "legalName": "French Wilbert Ltd.",
+   "jurisdiction": "VG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Craigmuir Chambers",
+     "c/o Harneys Corporate Services Limited"
+    ],
+    "city": "Road Town, Tortola",
+    "country": "VG",
+    "postalCode": "VG1110"
+   },
+   "headquarters": {
+    "lines": [
+     "Craigmuir Chambers",
+     "c/o Harneys Corporate Services Limited"
+    ],
+    "city": "Road Town, Tortola",
+    "country": "VG",
+    "postalCode": "VG1110"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "GAMNAT PTE. LTD."
+   ],
+   "lei": "254900DTDL2236943Y69",
+   "legalName": "GAMNAT PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "168 Robinson Road",
+     "#37-01",
+     "Capital Tower"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068912"
+   },
+   "headquarters": {
+    "lines": [
+     "168 Robinson Road",
+     "#37-01, Capital Tower"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068912"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "GAJA CAPITAL FUND II LIMITED"
+   ],
+   "lei": "254900F6LI1P9T6D1N25",
+   "legalName": "Gaja Capital Fund II Limited",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "14 POUDRIRE STREET",
+     "OFFICE 905",
+     "9TH FLOOR STERLING TOWER"
+    ],
+    "city": "PORT LOUIS",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11328"
+   },
+   "headquarters": {
+    "lines": [
+     "14 POUDRIRE STREET",
+     "OFFICE 905",
+     "9TH FLOOR STERLING TOWER"
+    ],
+    "city": "PORT LOUIS",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11328"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
    "checkedOn": "2026-11-30"
   }
  ]
