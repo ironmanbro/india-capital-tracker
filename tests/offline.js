@@ -42,8 +42,11 @@ async function open(browser, base, path, stubs = {}) {
     if (/directory_stats/.test(u) && stubs.types) return json([{ fpis: 1, ifsca: 40, ifsca_funds: 40, ifsca_detailed: 40, ifsca_new_30d: 4, fpi_this_year: 0, fpi_new_30d: 0, fpi_gift: 0 }]);
     return json([]);
   });
+  // Serve pages with the production Content-Security-Policy from site/_headers, so a violation in the new features fails here.
+  const CSP = (fs.readFileSync(require("path").join(__dirname, "..", "site", "_headers"), "utf8").match(/Content-Security-Policy:\s*(.+)/) || [])[1], ORIGIN = new URL(base).origin;
+  await ctx.route((u) => u.origin === ORIGIN && !/\/(sb|data)\//.test(u.pathname), async (r) => { if (r.request().resourceType() !== "document") return r.fallback(); const res = await r.fetch(); await r.fulfill({ response: res, headers: { ...res.headers(), "content-security-policy": CSP } }); });
   if (stubs.lei) await ctx.route("**/data/lei.json", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(stubs.lei) }));
-  const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => { if (!/drawTabSums/.test(e.stack || "")) errs.push(e.message); });   // drawTabSums is existing code that needs real flow data; unrelated to what is tested here p.on("console", (m) => { if (m.type() === "error" && /^(Error|TypeError|ReferenceError)/.test(m.text())) errs.push(m.text().slice(0, 140)); });
+  const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => { if (!/drawTabSums/.test(e.stack || "")) errs.push(e.message); });   // drawTabSums is existing code that needs real flow data; unrelated to what is tested here p.on("console", (m) => { if (m.type() === "error" && /^(Error|TypeError|ReferenceError)|Refused to|Content Security Policy/.test(m.text())) errs.push(m.text().slice(0, 140)); });
   await p.goto(base + path); await p.waitForFunction(() => typeof state !== "undefined" && state.urlReady, null, { timeout: 60000 }); await p.waitForTimeout(800);
   return { ctx, p, errs };
 }
@@ -65,6 +68,7 @@ const T = {
     check(r.rows.length === 15 && r.rows[0] === "Test Fund Entity 1", "newest-registrations table shows 15 rows, newest first");
     check(await p.evaluate(() => document.querySelectorAll("#gift-hub-chart svg rect").length >= 12), "monthly chart draws");
     if (process.env.SHOT) { await p.evaluate(() => document.getElementById("gift-hub").scrollIntoView()); await p.waitForTimeout(400); await p.screenshot({ path: process.env.SHOT + "/o-gift.png" }); }
+    check(await p.evaluate(() => fetch("https://example.org/", { mode: "no-cors" }).then(() => false, () => true)), "canary: the production CSP is in force in these tests (an outside connection is refused)");
     check(!errs.length, "no script errors (GIFT tracker)");
     for (const th of ["dark", "light"]) { await p.evaluate((x) => document.documentElement.setAttribute("data-theme", x), th); await p.waitForTimeout(400); const v = await axeRun(p); check(!v.length, `accessibility (axe) on the GIFT tab, ${th}: ${v.length ? v.join(" | ") : "clean"}`); }
     await ctx.close();
