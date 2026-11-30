@@ -213,6 +213,434 @@
   },
   {
    "names": [
+    "ACADIAN EMERGING MARKETS SMALL CAP EQUITY FUND, LLC"
+   ],
+   "lei": "549300CB6HTTCMOCKO56",
+   "legalName": "ACADIAN EMERGING MARKETS SMALL-CAP EQUITY FUND, LLC",
+   "jurisdiction": "US",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O The Corporation Trust Company",
+     "Corporation Trust Center",
+     "1209 Orange St"
+    ],
+    "city": "Wilmington",
+    "region": "US-DE",
+    "country": "US",
+    "postalCode": "19801"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O Acadian Asset Management LLC",
+     "260 Franklin Street"
+    ],
+    "city": "Boston",
+    "region": "US-MA",
+    "country": "US",
+    "postalCode": "02110"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ACCEL INDIA III (MAURITIUS) LTD"
+   ],
+   "lei": "213800RWX6D3XE66M137",
+   "legalName": "ACCEL INDIA III (MAURITIUS) LTD",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "24 BANK STREET",
+     "5TH FLOOR EBENE ESPLANADE",
+     "CYBERCITY"
+    ],
+    "city": "EBENE",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "24 BANK STREET",
+     "5TH FLOOR EBENE ESPLANADE",
+     "CYBERCITY"
+    ],
+    "city": "EBENE",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ACCEL INDIA IV (MAURITIUS) LIMITED"
+   ],
+   "lei": "213800NY9E1BG35EPX61",
+   "legalName": "ACCEL INDIA IV (MAURITIUS) LIMITED",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "FIFTH FLOOR, EBENE ESPLANADE",
+     "24 CYBERCITY"
+    ],
+    "city": "EBENE",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "FIFTH FLOOR, EBENE ESPLANADE",
+     "24 CYBERCITY"
+    ],
+    "city": "EBENE",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ACCEL INDIA V (MAURITIUS) LIMITED"
+   ],
+   "lei": "213800KKI16ZWI1LA841",
+   "legalName": "ACCEL INDIA V (MAURITIUS) LIMITED",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "24 BANK STREET",
+     "FIFTH FLOOR, EBENE ESPLANADE",
+     "CYBERCITY"
+    ],
+    "city": "EBENE",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "24 BANK STREET",
+     "FIFTH FLOOR, EBENE ESPLANADE",
+     "CYBERCITY"
+    ],
+    "city": "EBENE",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ACCEL INDIA VII (MAURITIUS) LIMITED"
+   ],
+   "lei": "2138006XK1HUMK7DJU13",
+   "legalName": "ACCEL INDIA VII (MAURITIUS) LIMITED",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "5TH FLOOR, EBENE ESPLANADE",
+     "24 CYBERCITY"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "5TH FLOOR, EBENE ESPLANADE",
+     "24 CYBERCITY"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ACM GLOBAL FUND VCC"
+   ],
+   "lei": "9845000B2C0E91B11Y74",
+   "legalName": "ACM GLOBAL FUND VCC",
+   "jurisdiction": "SG",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "8 MARINA BOULEVARD, #14-05",
+     "MARINA BAY FINANCIAL CENTRE"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "018981"
+   },
+   "headquarters": {
+    "lines": [
+     "8 MARINA BOULEVARD, #14-05",
+     "MARINA BAY FINANCIAL CENTRE"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "018981"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ACM Master Fund"
+   ],
+   "lei": "984500F5710569E97440",
+   "legalName": "ACM Master Fund",
+   "jurisdiction": "KY",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "P. O. Box 309",
+     "Ugland House",
+     "South Church Street"
+    ],
+    "city": "George Town",
+    "country": "KY",
+    "postalCode": "KY1-1104"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O ACM Master Fund",
+     "P. O. Box 309",
+     "Ugland House",
+     "South Church Street"
+    ],
+    "city": "George Town",
+    "country": "KY",
+    "postalCode": "KY1-1104"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ACT EQUITY HOLDINGS PTE LTD"
+   ],
+   "lei": "213800EPUQOHT7LC8B50",
+   "legalName": "ACT EQUITY HOLDINGS PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "83B TANJONG PAGAR ROAD"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "088504"
+   },
+   "headquarters": {
+    "lines": [
+     "83B TANJONG PAGAR ROAD"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "088504"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "AFFLE HOLDINGS PTE LTD"
+   ],
+   "lei": "9845005A7MC2D7FDQ742",
+   "legalName": "AFFLE HOLDINGS PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "100 PASIR PANJANG ROAD",
+     "#06-07"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "118518"
+   },
+   "headquarters": {
+    "lines": [
+     "100 PASIR PANJANG ROAD",
+     "#06-07"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "118518"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "AFRIN DIA"
+   ],
+   "lei": "213800K8SN7OD82U4C67",
+   "legalName": "AFRIN DIA",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Bagatelle Office Park, The Gardens, Ground Floor",
+     "Bagatelle"
+    ],
+    "city": "Moka",
+    "region": "MU-MO",
+    "country": "MU",
+    "postalCode": "80832"
+   },
+   "headquarters": {
+    "lines": [
+     "Bagatelle Office Park, The Gardens, Ground Floor",
+     "Bagatelle"
+    ],
+    "city": "Moka",
+    "region": "MU-MO",
+    "country": "MU",
+    "postalCode": "80832"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "AGPL PTE LTD"
+   ],
+   "lei": "984500EBB0EF3E80A708",
+   "legalName": "AGPL PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "100 PASIR PANJANG ROAD, #06-07",
+     "100 PASIR PANJANG"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "118518"
+   },
+   "headquarters": {
+    "lines": [
+     "100 PASIR PANJANG ROAD, #06-07",
+     "100 PASIR PANJANG"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "118518"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "9845005A7MC2D7FDQ742",
+    "legalName": "AFFLE HOLDINGS PTE. LTD.",
+    "jurisdiction": "SG"
+   },
+   "ultimateParent": {
+    "lei": "9845005A7MC2D7FDQ742",
+    "legalName": "AFFLE HOLDINGS PTE. LTD.",
+    "jurisdiction": "SG"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "AI ALTIUS PARENT (CAYMAN) LIMITED"
+   ],
+   "lei": "894500KDOBY0ZE9NRD19",
+   "legalName": "AI ALTIUS PARENT (CAYMAN) LIMITED",
+   "jurisdiction": "KY",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/o: Maples Corporate Services Limited, PO Box 309, Ugland House, South Church Street"
+    ],
+    "city": "George Town, Grand Cayman",
+    "country": "KY",
+    "postalCode": "KY1-1104"
+   },
+   "headquarters": {
+    "lines": [
+     "C/o: Maples Corporate Services Limited, PO Box 309, Ugland House, South Church Street"
+    ],
+    "city": "George Town, Grand Cayman",
+    "country": "KY",
+    "postalCode": "KY1-1104"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "ACADIAN EMERGING MARKETS MICRO-CAP EQUITY MASTER FUND"
    ],
    "lei": "25490099ONMZYRFUTZ68",
@@ -244,6 +672,121 @@
    "matchedBy": "legal name, exact after cleaning",
    "directParent": null,
    "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "AEQUS MANUFACTURING INVESTMENTS PRIVATE LIMITED"
+   ],
+   "lei": "254900DS1QWQMZYABJ41",
+   "legalName": "Aequs Manufacturing Investments Private Limited",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6th Floor, Two Tribeca",
+     "Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "6th Floor, Two Tribeca",
+     "Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "AETHER (MAURITIUS) LIMITED"
+   ],
+   "lei": "254900VLD30QZM8LGD30",
+   "legalName": "Aether (Mauritius) Limited",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "14 Poudriere Street",
+     "Office 201",
+     "2nd Floor",
+     "Sterling Tower"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11201"
+   },
+   "headquarters": {
+    "lines": [
+     "14 Poudriere Street",
+     "Office 201",
+     "2nd Floor",
+     "Sterling Tower"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ALBULA INVESTMENT FUND LTD"
+   ],
+   "lei": "254900KZ2TI9DN45F812",
+   "legalName": "Albula Investment Fund Ltd",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "33, EDITH CAVELL STREET"
+    ],
+    "city": "PORT LOUIS",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "headquarters": {
+    "lines": [
+     "33, EDITH CAVELL STREET"
+    ],
+    "city": "PORT LOUIS",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "254900V4DAUPR9BV8878",
+    "legalName": "M.I.H. International Ltd.",
+    "jurisdiction": "VG"
+   },
+   "ultimateParent": {
+    "lei": "254900V4DAUPR9BV8878",
+    "legalName": "M.I.H. International Ltd.",
+    "jurisdiction": "VG"
+   },
    "checkedOn": "2026-11-30"
   }
  ]
