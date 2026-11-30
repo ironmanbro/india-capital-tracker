@@ -1255,6 +1255,7 @@ body[data-dirview="ifsca"] #acc-fpilim,body[data-dirview="ifsca"] #acc-aum{displ
 .iconst-w svg.hl .ed:not(.on),.iconst-w svg.hl .nd:not(.on){opacity:.18}
 .iconst-w .ed,.iconst-w .nd{transition:opacity .15s}
 @media (prefers-reduced-motion:reduce){.iconst-w .ed,.iconst-w .nd{transition:none}}
+.pf-sum{margin:12px 0;font-size:.9375rem;line-height:1.5}
 .srct{font-size:.6875rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-left:4px;white-space:nowrap}
 .act{display:grid;gap:6px;margin-top:10px}.act-r{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;font-size:.8125rem}.act-y{color:var(--muted);font-variant-numeric:tabular-nums}.act-b{display:flex;height:10px;background:transparent}.act-b i{display:block;height:100%}.act-n{color:var(--muted);font-variant-numeric:tabular-nums}
 @media (max-width:700px){.act-r{grid-template-columns:36px 1fr;}.act-n{grid-column:2}}
@@ -3903,6 +3904,17 @@ function egoMap(key, el) {
   const open = (k) => { location.hash = `#firm/${encodeURIComponent(k)}`; };
   el.querySelectorAll(".gm").forEach((g) => { g.onclick = () => open(g.dataset.k); g.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(g.dataset.k); } }; });
 }
+// One plain sentence that leads the profile. Every figure is counted from the stories shown below it.
+function profileSummary(n, list, big, held) {
+  const ins = new Set(), outs = new Set(), sec = new Map();
+  list.forEach((e) => { const t = (e.target || "").trim(); if (!t || invKey(t) === n.key) return;
+    const ex = e.event_types.includes("exit") && !e.event_types.includes("entry"); (ex ? outs : ins).add(coKey(t));
+    const sc = sectorOf(e); if (sc !== "Other") sec.set(sc, (sec.get(sc) || 0) + 1); });
+  const top = [...sec].sort((a, b) => b[1] - a[1]).slice(0, 2).map((x) => x[0].toLowerCase());
+  const bits = [ins.size ? `named in ${ins.size} investment${ins.size === 1 ? "" : "s"}` : "", outs.size ? `${outs.size} exit${outs.size === 1 ? "" : "s"}` : "", big ? `largest disclosed deal ${fmtUsdS(amountCr(big).usd)}` : "", held?.length ? `holds ${held.length} listed compan${held.length === 1 ? "y" : "ies"} at 1% or more` : ""].filter(Boolean);
+  if (!bits.length) return "";
+  return `<p class="pf-sum">${esc(n.name)}: ${bits.join(", ")}${top.length ? `. Mostly ${esc(top.join(" and "))}` : ""}. <span class="sub">Counted from the stories and filings below.</span></p>`;
+}
 // Sectors this firm's stories fall in. Each chip opens the deal feed on that sector, so a profile leads into the wider flow.
 function sectorCard(list) {
   const m = new Map(); list.forEach((e) => { const sc = sectorOf(e); if (sc) m.set(sc, (m.get(sc) || 0) + 1); });
@@ -3982,6 +3994,7 @@ function renderFirm() {
       ${priv.length ? tile("Private rounds", priv.length, "Unlisted companies") : ""}
       ${target ? tile("As the company invested in", target) : ""}
     </div>
+    ${profileSummary(n, list, big, held)}
     <div class="seg viewseg" id="firm-views" role="group" aria-label="Profile sections">${nPane("o", "Overview")}${nPane("d", "Deals and news", list.length + heldNews.size)}${nPane("h", "Stakes", null, !hasStakes)}${nPane("l", "Linked firms", links.length, !links.length)}${nPane("x", "Registrations and filings")}</div>
     <div class="fpane" data-p="o">${buy || sell ? `<div id="mb"></div>` : ""}${aboutHtml(n.key)}${activityCard(list)}${sectorCard(list)}${egoCard()}
       <div class="fcard" style="margin-top:14px"><div class="fhead"><div><h3>Latest stories</h3><div class="sub">The five newest. Open Deals and news for all ${list.length}.</div></div></div>${list.length ? netStories(newest(list).slice(0, 5), 5, false) : `<div class="sub">No stories.</div>`}</div></div>
