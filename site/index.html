@@ -7361,9 +7361,10 @@ var gnav = { open: null };
 // showing them as sub-tabs. Tab ids are unchanged, so old links (#feed, #network, ...) still open the right view.
 const GNAV = [
   { id: "home", label: "Overview", icon: "overview", views: [["overview", "Overview", "What happened today, in a few lines"]] },
-  { id: "money", label: "Capital Flows", icon: "flows", views: [["flows", "FPI and FDI flows", "Are foreign funds buying or selling?"], ["feed", "Deals", "Every investment, sale and new fund"], ["odi", "Outbound investment", "Indian companies investing overseas"], ["markets", "Market data", "Big trades and daily buying and selling"]] },
-  { id: "who", label: "Entities & Network", icon: "investors", views: [["investors", "Investors", "One page per foreign investor"], ["network", "Connections", "Who invests alongside whom"], ["directory", "FPI register", "Foreign funds allowed to invest in Indian markets"]], also: ["firm", "entity"] },
-  { id: "policy", label: "Policy & GIFT City", icon: "regulation", views: [["regulation", "Rules and circulars", "The rules for foreign money, in plain English"], ["gift", "GIFT City register", "Fund managers, banks and insurers in GIFT City"]] },
+  { id: "flows", label: "Flows", icon: "flows", views: [["flows", "FPI and FDI flows", "Are foreign funds buying or selling?"], ["odi", "Outbound investment", "Indian companies investing overseas"], ["markets", "Market data", "Big trades and daily buying and selling"]] },
+  { id: "deals", label: "Deals", icon: "feed", views: [["feed", "All deals", "Every investment, sale and new fund"], ["gift", "GIFT City funds", "New fund managers, banks and insurers in GIFT City"]] },
+  { id: "who", label: "Investors", icon: "investors", views: [["investors", "Investors", "One page per foreign investor"], ["network", "Network", "Who invests alongside whom"], ["directory", "FPI register", "Foreign funds allowed to invest in Indian markets"]], also: ["firm", "entity"] },
+  { id: "policy", label: "Rules", icon: "regulation", views: [["regulation", "Rules and circulars", "The rules for foreign money, in plain English"]] },
   { id: "tools", label: "Data & Tools", icon: "health", views: [] },
 ];
 const gnavOwner = (t) => GNAV.find((g) => gnavViews(g).some((v) => v[0] === t) || (g.also || []).includes(t));
