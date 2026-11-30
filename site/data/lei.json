@@ -213,6 +213,43 @@
   },
   {
    "names": [
+    "Acacia Banyan Partners"
+   ],
+   "lei": "549300E683QQFFHRHU95",
+   "legalName": "ACACIA BANYAN PARTNERS",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6th Floor",
+     "Two Tribeca",
+     "Tribeca Central",
+     "Trianon"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "45 Rockefeller Plaza",
+     "34th Floor"
+    ],
+    "city": "New York",
+    "region": "US-NY",
+    "country": "US",
+    "postalCode": "10111"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "ACADIAN EMERGING MARKETS SMALL CAP EQUITY FUND, LLC"
    ],
    "lei": "549300CB6HTTCMOCKO56",
@@ -241,6 +278,76 @@
     "region": "US-MA",
     "country": "US",
     "postalCode": "02110"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Accel Growth Iv Holdings (Mauritius) Ltd."
+   ],
+   "lei": "2138008QI1V9SH7VXC80",
+   "legalName": "ACCEL GROWTH IV HOLDINGS (MAURITIUS) LTD.",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "5TH FLOOR, EBENE ESPLANADE",
+     "24 CYBERCITY"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "24 BANK STREET FIFTH FLOOR ESPLANADE",
+     "CYBERCITY"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Accel Growth VI Holdings (Mauritius) Ltd"
+   ],
+   "lei": "2138001P1EITG8TDUB67",
+   "legalName": "ACCEL GROWTH VI HOLDINGS (MAURITIUS) LTD.",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "24 CYBERCITY, 5TH FLOOR",
+     "EBENE ESPLANADE"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "24 CYBERCITY, 5TH FLOOR",
+     "EBENE ESPLANADE"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
    },
    "matchedBy": "legal name, exact after cleaning",
    "directParent": null,
@@ -348,6 +455,43 @@
     ],
     "city": "EBENE",
     "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Accel India VI (Mauritius) Ltd."
+   ],
+   "lei": "254900NLNVG1M4JNYQ44",
+   "legalName": "ACCEL INDIA VI (MAURITIUS) LTD.",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O INTERNATIONAL PROXIMITY",
+     "24 CYBERCITY 5TH FLOOR",
+     "ESPLANADE"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O INTERNATIONAL PROXIMITY",
+     "24 CYBERCITY 5TH FLOOR",
+     "ESPLANADE"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
     "country": "MU",
     "postalCode": "72201"
    },
@@ -524,6 +668,41 @@
     "region": "SG-01",
     "country": "SG",
     "postalCode": "118518"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Afholdings"
+   ],
+   "lei": "254900OW5JZ574XZS861",
+   "legalName": "AFHoldings",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6th Floor, Two Tribeca",
+     "Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "6th Floor, Two Tribeca",
+     "Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
    },
    "matchedBy": "legal name, exact after cleaning",
    "directParent": null,
@@ -858,6 +1037,48 @@
   },
   {
    "names": [
+    "American Express Travel Related Services Company, Inc"
+   ],
+   "lei": "SV60HQBVB2DXO09D8H53",
+   "legalName": "AMERICAN EXPRESS TRAVEL RELATED SERVICES COMPANY, INC.",
+   "jurisdiction": "US-NY",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O C T CORPORATION SYSTEM",
+     "28 LIBERTY ST."
+    ],
+    "city": "NEW YORK",
+    "region": "US-NY",
+    "country": "US",
+    "postalCode": "10005"
+   },
+   "headquarters": {
+    "lines": [
+     "200 Vesey Street"
+    ],
+    "city": "New York",
+    "region": "US-NY",
+    "country": "US",
+    "postalCode": "10285"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "R4PP93JZOLY261QX3811",
+    "legalName": "AMERICAN EXPRESS COMPANY",
+    "jurisdiction": "US-NY"
+   },
+   "ultimateParent": {
+    "lei": "R4PP93JZOLY261QX3811",
+    "legalName": "AMERICAN EXPRESS COMPANY",
+    "jurisdiction": "US-NY"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "AMFAM VC FUND III LP"
    ],
    "lei": "549300FMZZ3R6ZZSAY26",
@@ -998,6 +1219,39 @@
   },
   {
    "names": [
+    "Apis Growth Ii (Mimosa) Pte. Ltd."
+   ],
+   "lei": "254900VB2RS3ED8L4248",
+   "legalName": "APIS GROWTH II (MIMOSA) PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "LAPSED",
+   "legalAddress": {
+    "lines": [
+     "8 CROSS STREET, #20-01, MANULIFE TOWER"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "048424"
+   },
+   "headquarters": {
+    "lines": [
+     "8 CROSS STREET, #20-01, MANULIFE TOWER"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "048424"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "APM Terminals Mauritius Limited"
    ],
    "lei": "2549006QME0W0Y1D3992",
@@ -1037,6 +1291,43 @@
     "legalName": "A.P. MØLLER HOLDING A/S",
     "jurisdiction": "DK"
    },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Aquilo House Pte. Ltd."
+   ],
+   "lei": "2549002ELHN874A91967",
+   "legalName": "AQUILO HOUSE PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "5 SHENTON WAY",
+     "#12-01",
+     "UIC BUILDING"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068808"
+   },
+   "headquarters": {
+    "lines": [
+     "38 BEACH ROAD",
+     "#29-11",
+     "SOUTH BEACH TOWER"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "189767"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
    "checkedOn": "2026-11-30"
   },
   {
@@ -1134,6 +1425,462 @@
     "region": "SG-01",
     "country": "SG",
     "postalCode": "079022"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Arohi Asset Management Pte. Ltd."
+   ],
+   "lei": "2549002W9XHPJUH9Z717",
+   "legalName": "AROHI ASSET MANAGEMENT PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "2 Battery Road",
+     "#24-01",
+     "Maybank Tower"
+    ],
+    "city": "Singapore",
+    "region": "SG-05",
+    "country": "SG",
+    "postalCode": "049907"
+   },
+   "headquarters": {
+    "lines": [
+     "2 Battery Road",
+     "#24-01",
+     "Maybank Tower"
+    ],
+    "city": "Singapore",
+    "region": "SG-05",
+    "country": "SG",
+    "postalCode": "049907"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ASHOKA INDIA EQUITY INVESTMENT TRUST PLC"
+   ],
+   "lei": "213800KX5ZS1NGAR2J89",
+   "legalName": "ASHOKA INDIA EQUITY INVESTMENT TRUST PLC",
+   "jurisdiction": "GB",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "4TH FLOOR, 46-48 JAMES STREET"
+    ],
+    "city": "LONDON",
+    "region": "GB-LND",
+    "country": "GB",
+    "postalCode": "W1U 1EZ"
+   },
+   "headquarters": {
+    "lines": [
+     "4TH FLOOR, 46-48 JAMES STREET"
+    ],
+    "city": "LONDON",
+    "region": "GB-LND",
+    "country": "GB",
+    "postalCode": "W1U 1EZ"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Ashoka Whiteoak Icav"
+   ],
+   "lei": "213800JU6UJY6SHH3B40",
+   "legalName": "ASHOKA WHITEOAK ICAV",
+   "jurisdiction": "IE",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O CARNE GLOBAL FUND MANAGERS (IRELAND) LIMITED",
+     "3RD FLOOR, 55 CHARLEMONT PLACE"
+    ],
+    "city": "DUBLIN",
+    "region": "IE-D",
+    "country": "IE",
+    "postalCode": "D02 F985"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O CARNE GLOBAL FUND MANAGERS (IRELAND) LIMITED",
+     "3RD FLOOR, 55 CHARLEMONT PLACE"
+    ],
+    "city": "DUBLIN",
+    "region": "IE-D",
+    "country": "IE",
+    "postalCode": "D02 F985"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ASTRAEA FUND LIMITED"
+   ],
+   "lei": "549300LTG173UAB05E67",
+   "legalName": "ASTRAEA FUND LIMITED",
+   "jurisdiction": "MU",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O GLOBAL WEALTH MANAGEMENT SOLUTIONS LTD",
+     "365 ROYAL ROAD, ROSE HILL"
+    ],
+    "city": "BEAU BASSIN-ROSE HILL",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "71366"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O GLOBAL WEALTH MANAGEMENT SOLUTIONS LTD",
+     "365 ROYAL ROAD, ROSE HILL"
+    ],
+    "city": "BEAU BASSIN-ROSE HILL",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "71366"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ATLA GLOBAL URBANIZATION LISTED FUND, LP"
+   ],
+   "lei": "549300YVVWU5KYDF0809",
+   "legalName": "ATLA GLOBAL URBANIZATION LISTED FUND, LP",
+   "jurisdiction": "US",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O BUSINESS FILINGS INCORPORATED",
+     "108 WEST 13TH ST"
+    ],
+    "city": "WILMINGTON",
+    "region": "US-DE",
+    "country": "US",
+    "postalCode": "19801"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O Atla Capital Management LLC",
+     "3 Colombus Circle",
+     "Floor 15"
+    ],
+    "city": "New York",
+    "region": "US-NY",
+    "country": "US",
+    "postalCode": "10019-8716"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Augusta Investments I Pte. Ltd."
+   ],
+   "lei": "254900Q0LMB9VJ9KEB84",
+   "legalName": "AUGUSTA INVESTMENTS I PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "152 BEACH ROAD",
+     "#06-03/04",
+     "GATEWAY EAST"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "189721"
+   },
+   "headquarters": {
+    "lines": [
+     "152 BEACH ROAD",
+     "#06-03/04",
+     "GATEWAY EAST"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "189721"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "AUGUSTA INVESTMENTS II PTE. LTD."
+   ],
+   "lei": "25490082BQNAKU67YH49",
+   "legalName": "AUGUSTA INVESTMENTS II PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "152 BEACH ROAD",
+     "#06-03/04",
+     "GATEWAY EAST"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "189721"
+   },
+   "headquarters": {
+    "lines": [
+     "152 BEACH ROAD",
+     "#06-03/04",
+     "GATEWAY EAST"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "189721"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "AUGUSTA INVESTMENTS ZERO PTE. LTD."
+   ],
+   "lei": "25490005078HRT3GP552",
+   "legalName": "AUGUSTA INVESTMENTS ZERO PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "152 BEACH ROAD",
+     "#06-03/04",
+     "GATEWAY EAST"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "189721"
+   },
+   "headquarters": {
+    "lines": [
+     "152 BEACH ROAD",
+     "#06-03/04",
+     "GATEWAY EAST"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "189721"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Avenue India Resurgence Pte. Ltd."
+   ],
+   "lei": "5493000P3JHCIUMG8860",
+   "legalName": "AVENUE INDIA RESURGENCE PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "5 Shenton Way, #12-01",
+     "Uic Building"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068808"
+   },
+   "headquarters": {
+    "lines": [
+     "5 Shenton Way, #12-01",
+     "Uic Building"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068808"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "AVIATOR EMERGING MARKET FUND"
+   ],
+   "lei": "213800KU7JI426RQ8117",
+   "legalName": "AVIATOR EMERGING MARKET FUND",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "52 CYBERCITY",
+     "8TH FLOOR, EBENE TOWER"
+    ],
+    "city": "EBENE",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "52 CYBERCITY",
+     "8TH FLOOR, EBENE TOWER"
+    ],
+    "city": "EBENE",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "AVP FUND II"
+   ],
+   "lei": "254900T28IG74CHRVM87",
+   "legalName": "AVP Fund II",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6th Floor, Two Tribeca, Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "6th Floor, Two Tribeca, Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "AZK4 LLC"
+   ],
+   "lei": "984500DFE63A914E9612",
+   "legalName": "AZK4 LLC",
+   "jurisdiction": "US-DE",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "LAPSED",
+   "legalAddress": {
+    "lines": [
+     "251 LITTLE FALLS DRIVE"
+    ],
+    "city": "WILMINGTON",
+    "region": "US-DE",
+    "country": "US",
+    "postalCode": "19808"
+   },
+   "headquarters": {
+    "lines": [
+     "251 LITTLE FALLS DRIVE"
+    ],
+    "city": "WILMINGTON",
+    "region": "US-DE",
+    "country": "US",
+    "postalCode": "19808"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Abu Dhabi Investment Authority"
+   ],
+   "lei": "J1Y4PL5OEWM2K0OMTW95",
+   "legalName": "Abu Dhabi Investment Authority",
+   "jurisdiction": "AE-AZ",
+   "category": "RESIDENT_GOVERNMENT_ENTITY",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "211 Corniche Street"
+    ],
+    "city": "Abu Dhabi",
+    "region": "AE-AZ",
+    "country": "AE",
+    "postalCode": "3600"
+   },
+   "headquarters": {
+    "lines": [
+     "211 Corniche Street"
+    ],
+    "city": "Abu Dhabi",
+    "region": "AE-AZ",
+    "country": "AE",
+    "postalCode": "3600"
    },
    "matchedBy": "legal name, exact after cleaning",
    "directParent": null,
@@ -1391,6 +2138,43 @@
   },
   {
    "names": [
+    "Apricot Investments Limited"
+   ],
+   "lei": "254900GNSCFPQVPEJY82",
+   "legalName": "Apricot Investments Limited",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "St James Court",
+     "Suite 604",
+     "6th Floor"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11328"
+   },
+   "headquarters": {
+    "lines": [
+     "Suite 504",
+     "5th Floor",
+     "St James Court"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11328"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "AQUAMARINE MASTER FUND L.P"
    ],
    "lei": "25490056A2A5Q0C7B716",
@@ -1608,6 +2392,388 @@
     "region": "US-WI",
     "country": "US",
     "postalCode": "53202"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Artisan International Value Fund"
+   ],
+   "lei": "54930051EWXUFGELGF67",
+   "legalName": "Artisan International Value Fund",
+   "jurisdiction": "US",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O CT CORPORATION SYSTEM",
+     "301 S BEDFORD ST",
+     "SUITE 1"
+    ],
+    "city": "MADISON",
+    "region": "US-WI",
+    "country": "US",
+    "postalCode": "53703"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O ARTISAN PARTNERS LIMITED PARTNERSHIP",
+     "875 EAST WISCONSIN AVENUE",
+     "SUITE 800"
+    ],
+    "city": "MILWAUKEE",
+    "region": "US-WI",
+    "country": "US",
+    "postalCode": "53202"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ASIA TANGIBLE INVESTMENTS PTE LTD."
+   ],
+   "lei": "254900L2PKWLYF04E113",
+   "legalName": "Asia-Tangible Investments Pte Ltd",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "LAPSED",
+   "legalAddress": {
+    "lines": [
+     "133 Cecil Street,",
+     "16-01 Keck Seng Tower,"
+    ],
+    "city": "Singapore",
+    "country": "SG",
+    "postalCode": "069535"
+   },
+   "headquarters": {
+    "lines": [
+     "133 Cecil Street,",
+     "16-01 Keck Seng Tower,"
+    ],
+    "city": "Singapore",
+    "country": "SG",
+    "postalCode": "069535"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ASSOCIATED BISCUITS INTERNATIONAL LIMITED"
+   ],
+   "lei": "25490023SN0IMXP77G20",
+   "legalName": "Associated Biscuits International Limited",
+   "jurisdiction": "GB",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Gable House",
+     "239 Regents Park Road"
+    ],
+    "city": "London",
+    "country": "GB",
+    "postalCode": "N3 3LF"
+   },
+   "headquarters": {
+    "lines": [
+     "Gable House",
+     "239 Regents Park Road"
+    ],
+    "city": "London",
+    "country": "GB",
+    "postalCode": "N3 3LF"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ASTREND INDIA INVESTMENT LIMITED"
+   ],
+   "lei": "254900VG18V5CWXKDS42",
+   "legalName": "Astrend India Investment Limited",
+   "jurisdiction": "VG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O Vistra Corporate Services Centre",
+     "Wickhams Cay II",
+     "Tortola"
+    ],
+    "city": "Road Town",
+    "country": "VG",
+    "postalCode": "VG1110"
+   },
+   "headquarters": {
+    "lines": [
+     "Wickhams Cay II",
+     "Tortola"
+    ],
+    "city": "Road Town",
+    "country": "VG",
+    "postalCode": "VG1110"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ATHENA INDIA OPPORTUNITIES"
+   ],
+   "lei": "2138003OQKRZ3R7LLT64",
+   "legalName": "Athena India Opportunities",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Level 5 Maeva Tower",
+     "Bank Street Cybercity"
+    ],
+    "city": "Ebene",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "Level 5 Maeva Tower",
+     "Bank Street Cybercity"
+    ],
+    "city": "Ebene",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ATYANT CAPITAL INDIA FUND - I"
+   ],
+   "lei": "2549005N5Q1R2UIIWJ82",
+   "legalName": "Atyant Capital India Fund - I",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O IQ EQ Fund Services (Mauritius) Ltd",
+     "33, Edith Cavell Street"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "headquarters": {
+    "lines": [
+     "33, Edith Cavell Street"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Augment India I Holdings Llc"
+   ],
+   "lei": "254900L3UCWUF0JB1E59",
+   "legalName": "Augment India I Holdings, LLC",
+   "jurisdiction": "KY",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O Walkers Corporate Limited",
+     "190 Elgin Avenue",
+     "Grand Cayman"
+    ],
+    "city": "George Town",
+    "country": "KY",
+    "postalCode": "KY1-9008"
+   },
+   "headquarters": {
+    "lines": [
+     "4445 Willard Avenue",
+     "Suite 600"
+    ],
+    "city": "Chevy Chase",
+    "region": "US-MD",
+    "country": "US",
+    "postalCode": "20815"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "B CAPITAL-ASIA I, L.P."
+   ],
+   "lei": "2549005G9UV104RA4D12",
+   "legalName": "B Capital - Asia I, L.P.",
+   "jurisdiction": "KY",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O Maples Corporate Services Limited",
+     "Ugland House",
+     "PO Box 309",
+     "Grand Cayman"
+    ],
+    "city": "George Town",
+    "country": "KY",
+    "postalCode": "KY1-1104"
+   },
+   "headquarters": {
+    "lines": [
+     "1240 Rosecrans Avenue",
+     "Suite 500"
+    ],
+    "city": "Manhattan Beach",
+    "region": "US-CA",
+    "country": "US",
+    "postalCode": "90266"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BAILLIE GIFFORD EMERGING MARKETS EQUITIES FUND"
+   ],
+   "lei": "213800AYGKM1ZPTRBP96",
+   "legalName": "BAILLIE GIFFORD EMERGING MARKETS EQUITIES FUND",
+   "jurisdiction": "US-MA",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "155 FEDERAL ST., SUITE 700"
+    ],
+    "city": "BOSTON",
+    "region": "US-MA",
+    "country": "US",
+    "postalCode": "02110"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O BAILLIE GIFFORD OVERSEAS LIMITED",
+     "3 HAYMARKET SQUARE"
+    ],
+    "city": "EDINBURGH",
+    "region": "GB-EDH",
+    "country": "GB",
+    "postalCode": "EH3 8RY"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BANNATYNE ENTERPRISES PTE LTD"
+   ],
+   "lei": "254900FN6ZHVHEN9OX20",
+   "legalName": "BANNATYNE ENTERPRISES PTE LTD",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "3 Joan Road"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "298897"
+   },
+   "headquarters": {
+    "lines": [
+     "3 Joan Road"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "298897"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BAO VALUE FUND"
+   ],
+   "lei": "2549002LVB4ZQTAMR784",
+   "legalName": "BAO Value Fund",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O Grammont Management Ltd",
+     "9th Floor, Tower 1, Nexteracom",
+     "Rue du Savoir, Cybercity",
+     "Ebene"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "9th Floor, Tower 1, Nexteracom",
+     "Rue du Savoir, Cybercity",
+     "Ebene"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "72201"
    },
    "matchedBy": "legal name, exact after cleaning",
    "directParent": null,

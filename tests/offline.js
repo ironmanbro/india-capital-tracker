@@ -26,6 +26,7 @@ const EVENTS = [
 const HOLD = [
   { company: "Solar Panel Energy Limited", symbol: "SOLTEST", period_end: "2026-09-30", holder: "Acme Capital Test", category: "FPI", pct: 4.21, source: "xbrl" },
   { company: "Wind Power Energy Limited", symbol: "WINDTEST", period_end: "2026-09-30", holder: "Acme Capital Test", category: "FPI", pct: 1.5, source: "xbrl" },
+  { company: "Wind Power Energy Ltd", symbol: "WINDTEST", period_end: "2026-09-30", holder: "Acme Capital Test", category: "FPI", pct: 1.5, source: "xbrl" },
   { company: "Tiny Holdings Limited", symbol: "TINY", period_end: "2026-09-30", holder: "Acme Capital Test", category: "FPI", pct: 0.6, source: "xbrl" },
 ];
 const LEI = { version: 1, generated: day(0), source: "TEST FIXTURE", entries: [{ names: ["Acme Capital Test"], lei: "TESTLEI000000000TEST", legalName: "ACME CAPITAL TEST PTE. LTD.", jurisdiction: "SG", headquarters: { lines: ["1 Test Road"], city: "SINGAPORE", country: "SG" }, legalAddress: { lines: ["1 Test Road"], city: "SINGAPORE", country: "SG" }, directParent: { lei: "TESTPARENT00000000TE", legalName: "ACME GROUP TEST", jurisdiction: "SG" }, ultimateParent: null, checkedOn: day(0) }] };
@@ -165,7 +166,9 @@ const T = {
     check(k[1] === "2", "listed stakes counts only holdings of 1% or more (3 filed, 1 under 1%)");
     check(k[2] === exp.top || k[2] !== "–", `top sector is shown (${k[2]})`);
     check(/^\d{4}$/.test(k[3]) && k[3] === "2019", "active since uses the NSDL registration year when it is the earliest");
-    check(await p.$$eval(".ts-t tbody tr", (r) => r.length === 2), "holdings table lists the two 1%+ stakes");
+    check(await p.$$eval(".ts-t tbody tr", (r) => r.length === 2), "holdings table lists the two 1%+ stakes once each, even when a filing spells a company two ways (Limited / Ltd)");
+    check(await p.evaluate(() => ictInvestor._clean("Goldman Sachs Bank Europe SE - ODI") === "Goldman Sachs Bank Europe SE" && ictInvestor._clean("Temasek") === "Temasek" && ictInvestor._clean("ODI Holdings") === "ODI Holdings"), "the ODI feed's ' - ODI' tag is dropped from names, and only that");
+    check(await p.$eval(".ts-t th", (e) => { const r = e.getBoundingClientRect(), t = e.closest("table"), c = getComputedStyle(t); return c.overflow === "visible" && c.borderRadius === "0px" && r.left >= t.getBoundingClientRect().left; }), "the holdings table header is not clipped by the app's rounded-table styling");
     await p.waitForTimeout(1800); check(await p.$$eval("#tear .csvbar", (n) => n.length === 0), "the app's Download CSV button is not injected into the dossier");
     for (const th of ["light", "dark"]) {                                   // the dossier must be readable whatever the page theme is
       await p.evaluate((x) => document.documentElement.setAttribute("data-theme", x), th); await p.waitForTimeout(200);
@@ -177,6 +180,7 @@ const T = {
     check(await p.$$eval(".ts-s", (r) => r.length >= 2), "sector allocation bars are drawn");
     const co = await p.$$eval(".ts-co a", (a) => a.map((x) => x.getAttribute("href")));
     check(co.length === 1 && /^\/investors\/borealis/.test(co[0]), `top co-investors link to their tear sheet (${co[0]})`);
+    if (process.env.DBG2) console.log(JSON.stringify(await p.$eval(".ts-t th", (e) => { const out = []; for (let n = e; n && n !== document.body; n = n.parentElement) { const c = getComputedStyle(n); out.push([n.tagName + "." + n.className, c.overflow, c.clipPath, c.contain, c.paddingLeft, n.getBoundingClientRect().left | 0]); } const r = e.getBoundingClientRect(), hit = document.elementFromPoint(r.left + 3, r.top + r.height / 2); return { chain: out, th: [r.left, r.width], hit: hit && hit.tagName + "." + hit.className, ls: getComputedStyle(e).letterSpacing, ff: getComputedStyle(e).fontFamily.slice(0, 30), tt: getComputedStyle(e).textIndent, ml: getComputedStyle(e).marginLeft }; })));
     if (process.env.DBG) console.log(JSON.stringify(await p.$eval(".ts-t th", (e) => { const c = getComputedStyle(e); return { ind: c.textIndent, ov: c.overflow, ls: c.letterSpacing, pad: c.padding, tt: c.textTransform, fs: c.fontSize, w: e.offsetWidth, sw: e.scrollWidth, ml: c.marginLeft, tr: c.transform, pos: c.position, lh: c.lineHeight }; })));
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + "/o-tear.png" });
     for (const th of ["dark", "light"]) { await p.evaluate((x) => document.documentElement.setAttribute("data-theme", x), th); await p.waitForTimeout(300); const v = await axeRun(p, "#tear"); check(!v.length, `accessibility (axe) on the tear sheet, ${th} theme: ${v.length ? v.join(" | ") : "clean"}`); }
