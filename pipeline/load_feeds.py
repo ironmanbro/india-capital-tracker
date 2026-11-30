@@ -111,6 +111,7 @@ DATASETS = {
     "fpi_sdl": ("fpi_sdl_holdings.json", lambda r: (r["ISIN"], None)),
     "fpi_tbill": ("fpi_tbill_holdings.json", lambda r: (r["ISIN"], None)),
     "fpi_sector": ("fpi_sector_allocations.json", lambda r: (r["Sectors"], None)),
+    "fpi_sector_hist": ("fpi_sector_history.json", lambda r: (f"{r['_as_of']}|{r['Sectors']}", r["_as_of"])),   # every fortnight, for the sector rotation heatmap
 }
 
 

@@ -38,6 +38,7 @@ async function open(browser, base, path, stubs = {}) {
     if (r.request().method() === "POST" && /bundle/.test(u)) return json({});
     if (/ifsca_entities/.test(u) && /Fund/.test(u) && stubs.ent) return json(stubs.ent);
     if (/ifsca_type_counts/.test(u) && stubs.types) return json(stubs.types);
+    if (/feed_records/.test(u) && /fii_dii/.test(u) && stubs.feed) return json(stubs.feed);
     if (/directory_stats/.test(u) && stubs.types) return json([{ fpis: 1, ifsca: 40, ifsca_funds: 40, ifsca_detailed: 40, ifsca_new_30d: 4, fpi_this_year: 0, fpi_new_30d: 0, fpi_gift: 0 }]);
     return json([]);
   });
@@ -69,6 +70,29 @@ const T = {
     await ctx.close();
     ({ ctx, p, errs } = await open(browser, base, "/?tab=gift", { ent: [], types: [] })); await p.waitForTimeout(1500);
     check(await p.evaluate(() => document.querySelector("#gift-hub .ftile .n")?.textContent === "0") && !errs.length, "empty data shows zeros without errors"); await ctx.close();
+  },
+  async rotation(browser, base) {
+    const dates = [day(60), day(45), day(30), day(15), day(1)];
+    const A = { "Financial Services": [400, 410, 420, 430, 450], "Information Technology": [300, 290, 280, 270, 250], "Oil Gas and Consumable Fuels": [100, 100, 100, 100, 100], Healthcare: [80, 82, 84, 86, 90], Automobile: [60, 62, 64, 66, 70] };
+    const feed = (n) => dates.slice(5 - n).flatMap((d, i) => [...Object.entries(A).map(([s, v]) => ({ dataset: "fpi_sector_hist", key: d + "|" + s, as_of: d, data: { Sectors: s, "AUC_Debt": "1", "AUC_Equity": String(v[5 - n + i]), _as_of: d } })), { dataset: "fpi_sector_hist", key: d + "|Total", as_of: d, data: { Sectors: "Total", AUC_Equity: "99999", _as_of: d } }]);
+    const open5 = async (n) => { const r = await open(browser, base, "/?tab=markets", { feed: feed(n) }); await r.p.waitForFunction(() => document.querySelector("#mk-body"), null, { timeout: 15000 }); await r.p.waitForTimeout(1200); return r; };
+    let { ctx, p, errs } = await open5(5);
+    await p.evaluate(() => { const b = [...document.querySelectorAll("#mk-body button")].find((x) => /^Holdings/.test(x.textContent.trim())); if (b) b.click(); }); await p.waitForTimeout(300);
+    await p.waitForSelector("table.rot", { state: "attached", timeout: 10000 });
+    const got = await p.evaluate(() => ({ head: [...document.querySelectorAll("table.rot thead th")].map((x) => x.textContent.trim()), rows: [...document.querySelectorAll("table.rot tbody tr")].map((tr) => [...tr.children].map((c) => c.textContent.trim())) }));
+    const tot = (i) => Object.values(A).reduce((a, v) => a + v[i], 0), sh = (s, i) => A[s][i] / tot(i) * 100, fmt = (x) => { const r = Math.round(x * 100) / 100; return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(2); };
+    const order = Object.keys(A).sort((a, b) => sh(b, 4) - sh(a, 4)), wantRows = order.map((s) => [s, sh(s, 4).toFixed(1) + "%", ...[0, 1, 2, 3].map((i) => fmt(sh(s, i + 1) - sh(s, i))), fmt(sh(s, 4) - sh(s, 0))]);
+    check(JSON.stringify(got.rows) === JSON.stringify(wantRows), "every share and every fortnight-to-fortnight change equals the independent recomputation from the raw figures");
+    check(got.rows.length === 5 && !got.rows.some((r) => /total/i.test(r[0])), "the report's Total row is not shown as a sector");
+    check(got.head.length === 7, "one column per fortnight-to-fortnight change, plus share now and the whole window");
+    check(await p.evaluate(() => { const c = [...document.querySelectorAll("table.rot tbody td")].find((x) => /^\+/.test(x.textContent)); return !!c && /var\(--in\)/.test(c.getAttribute("style")); }), "rises are shaded green and the figure carries its sign");
+    check(await p.evaluate(() => /gained most: Financial Services/.test(document.querySelector("#mk-body").textContent)), "the summary names the sector that gained most");
+    for (const th of ["dark", "light"]) { await p.evaluate((x) => document.documentElement.setAttribute("data-theme", x), th); await p.waitForTimeout(300); const v = await axeRun(p, "table.rot"); check(!v.length, `accessibility (axe) on the heatmap, ${th}: ${v.length ? v.join(" | ") : "clean"}`); }
+    check(!errs.length, "no script errors (heatmap)" + (errs.length ? ": " + errs[0] : "")); await ctx.close();
+    ({ ctx, p, errs } = await open5(2)); await p.evaluate(() => { const b = [...document.querySelectorAll("#mk-body button")].find((x) => /^Holdings/.test(x.textContent.trim())); if (b) b.click(); }); await p.waitForTimeout(300);
+    check(await p.evaluate(() => /needs at least three fortnightly reports; 2 collected so far/.test(document.querySelector("#mk-body").textContent)) && await p.$$eval("table.rot", (t) => t.length === 0), "with fewer than three fortnights it says so instead of drawing a misleading map"); await ctx.close();
+    const none = await open(browser, base, "/?tab=markets", {}); await none.p.waitForTimeout(2000);
+    check(await none.p.evaluate(() => !/Sector rotation/.test(document.querySelector("#mk-body")?.textContent || "")), "with no history collected the section is simply absent"); await none.ctx.close();
   },
   async diffs(browser, base) {
     const J = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "site", "data", "rule-diffs.json"), "utf8"));
