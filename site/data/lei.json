@@ -4185,6 +4185,43 @@
   },
   {
    "names": [
+    "Ca Alchemy Investments"
+   ],
+   "lei": "549300FK8X5DBR03GI34",
+   "legalName": "CA ALCHEMY INVESTMENTS",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6th Floor",
+     "Two Tribeca",
+     "Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "6th Floor",
+     "Two Tribeca",
+     "Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "CA HULL INVESTMENTS"
    ],
    "lei": "549300BUMFCXPYNTK603",
@@ -4401,6 +4438,41 @@
   },
   {
    "names": [
+    "Cape Ann Global Developing Markets Fund"
+   ],
+   "lei": "5493001OP829U86LSO62",
+   "legalName": "CAPE ANN GLOBAL DEVELOPING MARKETS FUND",
+   "jurisdiction": "US-DE",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O THE NORTHERN TRUST COMPANY OF DELAWARE",
+     "1313 NORTH MARKET STREET SUITE 5300"
+    ],
+    "city": "WILMINGTON",
+    "region": "US-DE",
+    "country": "US",
+    "postalCode": "19801"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O CAPE ANN ASSET MANAGEMENT LIMITED",
+     "1 DUKE'S MEWS"
+    ],
+    "city": "LONDON",
+    "region": "GB-LND",
+    "country": "GB",
+    "postalCode": "W1U 3ET"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "CAPITALG INTERNATIONAL LLC"
    ],
    "lei": "254900BHYPTZLFJJN276",
@@ -4469,6 +4541,43 @@
   },
   {
    "names": [
+    "Carmichael Rail And Port Singapore Holdings Pte. Ltd."
+   ],
+   "lei": "254900KBVEL8LM0HD390",
+   "legalName": "CARMICHAEL RAIL AND PORT SINGAPORE HOLDINGS PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "3 Anson Road",
+     "#22-01",
+     "Springleaf Tower"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "079909"
+   },
+   "headquarters": {
+    "lines": [
+     "3 Anson Road",
+     "#22-01",
+     "Springleaf Tower"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "079909"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "CARMIGNAC EMERGENTS"
    ],
    "lei": "969500VVKKCHDLC43L73",
@@ -4495,6 +4604,39 @@
     "region": "FR-75C",
     "country": "FR",
     "postalCode": "75001"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Carraro International S.E."
+   ],
+   "lei": "529900Q1IS0EMFQKI046",
+   "legalName": "CARRARO INTERNATIONAL S.E.",
+   "jurisdiction": "IT",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "VIA OLMO 37"
+    ],
+    "city": "Campodarsego",
+    "region": "IT-34",
+    "country": "IT",
+    "postalCode": "35011"
+   },
+   "headquarters": {
+    "lines": [
+     "VIA OLMO 37"
+    ],
+    "city": "Campodarsego",
+    "region": "IT-34",
+    "country": "IT",
+    "postalCode": "35011"
    },
    "matchedBy": "legal name, exact after cleaning",
    "directParent": null,
@@ -4573,6 +4715,39 @@
   },
   {
    "names": [
+    "Citrine Fund Limited"
+   ],
+   "lei": "549300D0F6V8EK4Q6851",
+   "legalName": "CITRINE FUND LIMITED",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6TH FLOOR, TWO TRIBECA",
+     "TRIBECA CENTRAL"
+    ],
+    "city": "TRIANON",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "6TH FLOOR, TWO TRIBECA",
+     "TRIBECA CENTRAL"
+    ],
+    "city": "TRIANON",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "CLAYMORE INVESTMENTS (MAURITIUS) PTE. LTD"
    ],
    "lei": "549300QTJELWPU1TVU76",
@@ -4641,6 +4816,86 @@
    "matchedBy": "legal name, exact after cleaning",
    "directParent": null,
    "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ClearSky Investment Holdings Pte Limited"
+   ],
+   "lei": "2549009AEMSMSQ8PPX90",
+   "legalName": "CLEARSKY INVESTMENT HOLDINGS PTE. LIMITED",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "5 SHENTON WAY",
+     "#13-03",
+     "UIC BUILDING"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068808"
+   },
+   "headquarters": {
+    "lines": [
+     "5 SHENTON WAY",
+     "#13-03",
+     "UIC BUILDING"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068808"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Cobra India (Mauritius) Limited"
+   ],
+   "lei": "549300BXBXAY5NSKM393",
+   "legalName": "COBRA India (Mauritius) Limited",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O CITCO (MAURITIUS) LIMITED",
+     "4TH FLOOR TOWER A 1 CYBERCITY"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "4th floor",
+     "Tower A"
+    ],
+    "city": "Ebene",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "549300AFC03R3OJ6G425",
+    "legalName": "HBM Cobra India",
+    "jurisdiction": "KY"
+   },
+   "ultimateParent": {
+    "lei": "549300AFC03R3OJ6G425",
+    "legalName": "HBM Cobra India",
+    "jurisdiction": "KY"
+   },
    "checkedOn": "2026-11-30"
   },
   {
@@ -4752,6 +5007,326 @@
   },
   {
    "names": [
+    "Corn Products Development, Inc."
+   ],
+   "lei": "7IU2NO22WUGBPXY9GW45",
+   "legalName": "CORN PRODUCTS DEVELOPMENT, INC.",
+   "jurisdiction": "US-DE",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O THE CORPORATION TRUST COMPANY",
+     "CORPORATION TRUST CENTER",
+     "1209 ORANGE ST"
+    ],
+    "city": "WILMINGTON",
+    "region": "US-DE",
+    "country": "US",
+    "postalCode": "19801"
+   },
+   "headquarters": {
+    "lines": [
+     "CORPORATION TRUST CENTER",
+     "1209 ORANGE ST"
+    ],
+    "city": "WILMINGTON",
+    "region": "US-DE",
+    "country": "US",
+    "postalCode": "19801"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "PKSTQ48QDN0XSVS7YK88",
+    "legalName": "INGREDION INCORPORATED",
+    "jurisdiction": "US-DE"
+   },
+   "ultimateParent": {
+    "lei": "PKSTQ48QDN0XSVS7YK88",
+    "legalName": "INGREDION INCORPORATED",
+    "jurisdiction": "US-DE"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Coronation Global Emerging Markets Fund"
+   ],
+   "lei": "549300KF1CCUZ82Q9W20",
+   "legalName": "CORONATION GLOBAL EMERGING MARKETS FUND",
+   "jurisdiction": "IE",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "DILLON EUSTACE SOLICITORS",
+     "33 SIR JOHN ROGERSON'S QUAY"
+    ],
+    "city": "DUBLIN",
+    "region": "IE-D",
+    "country": "IE",
+    "postalCode": "D02 XK09"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O CORONATION GLOBAL FUND MANAGERS (IRELAND) LIMITED",
+     "DILLON EUSTACE SOLICITORS",
+     "33 SIR JOHN ROGERSON'S QUAY"
+    ],
+    "city": "DUBLIN",
+    "region": "IE-D",
+    "country": "IE",
+    "postalCode": "D02 XK09"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Creation Investments Fusion Ii, Llc"
+   ],
+   "lei": "254900K1DI980REYT329",
+   "legalName": "CREATION INVESTMENTS FUSION II, LLC",
+   "jurisdiction": "US-DE",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O CORPORATION SERVICE COMPANY",
+     "251 LITTLE FALLS DRIVE"
+    ],
+    "city": "WILMINGTON",
+    "region": "US-DE",
+    "country": "US",
+    "postalCode": "19808"
+   },
+   "headquarters": {
+    "lines": [
+     "156 N. Jefferson Street",
+     "Suite 201"
+    ],
+    "city": "Chicago",
+    "region": "US-IL",
+    "country": "US",
+    "postalCode": "60661"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Creation Investments Fusion, Llc"
+   ],
+   "lei": "254900IOJX7C83U7D010",
+   "legalName": "CREATION INVESTMENTS FUSION, LLC",
+   "jurisdiction": "US-DE",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O CORPORATION SERVICE COMPANY",
+     "251 LITTLE FALLS DRIVE"
+    ],
+    "city": "WILMINGTON",
+    "region": "US-DE",
+    "country": "US",
+    "postalCode": "19808"
+   },
+   "headquarters": {
+    "lines": [
+     "156 N. Jefferson Street",
+     "Suite 201"
+    ],
+    "city": "Chicago",
+    "region": "US-IL",
+    "country": "US",
+    "postalCode": "60661"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Crimson Winter Limited"
+   ],
+   "lei": "549300B62UK8RHZFBD95",
+   "legalName": "CRIMSON WINTER LIMITED",
+   "jurisdiction": "KY",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "P. O. Box 10655, Genesis House, 3rd Floor, Unit 18, Genesis Close,",
+     "c/o AMICORP CAYMAN FIDUCIARY LIMITED"
+    ],
+    "city": "George Town",
+    "country": "KY",
+    "postalCode": "KY1-1006"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O Walkers Corporate Limited",
+     "Cayman Corporate Centre, 27 Hospital Road",
+     "Grand Cayman"
+    ],
+    "city": "George Town",
+    "country": "KY",
+    "postalCode": "KY1-9008"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Cummins Inc"
+   ],
+   "lei": "ZUNI8PYC725B6H8JU438",
+   "legalName": "CUMMINS INC.",
+   "jurisdiction": "US-IN",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O Corporation Service Company",
+     "135 North Pennsylvania Street",
+     "Suite 1600"
+    ],
+    "city": "Indianapolis",
+    "region": "US-IN",
+    "country": "US",
+    "postalCode": "46204"
+   },
+   "headquarters": {
+    "lines": [
+     "500 Jackson Street"
+    ],
+    "city": "Columbus",
+    "region": "US-IN",
+    "country": "US",
+    "postalCode": "47201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Caladium Investment Pte Ltd"
+   ],
+   "lei": "254900DGQ37I1L56R428",
+   "legalName": "Caladium Investment Pte. Ltd.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "168 Robinson Road",
+     "#37-01, Capital Tower"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068912"
+   },
+   "headquarters": {
+    "lines": [
+     "168 Robinson Road",
+     "#37-01, Capital Tower"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068912"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "California Public Employees' Retirement System"
+   ],
+   "lei": "IBY5X3QKOI3QLECZM838",
+   "legalName": "California Public Employees' Retirement System",
+   "jurisdiction": "US-CA",
+   "category": "RESIDENT_GOVERNMENT_ENTITY",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "400 Q Street",
+     "Lincoln Plaza North"
+    ],
+    "city": "Sacramento",
+    "region": "US-CA",
+    "country": "US",
+    "postalCode": "95811"
+   },
+   "headquarters": {
+    "lines": [
+     "400 Q Street",
+     "Lincoln Plaza North"
+    ],
+    "city": "Sacramento",
+    "region": "US-CA",
+    "country": "US",
+    "postalCode": "95811"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Capillary Technologies International Pte Ltd"
+   ],
+   "lei": "8945008T68AR99QDTH83",
+   "legalName": "Capillary Technologies International Pte Ltd",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "160 ROBINSON ROAD #20-03"
+    ],
+    "city": "ROBINSON ROAD",
+    "country": "SG",
+    "postalCode": "068914"
+   },
+   "headquarters": {
+    "lines": [
+     "160 ROBINSON ROAD #20-03"
+    ],
+    "city": "ROBINSON ROAD",
+    "country": "SG",
+    "postalCode": "068914"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "CASTROL LIMITED"
    ],
    "lei": "254900K6YMQSGAT4GE02",
@@ -4779,6 +5354,39 @@
     "city": "Reading",
     "country": "GB",
     "postalCode": "RG8 7QR"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Centella Mauritius Holdings Limited"
+   ],
+   "lei": "254900XKB3NQFSQJME21",
+   "legalName": "Centella Mauritius Holdings Limited",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "33, Edith Cavell Street"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "headquarters": {
+    "lines": [
+     "33, Edith Cavell Street"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
    },
    "matchedBy": "legal name, exact after cleaning",
    "directParent": null,
@@ -4857,6 +5465,44 @@
   },
   {
    "names": [
+    "Commelina Ltd"
+   ],
+   "lei": "254900E3U3DTMYPJHX73",
+   "legalName": "Commelina Ltd",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6th Floor",
+     "Two Tribeca",
+     "Tribeca Central Trianon"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "Apex House",
+     "Bank Street",
+     "TwentyEight Cybercity",
+     "Ebene"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "CREDITACCESS INDIA B.V."
    ],
    "lei": "724500PCVI5J31MQCH77",
@@ -4917,6 +5563,316 @@
     "region": "MU-PL",
     "country": "MU",
     "postalCode": "11324"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CURRANT SEA INVESTMENTS B.V."
+   ],
+   "lei": "724500FN6XPLU2E35T95",
+   "legalName": "Currant Sea Investments B.V.",
+   "jurisdiction": "NL",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Eduard van Beinumstraat 8",
+     "Unit 6"
+    ],
+    "city": "Amsterdam",
+    "country": "NL",
+    "postalCode": "1077CZ"
+   },
+   "headquarters": {
+    "lines": [
+     "Eduard van Beinumstraat 8",
+     "Unit 6"
+    ],
+    "city": "Amsterdam",
+    "country": "NL",
+    "postalCode": "1077CZ"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CYPRESS HOLDINGS"
+   ],
+   "lei": "254900GRAFP9B0BBN119",
+   "legalName": "Cypress Holdings",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "LAPSED",
+   "legalAddress": {
+    "lines": [
+     "22, St Georges Street"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11302"
+   },
+   "headquarters": {
+    "lines": [
+     "22, St Georges Street"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11302"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "254900SNMF8H5PMWB721",
+    "legalName": "Manipal Global Health Services",
+    "jurisdiction": "MU"
+   },
+   "ultimateParent": {
+    "lei": "254900SNMF8H5PMWB721",
+    "legalName": "Manipal Global Health Services",
+    "jurisdiction": "MU"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "D1 CAPITAL PARTNERS MASTER LP"
+   ],
+   "lei": "549300S5XH0XVYA5E608",
+   "legalName": "D1 Capital Partners Master LP",
+   "jurisdiction": "KY",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O Maples Corporate Services Limited",
+     "PO Box 309",
+     "Ugland House",
+     "Grand Cayman"
+    ],
+    "city": "George Town",
+    "country": "KY",
+    "postalCode": "KY1-1104"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O D1 Capital Partners L.P.",
+     "9 West 57th Street",
+     "36th Floor"
+    ],
+    "city": "New York",
+    "region": "US-NY",
+    "country": "US",
+    "postalCode": "10019"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "DF INTERNATIONAL PARTNERS V LLC"
+   ],
+   "lei": "549300ETKJSBTTDR0837",
+   "legalName": "DF INTERNATIONAL PARTNERS V, LLC",
+   "jurisdiction": "KY",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O MAPLES CORPORATE SERVICES LIMITED",
+     "PO BOX 309",
+     "GRAND CAYMAN"
+    ],
+    "city": "GEORGE TOWN",
+    "country": "KY",
+    "postalCode": "KY1-1104"
+   },
+   "headquarters": {
+    "lines": [
+     "1 Letterman Drive"
+    ],
+    "city": "San Francisco",
+    "region": "US-CA",
+    "country": "US",
+    "postalCode": "94129"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "DISCOVERY GLOBAL OPPORTUNITY (MAURITIUS) LTD"
+   ],
+   "lei": "549300IZ2868NY5WQY75",
+   "legalName": "DISCOVERY GLOBAL OPPORTUNITY (MAURITIUS), LTD",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "LEVEL 5 ALEXANDER HOUSE 35 CYBERCITY"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "LEVEL 5 ALEXANDER HOUSE 35 CYBERCITY"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "06854"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "04L0CECKGPV6MIVEH709",
+    "legalName": "DISCOVERY GLOBAL OPPORTUNITY MASTER FUND, LTD.",
+    "jurisdiction": "KY"
+   },
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "DANISH SUSTAINABLE DEVELOPMENT GOALS INVESTMENT FUND K S"
+   ],
+   "lei": "529900MQ4F390JP31870",
+   "legalName": "Danish Sustainable Development Goals Investment Fund K/S",
+   "jurisdiction": "DK",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "c/o IFU Fredericiagade 27"
+    ],
+    "city": "KØBENHAVN",
+    "region": "DK-84",
+    "country": "DK",
+    "postalCode": "1310"
+   },
+   "headquarters": {
+    "lines": [
+     "c/o IFU Fredericiagade 27"
+    ],
+    "city": "KØBENHAVN",
+    "region": "DK-84",
+    "country": "DK",
+    "postalCode": "1310"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "DEVI INVESTMENT AND DEVELOPMENT INC."
+   ],
+   "lei": "391200WSFHNHDQ0IBH60",
+   "legalName": "Devi Investment and Development Inc.",
+   "jurisdiction": "PA",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "MMG Tower, Ave. Pacific and Ave. Paseo del Mar, Costa del Este"
+    ],
+    "city": "Panama",
+    "region": "PA-8",
+    "country": "PA",
+    "postalCode": "0801"
+   },
+   "headquarters": {
+    "lines": [
+     "MMG Tower, Ave. Pacific and Ave. Paseo del Mar, Costa del Este"
+    ],
+    "city": "Panama",
+    "region": "PA-8",
+    "country": "PA",
+    "postalCode": "0801"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "DHARANA FUND L.P."
+   ],
+   "lei": "894500Q3JOAHB60B6564",
+   "legalName": "Dharana Fund, L.P.",
+   "jurisdiction": "KY",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "c/o TRIDENT TRUST COMPANY (CAYMAN) LIMITED, Fourth Floor, One Capital Place, P.O. Box 847"
+    ],
+    "city": "Grand Cayman",
+    "country": "KY",
+    "postalCode": "KY1-1103"
+   },
+   "headquarters": {
+    "lines": [
+     "c/o TRIDENT TRUST COMPANY (CAYMAN) LIMITED, Fourth Floor, One Capital Place, P.O. Box 847"
+    ],
+    "city": "Grand Cayman",
+    "country": "KY",
+    "postalCode": "KY1-1103"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "DHARANAUC LIMITED"
+   ],
+   "lei": "529900KOZPE2Q60JXG05",
+   "legalName": "DharanaUC Limited",
+   "jurisdiction": "VG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "c/o TRIDENT TRUST COMPANY (B.V.I.) LIMITED, Trident Chambers, P.O. Box 146"
+    ],
+    "city": "Road Town",
+    "country": "VG",
+    "postalCode": "VG1110"
+   },
+   "headquarters": {
+    "lines": [
+     "c/o TRIDENT TRUST COMPANY (B.V.I.) LIMITED, Trident Chambers, P.O. Box 146"
+    ],
+    "city": "Road Town",
+    "country": "VG",
+    "postalCode": "VG1110"
    },
    "matchedBy": "legal name, exact after cleaning",
    "directParent": null,
