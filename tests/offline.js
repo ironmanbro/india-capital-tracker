@@ -70,6 +70,24 @@ const T = {
     ({ ctx, p, errs } = await open(browser, base, "/?tab=gift", { ent: [], types: [] })); await p.waitForTimeout(1500);
     check(await p.evaluate(() => document.querySelector("#gift-hub .ftile .n")?.textContent === "0") && !errs.length, "empty data shows zeros without errors"); await ctx.close();
   },
+  async diffs(browser, base) {
+    const J = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "site", "data", "rule-diffs.json"), "utf8"));
+    const bad = []; J.cards.forEach((c) => { if (!/^\d{4}-\d\d-\d\d$/.test(c.effective.date) || !c.rows.length || !c.sources.length) bad.push(c.id); c.sources.forEach((s) => { if (!/^https:\/\//.test(s.url)) bad.push(c.id + " url"); }); c.rows.forEach((r) => { if (!r.item || !r.before || !r.after) bad.push(c.id + " row"); }); });
+    check(!bad.length && J.cards.length >= 3, `rule-diffs.json is well formed: ${J.cards.length} cards, each with dated effect, rows and https sources${bad.length ? " (" + bad.join(", ") + ")" : ""}`);
+    const { ctx, p, errs } = await open(browser, base, "/?tab=regulation", {});
+    await p.evaluate(() => { document.getElementById("acc-diff").open = true; }); await p.waitForSelector("#diff-body .dfc", { timeout: 15000 });
+    check(await p.$$eval("#diff-body .dfc", (n) => n.length) === J.cards.length, "one card per entry in the data file");
+    const cells = await p.$$eval("#diff-body .dfc-r", (rs) => rs.map((r) => [...r.children].map((c) => c.childNodes[0] ? c.childNodes[0].textContent.trim() : "")));
+    const want = J.cards.flatMap((c) => c.rows.map((r) => [r.item, r.before, r.after]));
+    check(JSON.stringify(cells) === JSON.stringify(want), `all ${want.length} before/after rows match the data file word for word`);
+    const badges = await p.$$eval(".dfc-eff", (b) => b.map((x) => x.textContent)), today = new Date().toISOString().slice(0, 10);
+    check(J.cards.every((c, i) => c.effective.date <= today ? /^In force/.test(badges[i]) : /^Takes effect/.test(badges[i])), `effective badges follow today's date (${badges.join(" | ")})`);
+    check(await p.$$eval("#diff-body a[href^='https://']", (a) => a.length >= 6), "every card links its official sources");
+    if (process.env.SHOT) { await p.evaluate(() => document.getElementById("acc-diff").scrollIntoView()); await p.waitForTimeout(500); await p.screenshot({ path: process.env.SHOT + "/o-diff.png" }); }
+    for (const th of ["dark", "light"]) { await p.evaluate((x) => document.documentElement.setAttribute("data-theme", x), th); await p.waitForTimeout(300); const v = await axeRun(p, "#acc-diff"); check(!v.length, `accessibility (axe) on the before/after cards, ${th}: ${v.length ? v.join(" | ") : "clean"}`); }
+    await p.setViewportSize({ width: 390, height: 900 }); await p.waitForTimeout(300); check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no sideways scroll on a phone");
+    check(!errs.length, "no script errors (before/after)" + (errs.length ? ": " + errs[0] : "")); await ctx.close();
+  },
   async fdi(browser, base) {
     const { ctx, p, errs } = await open(browser, base, "/?tab=flows", {});
     const J = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "site", "data", "fdi-caps.json"), "utf8"));

@@ -2059,6 +2059,18 @@ R{
 :root:not(#r1):not(#r2):not(#r3) .ftile .n,:root:not(#r1):not(#r2):not(#r3) .tsum .n{font-feature-settings:'tnum' 1,'zero' 0;font-size:32px!important;font-weight:500!important}
 :root:not(#r1):not(#r2):not(#r3) main :is(h2,h3,h4){color:var(--ink)!important}
 @media (prefers-reduced-motion:reduce){:root:not(#r1):not(#r2):not(#r3) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* ---- Before vs after cards ---- */
+.dfc{margin-bottom:14px}
+.dfc .fhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.dfc-eff{font:500 11px/1 var(--font-mono,"Geist Mono",monospace);text-transform:uppercase;letter-spacing:.06em;padding:7px 10px;border-radius:8px;border:1px solid var(--line);white-space:nowrap}
+.dfc-eff.on{color:var(--in);border-color:color-mix(in srgb,var(--in) 45%,transparent)}.dfc-eff.soon{color:var(--warn,#9a6700);border-color:color-mix(in srgb,var(--warn,#9a6700) 45%,transparent)}
+.dfc-grid{display:grid;margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.dfc-h,.dfc-r{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,1.4fr);gap:0}
+.dfc-h span{padding:8px 12px;font:500 11px/1.2 var(--font-mono,"Geist Mono",monospace);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:var(--chip)}
+.dfc-r span{padding:11px 12px;border-top:1px solid var(--line);font-size:.8125rem;line-height:1.45}
+.dfc-i{font-weight:600}.dfc-i small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
+.dfc-b{background:color-mix(in srgb,var(--out) 7%,transparent)}.dfc-a{background:color-mix(in srgb,var(--in) 8%,transparent)}
+@media (max-width:760px){.dfc-h{display:none}.dfc-r{grid-template-columns:1fr}.dfc-b::before,.dfc-a::before{display:block;font:500 10px/1 var(--font-mono,monospace);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}.dfc-b::before{content:"Before"}.dfc-a::before{content:"After"}}
 /* ---- Motion: number tickers, tape border beam, sliding pills. All off under prefers-reduced-motion. ---- */
 .tick{position:relative;display:inline-block;font-variant-numeric:tabular-nums}
 .tick-f{color:transparent;-webkit-text-fill-color:transparent}
@@ -2466,6 +2478,7 @@ R{
     <p class="sub" style="margin:0 0 12px"><span class="lg">SEBI, RBI and IFSCA documents that change the rules for foreign investment and for GIFT City: FPI, FVCI, FDI, ODI and IFSC entities. IFSCA items are listed with the official title and a link; they are not summarised. Summaries state only what changed, for whom and from when; always read the official document.</span><span class="sm">SEBI and RBI rule changes for foreign investment. Read the official document.</span></p>
     <div class="tsum" id="reg-sum"></div>
     <div id="reg-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div>
+    <details class="acc" id="acc-diff"><summary><span class="acc-t">Before vs after</span><span class="acc-s">Major rule changes side by side: the old rule, the new rule, and when it takes effect</span></summary><div class="acc-body"><div id="diff-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div></div></details>
     <details class="acc" id="acc-cal"><summary><span class="acc-t">Compliance calendar</span><span class="acc-s">Rules by the date they take effect: what is coming up and what changed in the last 90 days</span></summary><div class="acc-body"><section class="watch" id="compcal" aria-label="Compliance calendar"></section></div></details>
     <details class="reglib" id="reglib"><summary><h3>Laws and regulations that apply to foreign investment (60)</h3><span>FEMA and RBI, FDI policy, SEBI, anti-money laundering, company law, tax, other laws, GIFT City</span></summary><div id="reglib-body"></div></details>
     <details class="acc" id="acc-wht"><summary><span class="acc-t">Withholding tax on payments to non-residents</span><span class="acc-s">Domestic rates before treaty relief</span></summary><div class="acc-body"><section class="watch" id="whtref" aria-label="Withholding tax reference"></section></div></details>
@@ -4681,6 +4694,28 @@ paneSwitch("fpiview", (v) => {
   if (v === "q" || v === "y") { const b = document.querySelector(`#fhseg [data-v="${v === "q" ? "q" : "fy"}"]`); if (b) b.click(); }
   showPane(box, pane);
 });
+// ---------- Before vs after: major rule changes, old rule next to new rule (data/rule-diffs.json, written from the official texts) ----------
+const ruleDiff = { d: null, p: null, shown: false };
+async function drawRuleDiffs() {
+  const box = $("diff-body"); if (!box || ruleDiff.shown) return;
+  try { ruleDiff.d = await (ruleDiff.p ||= fetch("/data/rule-diffs.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })); }
+  catch { ruleDiff.p = null; box.innerHTML = `<div class="empty">Could not load the rule changes. Try again in a moment.</div>`; return; }
+  ruleDiff.shown = true;
+  const today = dayStr(new Date()), link = (u, t) => `<a href="${safeUrl(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+  box.innerHTML = ruleDiff.d.cards.map((c) => {
+    const e = c.effective, inForce = e.date <= today, when = toDMY(e.date);
+    const badge = inForce ? `In force${e.approx ? " since about" : " since"} ${when}` : `Takes effect${e.approx ? " about" : ""} ${when}`;
+    return `<article class="fcard dfc" aria-labelledby="dfc-${esc(c.id)}">
+      <div class="fhead"><div><h3 id="dfc-${esc(c.id)}"><span class="tpill" style="--tc:var(--regulation)">${esc(c.regulator)}</span> ${esc(c.title)}</h3><div class="sub">${esc(c.document)}</div></div>
+        <span class="dfc-eff ${inForce ? "on" : "soon"}" title="${esc(e.rule)}">${esc(badge)}</span></div>
+      <div class="dfc-grid" role="table" aria-label="${esc(c.title)}: before and after"><div class="dfc-h" role="row"><span role="columnheader">What changes</span><span role="columnheader">Before</span><span role="columnheader">After</span></div>
+        ${c.rows.map((r) => `<div class="dfc-r" role="row"><span class="dfc-i" role="rowheader">${esc(r.item)}${r.ref ? `<small>${esc(r.ref)}</small>` : ""}</span><span class="dfc-b" role="cell">${esc(r.before)}</span><span class="dfc-a" role="cell">${esc(r.after)}</span></div>`).join("")}</div>
+      <p class="sub" style="margin:10px 0 0"><b>Effective date.</b> ${esc(e.rule)}${e.approx ? ". The date shown is counted from the Gazette date; confirm the exact day in the official text" : ""}.</p>
+      ${(c.notes || []).map((n) => `<p class="sub" style="margin:6px 0 0">${esc(n)}</p>`).join("")}
+      <p class="dsrc" style="margin-top:8px">Sources: ${c.sources.map((s) => link(s.url, s.label)).join(" · ")}</p></article>`;
+  }).join("") + `<p class="note">Checked against the official texts on ${esc(toDMY(ruleDiff.d.checkedOn))}. ${esc(ruleDiff.d.note)}</p>`;
+}
+document.addEventListener("toggle", (ev) => { if (ev.target && ev.target.id === "acc-diff" && ev.target.open) drawRuleDiffs(); }, true);
 // ---------- FDI cap and route check: sector rows from the 2020 policy (data/fdi-caps.json) and the land-border rule (Press Note 2 of 2026) ----------
 // Every row was read from the policy text and re-checked by pipeline/build_fdi_caps.py. A row can carry verified "amendments", which then override it.
 const fdiCap = { d: null, p: null };
