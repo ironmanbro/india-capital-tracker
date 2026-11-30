@@ -2058,6 +2058,12 @@ R{
 :root:not(#r1):not(#r2):not(#r3) :is(.ftile,.ftile *,.tsum,.tsum *,.watch-w td,.watch-w td *,.ftable td[colspan]){font-family:var(--font-ui)!important}
 :root:not(#r1):not(#r2):not(#r3) .ftile .n,:root:not(#r1):not(#r2):not(#r3) .tsum .n{font-feature-settings:'tnum' 1,'zero' 0;font-size:32px!important;font-weight:500!important}
 :root:not(#r1):not(#r2):not(#r3) main :is(h2,h3,h4){color:var(--ink)!important}
+/* Colour with a meaning (ui-craft): money in and money out on the figures, one dot for the kind of deal. Everything else stays neutral. */
+:root:not(#r1):not(#r2):not(#r3) :is(.tc .v,.k4 .n).in{color:var(--in)!important}
+:root:not(#r1):not(#r2):not(#r3) :is(.tc .v,.k4 .n).out{color:var(--out)!important}
+:root:not(#r1):not(#r2):not(#r3) .dir{color:var(--ink-2)}
+:root:not(#r1):not(#r2):not(#r3) .dir::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:.1em;background:var(--tc,var(--muted))}
+:root:not(#r1):not(#r2):not(#r3) .dir-entry{--tc:var(--entry)}:root:not(#r1):not(#r2):not(#r3) .dir-exit{--tc:var(--exit)}:root:not(#r1):not(#r2):not(#r3) .dir-outbound{--tc:var(--outbound)}:root:not(#r1):not(#r2):not(#r3) .dir-fund_launch{--tc:var(--fund_launch)}:root:not(#r1):not(#r2):not(#r3) .dir-relocation{--tc:var(--relocation)}:root:not(#r1):not(#r2):not(#r3) .dir-regulation{--tc:var(--regulation)}
 @media (prefers-reduced-motion:reduce){:root:not(#r1):not(#r2):not(#r3) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* ---- Before vs after cards ---- */
 .rot td.num{font-variant-numeric:tabular-nums}.rot th[scope=row]{text-align:left;font-weight:500}
@@ -5516,7 +5522,7 @@ function renderOverviewCore() {
   const deals = state.events.filter((e) => t7(e) && amountCr(e) && FIRM.has(e.deal_stage) && e.flow_kind !== "presence" && isNamedDeal(e)).sort((a, b) => amountCr(b).usd - amountCr(a).usd);
   asofStamps(deals);
   const pk = personaGet(), pdeals = (pk === "pe" ? deals.filter((e) => typeOf(e) === "entry") : deals).slice(0, 10);
-  $("ov-deals").innerHTML = pdeals.length ? pdeals.map((e, i) => `<div class="ovrow dl${i >= 5 ? " pv-row" : ""}"><span class="rk">${i + 1}</span><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.investor && e.target ? `${e.investor} → ${e.target}` : e.title)}</a></div><div class="sub">${newPill(e)}${TYPES[typeOf(e)]} · ${ago(e.published_at || e.fetched_at)} ${srcTag(e)}</div></div>${amtTag(e)}</div>`).join("") +
+  $("ov-deals").innerHTML = pdeals.length ? pdeals.map((e, i) => `<div class="ovrow dl${i >= 5 ? " pv-row" : ""}"><span class="rk">${i + 1}</span><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.investor && e.target ? `${e.investor} → ${e.target}` : e.title)}</a></div><div class="sub">${newPill(e)}<span class="dir dir-${typeOf(e)}">${TYPES[typeOf(e)]}</span> · ${ago(e.published_at || e.fetched_at)} ${srcTag(e)}</div></div>${amtTag(e)}</div>`).join("") +
     (pdeals.length > 5 ? `<div class="pv-unlock"><b>Unlock deals 6 to ${pdeals.length}</b><span>Free. No subscription, just a login.</span><button type="button" data-login>Sign in</button></div>` : "")
     : `<div class="sub">No deals with a reported amount in the last 7 days.</div>`;
   $("ov-stories").innerHTML = state.events.slice(0, 6).map((e) => `<div class="ovrow scard"><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a></div>
