@@ -2027,7 +2027,7 @@ R{
   :root:not(#r1):not(#r2):not(#r3) .k4 .n{font-size:26px!important}
   :root:not(#r1):not(#r2):not(#r3) .ovc{padding:16px!important}
 }
-:root:not(#r1):not(#r2):not(#r3) :is(.tc .s2,.k4 .s2,.tc a,.k4 a,.s2,.ovrow .sub,.ovrow .t,.digest,.sub,.note,.dsrc,.tape-h span){font-family:var(--font-ui)!important}
+:root:not(#r1):not(#r2):not(#r3) :is(.tc .s2,.k4 .s2,.tc a,.k4 a,.s2,.ovrow .sub,.ovrow .t,.digest,.sub,.note,.dsrc,.asof,.tape-h span){font-family:var(--font-ui)!important}
 :root:not(#r1):not(#r2):not(#r3) .tc .v{font-size:26px!important}
 :root:not(#r1):not(#r2):not(#r3) header h1#ptitle{color:var(--ink)!important}
 :root:not(#r1):not(#r2):not(#r3) :is(h1,h2,h3,.ovh h3,.acc-t){text-wrap:balance}
@@ -2063,7 +2063,8 @@ R{
 .tick{position:relative;display:inline-block;font-variant-numeric:tabular-nums}
 .tick-f{color:transparent;-webkit-text-fill-color:transparent}
 .tick-a{position:absolute;left:0;top:0;white-space:nowrap}
-:root:not(#r1):not(#r2):not(#r3):not(#r4) .tape{position:relative;border:1px solid var(--line-2)!important;border-radius:14px!important;padding-inline:16px!important;background:color-mix(in srgb,var(--ink) 3%,transparent)!important}
+:root:not(#r1):not(#r2):not(#r3):not(#r4) .tape{position:relative;background:transparent!important;border:0!important;border-top:1px solid var(--line-2)!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding-inline:0!important}
+.tape-beam{display:none!important}
 .tape-beam{position:absolute;inset:0;border-radius:inherit;border:1px solid transparent;pointer-events:none;
   -webkit-mask-image:linear-gradient(transparent,transparent),linear-gradient(#000,#000);-webkit-mask-clip:padding-box,border-box;-webkit-mask-composite:xor;
   mask-image:linear-gradient(transparent,transparent),linear-gradient(#000,#000);mask-clip:padding-box,border-box;mask-composite:intersect}
