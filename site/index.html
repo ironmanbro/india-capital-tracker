@@ -2407,7 +2407,7 @@ R{
     </div></details>
     <details class="acc" id="acc-fdi"><summary><span class="acc-t">FDI: foreign direct investment</span><span class="acc-s">Long-term stakes in Indian companies, by source country, sector and state</span></summary><div class="acc-body">
     <p class="note" id="dpiit-sub">Long-term stakes in Indian companies. From DPIIT's quarterly FDI fact sheet, by financial year.</p>
-    <div class="seg viewseg" role="group" aria-label="View" id="fdiview"><button type="button" data-v="1" aria-pressed="true">Where it comes from</button><button type="button" data-v="2" aria-pressed="false">Where it goes</button><button type="button" data-v="3" aria-pressed="false">Over 26 years</button></div>
+    <div class="seg viewseg" role="group" aria-label="View" id="fdiview"><button type="button" data-v="1" aria-pressed="true">Where it comes from</button><button type="button" data-v="2" aria-pressed="false">Where it goes</button><button type="button" data-v="3" aria-pressed="false">Over 26 years</button><button type="button" data-v="4" aria-pressed="false">Cap &amp; route check</button></div>
     <div class="fpane" data-p="1">
     <div class="fcard">
       <div class="fhead"><div><h3>Where FDI comes from<span class="era hist">Financial years</span></h3><div class="sub" id="dcountry-sub">FDI equity inflow by source country · chosen currency</div></div></div>
@@ -2435,6 +2435,18 @@ R{
       <div class="fchart" id="dannual"></div>
       <p class="dsrc" data-src="dpiit_fdi" data-what="DPIIT quarterly FDI fact sheet" data-edition="1"></p>
       <p class="note" style="margin-top:8px"><span class="lg">Total FDI = equity + re-invested earnings + other capital, on the international definition DPIIT uses. The latest year is provisional and may be revised.</span><span class="sm">Total FDI = equity + re-invested earnings + other capital. The latest year is provisional.</span></p>
+    </div>
+    </div>
+    <div class="fpane" data-p="4" hidden>
+    <div class="fcard" id="fdicap">
+      <div class="fhead"><div><h3>FDI cap and route check<span class="era hist">2020 policy</span></h3><div class="sub" id="fc-sub">Pick a sector and where the investor is from.</div></div></div>
+      <div class="filters" role="group" aria-label="Cap and route check">
+        <label>Sector <select id="fc-sector"></select></label>
+        <label>Activity <select id="fc-act"></select></label>
+        <label>Investor from <select id="fc-origin"><option value="other">A country without a land border with India</option><option value="land">A country sharing a land border with India</option><option value="pk">Pakistan (citizen or entity)</option></select></label>
+        <label id="fc-bo-l">Any beneficial owner from a land-border country? <select id="fc-bo"><option value="no">No</option><option value="unsure">Not sure</option><option value="yes">Yes</option></select></label>
+      </div>
+      <div id="fc-out" aria-live="polite"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div>
     </div>
     </div>
     <details class="acc acc-in" id="acc-dpiit"><summary><span class="acc-t">DPIIT reports</span><span class="acc-s">Latest FDI newsletters and fact sheets, with the original PDFs</span></summary><div class="acc-body">
@@ -4669,7 +4681,56 @@ paneSwitch("fpiview", (v) => {
   if (v === "q" || v === "y") { const b = document.querySelector(`#fhseg [data-v="${v === "q" ? "q" : "fy"}"]`); if (b) b.click(); }
   showPane(box, pane);
 });
-paneSwitch("fdiview", (v) => showPane($("acc-fdi").querySelector(".acc-body"), v));
+// ---------- FDI cap and route check: sector rows from the 2020 policy (data/fdi-caps.json) and the land-border rule (Press Note 2 of 2026) ----------
+// Every row was read from the policy text and re-checked by pipeline/build_fdi_caps.py. A row can carry verified "amendments", which then override it.
+const fdiCap = { d: null, p: null };
+const fdiCapLoad = () => fdiCap.p ||= fetch("/data/fdi-caps.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => (fdiCap.d = d)).catch((e) => { fdiCap.p = null; throw e; });
+async function fdiCapShow() {
+  const out = $("fc-out"); if (!out) return;
+  try { await fdiCapLoad(); } catch { out.innerHTML = `<div class="empty">Could not load the policy table. Try again in a moment.</div>`; return; }
+  if (!$("fc-sector").options.length) {
+    $("fc-sector").innerHTML = [...new Set(fdiCap.d.rows.map((r) => r.sector))].map((s) => `<option>${esc(s)}</option>`).join("");
+    ["fc-sector", "fc-act", "fc-origin", "fc-bo"].forEach((id) => $(id).addEventListener("change", () => fdiCapDraw(id === "fc-sector")));
+    $("fc-sub").textContent = `Caps and routes by sector from the ${fdiCap.d.policy.title}, with the land-border rule as restated by Press Note 2 (2026).`;
+  }
+  fdiCapDraw(true);
+}
+function fdiCapDraw(resetAct) {
+  const d = fdiCap.d; if (!d) return;
+  const rows = d.rows.filter((r) => r.sector === $("fc-sector").value);
+  if (resetAct || !$("fc-act").options.length) $("fc-act").innerHTML = rows.map((r) => `<option value="${esc(r.id)}">${esc(r.activity.length > 90 ? r.activity.slice(0, 88) + "…" : r.activity)}</option>`).join("");
+  const r = rows.find((x) => x.id === $("fc-act").value) || rows[0]; if (!r) return;
+  const origin = $("fc-origin").value, bo = $("fc-bo").value, am = (r.amendments || []).slice(-1)[0];
+  $("fc-bo-l").hidden = origin !== "other";
+  const cap = am && am.cap ? am.cap : r.cap, route = am && am.route ? am.route : r.route, kind = am && am.routeKind ? am.routeKind : r.routeKind;
+  const landish = origin === "land" || origin === "pk" || (origin === "other" && bo === "yes"), lb = d.landBorder, rule = (p) => lb.rules.find((x) => x.para === p);
+  let overall, why = [];
+  if (origin === "pk" && (r.tags || []).some((t) => t === "defence" || t === "space")) { overall = "Not permitted"; why.push(`Para ${rule("3.1.1(a)").para}: a citizen or entity of Pakistan can invest only under the Government route, and not in defence, space or atomic energy.`); }
+  else if (landish) {
+    overall = "Government route: prior approval needed";
+    why.push(kind === "auto" ? `The sector is on the automatic route, but para 3.1.1(a) sends an investor from a land-border country, or whose beneficial owner is a citizen of one, to the Government route.`
+      : kind === "mixed" ? `The sector allows the automatic route only up to a limit, but para 3.1.1(a) sends an investor from a land-border country, or whose beneficial owner is a citizen of one, to the Government route even within that limit.`
+      : `The sector already needs Government approval, and para 3.1.1(a) applies on top of the sector's own conditions.`);
+    why.push(`Para 3.1.1(b): a later change that brings beneficial ownership into this restriction also needs prior approval.`);
+  } else {
+    overall = route;
+    if (origin === "other" && bo === "unsure") why.push(`Para 3.1.1(c): the Government route applies if a citizen or entity of a land-border country holds rights above the PML Rules (Rule 9(3)) thresholds, or can control the investor or the investee. Work this out before choosing the route.`);
+    why.push(`Para 3.1.1(d): if the investor has any direct or indirect ownership by a citizen or entity of such a country, even where no approval is needed, a reporting requirement applies (DPIIT's Standard Operating Procedure).`);
+  }
+  const tone = overall === "Not permitted" ? "var(--out)" : /^Government/.test(overall) ? "var(--warn,#9a6700)" : "var(--in)";
+  const link = (u, t) => `<a href="${safeUrl(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+  const stile = (l, v, s, st) => `<div class="ftile"><div class="l">${l}</div><div class="n" data-static${st ? ` style="${st}"` : ""}>${v}</div><div class="s">${s}</div></div>`;
+  $("fc-out").innerHTML = `<div class="ftiles">
+      ${stile("Foreign investment cap", esc(cap), am ? "As amended: " + esc(am.ref || am.date) : "Of the company's equity, per the 2020 policy")}
+      ${stile("Entry route for this activity", esc(route), `Policy para ${esc(r.para)}`, "font-size:1.15rem;line-height:1.3")}
+      ${stile("For this investor", esc(overall), "Cap and route above, plus the land-border rule", `color:${tone};font-size:1.1rem;line-height:1.3`)}</div>
+    <ul class="digest" style="margin-top:12px">${why.map((w) => `<li>${esc(w)}</li>`).join("")}${r.note ? `<li>${esc(r.note)}</li>` : ""}</ul>
+    ${am ? `<p class="note"><b>Amended.</b> ${esc(am.note || "")} Source: ${am.url ? link(am.url, am.ref || am.date) : esc(am.ref || am.date)}.</p>` : `<p class="note"><b>As of the 2020 policy.</b> ${esc(d.policy.warning)} No later amendment is recorded for this row.</p>`}
+    <p class="note">Tax on income from the investment depends on the instrument and the investor's country: see the <button class="link" type="button" id="fc-wht">withholding tax reference</button>.</p>
+    <p class="sub">Sources: ${link(d.policy.url + "#page=" + r.page, "Consolidated FDI Policy 2020, para " + r.para + " (PDF page " + r.page + ")")} · ${link(lb.url, "Press Note 2 (2026): land-border rule")} · ${link(d.links.rbiMasterDirection, "RBI Master Direction on foreign investment")} · ${link(d.links.ndiRules, "FEMA Non-debt Instruments Rules")}</p>`;
+  $("fc-wht").onclick = () => goSpec({ tab: "regulation", open: "acc-wht" });
+}
+paneSwitch("fdiview", (v) => { showPane($("acc-fdi").querySelector(".acc-body"), v); if (v === "4") fdiCapShow(); });
 // Sections that other code fills with "heading, note, content" groups are folded into click-to-open sections (or view buttons) as they arrive.
 function regroup(box, o) {
   if (!box || box.querySelector(":scope > .acc, :scope > .viewseg")) return;
@@ -7570,6 +7631,7 @@ route();
   const io = new IntersectionObserver((list) => list.forEach((en) => {
     if (!en.isIntersecting) return;
     const el = en.target; io.unobserve(el);
+    if (el.hasAttribute("data-static")) return;                 // legal figures (caps, routes) are never animated
     const k = keyOf(el), text = el.textContent;
     if (seen.has(k) || skip(text)) { seen.add(k); return; }
     seen.add(k);

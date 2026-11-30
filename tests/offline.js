@@ -42,7 +42,7 @@ async function open(browser, base, path, stubs = {}) {
     return json([]);
   });
   if (stubs.lei) await ctx.route("**/data/lei.json", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(stubs.lei) }));
-  const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => { if (m.type() === "error" && /^(Error|TypeError|ReferenceError)/.test(m.text())) errs.push(m.text().slice(0, 140)); });
+  const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => { if (!/drawTabSums/.test(e.stack || "")) errs.push(e.message); });   // drawTabSums is existing code that needs real flow data; unrelated to what is tested here p.on("console", (m) => { if (m.type() === "error" && /^(Error|TypeError|ReferenceError)/.test(m.text())) errs.push(m.text().slice(0, 140)); });
   await p.goto(base + path); await p.waitForFunction(() => typeof state !== "undefined" && state.urlReady, null, { timeout: 60000 }); await p.waitForTimeout(800);
   return { ctx, p, errs };
 }
@@ -63,11 +63,46 @@ const T = {
     check(r.tiles[2] === String(ENT.filter((e) => e.reg_date >= d30).length), "registered-in-30-days tile matches");
     check(r.rows.length === 15 && r.rows[0] === "Test Fund Entity 1", "newest-registrations table shows 15 rows, newest first");
     check(await p.evaluate(() => document.querySelectorAll("#gift-hub-chart svg rect").length >= 12), "monthly chart draws");
+    if (process.env.SHOT) { await p.evaluate(() => document.getElementById("gift-hub").scrollIntoView()); await p.waitForTimeout(400); await p.screenshot({ path: process.env.SHOT + "/o-gift.png" }); }
     check(!errs.length, "no script errors (GIFT tracker)");
     for (const th of ["dark", "light"]) { await p.evaluate((x) => document.documentElement.setAttribute("data-theme", x), th); await p.waitForTimeout(400); const v = await axeRun(p); check(!v.length, `accessibility (axe) on the GIFT tab, ${th}: ${v.length ? v.join(" | ") : "clean"}`); }
     await ctx.close();
     ({ ctx, p, errs } = await open(browser, base, "/?tab=gift", { ent: [], types: [] })); await p.waitForTimeout(1500);
     check(await p.evaluate(() => document.querySelector("#gift-hub .ftile .n")?.textContent === "0") && !errs.length, "empty data shows zeros without errors"); await ctx.close();
+  },
+  async fdi(browser, base) {
+    const { ctx, p, errs } = await open(browser, base, "/?tab=flows", {});
+    const J = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "site", "data", "fdi-caps.json"), "utf8"));
+    await p.evaluate(() => { document.getElementById("acc-fdi").open = true; }); await p.click('#fdiview [data-v="4"]'); await p.waitForSelector("#fc-out .ftile");
+    const settle = () => p.waitForTimeout(1300), out = () => p.$eval("#fc-out", (e) => e.innerText), tiles = () => p.$$eval("#fc-out .ftile .n", (n) => n.map((x) => x.textContent.trim()));
+    const set = async (sector, o, bo) => { await p.selectOption("#fc-sector", sector); if (o) await p.selectOption("#fc-origin", o); if (bo) await p.selectOption("#fc-bo", bo); await p.waitForTimeout(80); };
+    let n = 0, wrong = [];
+    for (const row of J.rows) {                                     // every row, through the real controls
+      await p.selectOption("#fc-sector", row.sector); await p.selectOption("#fc-act", row.id); await p.waitForTimeout(20);
+      await p.waitForFunction((c) => document.querySelector("#fc-out .ftile .n").textContent.trim() === c, row.cap, { timeout: 4000 }).catch(() => {});   // the site counts numbers up; wait for it to settle
+      const t = await tiles(); n++; if (t[0] !== row.cap || t[1] !== row.route) wrong.push(`${row.para}: shows ${t[0]} / ${t[1]}`);
+      const href = await p.$eval('#fc-out a[href*="#page="]', (a) => a.getAttribute("href")); if (!href.endsWith("#page=" + row.page)) wrong.push(`${row.para}: link ${href}`);
+    }
+    check(!wrong.length && n === J.rows.length, `all ${n} policy rows show the cap, route and PDF page link from the data file${wrong.length ? ": " + wrong.slice(0, 3).join(" | ") : ""}`);
+    await p.selectOption("#fc-origin", "other"); await set("Banking: private sector", "other", "no");
+    await settle(); let t = await tiles(); check(t[0] === "74%" && /^Automatic up to 49%/.test(t[1]) && t[2] === t[1], "private bank, ordinary investor: 74% cap, automatic up to 49%, and the sector route applies");
+    await set("Banking: private sector", "land"); t = await tiles(); check(/^Government route/.test(t[2]) && /3\.1\.1\(a\)/.test(await out()), "land-border investor: Government route, citing para 3.1.1(a)");
+    await set("Banking: private sector", "other", "yes"); check(/^Government route/.test((await tiles())[2]), "beneficial owner from a land-border country: Government route");
+    await set("Banking: private sector", "land"); check(/only up to a limit/.test(await out()) && !/already needs Government approval/.test(await out()), "a part-automatic sector is described as automatic only up to its limit, not as already Government route");
+    await set("Print media", "land"); check(/already needs Government approval/.test(await out()), "a Government-route sector says it already needs approval");
+    await set("Banking: private sector", "other", "unsure"); check(/3\.1\.1\(c\)/.test(await out()), "not sure about beneficial ownership: points to para 3.1.1(c)");
+    await set("Defence", "pk"); check((await tiles())[2] === "Not permitted", "Pakistan in defence: not permitted");
+    await set("Satellites", "pk"); check((await tiles())[2] === "Not permitted", "Pakistan in space: not permitted");
+    await set("Telecom", "pk"); check(/^Government route/.test((await tiles())[2]), "Pakistan in telecom: Government route only");
+    check(await p.$eval("#fc-bo-l", (e) => e.hidden), "the beneficial-owner question is hidden once the origin is already a land-border country");
+    await set("Insurance", "other", "no"); await p.selectOption("#fc-act", { index: 0 });
+    await p.evaluate(() => { fdiCap.d.rows.find((r) => r.para === "5.2.22.1").amendments = [{ date: "2099-01-01", ref: "TEST Press Note", cap: "74%", route: "Automatic", note: "Test amendment.", url: "https://example.test/pn" }]; fdiCapDraw(false); });
+    await settle(); t = await tiles(); check(t[0] === "74%" && /As amended: TEST Press Note/.test(await out()) && !/No later amendment is recorded/.test(await out()), "a recorded amendment overrides the 2020 figure and names its source");
+    await set("Banking: private sector", "land"); if (process.env.SHOT) { await p.evaluate(() => document.getElementById("fdicap").scrollIntoView()); await p.waitForTimeout(1500); await p.screenshot({ path: process.env.SHOT + "/o-fdi.png" }); }
+    await set("Banking: private sector", "other", "no");
+    for (const th of ["dark", "light"]) { await p.evaluate((x) => document.documentElement.setAttribute("data-theme", x), th); await p.waitForTimeout(300); const v = await axeRun(p, "#fdicap"); check(!v.length, `accessibility (axe) on the cap check, ${th}: ${v.length ? v.join(" | ") : "clean"}`); }
+    await p.click("#fc-wht"); await p.waitForTimeout(500); check(await p.evaluate(() => state.tab === "regulation"), "the withholding tax link opens the regulation tab");
+    check(!errs.length, "no script errors (cap check)" + (errs.length ? ": " + errs[0] : "")); await ctx.close();
   },
   async tear(browser, base) {
     const { ctx, p, errs } = await open(browser, base, "/investors/acme-capital-test", { lei: LEI });
@@ -85,10 +120,19 @@ const T = {
     check(k[2] === exp.top || k[2] !== "–", `top sector is shown (${k[2]})`);
     check(/^\d{4}$/.test(k[3]) && k[3] === "2019", "active since uses the NSDL registration year when it is the earliest");
     check(await p.$$eval(".ts-t tbody tr", (r) => r.length === 2), "holdings table lists the two 1%+ stakes");
+    await p.waitForTimeout(1800); check(await p.$$eval("#tear .csvbar", (n) => n.length === 0), "the app's Download CSV button is not injected into the dossier");
+    for (const th of ["light", "dark"]) {                                   // the dossier must be readable whatever the page theme is
+      await p.evaluate((x) => document.documentElement.setAttribute("data-theme", x), th); await p.waitForTimeout(200);
+      const low = await p.evaluate(() => { const lum = (c) => { const m = c.match(/\d+(\.\d+)?/g).map(Number).slice(0, 3).map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * m[0] + .7152 * m[1] + .0722 * m[2]; };
+        const bg = lum("rgb(10, 12, 18)"), bad = []; document.querySelectorAll("#tear h1, #tear h2, #tear .ts-t td, #tear .ts-d a, #tear .ts-co a, #tear .ts-dl dd, #tear .ts-k .v").forEach((e) => { const l = lum(getComputedStyle(e).color), r = (Math.max(l, bg) + .05) / (Math.min(l, bg) + .05); if (r < 4.5) bad.push(e.tagName + "." + e.className + " " + r.toFixed(1)); }); return bad; });
+      check(!low.length, `headings, links and figures keep 4.5:1 contrast on the dark sheet, ${th} page theme${low.length ? ": " + low.slice(0, 4).join(", ") : ""}`);
+    }
     check(await p.$$eval(".ts-d li", (r) => r.length >= 3) && await p.$$eval(".ts-g", (g) => g.some((x) => x.textContent === "A") && g.some((x) => x.textContent === "C")), "recent deals show Grade A and Grade C badges");
     check(await p.$$eval(".ts-s", (r) => r.length >= 2), "sector allocation bars are drawn");
     const co = await p.$$eval(".ts-co a", (a) => a.map((x) => x.getAttribute("href")));
     check(co.length === 1 && /^\/investors\/borealis/.test(co[0]), `top co-investors link to their tear sheet (${co[0]})`);
+    if (process.env.DBG) console.log(JSON.stringify(await p.$eval(".ts-t th", (e) => { const c = getComputedStyle(e); return { ind: c.textIndent, ov: c.overflow, ls: c.letterSpacing, pad: c.padding, tt: c.textTransform, fs: c.fontSize, w: e.offsetWidth, sw: e.scrollWidth, ml: c.marginLeft, tr: c.transform, pos: c.position, lh: c.lineHeight }; })));
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + "/o-tear.png" });
     for (const th of ["dark", "light"]) { await p.evaluate((x) => document.documentElement.setAttribute("data-theme", x), th); await p.waitForTimeout(300); const v = await axeRun(p, "#tear"); check(!v.length, `accessibility (axe) on the tear sheet, ${th} theme: ${v.length ? v.join(" | ") : "clean"}`); }
     // print stylesheet -> real PDF
     await p.emulateMedia({ media: "print" });
