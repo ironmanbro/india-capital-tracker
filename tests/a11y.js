@@ -5,7 +5,7 @@ const axeSrc = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 (async () => {
   const { srv, base } = await serve(); const browser = await chromium.launch(); let total = 0;
   for (const scheme of ["dark", "light"]) {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: scheme }); await routeDb(ctx); const page = await ctx.newPage();
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: scheme }); await routeDb(ctx); await ctx.addInitScript((v) => { try { localStorage.setItem("ict-theme", v); } catch {} }, scheme === "dark" ? "dark" : "light"); const page = await ctx.newPage();
     const urls = [...TABS.map((t) => `/?tab=${t}`), ...STATIC_PAGES.map((f) => `/${f}`)];
     for (const u of urls) {
       await page.goto(base + u, { waitUntil: "load" }).catch(() => {}); await page.waitForTimeout(u.includes("markets") ? 10000 : 6500);

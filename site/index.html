@@ -6,7 +6,8 @@
 <title>Indian Capital Tracker</title>
 <meta name="description" content="Track foreign capital moving into and out of India: investments, exits, FPI and FDI flows, and offshore and GIFT City fund launches, in one place.">
 <meta name="author" content="Kishan Singhania">
-<meta name="theme-color" content="#07080B">
+<meta name="theme-color" content="#FDE5D8">
+<script>try{if(localStorage.getItem("ict-theme")!=="dark")document.documentElement.dataset.theme="light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="canonical" href="https://india-capital-tracker.ironmanbro.workers.dev/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
@@ -1433,12 +1434,13 @@ body{font-variant-numeric:tabular-nums}
   --shadow:none;--bar:#8b93a7;
 }
 :root[data-theme="light"]:not(#x){
-  --bg:#f5f6f8;--page:#f5f6f8;--deep:#eceef2;--panel:#ffffff;--panel-2:#f7f8fa;--raised:#eef0f4;--glass:var(--panel);--glass-bg:var(--panel);
-  --ink:#12151c;--ink-2:#4b5565;--muted:#5c6577;--line:rgba(18,21,28,.08);--line-2:rgba(18,21,28,.14);--chip:rgba(18,21,28,.04);
-  --accent:#12151c;--accent-ink:#ffffff;--link:#2a3242;
-  --in:#047857;--out:#BE123C;--c-in:#047857;--c-out:#BE123C;--good:#047857;--bad:#BE123C;--pos:#047857;--warn:#92400E;--grade-a:#047857;--grade-c:#92400E;--card:#fff;
-  --entry:#059669;--exit:#E11D48;--fund_launch:#0b7a70;--relocation:#5b4bc4;--outbound:#8f4f20;--regulation:#4b5565;--other:#6b7487;
-  --shadow:none;--bar:#a3abbb;
+  /* Salmon paper (Economic Times style): warm pink paper, near-black ink, lighter cream cards */
+  --bg:#FDE5D8;--page:#FDE5D8;--deep:#F8D5C3;--panel:#FFF4EC;--panel-2:#FFEBDF;--raised:#FFEDE2;--glass:var(--panel);--glass-bg:var(--panel);
+  --ink:#1C1411;--ink-2:#4A372F;--muted:#6A4F44;--line:rgba(70,30,15,.16);--line-2:rgba(70,30,15,.28);--chip:rgba(70,30,15,.07);
+  --accent:#12306B;--accent-ink:#ffffff;--link:#12306B;
+  --in:#0B6B45;--out:#B3261E;--c-in:#0B6B45;--c-out:#B3261E;--good:#0B6B45;--bad:#B3261E;--pos:#0B6B45;--warn:#8A4B08;--grade-a:#0B6B45;--grade-c:#8A4B08;--card:#FFF4EC;
+  --entry:#0B6B45;--exit:#B3261E;--fund_launch:#0B5A8C;--relocation:#5B3FA8;--outbound:#0F6E6E;--regulation:#4A372F;--other:#7A6258;
+  --shadow:none;--bar:#9A8378;
 }
 :root:not(#x){--font-ui:Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--font-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--font-code:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --ease:cubic-bezier(.22,1,.36,1);--r-sm:6px;--r:8px;--r-lg:12px}
@@ -1716,7 +1718,7 @@ body{font-variant-numeric:tabular-nums}
   :root:not(#ds1):not(#ds2) #feed .scard .meta{margin:0!important}
 }
 /* ---- Unslop pass: custom blue, tinted light surfaces, body-face labels, no card lift, no stripes ---- */
-:root[data-theme="light"]:not(#a):not(#b):not(#c){--panel:#fbfcfd;--bg:#f3f5f7;--page:#f3f5f7;--muted:#5d6678}
+:root[data-theme="light"]:not(#a):not(#b):not(#c){--panel:#FFF4EC;--bg:#FDE5D8;--page:#FDE5D8;--muted:#6A4F44}
 :root:not(#a):not(#b):not(#c) :is(.kpi,.card,.inv,.ovc,.scard):hover{transform:none!important;box-shadow:none!important;border-color:var(--line-2)!important}
 :root:not(#a):not(#b):not(#c) .rstats div{border-left:1px solid var(--line)!important}
 :root:not(#a):not(#b):not(#c) :is(.amt-tag,.tpill,.stbadge,.dname .new,.tfseg button){font-family:var(--font-ui)!important;letter-spacing:0!important;text-transform:none!important}
@@ -1839,8 +1841,8 @@ body.preview .ovc.gated.pv-on>:not(.ovh):not(.lockbox){display:block}
 .grade{display:inline-flex;align-items:center;height:18px;padding:0 6px;border:1px solid;border-radius:4px;font:600 10px/1 var(--font-mono,"Geist Mono",monospace);letter-spacing:.06em;white-space:nowrap;vertical-align:middle}
 .grade-a{color:var(--grade-a);background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35)}
 .grade-c{color:var(--grade-c);background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35)}
-:root[data-theme="light"] .grade-a{background:rgba(5,150,105,.08);border-color:rgba(5,150,105,.35)}
-:root[data-theme="light"] .grade-c{background:rgba(180,83,9,.08);border-color:rgba(180,83,9,.35)}
+:root[data-theme="light"] .grade-a{background:rgba(11,107,69,.10);border-color:rgba(11,107,69,.40)}
+:root[data-theme="light"] .grade-c{background:rgba(138,75,8,.10);border-color:rgba(138,75,8,.40)}
 .src-tag .grade{margin-left:6px}
 .k4 .kg{margin-top:10px}
 .ovh .grade{align-self:center}
@@ -1868,12 +1870,21 @@ html:root:not(#a):not(#b) .newtag{display:inline-flex!important;align-items:cent
 @media (max-width:520px){.tape-cells{grid-template-columns:1fr}.tc{border-right:0;border-bottom:1px solid var(--line)}.tc:last-child{border-bottom:0}.tape-h span:last-child{margin-left:0}}
 /* ----- Light theme: the new surfaces and titles follow the theme (they were hard-coded dark) ----- */
 html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
-html:root[data-theme="light"]:not(#a):not(#b) .topbar{background:rgba(255,255,255,.92)}
-html:root[data-theme="light"]:not(#a):not(#b) .filterbar{background:rgba(255,255,255,.92)!important}
-html:root[data-theme="light"]:not(#a):not(#b) .pv-unlock{background:linear-gradient(180deg,transparent,#f3f5f7 62%)}
+html:root[data-theme="light"]:not(#a):not(#b) .topbar{background:rgba(253,229,216,.94)}
+html:root[data-theme="light"]:not(#a):not(#b) .filterbar{background:rgba(253,229,216,.94)!important}
+html:root[data-theme="light"]:not(#a):not(#b) .pv-unlock{background:linear-gradient(180deg,transparent,#FDE5D8 62%)}
 html:root[data-theme="light"]:not(#a):not(#b) :is(.k4 .n,.tc .v,.sp .n,.pl-btn.on,.pl-brand,.tape-h b,.pv-unlock b,#jt-tip b){color:var(--ink)}
 html:root[data-theme="light"]:not(#a):not(#b) :is(.k4 .n.in,.tc .v.in){color:var(--in)}
 html:root[data-theme="light"]:not(#a):not(#b) :is(.k4 .n.out,.tc .v.out){color:var(--out)}
+/* ----- Salmon paper: surfaces and accents that were tuned for the dark theme ----- */
+html:root[data-theme="light"]:not(#a):not(#b) body{background-image:none}
+html:root[data-theme="light"]:not(#a):not(#b) .tape{background:var(--card);border-color:var(--line-2)}
+html:root[data-theme="light"]:not(#a):not(#b) .pp-b[aria-pressed=true]{background:rgba(18,48,107,.10);border-color:rgba(18,48,107,.45);color:var(--ink)}
+html:root[data-theme="light"]:not(#a):not(#b) :is(.sp:hover,.sp:focus-visible){border-color:var(--accent)}
+html:root[data-theme="light"]:not(#a):not(#b) .newbar{background:rgba(11,107,69,.09);border-color:rgba(11,107,69,.35)}
+html:root[data-theme="light"]:not(#a):not(#b) .newtag{background:rgba(11,107,69,.12)!important;border-color:rgba(11,107,69,.4)!important}
+html:root[data-theme="light"]:not(#a):not(#b) .pl-menu{box-shadow:0 10px 28px rgba(70,30,15,.18)}
+html:root[data-theme="light"]:not(#a):not(#b) #jt-tip{box-shadow:0 10px 28px rgba(70,30,15,.18)}
 /* Public preview: first 5 rows readable, the rest blurred behind an unlock prompt */
 body.anon .ovc.gated.pv-on>:not(.ovh):not(.lockbox){display:block}
 body.anon .ovc.gated.pv-on .lockbox{display:none}
@@ -4652,8 +4663,8 @@ function setTitle() {
 }
 
 // ---------- Light or dark (dark is the default) ----------
-function applyTheme(v) { if (v === "light") document.documentElement.dataset.theme = "light"; else delete document.documentElement.dataset.theme; }
-applyTheme(load("ict-theme"));
+function applyTheme(v) { if (v === "light") document.documentElement.dataset.theme = "light"; else delete document.documentElement.dataset.theme; try { document.querySelector('meta[name="theme-color"]').setAttribute("content", v === "light" ? "#FDE5D8" : "#07080B"); } catch {} }
+applyTheme(load("ict-theme") === "dark" ? "dark" : "light");   // salmon paper by default; the sun button switches to the dark terminal and remembers it
 $("theme").onclick = () => { const v = document.documentElement.dataset.theme === "light" ? "dark" : "light"; store("ict-theme", v); applyTheme(v); };
 
 // ---------- One search box: the directory when it is open, the stories otherwise ----------
