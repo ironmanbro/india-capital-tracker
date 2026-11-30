@@ -129,3 +129,4 @@ body.tear-on{overflow:hidden}
   :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts .ts-t th{color:#64748B!important}
   :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts .ts-t td{color:#0F172A}
 }
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear table.ts-t{border:0!important;border-radius:0!important;overflow:visible!important;background:none!important;box-shadow:none!important;min-width:0!important}

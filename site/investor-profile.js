@@ -5,6 +5,8 @@
    with no source shows as "–" or is left out. */
 (function () {
   "use strict";
+  // The RBI ODI feed writes names as "Firm - ODI"; that suffix is a data-source tag, not part of the name.
+  var cleanName = function (s) { return String(s || "").replace(/\s+[-\u2013]\s+ODI$/i, "").trim(); };
   var slugify = function (k) { return String(k).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "investor"; };
 
   // ---- slugs: stable, derived from the app's investor key ----
@@ -41,7 +43,8 @@
   function profile(key) {
     ensureNet();
     var n = net.g.nodes.get(key), reg = state.registry.get(key), w = state.profiles.get(key);
-    var holds = firmStakes(key).holds.filter(function (h) { return +h.pct >= 1; }).sort(function (a, b) { return b.pct - a.pct; });
+    var seenCo = new Set();                                                    // filings spell a company two ways ("Ltd" and "Limited"): count it once
+    var holds = firmStakes(key).holds.filter(function (h) { return +h.pct >= 1; }).sort(function (a, b) { return b.pct - a.pct; }).filter(function (h) { var k = invKey(h.company); if (seenCo.has(k)) return false; seenCo.add(k); return true; });
     if (!n && !holds.length && !reg && !w) return null;
     var deals = [];
     (n ? Array.from(n.stories) : []).forEach(function (e) {
@@ -70,9 +73,9 @@
       });
     });
     var co = Array.from(cm.values()).sort(function (a, b) { return b.stories - a.stories || a.name.localeCompare(b.name); }).slice(0, 8).map(function (c) { return { key: c.key, name: c.name, slug: slugOf(c.key), stories: c.stories }; });
-    var name = n ? n.name : titleCase((holds[0] && holds[0].holder) || (reg && reg.holder) || key);
+    var name = cleanName(n ? n.name : titleCase((holds[0] && holds[0].holder) || (reg && reg.holder) || key));
     return {
-      key: key, slug: slugOf(key), name: name, aka: n ? Array.from(n.names.keys()).filter(function (x) { return x !== n.name; }).slice(0, 6) : [],
+      key: key, slug: slugOf(key), name: name, aka: n ? Array.from(n.names.keys()).map(cleanName).filter(function (x, i, a) { return x && x !== name && a.indexOf(x) === i; }).slice(0, 6) : [],
       country: (w && w.country) || (reg && reg.country ? countryName(reg.country) : "") || (storyCountry ? countryName(storyCountry[0]) : ""),
       hq: (w && w.headquarters) || "", website: w && /^https?:\/\//.test(w.website || "") ? w.website : "", parent: (w && (w.owner || w.parent)) || "", founded: w && w.inception ? String(w.inception).slice(0, 4) : (w && w.site_founded) || "",
       fpi: reg ? { category: reg.category || "", sub: reg.sub_category || "", regNo: reg.reg_no || "", year: reg.reg_year || null, validUpto: reg.valid_upto || "", status: reg.status || "" } : null,
@@ -165,6 +168,6 @@
     if (!el || el.hidden) return; el.hidden = true; document.body.classList.remove("tear-on"); current = null; document.title = "Indian Capital Tracker";
     if (push && /^\/investors\//.test(location.pathname)) history.pushState(null, "", "/" + (location.search || "")); if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} } lastFocus = null;
   }
-  window.ictInvestor = { profile: profile, slugOf: slugOf, keyOfSlug: keyOfSlug, open: open, close: close, html: html, _lei: function () { return loadLei(); } };
+  window.ictInvestor = { _clean: cleanName, profile: profile, slugOf: slugOf, keyOfSlug: keyOfSlug, open: open, close: close, html: html, _lei: function () { return loadLei(); } };
   addEventListener("popstate", function () { var m = location.pathname.match(/^\/investors\/([^/]+)/); if (m) open(decodeURIComponent(m[1]), { slug: true }); else close(false); });
 })();
