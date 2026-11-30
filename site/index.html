@@ -400,7 +400,9 @@ body.anon .ovbanner{display:flex;align-items:center;justify-content:space-betwee
 .bk .m{color:var(--muted);font-size:0.75rem}
 .bmore{width:100%;margin-top:2px}
 /* Floating notice */
-#q,#iq,#dq,#iq2{display:none!important}
+#q,#dq,#iq2{display:none!important}
+#tab-investors #iq{flex:1 1 100%;min-height:44px}
+.irow .ic:nth-last-of-type(1) span{white-space:normal;overflow:visible;text-overflow:clip}
 @media (max-width:700px){.filterbar:not(.open) .filters > #ftoggle{margin-left:auto}}
 .totop{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--glass),var(--panel);color:var(--ink);box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;z-index:30;transition:opacity .2s,transform .2s}
 html.js .totop{opacity:0;pointer-events:none;transform:translateY(10px)}
@@ -3339,7 +3341,7 @@ function renderInvestors() {
       <div class="ic${n ? "" : " nil"}"><b>${n ? n.stories.length : "–"}</b><span>In the news</span></div>
       <div class="ic${h ? "" : " nil"}"><b>${h ? h.cos.length : "–"}</b><span>Companies held</span></div>
       <div class="ic${h ? "" : " nil"}"><b>${h ? (+h.top.pct).toFixed(2) + "%" : "–"}</b><span>${h ? esc(titleCase(h.top.company).slice(0, 22)) : "Largest stake"}</span></div>
-      <div class="ic"><b>${n?.biggest ? esc(money(n.biggest)) : "–"}</b><span>Largest deal</span></div>
+      ${(() => { const m = n?.biggest ? money(n.biggest) : "", i = m.indexOf(" ("); return `<div class="ic"><b>${m ? esc(i > 0 ? m.slice(0, i) : m) : "–"}</b><span>Largest deal${i > 0 ? ` · ${esc(m.slice(i + 2).replace(/\)$/, ""))}` : ""}</span></div>`; })()}
       <span class="go">Profile →</span></a>`;
   }).join("");
   $("imore").hidden = rows.length <= invShown;
