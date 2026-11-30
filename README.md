@@ -25,7 +25,9 @@ Built by [Kishan Singhania](https://www.linkedin.com/in/kishansinghania/).
 | Investor tear sheet | `site/investor-profile.js`, `site/tearsheet.css`; opens at `/investors/<slug>` (the Worker serves the home page for that path) and from a firm profile | Print / Save PDF uses a light-paper print stylesheet. Copy PNG uses `site/vendor/html-to-image.js` (MIT). |
 | GLEIF enrichment | `pipeline/gleif_enrich.py` -> `site/data/lei.json` | Exact legal-name matches only, cached on disk, 1 request a second. Run `python pipeline/gleif_enrich.py --from-supabase`, then commit `site/data/lei.json`. Without that file the tear sheet shows "LEI not found". |
 | FDI cap and route check | `pipeline/build_fdi_caps.py` -> `site/data/fdi-caps.json`; FDI section of the Flows tab | Rows come from the 2020 Consolidated FDI Policy, each re-checked against the policy text. Add verified later changes under a row's `amendments`. |
+| Before vs after cards | `site/data/rule-diffs.json`; Regulation tab | Old rule next to new rule for major SEBI/RBI changes, each written from the official text with links. To add one, read the amending instrument, put the old and new wording in a new card, and add the sources. |
+| Sector rotation heatmap | Markets tab (Holdings); `pipeline/collectors/sector.py` | Needs three NSDL fortnightly reports. The collector now keeps up to 14 fortnights (`fpi_sector_hist`) and fetches the newest report instead of a fixed date. Hidden until the data exists. |
 | GIFT City fund tracker | GIFT City tab | New fund managers (FMEs) and AIFs from IFSCA's directory. |
 | FII vs DII cushion | Markets tab, Flows group | Computed from the NSE FII/DII feed already loaded. |
 
-`tests/offline.js` checks the tear sheet, GIFT tracker and cap check against test-only fixtures (no network): `cd tests && node offline.js`.
+`tests/offline.js` checks the tear sheet, GIFT tracker, cap check, before/after cards and heatmap against test-only fixtures (no network, under the production CSP): `cd tests && node offline.js`. `node worker.js` tests the Worker route.
