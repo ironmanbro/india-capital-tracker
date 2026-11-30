@@ -1,0 +1,170 @@
+/* Investor tear sheet: aggregator + renderer. Loaded the first time a tear sheet is opened (/investors/<slug>).
+   It merges what the app already holds for one investor (stories, 1%+ stakes from shareholding filings, the NSDL FPI register,
+   Wikidata/site facts, co-investor links) with an optional GLEIF record from /data/lei.json. It reads the app's own resolver
+   (invKey, aliases) so an investor is the same entity here as on the Network and Investors tabs. Nothing is invented: a field
+   with no source shows as "–" or is left out. */
+(function () {
+  "use strict";
+  var slugify = function (k) { return String(k).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "investor"; };
+
+  // ---- slugs: stable, derived from the app's investor key ----
+  var slugs = null, slugSig = "";
+  function slugTable() {
+    var sig = state.events.length + "|" + state.holdings.length;
+    if (slugs && slugSig === sig) return slugs;
+    ensureNet();
+    var keys = new Set(net.g.nodes.keys()); state.holdings.forEach(function (h) { keys.add(invKey(h.holder)); });
+    var by = new Map(), from = new Map();
+    Array.from(keys).sort().forEach(function (k) { var base = slugify(k), s = base, i = 1; while (from.has(s) && from.get(s) !== k) s = base + "-" + (++i); from.set(s, k); by.set(k, s); });
+    slugSig = sig; return (slugs = { by: by, from: from });
+  }
+  var slugOf = function (key) { return slugTable().by.get(key) || slugify(key); };
+  var keyOfSlug = function (s) { return slugTable().from.get(String(s).toLowerCase()) || null; };
+
+  // ---- GLEIF (optional, from the static file the pipeline writes) ----
+  var leiMap = null, leiP = null;
+  function loadLei() {
+    return leiP || (leiP = fetch("/data/lei.json", { cache: "default" }).then(function (r) { return r.ok ? r.json() : { entries: [] }; }).catch(function () { return { entries: [] }; }).then(function (d) {
+      leiMap = new Map(); (d.entries || []).forEach(function (e) { (e.names || []).concat([e.legalName]).forEach(function (n) { if (n) leiMap.set(invKey(n), e); }); }); return leiMap;
+    }));
+  }
+
+  // ---- aggregator ----
+  function sideOf(e, key) {
+    var ps = e.parties && e.parties.length ? e.parties : e.investor ? [{ name: e.investor, role: "investor" }] : [];
+    var tname = e.target || (ps.find(function (p) { return p.role === "target"; }) || {}).name;
+    if (tname && invKey(tname.trim()) === key) return null;                                  // the firm is the company invested in, not the investor
+    var me = ps.find(function (p) { return invKey((p.name || "").trim()) === key; }); if (!me) return null;
+    var side = function (x) { return x.role === "seller" ? "sell" : "buy"; };
+    return { role: me.role === "seller" ? "Exit" : "Investment", alone: ps.filter(function (x) { return x.role !== "target" && side(x) === side(me); }).length === 1 };
+  }
+  function profile(key) {
+    ensureNet();
+    var n = net.g.nodes.get(key), reg = state.registry.get(key), w = state.profiles.get(key);
+    var holds = firmStakes(key).holds.filter(function (h) { return +h.pct >= 1; }).sort(function (a, b) { return b.pct - a.pct; });
+    if (!n && !holds.length && !reg && !w) return null;
+    var deals = [];
+    (n ? Array.from(n.stories) : []).forEach(function (e) {
+      var s = sideOf(e, key); if (!s) return;
+      var a = amountCr(e), kind = srcOf(e)[1];
+      deals.push({ e: e, title: e.title, url: e.url, date: e.published_at || e.fetched_at, target: e.target || "", role: s.role, alone: s.alone, usd: a ? a.usd : null, firm: FIRM.has(e.deal_stage), stage: e.deal_stage || "", grade: kind === "news" ? "C" : "A", source: srcOf(e)[0], sector: sectorOf(e), types: e.event_types || [] });
+    });
+    deals.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    var disclosed = deals.filter(function (d) { return d.usd != null && d.firm; });
+    // Sector allocation: by value where several deals carry an amount that is this firm's alone, otherwise by number of deals.
+    var bySec = new Map(); deals.forEach(function (d) { var s = bySec.get(d.sector) || { sector: d.sector, n: 0, usd: 0 }; s.n++; if (d.usd != null && d.firm && d.alone) s.usd += d.usd; bySec.set(d.sector, s); });
+    var secs = Array.from(bySec.values()), valued = disclosed.filter(function (d) { return d.alone; }).length >= 3, basis = valued ? "value" : "count";
+    secs.sort(function (a, b) { return (valued ? b.usd - a.usd : b.n - a.n) || b.n - a.n; });
+    var named = secs.filter(function (s) { return s.sector !== "Other"; }), top = (named[0] || secs[0] || {}).sector || null;
+    var firstDeal = deals.length ? deals[deals.length - 1].date : null, regYear = reg && reg.reg_year ? +reg.reg_year : null, dealYear = firstDeal ? +String(firstDeal).slice(0, 4) : null;
+    var since = regYear && (!dealYear || regYear <= dealYear) ? { year: regYear, basis: "NSDL FPI registration" } : dealYear ? { year: dealYear, basis: "first deal in our data" } : null;
+    var cc = new Map(); (n ? Array.from(n.stories) : []).forEach(function (e) { if (e.investor_country && sideOf(e, key)) cc.set(e.investor_country, (cc.get(e.investor_country) || 0) + 1); });
+    var storyCountry = Array.from(cc.entries()).sort(function (a, b) { return b[1] - a[1]; })[0];
+    // Co-investors: other investors named on the same side of the same stories (the network graph links investors to the company, not to each other).
+    var cm = new Map();
+    deals.forEach(function (d) {
+      var mine = d.role === "Exit" ? "sell" : "buy";
+      (d.e.parties || []).forEach(function (x) {
+        if (x.role === "target") return; var k = invKey((x.name || "").trim()); if (!k || k === key || (x.role === "seller" ? "sell" : "buy") !== mine) return;
+        var nd = net.g.nodes.get(k); if (!nd || isCompany(nd)) return; var o = cm.get(k) || { key: k, name: nd.name, stories: 0 }; o.stories++; cm.set(k, o);
+      });
+    });
+    var co = Array.from(cm.values()).sort(function (a, b) { return b.stories - a.stories || a.name.localeCompare(b.name); }).slice(0, 8).map(function (c) { return { key: c.key, name: c.name, slug: slugOf(c.key), stories: c.stories }; });
+    var name = n ? n.name : titleCase((holds[0] && holds[0].holder) || (reg && reg.holder) || key);
+    return {
+      key: key, slug: slugOf(key), name: name, aka: n ? Array.from(n.names.keys()).filter(function (x) { return x !== n.name; }).slice(0, 6) : [],
+      country: (w && w.country) || (reg && reg.country ? countryName(reg.country) : "") || (storyCountry ? countryName(storyCountry[0]) : ""),
+      hq: (w && w.headquarters) || "", website: w && /^https?:\/\//.test(w.website || "") ? w.website : "", parent: (w && (w.owner || w.parent)) || "", founded: w && w.inception ? String(w.inception).slice(0, 4) : (w && w.site_founded) || "",
+      fpi: reg ? { category: reg.category || "", sub: reg.sub_category || "", regNo: reg.reg_no || "", year: reg.reg_year || null, validUpto: reg.valid_upto || "", status: reg.status || "" } : null,
+      metrics: { disclosed: disclosed.length, deals: deals.length, stakes: holds.length, topSector: top, since: since },
+      holdings: holds.map(function (h) { return { company: titleCase(h.company), symbol: h.symbol || "", pct: +h.pct, asOf: h.period_end, category: h.category || "" }; }),
+      deals: deals, sectors: secs.slice(0, 7), sectorBasis: basis, coinvestors: co,
+      type: n ? (function () { var m = new Map(); Array.from(n.stories).forEach(function (e) { if (e.investor_type && sideOf(e, key)) m.set(e.investor_type, (m.get(e.investor_type) || 0) + 1); }); var t = Array.from(m.entries()).sort(function (a, b) { return b[1] - a[1]; })[0]; return t ? INV_TYPES[t[0]] || "" : ""; })() : ""
+    };
+  }
+
+  // ---- renderer ----
+  var smartCase = function (s) { s = String(s || ""); return s && s === s.toUpperCase() && /[A-Z]{3}/.test(s) ? titleCase(s.toLowerCase()) : s; };
+  var money = function (usd) { return usd == null ? "–" : fmtUsd(usd); };
+  var addrLine = function (a) { return a ? [].concat(a.lines || [], [a.city, a.region, a.postalCode, a.country]).filter(Boolean).join(", ") : ""; };
+  var grade = function (g) { return '<span class="ts-g ' + g.toLowerCase() + '" title="' + (g === "A" ? "Grade A: exchange, regulator or filed document" : "Grade C: reported in the news, not confirmed by a filing") + '">' + g + "</span>"; };
+  function html(p, lei, ifsca) {
+    var legal = lei ? smartCase(lei.legalName) : p.name, f = p.fpi, now = new Date().toISOString().slice(0, 10);
+    var initials = legal.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase() || "?";
+    var place = [lei && lei.headquarters && lei.headquarters.city ? smartCase(lei.headquarters.city) : p.hq, p.country].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(", ");
+    var badges = [
+      lei ? '<span class="ts-b lei" title="Legal Entity Identifier, from GLEIF">LEI ' + esc(lei.lei) + "</span>" : '<span class="ts-b off" title="No exact legal-name match in GLEIF, so none is shown">LEI not found</span>',
+      place ? '<span class="ts-b">' + esc(place) + "</span>" : "",
+      f ? '<span class="ts-b reg" title="' + esc(f.sub || "SEBI-registered foreign portfolio investor") + '">NSDL ' + (f.category ? "Cat " + esc(f.category) + " " : "") + "FPI" + (f.status && f.status !== "Registered" ? " · " + esc(f.status) : "") + "</span>" : '<span class="ts-b off" title="Not matched by name to the NSDL FPI register">Not in NSDL FPI register</span>',
+      (ifsca || []).slice(0, 2).map(function (x) { return '<span class="ts-b reg" title="IFSCA directory">IFSCA · ' + esc(x.sub_category || x.category) + "</span>"; }).join(""),
+      p.website ? '<a class="ts-b link" href="' + safeUrl(p.website) + '" target="_blank" rel="noopener">' + esc(p.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")) + " ↗</a>" : ""].join("");
+    var m = p.metrics, kpi = function (l, v, s) { return '<div class="ts-k"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + s + "</div></div>"; };
+    var kpis = kpi("Disclosed deals", nfmt(m.disclosed), nfmt(m.deals) + " stor" + (m.deals === 1 ? "y" : "ies") + " in all") + kpi("Listed stakes (1%+)", nfmt(m.stakes), m.stakes ? "Filed shareholding patterns" : "None filed") +
+      kpi("Top sector", m.topSector ? esc(m.topSector) : "–", p.sectorBasis === "value" ? "By disclosed value" : "By number of deals") + kpi("Active since", m.since ? m.since.year : "–", m.since ? esc(m.since.basis) : "No registration or deal found");
+    var hold = p.holdings.length ? '<table class="ts-t" data-csv="skip"><thead><tr><th>Company</th><th class="n">Stake</th><th class="n">As of</th><th><span class="ts-vh">Grade</span></th></tr></thead><tbody>' + p.holdings.slice(0, 12).map(function (h) { return "<tr><td>" + esc(h.company) + (h.symbol ? ' <span class="ts-sym">' + esc(h.symbol) + "</span>" : "") + '</td><td class="n">' + h.pct.toFixed(2) + '%</td><td class="n">' + dmy(h.asOf) + "</td><td>" + grade("A") + "</td></tr>"; }).join("") + "</tbody></table>" + (p.holdings.length > 12 ? '<p class="ts-more">+ ' + (p.holdings.length - 12) + " more in the app</p>" : "") : '<p class="ts-none">No holding of 1% or more found in the shareholding filings we read.</p>';
+    var deals = p.deals.length ? '<ul class="ts-d">' + p.deals.slice(0, 8).map(function (d) { return "<li><div class=\"d1\"><span class=\"ts-role " + d.role.toLowerCase() + "\">" + d.role + "</span><span class=\"dt\">" + dmy(d.date) + "</span>" + grade(d.grade) + '<span class="amt">' + (d.usd != null && d.firm ? money(d.usd) : "") + "</span></div><a href=\"" + safeUrl(d.url) + '" target="_blank" rel="noopener">' + esc(d.title) + '</a><div class="src">' + esc(d.source) + (d.target ? " · " + esc(d.target) : "") + "</div></li>"; }).join("") + "</ul>" : '<p class="ts-none">No deals naming this investor in our stories.</p>';
+    var max = Math.max.apply(null, p.sectors.map(function (s) { return p.sectorBasis === "value" ? s.usd : s.n; }).concat([1]));
+    var sec = p.sectors.length ? p.sectors.map(function (s) { var v = p.sectorBasis === "value" ? s.usd : s.n; return '<div class="ts-s"><span class="nm">' + esc(s.sector) + '</span><span class="bar"><i style="width:' + Math.max(3, v / max * 100) + '%"></i></span><span class="vl">' + (p.sectorBasis === "value" ? money(s.usd) : nfmt(s.n) + " deal" + (s.n === 1 ? "" : "s")) + "</span></div>"; }).join("") : '<p class="ts-none">No sector to show.</p>';
+    var co = p.coinvestors.length ? '<ul class="ts-co">' + p.coinvestors.map(function (c) { return '<li><a href="/investors/' + esc(c.slug) + '" data-ts="' + esc(c.key) + '">' + esc(c.name) + "</a><span>" + c.stories + " shared stor" + (c.stories === 1 ? "y" : "ies") + "</span></li>"; }).join("") + "</ul>" : '<p class="ts-none">No co-investors named on the same stories.</p>';
+    var facts = [["Legal name", lei ? esc(lei.legalName) : ""], ["Registered address", lei ? esc(addrLine(lei.legalAddress)) : ""], ["Headquarters", lei && lei.headquarters ? esc(addrLine(lei.headquarters)) : ""], ["Jurisdiction", lei ? esc(lei.jurisdiction || "") : ""],
+      ["Parent (GLEIF)", lei && lei.directParent ? esc(smartCase(lei.directParent.legalName)) + " · " + esc(lei.directParent.lei) : ""], ["Ultimate parent (GLEIF)", lei && lei.ultimateParent ? esc(smartCase(lei.ultimateParent.legalName)) : ""], ["Owner or parent (Wikidata)", esc(p.parent)],
+      ["NSDL registration", f && f.regNo ? esc(f.regNo) + (f.validUpto ? " · valid to " + dmy(f.validUpto) : "") : ""], ["Founded", esc(p.founded)]].filter(function (r) { return r[1]; });
+    var fx = facts.length ? "<dl class=\"ts-dl\">" + facts.map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>"; }).join("") + "</dl>" : '<p class="ts-none">No registry facts found.</p>';
+    return '<article class="ts" id="ts-sheet" aria-label="Investor tear sheet for ' + esc(legal) + '">' +
+      '<header class="ts-h"><div class="ts-av" aria-hidden="true">' + esc(initials) + '</div><div class="ts-id"><h1 tabindex="-1">' + esc(legal) + '</h1><div class="ts-badges">' + badges + "</div>" + (p.aka.length ? '<div class="ts-aka">Also written as ' + p.aka.map(esc).join(" · ") + "</div>" : "") + (p.type ? '<div class="ts-aka">' + esc(p.type) + "</div>" : "") + '</div><div class="ts-brand"><b>Indian Capital Tracker</b><span>Investor tear sheet · ' + dmy(now) + "</span></div></header>" +
+      '<section class="ts-kpis" aria-label="Key figures">' + kpis + "</section>" +
+      '<div class="ts-grid"><div class="ts-col"><section><h2>Listed Indian holdings <small>1%+ stakes</small></h2>' + hold + "</section><section><h2>Recent deals <small>newest first</small></h2>" + deals + "</section></div>" +
+      '<div class="ts-col"><section><h2>Sector allocation</h2>' + sec + "</section><section><h2>Top co-investors</h2>" + co + "</section><section><h2>Identity &amp; registration</h2>" + fx + "</section></div></div>" +
+      '<footer class="ts-f">Sources: ' + ["news and exchange stories", p.holdings.length ? "shareholding-pattern filings (NSE/BSE XBRL)" : "", f ? "SEBI/NSDL FPI register" : "", lei ? "GLEIF (lei " + esc(lei.checkedOn || "") + ")" : "", p.parent || p.hq ? "Wikidata" : ""].filter(Boolean).join(", ") + ". Grade A = filed or exchange record; Grade C = news report. Deals marked disclosed have an amount and an agreed or completed stage. Links between firms are not ownership records. Not investment advice. indiancapitaltracker.com/investors/" + esc(p.slug) + "</footer></article>";
+  }
+
+  // ---- the page overlay ----
+  var el = null, cssP = null, lastFocus = null, current = null;
+  function css() { return cssP || (cssP = new Promise(function (ok) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/tearsheet.css"; l.onload = l.onerror = ok; document.head.appendChild(l); })); }
+  function script(src) { return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  function shell() {
+    if (el) return el;
+    el = document.createElement("div"); el.id = "tear"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "Investor tear sheet");
+    el.innerHTML = '<div class="ts-wrap"><div class="ts-bar"><button type="button" class="ts-btn" id="ts-back">← Back to the tracker</button><div class="ts-tools"><span id="ts-msg" role="status" aria-live="polite"></span><button type="button" class="ts-btn" id="ts-png">Copy PNG</button><button type="button" class="ts-btn" id="ts-print">Print / Save PDF</button></div></div><div id="ts-body"></div></div>';
+    document.body.appendChild(el);
+    el.querySelector("#ts-back").onclick = function () { close(true); };
+    el.querySelector("#ts-print").onclick = function () { window.print(); };
+    el.querySelector("#ts-png").onclick = copyPng;
+    el.addEventListener("click", function (e) { var a = e.target.closest("a[data-ts]"); if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); open(a.dataset.ts, { push: true }); } });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !el.hidden && !document.querySelector(".cmdk:not([hidden])")) close(true); });
+    return el;
+  }
+  function say(t) { var m = el.querySelector("#ts-msg"); m.textContent = t; clearTimeout(say.t); say.t = setTimeout(function () { m.textContent = ""; }, 3500); }
+  function copyPng() {
+    var node = el.querySelector("#ts-sheet"); if (!node) return; say("Making the image…");
+    (window.htmlToImage ? Promise.resolve() : script("/vendor/html-to-image.js")).then(function () { return htmlToImage.toBlob(node, { pixelRatio: 2, backgroundColor: "#0B0E14", skipFonts: true, cacheBust: false }); }).then(function (blob) {
+      if (!blob) throw new Error("no image");
+      if (navigator.clipboard && window.ClipboardItem) return navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]).then(function () { say("Copied to the clipboard"); });
+      throw new Error("clipboard images are not supported here");
+    }).catch(function () {
+      return htmlToImage.toBlob(node, { pixelRatio: 2, backgroundColor: "#0B0E14", skipFonts: true }).then(function (blob) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (current ? current.slug : "tear-sheet") + ".png"; document.body.appendChild(a); a.click(); a.remove(); say("Saved as an image file"); });
+    }).catch(function () { say("Could not make the image. Use Print / Save PDF instead."); });
+  }
+  function ready() { return new Promise(function (ok) { (function t(n) { if (state.events && state.events.length && state.holdReady) return ok(true); if (n > 240) return ok(false); setTimeout(function () { t(n + 1); }, 250); })(0); }); }
+  function open(target, o) {
+    o = o || {}; var isSlug = !!o.slug; shell(); el.hidden = false; document.body.classList.add("tear-on"); lastFocus = lastFocus || document.activeElement;
+    var body = el.querySelector("#ts-body"); body.innerHTML = '<div class="ts"><div class="ts-load" aria-busy="true"><i></i><i></i><i></i></div></div>';
+    return Promise.all([css(), ready(), loadLei()]).then(function (r) {
+      if (!r[1]) { body.innerHTML = '<div class="ts"><p class="ts-none">The data did not load. Reload to try again.</p></div>'; return; }
+      var key = isSlug ? keyOfSlug(target) : target, p = key && profile(key);
+      if (!p) { document.title = "Investor not found · Indian Capital Tracker"; body.innerHTML = '<div class="ts"><h1 tabindex="-1">No investor found for “' + esc(String(target)) + '”</h1><p class="ts-none">It may be spelled differently, or no story or filing names it yet. <a href="/" data-home>Go to the tracker</a>.</p></div>'; return; }
+      current = p; var lei = leiMap.get(key) || null;
+      body.innerHTML = html(p, lei, null); document.title = (lei ? smartCase(lei.legalName) : p.name) + " · Investor tear sheet · Indian Capital Tracker";
+      if (o.push) history.pushState({ tear: p.key }, "", "/investors/" + p.slug);
+      el.scrollTop = 0; var h1 = body.querySelector("h1"); if (h1) h1.focus({ preventScroll: true });
+      var names = [p.name].concat(p.aka).slice(0, 3); if (typeof api === "function") Promise.all(names.map(function (nm) { return api("ifsca_entities?select=name,category,sub_category,reg_date&name=eq." + encodeURIComponent(typeof gClean === "function" ? gClean(nm) : nm) + "&limit=2").catch(function () { return []; }); }))
+        .then(function (rs) { var rows = [].concat.apply([], rs); if (rows.length && current === p) body.innerHTML = html(p, lei, rows); });
+    });
+  }
+  function close(push) {
+    if (!el || el.hidden) return; el.hidden = true; document.body.classList.remove("tear-on"); current = null; document.title = "Indian Capital Tracker";
+    if (push && /^\/investors\//.test(location.pathname)) history.pushState(null, "", "/" + (location.search || "")); if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} } lastFocus = null;
+  }
+  window.ictInvestor = { profile: profile, slugOf: slugOf, keyOfSlug: keyOfSlug, open: open, close: close, html: html, _lei: function () { return loadLei(); } };
+  addEventListener("popstate", function () { var m = location.pathname.match(/^\/investors\/([^/]+)/); if (m) open(decodeURIComponent(m[1]), { slug: true }); else close(false); });
+})();

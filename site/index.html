@@ -1096,7 +1096,7 @@ body[data-dirview="ifsca"] #acc-fpilim,body[data-dirview="ifsca"] #acc-aum{displ
 /* Keep the footer below the first screen while a page is still loading, so it does not jump down when the content arrives. */
 #main{min-height:100vh;min-height:100dvh}
 </style>
-<script src="vendor/lenis.min.js" integrity="sha384-HW3Ly4XWKJet3D65KqJnRL8BXjzJvMnPqdFMx+d3/VIFGc7APZsMC2Z6KNvLgwO6" crossorigin="anonymous" defer></script>
+<script src="/vendor/lenis.min.js" integrity="sha384-HW3Ly4XWKJet3D65KqJnRL8BXjzJvMnPqdFMx+d3/VIFGc7APZsMC2Z6KNvLgwO6" crossorigin="anonymous" defer></script>
 <style>
 .install-btn{margin-right:8px}
 .rulebook{display:block;margin:0 0 14px;padding:12px 16px;border:1px solid var(--line,#2a2f3a);border-radius:12px;background:var(--panel,#14171c);color:var(--ink,#e8ebf0);font-weight:600;text-decoration:none}.rulebook:hover{border-color:var(--accent,#3b82f6)}
@@ -2407,7 +2407,7 @@ R{
     </div></details>
     <details class="acc" id="acc-fdi"><summary><span class="acc-t">FDI: foreign direct investment</span><span class="acc-s">Long-term stakes in Indian companies, by source country, sector and state</span></summary><div class="acc-body">
     <p class="note" id="dpiit-sub">Long-term stakes in Indian companies. From DPIIT's quarterly FDI fact sheet, by financial year.</p>
-    <div class="seg viewseg" role="group" aria-label="View" id="fdiview"><button type="button" data-v="1" aria-pressed="true">Where it comes from</button><button type="button" data-v="2" aria-pressed="false">Where it goes</button><button type="button" data-v="3" aria-pressed="false">Over 26 years</button></div>
+    <div class="seg viewseg" role="group" aria-label="View" id="fdiview"><button type="button" data-v="1" aria-pressed="true">Where it comes from</button><button type="button" data-v="2" aria-pressed="false">Where it goes</button><button type="button" data-v="3" aria-pressed="false">Over 26 years</button><button type="button" data-v="4" aria-pressed="false">Cap &amp; route check</button></div>
     <div class="fpane" data-p="1">
     <div class="fcard">
       <div class="fhead"><div><h3>Where FDI comes from<span class="era hist">Financial years</span></h3><div class="sub" id="dcountry-sub">FDI equity inflow by source country · chosen currency</div></div></div>
@@ -2435,6 +2435,18 @@ R{
       <div class="fchart" id="dannual"></div>
       <p class="dsrc" data-src="dpiit_fdi" data-what="DPIIT quarterly FDI fact sheet" data-edition="1"></p>
       <p class="note" style="margin-top:8px"><span class="lg">Total FDI = equity + re-invested earnings + other capital, on the international definition DPIIT uses. The latest year is provisional and may be revised.</span><span class="sm">Total FDI = equity + re-invested earnings + other capital. The latest year is provisional.</span></p>
+    </div>
+    </div>
+    <div class="fpane" data-p="4" hidden>
+    <div class="fcard" id="fdicap">
+      <div class="fhead"><div><h3>FDI cap and route check<span class="era hist">2020 policy</span></h3><div class="sub" id="fc-sub">Pick a sector and where the investor is from.</div></div></div>
+      <div class="filters" role="group" aria-label="Cap and route check">
+        <label>Sector <select id="fc-sector"></select></label>
+        <label>Activity <select id="fc-act"></select></label>
+        <label>Investor from <select id="fc-origin"><option value="other">A country without a land border with India</option><option value="land">A country sharing a land border with India</option><option value="pk">Pakistan (citizen or entity)</option></select></label>
+        <label id="fc-bo-l">Any beneficial owner from a land-border country? <select id="fc-bo"><option value="no">No</option><option value="unsure">Not sure</option><option value="yes">Yes</option></select></label>
+      </div>
+      <div id="fc-out" aria-live="polite"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div>
     </div>
     </div>
     <details class="acc acc-in" id="acc-dpiit"><summary><span class="acc-t">DPIIT reports</span><span class="acc-s">Latest FDI newsletters and fact sheets, with the original PDFs</span></summary><div class="acc-body">
@@ -2486,6 +2498,7 @@ R{
       </div>
     </div>
     <div class="ftiles" id="dir-tiles"></div>
+    <section class="gift-hub" id="gift-hub" aria-label="GIFT City fund tracker" hidden></section>
     <section class="watch" id="fpiwatch" aria-label="FPI watch lists"></section>
     <div class="qviews" id="dqviews" role="group" aria-label="Quick views"></div>
     <div class="qviews" id="gqviews" role="group" aria-label="Quick views" hidden></div>
@@ -3998,7 +4011,8 @@ function renderFirm() {
         <div class="sub">${others.length ? `Also written as ${others.map(esc).join(", ")} · ` : ""}First seen ${dmy(first)} · latest ${dmy(last)}</div></div>
       <div class="pf-actions"><button class="reset" id="firm-follow" type="button" aria-pressed="${follows().includes(n.key)}">${follows().includes(n.key) ? "★ Following" : "☆ Follow"}</button>
         <button class="reset" id="firm-graph" type="button">Show in constellation</button>
-        <button class="reset" id="firm-feed" type="button">All deals</button></div></div>
+        <button class="reset" id="firm-feed" type="button">All deals</button>
+        <button class="reset" id="firm-tear" type="button">Tear sheet</button></div></div>
     <div class="ftiles">
       ${tile("Stories", list.length, Object.entries(cats).map(([k, v]) => `${v} ${(CAT_WORDS[k] || [k, k])[v === 1 ? 0 : 1]}`).join(" · "))}
       ${big ? tile("Largest disclosed deal", esc(money(big)), esc(big.title)) : ""}
@@ -4022,6 +4036,7 @@ function renderFirm() {
   paneSwitch("firm-views", (v) => showPane(box, v));
   egoMap(n.key, $("ego-map"));
   if (buy || sell) mbMount(n.key, n.name, "firm");   // the meeting brief is for investors, not for companies that were invested in
+  $("firm-tear").onclick = () => openTearSheet(n.key);
   $("firm-follow").onclick = () => {
     const f = follows(), on = f.includes(n.key);
     setFollows(on ? f.filter((k) => k !== n.key) : [...f, n.key]);
@@ -4054,6 +4069,7 @@ async function loadHoldings() {
     if (state.tab === "network") renderNetwork();
     if (state.tab === "investors") renderInvestors();
   } catch {}
+  state.holdReady = true;                              // the investor tear sheet waits for this
 }
 // The latest filing for each company, as rows where this firm is the holder or the company.
 function firmStakes(key) {
@@ -4665,7 +4681,56 @@ paneSwitch("fpiview", (v) => {
   if (v === "q" || v === "y") { const b = document.querySelector(`#fhseg [data-v="${v === "q" ? "q" : "fy"}"]`); if (b) b.click(); }
   showPane(box, pane);
 });
-paneSwitch("fdiview", (v) => showPane($("acc-fdi").querySelector(".acc-body"), v));
+// ---------- FDI cap and route check: sector rows from the 2020 policy (data/fdi-caps.json) and the land-border rule (Press Note 2 of 2026) ----------
+// Every row was read from the policy text and re-checked by pipeline/build_fdi_caps.py. A row can carry verified "amendments", which then override it.
+const fdiCap = { d: null, p: null };
+const fdiCapLoad = () => fdiCap.p ||= fetch("/data/fdi-caps.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => (fdiCap.d = d)).catch((e) => { fdiCap.p = null; throw e; });
+async function fdiCapShow() {
+  const out = $("fc-out"); if (!out) return;
+  try { await fdiCapLoad(); } catch { out.innerHTML = `<div class="empty">Could not load the policy table. Try again in a moment.</div>`; return; }
+  if (!$("fc-sector").options.length) {
+    $("fc-sector").innerHTML = [...new Set(fdiCap.d.rows.map((r) => r.sector))].map((s) => `<option>${esc(s)}</option>`).join("");
+    ["fc-sector", "fc-act", "fc-origin", "fc-bo"].forEach((id) => $(id).addEventListener("change", () => fdiCapDraw(id === "fc-sector")));
+    $("fc-sub").textContent = `Caps and routes by sector from the ${fdiCap.d.policy.title}, with the land-border rule as restated by Press Note 2 (2026).`;
+  }
+  fdiCapDraw(true);
+}
+function fdiCapDraw(resetAct) {
+  const d = fdiCap.d; if (!d) return;
+  const rows = d.rows.filter((r) => r.sector === $("fc-sector").value);
+  if (resetAct || !$("fc-act").options.length) $("fc-act").innerHTML = rows.map((r) => `<option value="${esc(r.id)}">${esc(r.activity.length > 90 ? r.activity.slice(0, 88) + "…" : r.activity)}</option>`).join("");
+  const r = rows.find((x) => x.id === $("fc-act").value) || rows[0]; if (!r) return;
+  const origin = $("fc-origin").value, bo = $("fc-bo").value, am = (r.amendments || []).slice(-1)[0];
+  $("fc-bo-l").hidden = origin !== "other";
+  const cap = am && am.cap ? am.cap : r.cap, route = am && am.route ? am.route : r.route, kind = am && am.routeKind ? am.routeKind : r.routeKind;
+  const landish = origin === "land" || origin === "pk" || (origin === "other" && bo === "yes"), lb = d.landBorder, rule = (p) => lb.rules.find((x) => x.para === p);
+  let overall, why = [];
+  if (origin === "pk" && (r.tags || []).some((t) => t === "defence" || t === "space")) { overall = "Not permitted"; why.push(`Para ${rule("3.1.1(a)").para}: a citizen or entity of Pakistan can invest only under the Government route, and not in defence, space or atomic energy.`); }
+  else if (landish) {
+    overall = "Government route: prior approval needed";
+    why.push(kind === "auto" ? `The sector is on the automatic route, but para 3.1.1(a) sends an investor from a land-border country, or whose beneficial owner is a citizen of one, to the Government route.`
+      : kind === "mixed" ? `The sector allows the automatic route only up to a limit, but para 3.1.1(a) sends an investor from a land-border country, or whose beneficial owner is a citizen of one, to the Government route even within that limit.`
+      : `The sector already needs Government approval, and para 3.1.1(a) applies on top of the sector's own conditions.`);
+    why.push(`Para 3.1.1(b): a later change that brings beneficial ownership into this restriction also needs prior approval.`);
+  } else {
+    overall = route;
+    if (origin === "other" && bo === "unsure") why.push(`Para 3.1.1(c): the Government route applies if a citizen or entity of a land-border country holds rights above the PML Rules (Rule 9(3)) thresholds, or can control the investor or the investee. Work this out before choosing the route.`);
+    why.push(`Para 3.1.1(d): if the investor has any direct or indirect ownership by a citizen or entity of such a country, even where no approval is needed, a reporting requirement applies (DPIIT's Standard Operating Procedure).`);
+  }
+  const tone = overall === "Not permitted" ? "var(--out)" : /^Government/.test(overall) ? "var(--warn,#9a6700)" : "var(--in)";
+  const link = (u, t) => `<a href="${safeUrl(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+  const stile = (l, v, s, st) => `<div class="ftile"><div class="l">${l}</div><div class="n" data-static${st ? ` style="${st}"` : ""}>${v}</div><div class="s">${s}</div></div>`;
+  $("fc-out").innerHTML = `<div class="ftiles">
+      ${stile("Foreign investment cap", esc(cap), am ? "As amended: " + esc(am.ref || am.date) : "Of the company's equity, per the 2020 policy")}
+      ${stile("Entry route for this activity", esc(route), `Policy para ${esc(r.para)}`, "font-size:1.15rem;line-height:1.3")}
+      ${stile("For this investor", esc(overall), "Cap and route above, plus the land-border rule", `color:${tone};font-size:1.1rem;line-height:1.3`)}</div>
+    <ul class="digest" style="margin-top:12px">${why.map((w) => `<li>${esc(w)}</li>`).join("")}${r.note ? `<li>${esc(r.note)}</li>` : ""}</ul>
+    ${am ? `<p class="note"><b>Amended.</b> ${esc(am.note || "")} Source: ${am.url ? link(am.url, am.ref || am.date) : esc(am.ref || am.date)}.</p>` : `<p class="note"><b>As of the 2020 policy.</b> ${esc(d.policy.warning)} No later amendment is recorded for this row.</p>`}
+    <p class="note">Tax on income from the investment depends on the instrument and the investor's country: see the <button class="link" type="button" id="fc-wht">withholding tax reference</button>.</p>
+    <p class="sub">Sources: ${link(d.policy.url + "#page=" + r.page, "Consolidated FDI Policy 2020, para " + r.para + " (PDF page " + r.page + ")")} · ${link(lb.url, "Press Note 2 (2026): land-border rule")} · ${link(d.links.rbiMasterDirection, "RBI Master Direction on foreign investment")} · ${link(d.links.ndiRules, "FEMA Non-debt Instruments Rules")}</p>`;
+  $("fc-wht").onclick = () => goSpec({ tab: "regulation", open: "acc-wht" });
+}
+paneSwitch("fdiview", (v) => { showPane($("acc-fdi").querySelector(".acc-body"), v); if (v === "4") fdiCapShow(); });
 // Sections that other code fills with "heading, note, content" groups are folded into click-to-open sections (or view buttons) as they arrive.
 function regroup(box, o) {
   if (!box || box.querySelector(":scope > .acc, :scope > .viewseg")) return;
@@ -4717,7 +4782,7 @@ function watchGroups(id, o) {
 }
 watchGroups("odi-body", { mode: "tabs", labels: { "Each month": "By month", "Top destinations": "Top destinations", "Every investment": "All investments" } });
 watchGroups("mk-body", { mode: "acc", open: ["Daily FII and DII net flows"], drop: ["India's foreign exchange reserves", "Who invested in whom", "Most-pledged promoter holdings", "FPI debt limits"], panes: [
-  ["Flows", ["Daily FII and DII net flows", "FII / FPI activity", "Derivatives positions"]],
+  ["Flows", ["Daily FII and DII net flows", "Did domestic buying cushion foreign selling?", "FII / FPI activity", "Derivatives positions"]],
   ["Deals", ["Bulk and block deals", "Competition Commission approvals", "Exchange announcements"]],
   ["Holdings", ["Largest FPI government-bond holdings", "FPI equity by sector"]],
   ["Filings", ["SEBI takeover filings", "SEBI public issue filings", "SEBI enforcement orders"]],
@@ -5652,7 +5717,39 @@ async function openDirectory() {
 
 
 // GIFT City quick views: the biggest licence categories, plus the entities registered in the last 30 days.
+// ---------- GIFT City fund tracker: newly registered fund managers (FMEs) and AIFs, from IFSCA's own directory ----------
+const GIFT_FME = ["Registered FME (Non-Retail)", "Registered FME (Retail)", "Authorised FME"], GIFT_AIF = ["Category I AIF", "Category II AIF", "Category III AIF"];
+const giftHub = { rows: null, p: null, key: "" };
+async function drawGiftHub() {
+  const box = $("gift-hub"); if (!box) return;
+  const on = state.tab === "gift"; box.hidden = !on; if (!on) return;
+  if (!giftHub.rows) {
+    if (!box.firstChild) box.innerHTML = `<div class="skl" aria-busy="true"><i></i><i></i><i></i></div>`;
+    const list = encodeURIComponent(`in.(${[...GIFT_FME, ...GIFT_AIF].map((s) => `"${s}"`).join(",")})`);
+    try { giftHub.rows = await (giftHub.p ||= api(`ifsca_entities?select=name,sub_category,reg_no,reg_date&category=eq.Fund%20Management&sub_category=${list}&reg_date=not.is.null&order=reg_date.desc&limit=2000`)); }
+    catch (e) { giftHub.p = null; box.innerHTML = `<div class="empty">Could not load the fund tracker: ${esc(e.message)}</div>`; return; }
+  }
+  const rows = giftHub.rows, key = rows.length + "|" + (rows[0]?.reg_date || "") + "|" + CCY;
+  if (giftHub.key === key) return; giftHub.key = key;
+  const today = new Date(), iso = (d) => d.toISOString().slice(0, 10), d30 = iso(new Date(today - 30 * 864e5)), yr = String(today.getFullYear());
+  const isFme = (r) => GIFT_FME.includes(r.sub_category), n = (f) => rows.filter(f).length;
+  const months = []; for (let i = 11; i >= 0; i--) { const d = new Date(Date.UTC(today.getFullYear(), today.getMonth() - i, 1)); months.push({ m: d.toISOString().slice(0, 7), lab: `${MONTH_ABBR[d.getUTCMonth()]}${d.getUTCMonth() === 0 ? " " + String(d.getUTCFullYear()).slice(2) : ""}` }); }
+  const pts = months.map((o) => { const inM = rows.filter((r) => String(r.reg_date).slice(0, 7) === o.m); const fme = inM.filter(isFme).length; return { ...o, fme, aif: inM.length - fme, v: inM.length }; });
+  const typeRow = (r) => r.sub_category.replace("Registered ", "").replace(" (Non-Retail)", " · non-retail").replace(" (Retail)", " · retail");
+  box.innerHTML = `<div class="ftiles">${[
+    tile("Fund management entities (FMEs)", nfmt(n(isFme)), "Registered and authorised, as listed by IFSCA", 0),
+    tile("Alternative investment funds (AIFs)", nfmt(rows.length - n(isFme)), "Category I, II and III", 0),
+    tile("Registered in the last 30 days", nfmt(n((r) => r.reg_date >= d30)), `${nfmt(n((r) => r.reg_date >= d30 && isFme(r)))} FMEs · ${nfmt(n((r) => r.reg_date >= d30 && !isFme(r)))} AIFs`, 0),
+    tile(`Registered in ${yr}`, nfmt(n((r) => String(r.reg_date).startsWith(yr))), `${nfmt(n((r) => String(r.reg_date).startsWith(yr) && isFme(r)))} FMEs · ${nfmt(n((r) => String(r.reg_date).startsWith(yr) && !isFme(r)))} AIFs`, 0)].join("")}</div>
+    <div class="fcard"><div class="fhead"><div><h3>New fund managers and AIFs by month</h3><div class="sub">Registration date in IFSCA's directory of regulated entities · last 12 months</div></div></div><div class="fchart" id="gift-hub-chart"></div></div>
+    <div class="fcard"><div class="fhead"><div><h3>Most recently registered</h3><div class="sub">Fund managers and AIFs, newest first</div></div></div>${mkTable(["Name", "Type", "Reg. no.", "Registered"], rows.slice(0, 15).map((r) => [r.name, typeRow(r), r.reg_no || "–", toDMY(r.reg_date)]), 2)}
+      <p class="dsrc" data-src="ifsca_directory" data-what="IFSCA Directory of Regulated Entities"></p></div>`;
+  barChart($("gift-hub-chart"), pts, { height: 200, label: (p) => p.lab, axis: (v) => nfmt(v), line: { kind: "cum", name: "12-month running total", full: (v) => nfmt(v) },
+    tip: (p) => `<b>${esc(p.lab)}</b><div class="row"><span>Fund managers (FMEs)</span><span>${nfmt(p.fme)}</span></div><div class="row"><span>AIFs</span><span>${nfmt(p.aif)}</span></div>` });
+  try { renderSources(); } catch {}
+}
 function drawGiftViews() {
+  try { drawGiftHub(); } catch (e) { console.error(e); }
   const box = $("gqviews"); if (!box) return;
   const on = state.tab === "gift" && dir.meta;
   box.hidden = !on; if (!on) return;
@@ -6561,6 +6658,26 @@ async function xRegistry(names) {
 }
 const lgsm = (a) => Array.isArray(a) ? `<span class="lg">${esc(a[0])}</span><span class="sm">${esc(a[1])}</span>` : esc(a);
 const mkSec = (title, note, body) => `<h2 class="fsec">${esc(normDatesIn(title))}</h2><p class="note">${lgsm(note)}</p>${body}`;
+// Did domestic institutions absorb foreign selling? DII net buying set against FII/FPI net selling, day by day.
+// Figures are NSE cash-market net values as published (₹ crore); nothing here is estimated.
+function mkCushion(pts) {
+  const days = pts.filter((p) => p.v != null && p.dii != null);
+  if (days.length < 5) return "";
+  const state = (p) => p.v >= 0 ? "FII bought" : p.dii >= -p.v ? "Absorbed" : p.dii > 0 ? "Partly absorbed" : "Both selling";
+  const sell = days.filter((p) => p.v < 0), sold = sell.reduce((a, p) => a - p.v, 0), bought = sell.reduce((a, p) => a + p.dii, 0);
+  const full = sell.filter((p) => p.dii >= -p.v).length, part = sell.filter((p) => p.dii > 0 && p.dii < -p.v).length, both = sell.length - full - part;
+  const cumF = days.reduce((a, p) => a + p.v, 0), cumD = days.reduce((a, p) => a + p.dii, 0), pct = sold > 0 ? Math.round(bought / sold * 100) : null;
+  const sg = (v) => `${v < 0 ? "−" : "+"}${bothH(Math.abs(v))}`;
+  const tile = (l, v, s) => `<div class="ftile"><div class="l">${l}</div><div class="n">${v}</div><div class="s">${s}</div></div>`;
+  const tiles = `<div class="ftiles">
+    ${tile("Days foreign investors sold", `${sell.length} of ${days.length}`, sell.length ? `${full} fully absorbed · ${part} partly · ${both} both selling` : "Foreign investors bought on every day")}
+    ${tile("Domestic cover on those days", pct == null ? "–" : bought <= 0 ? "None" : pct > 300 ? "Over 300%" : `${pct}%`, pct == null ? "No foreign selling days in this window" : `DIIs net ${bought < 0 ? "sold " : "bought "}${bothH(Math.abs(bought))} on the days FIIs sold ${bothH(sold)}`)}
+    ${tile("FII/FPI net, whole window", sg(cumF), `${days.length} trading days`)}
+    ${tile("DII net, whole window", sg(cumD), `${days.length} trading days`)}</div>`;
+  const rows = days.slice(-10).reverse().map((p) => [p.day, mkUsd(p.v), mkUsd(p.dii), mkUsd(p.v + p.dii), state(p)]);
+  return mkSec("Did domestic buying cushion foreign selling?", "A day counts as absorbed when DII net buying was at least as large as FII/FPI net selling. NSE cash market, in the currency you chose, with a second currency in brackets.",
+    tiles + mkTable(["Date", "FII/FPI net", "DII net", "Both together", "Cushion"], rows));
+}
 
 // ---------- Outbound (ODI) ----------
 const odi = { loaded: false, rows: [], months: [], month: null, q: "", country: "" };
@@ -6639,6 +6756,7 @@ async function renderMarkets() {
   const flowPts = [...byDay.values()].sort((a, b) => dt(a.day) - dt(b.day)).slice(-30);
   out.push(mkSec("Daily FII and DII net flows", "Net buying (above zero) or selling (below) in the NSE cash market each day, in the currency you chose, with the second currency in the hover. The line is the running total over the last 30 trading days.",
     `<div class="fchart" id="mk-fii-chart"></div>`));
+  try { out.push(mkCushion(flowPts)); } catch (e) { console.error(e); }
   out.push(mkSec("FII / FPI activity", "Daily foreign investor buying and selling in the cash market, in the currency you chose, with a second currency in brackets (NSE).",
     mkTable(["Date · category", "Buy", "Sell", "Net"], fii.map((r) => [`${r.date} · ${r.category}`, mkUsd(mkNum(r.buyValue)), mkUsd(mkNum(r.sellValue)), mkUsd(mkNum(r.netValue))]))));
   const deals = [
@@ -7513,6 +7631,7 @@ route();
   const io = new IntersectionObserver((list) => list.forEach((en) => {
     if (!en.isIntersecting) return;
     const el = en.target; io.unobserve(el);
+    if (el.hasAttribute("data-static")) return;                 // legal figures (caps, routes) are never animated
     const k = keyOf(el), text = el.textContent;
     if (seen.has(k) || skip(text)) { seen.add(k); return; }
     seen.add(k);
@@ -8273,6 +8392,14 @@ function drawWht() {
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
+</script>
+<script>
+/* Investor tear sheet: /investors/<slug>. The Worker serves this same page for that path; the dossier code loads only when one is opened. */
+function openTearSheet(key, opts) {
+  return (window.ictInvestor ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/investor-profile.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }))
+    .then(function () { return ictInvestor.open(key, opts || { push: true }); });
+}
+(function () { var m = location.pathname.match(/^\/investors\/([^/]+)/); if (m) openTearSheet(decodeURIComponent(m[1]), { slug: true }); })();
 </script>
 </body>
 </html>
