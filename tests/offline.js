@@ -185,9 +185,10 @@ const T = {
     const pr = await p.evaluate(() => ({ bg: getComputedStyle(document.querySelector(".ts")).backgroundColor, pos: getComputedStyle(document.getElementById("tear")).position, hidden: [...document.body.children].filter((c) => c.id !== "tear" && c.tagName !== "SCRIPT" && c.tagName !== "STYLE" && c.tagName !== "LINK" && getComputedStyle(c).display !== "none").length, bar: getComputedStyle(document.querySelector(".ts-bar")).display }));
     check(pr.pos === "static" && pr.hidden === 0 && pr.bar === "none" && /255, 255, 255/.test(pr.bg), "print styles: light paper, app chrome and toolbar hidden");
     const pdf = path.join(os.tmpdir(), "ts-test.pdf"); await p.pdf({ path: pdf, format: "A4", printBackground: true });
-    let pages = "?", text = ""; try { pages = /Pages:\s+(\d+)/.exec(execFileSync("pdfinfo", [pdf]).toString())[1]; text = execFileSync("pdftotext", ["-layout", pdf, "-"]).toString(); } catch {}
+    let pages = String((fs.readFileSync(pdf, "latin1").match(/\/Type\s*\/Page[^s]/g) || []).length), text = null;   // page count without needing poppler
+    try { pages = /Pages:\s+(\d+)/.exec(execFileSync("pdfinfo", [pdf]).toString())[1]; text = execFileSync("pdftotext", ["-layout", pdf, "-"]).toString(); } catch {}
     check(pages === "1", `Save-as-PDF fits on one page (${pages})`);
-    check(/Acme Capital/i.test(text) && /TESTLEI000000000TEST/.test(text) && /Listed Indian holdings/i.test(text), "the PDF carries the name, LEI and sections as text");
+    if (text === null) console.log("skip  PDF text check (pdftotext not installed)"); else check(/Acme Capital/i.test(text) && /TESTLEI000000000TEST/.test(text) && /Listed Indian holdings/i.test(text), "the PDF carries the name, LEI and sections as text");
     await p.emulateMedia({ media: "screen" });
     // Copy PNG
     await p.click("#ts-png"); await p.waitForFunction(() => /Copied|Saved|Could not/.test(document.getElementById("ts-msg").textContent), null, { timeout: 30000 });
