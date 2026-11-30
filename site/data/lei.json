@@ -2782,6 +2782,156 @@
   },
   {
    "names": [
+    "Basf Schweiz Ag"
+   ],
+   "lei": "529900Y50LDJQF5UO604",
+   "legalName": "BASF Schweiz AG",
+   "jurisdiction": "CH",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Klybeckstrasse 161"
+    ],
+    "city": "Basel",
+    "region": "CH-BS",
+    "country": "CH",
+    "postalCode": "4057"
+   },
+   "headquarters": {
+    "lines": [
+     "Klybeckstrasse 161"
+    ],
+    "city": "Basel",
+    "region": "CH-BS",
+    "country": "CH",
+    "postalCode": "4057"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "529900PM64WH8AF1E917",
+    "legalName": "BASF SE",
+    "jurisdiction": "DE"
+   },
+   "ultimateParent": {
+    "lei": "529900PM64WH8AF1E917",
+    "legalName": "BASF SE",
+    "jurisdiction": "DE"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Bavaria Industries Group Ag"
+   ],
+   "lei": "529900NQYULK6CGQIN42",
+   "legalName": "BAVARIA Industries Group AG",
+   "jurisdiction": "DE",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Bavariaring 24"
+    ],
+    "city": "München",
+    "region": "DE-BY",
+    "country": "DE",
+    "postalCode": "80336"
+   },
+   "headquarters": {
+    "lines": [
+     "Bavariaring 24"
+    ],
+    "city": "München",
+    "region": "DE-BY",
+    "country": "DE",
+    "postalCode": "80336"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "894500QEH0YFPDHXM949",
+    "legalName": "AS Beteiligungen und Vermögensverwaltungs GmbH",
+    "jurisdiction": "DE"
+   },
+   "ultimateParent": {
+    "lei": "894500QEH0YFPDHXM949",
+    "legalName": "AS Beteiligungen und Vermögensverwaltungs GmbH",
+    "jurisdiction": "DE"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Baymanco Investments Limited"
+   ],
+   "lei": "254900VOCWOICAELG788",
+   "legalName": "BAYMANCO INVESTMENTS LIMITED",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "LAPSED",
+   "legalAddress": {
+    "lines": [
+     "C/O IQ EQ Fund Services (Mauritius) Ltd",
+     "33 Edith Cavell Street"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "headquarters": {
+    "lines": [
+     "33 Edith Cavell Street"
+    ],
+    "city": "Port Louis",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Bc Asia Investments X Limited"
+   ],
+   "lei": "5493002SEJ9TB6U42C87",
+   "legalName": "BC ASIA INVESTMENTS X LIMITED",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "34 Ebene Cybercity",
+     "Suite 110, 10th Floor",
+     "Ebene Heights Building"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "200 Clarendon Street"
+    ],
+    "city": "Boston",
+    "region": "US-MA",
+    "country": "US",
+    "postalCode": "02116"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "BC ASIA INVESTMENTS XV LIMITED"
    ],
    "lei": "2549008GZM93OVB9BD17",
@@ -2990,6 +3140,759 @@
   },
   {
    "names": [
+    "BCP TOPCO IX PTE. LTD."
+   ],
+   "lei": "549300EPEJHC02GPJE10",
+   "legalName": "BCP TOPCO IX PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "77 ROBINSON ROAD,#13-00 ROBINSON 77"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068896"
+   },
+   "headquarters": {
+    "lines": [
+     "77 ROBINSON ROAD,#13-00 ROBINSON 77"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068896"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Bcp V Multiple Holdings Pte Ltd"
+   ],
+   "lei": "254900BIT2704NRBU088",
+   "legalName": "BCP V MULTIPLE HOLDINGS PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "138 Market Street",
+     "#32-01",
+     "CapitaGreen"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "048946"
+   },
+   "headquarters": {
+    "lines": [
+     "138 Market Street",
+     "#32-01",
+     "CapitaGreen"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "048946"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BLACKBUCK ENERGY INVESTMENTS LIMITED"
+   ],
+   "lei": "254900ANNOMYLXACTO85",
+   "legalName": "BLACKBUCK ENERGY INVESTMENTS LIMITED",
+   "jurisdiction": "KY",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "LAPSED",
+   "legalAddress": {
+    "lines": [
+     "C/O WALKERS CORPORATE LIMITED",
+     "CAYMAN CORPORATE CENTRE",
+     "190 ELGIN AVENUE"
+    ],
+    "city": "GEORGE TOWN",
+    "country": "KY",
+    "postalCode": "KY1-9008"
+   },
+   "headquarters": {
+    "lines": [
+     "CAYMAN CORPORATE CENTRE",
+     "190 ELGIN AVENUE"
+    ],
+    "city": "GEORGE TOWN",
+    "country": "KY",
+    "postalCode": "KY1-9008"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BLUE LOTUS INVESTMENT FUND"
+   ],
+   "lei": "213800RTF9DJSPK5QG50",
+   "legalName": "BLUE LOTUS INVESTMENT FUND",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O APEX FUND SERVICES (MAURITIUS) LTD",
+     "6TH FLOOR, TWO TRIBECA",
+     "Tribeca Central"
+    ],
+    "city": "TRIANON",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O APEX FUND SERVICES (MAURITIUS) LTD",
+     "6TH FLOOR, TWO TRIBECA",
+     "Tribeca Central"
+    ],
+    "city": "TRIANON",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BNP PARIBAS FINANCIAL MARKETS"
+   ],
+   "lei": "6EWKU0FGVX5QQJHFGT48",
+   "legalName": "BNP PARIBAS FINANCIAL MARKETS",
+   "jurisdiction": "FR",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "20 BOULEVARD DES ITALIENS"
+    ],
+    "city": "PARIS",
+    "region": "FR-75C",
+    "country": "FR",
+    "postalCode": "75009"
+   },
+   "headquarters": {
+    "lines": [
+     "20 BOULEVARD DES ITALIENS"
+    ],
+    "city": "PARIS",
+    "region": "FR-75C",
+    "country": "FR",
+    "postalCode": "75009"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "R0MUWSFPU8MPRO8K5P83",
+    "legalName": "BNP PARIBAS",
+    "jurisdiction": "FR"
+   },
+   "ultimateParent": {
+    "lei": "R0MUWSFPU8MPRO8K5P83",
+    "legalName": "BNP PARIBAS",
+    "jurisdiction": "FR"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BOFA SECURITIES EUROPE SA"
+   ],
+   "lei": "549300FH0WJAPEHTIQ77",
+   "legalName": "BOFA SECURITIES EUROPE SA",
+   "jurisdiction": "FR",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "51 rue La Boétie"
+    ],
+    "city": "Paris",
+    "region": "FR-75C",
+    "country": "FR",
+    "postalCode": "75008"
+   },
+   "headquarters": {
+    "lines": [
+     "51 rue La Boétie"
+    ],
+    "city": "Paris",
+    "region": "FR-75C",
+    "country": "FR",
+    "postalCode": "75008"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "9DJT3UXIJIZJI4WXO774",
+    "legalName": "BANK OF AMERICA CORPORATION",
+    "jurisdiction": "US-DE"
+   },
+   "ultimateParent": {
+    "lei": "9DJT3UXIJIZJI4WXO774",
+    "legalName": "BANK OF AMERICA CORPORATION",
+    "jurisdiction": "US-DE"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BORDER TO COAST EMERGING MARKETS EQUITY FUND"
+   ],
+   "lei": "213800662MEL2HQ4EK29",
+   "legalName": "BORDER TO COAST EMERGING MARKETS EQUITY FUND",
+   "jurisdiction": "GB",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O BORDER TO COAST PENSIONS PARTNERSHIP LTD",
+     "FLOOR 5, TORONTO SQUARE, TORONTO STREET"
+    ],
+    "city": "LEEDS",
+    "region": "GB-LDS",
+    "country": "GB",
+    "postalCode": "LS1 2HJ"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O BORDER TO COAST PENSIONS PARTNERSHIP LTD",
+     "FLOOR 5, TORONTO SQUARE, TORONTO STREET"
+    ],
+    "city": "LEEDS",
+    "region": "GB-LDS",
+    "country": "GB",
+    "postalCode": "LS1 2HJ"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BOWHEAD INDIA FUND"
+   ],
+   "lei": "549300D7P2WT3NN8LA59",
+   "legalName": "BOWHEAD INDIA FUND",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6TH FLOOR, TWO TRIBECA, TRIBECA CENTRAL, TRIANON"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "6TH FLOOR, TWO TRIBECA, TRIBECA CENTRAL, TRIANON"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BRE ASIA ICC HOLDINGS LTD"
+   ],
+   "lei": "254900RV7OHHU9HFBQ64",
+   "legalName": "BRE Asia ICC Holdings Ltd",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Level 8, Ocorian Tower, Nexera",
+     "Lot 7, Cote d'Or Technopole",
+     "Minissy"
+    ],
+    "city": "Moka",
+    "region": "MU-MO",
+    "country": "MU",
+    "postalCode": "80829"
+   },
+   "headquarters": {
+    "lines": [
+     "Level 8, Ocorian Tower, Nexera",
+     "Lot 7, Cote d'Or Technopole",
+     "Minissy"
+    ],
+    "city": "Moka",
+    "region": "MU-MO",
+    "country": "MU",
+    "postalCode": "80829"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BREP ASIA II EIP HOLDING (NQ) PTE. LTD."
+   ],
+   "lei": "549300ZTLMWORC4B5L36",
+   "legalName": "BREP ASIA II EIP HOLDING (NQ) PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "3 Church Street, #30-01 Samsung Hub"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "049483"
+   },
+   "headquarters": {
+    "lines": [
+     "3 Church Street, #30-01 Samsung Hub"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "049483"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BREP ASIA II INDIAN HOLDING CO VI (NQ) PTE. LTD."
+   ],
+   "lei": "549300SUCPN2J6OPRK70",
+   "legalName": "BREP ASIA II INDIAN HOLDING CO VI (NQ) PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "3 CHURCH STREET, #30-01, SAMSUNG HUB"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "049483"
+   },
+   "headquarters": {
+    "lines": [
+     "3 CHURCH STREET, #30-01, SAMSUNG HUB"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "049483"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BREP ASIA III INDIA HOLDING CO VI PTE. LTD."
+   ],
+   "lei": "5493000291PQZEUWGS23",
+   "legalName": "BREP ASIA III INDIA HOLDING CO VI PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "3 Church Street, #30-01 Samsung Hub"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "049483"
+   },
+   "headquarters": {
+    "lines": [
+     "3 Church Street, #30-01 Samsung Hub"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "049483"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BREP ASIA III INDIA HOLDING CO VII PTE. LTD."
+   ],
+   "lei": "8755003UVQP0GP1FEZ64",
+   "legalName": "BREP ASIA III INDIA HOLDING CO VII PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "3 CHURCH STREET, #30-01, SAMSUNG HUB"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "049483"
+   },
+   "headquarters": {
+    "lines": [
+     "3 CHURCH STREET, #30-01, SAMSUNG HUB"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "049483"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BREP ASIA SG CITY VIEW HOLDING (NQ) PTE. LTD."
+   ],
+   "lei": "549300GWQLQ8V1FFAD44",
+   "legalName": "BREP ASIA SG CITY VIEW HOLDING (NQ) PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "LAPSED",
+   "legalAddress": {
+    "lines": [
+     "77 ROBINSON ROAD, #13-00, ROBINSON 77"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068896"
+   },
+   "headquarters": {
+    "lines": [
+     "77 Robinson Road",
+     "#13-00,Robinson 77"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068896"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BREP ASIA III INDIA HOLDING CO III PTE. LTD."
+   ],
+   "lei": "549300VOCEHUFZP0JT14",
+   "legalName": "BREP Asia III India Holding Co III Pte. Ltd",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "3 Church Street, #30-01",
+     "Samsung Hub"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "049483"
+   },
+   "headquarters": {
+    "lines": [
+     "3 Church Street, #30-01",
+     "Samsung Hub"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "049483"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BRICKLAYERS INVESTMENT PTE. LTD"
+   ],
+   "lei": "254900SL0P5M3BO9T875",
+   "legalName": "BRICKLAYERS INVESTMENT PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "168 Robinson Road",
+     "#37-01",
+     "Capital Tower"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068912"
+   },
+   "headquarters": {
+    "lines": [
+     "168 Robinson Road",
+     "#37-01",
+     "Capital Tower"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068912"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BRIDGE INDIA FUND"
+   ],
+   "lei": "213800H72TN5WSR1EA66",
+   "legalName": "BRIDGE INDIA FUND",
+   "jurisdiction": "MU",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "The Gardens",
+     "Ground Floor Bagatelle Office Park Bagatelle"
+    ],
+    "city": "Moka",
+    "region": "MU-MO",
+    "country": "MU",
+    "postalCode": "80832"
+   },
+   "headquarters": {
+    "lines": [
+     "The Gardens",
+     "Ground Floor Bagatelle Office Park Bagatelle"
+    ],
+    "city": "Moka",
+    "region": "MU-MO",
+    "country": "MU",
+    "postalCode": "80832"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BRITISH INTERNATIONAL INVESTMENT PLC"
+   ],
+   "lei": "213800CLFNE2SMT8WW34",
+   "legalName": "BRITISH INTERNATIONAL INVESTMENT PLC",
+   "jurisdiction": "GB",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "123 VICTORIA STREET"
+    ],
+    "city": "LONDON",
+    "region": "GB-LND",
+    "country": "GB",
+    "postalCode": "SW1E 6DE"
+   },
+   "headquarters": {
+    "lines": [
+     "123 VICTORIA STREET"
+    ],
+    "city": "LONDON",
+    "region": "GB-LND",
+    "country": "GB",
+    "postalCode": "SW1E 6DE"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BSREP III TADOBA HOLDINGS (DIFC) PVT LTD"
+   ],
+   "lei": "2549006OS6V3JFNR7H08",
+   "legalName": "BSREP III Tadoba Holdings (DIFC) Pvt Ltd",
+   "jurisdiction": "AE-DU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Unit L24-00",
+     "ICD Brookfield Place",
+     "Dubai International Financial Centre"
+    ],
+    "city": "Dubai",
+    "region": "AE-DU",
+    "country": "AE"
+   },
+   "headquarters": {
+    "lines": [
+     "Unit L24-00",
+     "ICD Brookfield Place",
+     "Dubai International Financial Centre"
+    ],
+    "city": "Dubai",
+    "region": "AE-DU",
+    "country": "AE"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "254900POPR77WHJ0LH68",
+    "legalName": "بي إس آر إي بي الثالثة انديا باليت القابضة (دي آي إف سي) المحدودة",
+    "jurisdiction": "AE-DU"
+   },
+   "ultimateParent": {
+    "lei": "C6J3FGIWG6MBDGTE8F80",
+    "legalName": "BROOKFIELD CORPORATION",
+    "jurisdiction": "CA-ON"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BURROUGHS WELLCOME INTERNATIONAL LIMITED"
+   ],
+   "lei": "5493007KLUDIEIL2GR34",
+   "legalName": "BURROUGHS WELLCOME INTERNATIONAL LIMITED",
+   "jurisdiction": "GB",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "LAPSED",
+   "legalAddress": {
+    "lines": [
+     "980 GREAT WEST ROAD",
+     "MIDDLESEX"
+    ],
+    "city": "BRENTFORD",
+    "region": "GB-HNS",
+    "country": "GB",
+    "postalCode": "TW8 9GS"
+   },
+   "headquarters": {
+    "lines": [
+     "980 GREAT WEST ROAD",
+     "MIDDLESEX"
+    ],
+    "city": "BRENTFORD",
+    "region": "GB-HNS",
+    "country": "GB",
+    "postalCode": "TW8 9GS"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "5493000HZTVUYLO1D793",
+    "legalName": "GSK PLC",
+    "jurisdiction": "GB"
+   },
+   "ultimateParent": {
+    "lei": "5493000HZTVUYLO1D793",
+    "legalName": "GSK PLC",
+    "jurisdiction": "GB"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BW SOUTH ASIA, LTD"
+   ],
+   "lei": "5493003GH8FJ4Z5WMO35",
+   "legalName": "BW South Asia, Ltd.",
+   "jurisdiction": "KY",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "89 One Nexus Way",
+     "c/o OGIER GLOBAL (CAYMAN) LIMITED"
+    ],
+    "city": "Grand Cayman",
+    "country": "KY",
+    "postalCode": "KY1-9009"
+   },
+   "headquarters": {
+    "lines": [
+     "130 W 42ND ST"
+    ],
+    "city": "NEW YORK",
+    "region": "US-NY",
+    "country": "US",
+    "postalCode": "10019"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "BARCA GLOBAL MASTER FUND LP"
    ],
    "lei": "549300G62U1N68662S83",
@@ -3051,6 +3954,152 @@
     "region": "US-NY",
     "country": "US",
     "postalCode": "10153"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BELGRAVE INVESTMENT FUND"
+   ],
+   "lei": "254900TK4O1BW9UT1G70",
+   "legalName": "Belgrave Investment Fund",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Suite 208",
+     "2nd Floor",
+     "NG Tower",
+     "Ebene Cybercity"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "Suite 208",
+     "2nd Floor",
+     "NG Tower",
+     "Ebene Cybercity"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BESSEMER INDIA CAPITAL HOLDINGS II LTD."
+   ],
+   "lei": "254900D4JTPZYR4RJW39",
+   "legalName": "Bessemer India Capital Holdings II Ltd.",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6th Floor, Two Tribeca",
+     "Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "6th Floor, Two Tribeca",
+     "Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BESSEMER VENTURE PARTNERS TRUST"
+   ],
+   "lei": "2549007V2NN2335SEH50",
+   "legalName": "Bessemer Venture Partners Trust",
+   "jurisdiction": "MU",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6TH FLOOR, TWO TRIBECA",
+     "TRIBECA CENTRAL"
+    ],
+    "city": "TRIANON",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "6TH FLOOR, TWO TRIBECA",
+     "TRIBECA CENTRAL"
+    ],
+    "city": "TRIANON",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BISQUE LIMITED"
+   ],
+   "lei": "254900GIZJQQJDCEVW36",
+   "legalName": "Bisque Limited",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "St James Court",
+     "Suite 604",
+     "6th Floor"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11328"
+   },
+   "headquarters": {
+    "lines": [
+     "St James Court",
+     "Suite 604",
+     "6th Floor"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11328"
    },
    "matchedBy": "legal name, exact after cleaning",
    "directParent": null,
