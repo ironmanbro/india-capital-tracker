@@ -2779,6 +2779,283 @@
    "directParent": null,
    "ultimateParent": null,
    "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BC ASIA INVESTMENTS XV LIMITED"
+   ],
+   "lei": "2549008GZM93OVB9BD17",
+   "legalName": "BC Asia Investments XV Limited",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Ground Floor",
+     "Block 3 The Strand",
+     "Lakeside District"
+    ],
+    "city": "Beau Plan",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "21001"
+   },
+   "headquarters": {
+    "lines": [
+     "200 Clarendon Street"
+    ],
+    "city": "Boston",
+    "region": "US-MA",
+    "country": "US",
+    "postalCode": "02116"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BC Asia Investments XXV Limited"
+   ],
+   "lei": "254900M693LCIAEXGQ35",
+   "legalName": "BC Asia Investments XXV Limited",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Ground Floor",
+     "Block 3 The Strand",
+     "Lakeside District Beau Plan"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "200 Clarendon Street"
+    ],
+    "city": "Boston",
+    "region": "US-MA",
+    "country": "US",
+    "postalCode": "02116"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BCP ASIA II TOPCO II PTE LTD"
+   ],
+   "lei": "549300EKGKS4C4VJDT54",
+   "legalName": "BCP ASIA II TOPCO II PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "77 ROBINSON ROAD"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068896"
+   },
+   "headquarters": {
+    "lines": [
+     "77 ROBINSON ROAD"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068896"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BCP ASIA II HOLDCO VII PTE. LTD."
+   ],
+   "lei": "875500D51PMV9VN58258",
+   "legalName": "BCP Asia II HoldCo VII Pte. Ltd.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "77 ROBINSON ROAD",
+     "#13-00, ROBINSON 77"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068896"
+   },
+   "headquarters": {
+    "lines": [
+     "77 ROBINSON ROAD",
+     "#13-00, ROBINSON 77"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068896"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BCP ASIA II TOPCO PTE LTD"
+   ],
+   "lei": "549300MO0FZHCKQ15Q89",
+   "legalName": "BCP Asia II TopCo Pte. Ltd.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "77 Robinson Road",
+     "#13-00 Robinson 77"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068896"
+   },
+   "headquarters": {
+    "lines": [
+     "77 Robinson Road",
+     "#13-00 Robinson 77"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068896"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BCP Asia II Topco IV Pte. Ltd"
+   ],
+   "lei": "549300DTX2Q52MP1RB30",
+   "legalName": "BCP Asia II Topco IV PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "77 Robinson Road",
+     "#13-00 Robinson 77"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068896"
+   },
+   "headquarters": {
+    "lines": [
+     "77 Robinson Road",
+     "#13-00 Robinson 77"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068896"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BARCA GLOBAL MASTER FUND LP"
+   ],
+   "lei": "549300G62U1N68662S83",
+   "legalName": "Barca Global Master Fund, LP",
+   "jurisdiction": "VG",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Ritter House, Wickhams Cay II, PO Box 4041"
+    ],
+    "city": "Road Town, Tortula",
+    "country": "VG",
+    "postalCode": "VG1110"
+   },
+   "headquarters": {
+    "lines": [
+     "275 GROVE STREET"
+    ],
+    "city": "NEWTON",
+    "region": "US-MA",
+    "country": "US",
+    "postalCode": "02466"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "BARON EMERGING MARKETS FUND"
+   ],
+   "lei": "549300K626NYG7JN7Q83",
+   "legalName": "Baron Emerging Markets Fund",
+   "jurisdiction": "US",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O THE CORPORATION TRUST COMPANY",
+     "CORPORATION TRUST CENTER",
+     "1209 ORANGE ST"
+    ],
+    "city": "WILMINGTON",
+    "region": "US-DE",
+    "country": "US",
+    "postalCode": "19801"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O BAMCO, INC.",
+     "767 FIFTH AVENUE",
+     "49TH FLOOR"
+    ],
+    "city": "NEW YORK",
+    "region": "US-NY",
+    "country": "US",
+    "postalCode": "10153"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
   }
  ]
 }
