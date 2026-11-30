@@ -4,7 +4,10 @@
 
 Rules that keep it honest and polite:
   * A record is accepted only when the investor's name, cleaned the way the database cleans it (norm_name), equals the
-    legal name GLEIF holds. No fuzzy matching: a missing LEI is better than a wrong one. Misses are recorded as misses.
+    legal name GLEIF holds AND the match is corroborated: where the database knows the investor's country, GLEIF's jurisdiction or
+    registered/headquarters address must be in that country; where it does not, the name we searched must carry a legal-form word
+    (Ltd, Inc, Pte, LLC...). A bare brand such as "KKR" or "BlackRock" can match an unrelated company of the same name in another
+    country, so it never counts on its own. No fuzzy matching: a missing LEI is better than a wrong one.
   * Results are cached on disk (hits 30 days, misses 7 days), so reruns cost nothing and never repeat a lookup.
   * One request per 1.1 seconds (GLEIF allows 60 a minute); on HTTP 429 the run stops cleanly and keeps what it has.
 
@@ -29,6 +32,37 @@ def norm_name(t):
     return re.sub(r"\s+", " ", re.sub(SUFFIX, " ", t)).strip()
 
 
+ISO = {"UNITED STATES": "US", "UNITED STATES OF AMERICA": "US", "USA": "US", "US": "US", "U.S.": "US", "UNITED KINGDOM": "GB", "UK": "GB", "U.K.": "GB", "GREAT BRITAIN": "GB", "ENGLAND": "GB",
+       "SINGAPORE": "SG", "MAURITIUS": "MU", "UAE": "AE", "UNITED ARAB EMIRATES": "AE", "JAPAN": "JP", "NETHERLANDS": "NL", "THE NETHERLANDS": "NL", "CAYMAN ISLANDS": "KY", "IRELAND": "IE",
+       "LUXEMBOURG": "LU", "GERMANY": "DE", "FRANCE": "FR", "SWITZERLAND": "CH", "CANADA": "CA", "AUSTRALIA": "AU", "HONG KONG": "HK", "HONG KONG SAR": "HK", "CHINA": "CN", "SOUTH KOREA": "KR",
+       "KOREA, REPUBLIC OF": "KR", "KOREA": "KR", "REPUBLIC OF KOREA": "KR", "TAIWAN": "TW", "NORWAY": "NO", "SWEDEN": "SE", "DENMARK": "DK", "FINLAND": "FI", "BELGIUM": "BE", "ITALY": "IT", "SPAIN": "ES",
+       "SAUDI ARABIA": "SA", "QATAR": "QA", "KUWAIT": "KW", "BAHRAIN": "BH", "OMAN": "OM", "INDIA": "IN", "GIFT CITY": "IN", "GIFT CITY (IFSC)": "IN", "BRITISH VIRGIN ISLANDS": "VG", "BERMUDA": "BM", "JERSEY": "JE",
+       "GUERNSEY": "GG", "CYPRUS": "CY", "MALAYSIA": "MY", "THAILAND": "TH", "ISRAEL": "IL", "BRAZIL": "BR", "SOUTH AFRICA": "ZA", "NEW ZEALAND": "NZ", "AUSTRIA": "AT", "POLAND": "PL", "TURKEY": "TR",
+       "RUSSIA": "RU", "RUSSIAN FEDERATION": "RU", "INDONESIA": "ID", "VIETNAM": "VN", "PHILIPPINES": "PH", "SEYCHELLES": "SC", "NORWAY ": "NO"}
+LEGAL_FORM = re.compile(r"\b(ltd|limited|inc|incorporated|llc|llp|plc|pte|pcc|vcc|co|corp|corporation|sa|ag|nv|bv|gmbh|lp|fund|funds|trust|sicav|icav|ab|oy|as|kk|spa|srl|sarl)\b", re.I)
+
+
+def country_iso(text):
+    """ISO-3166 alpha-2 for a country name as the database writes it, or None when it is not a country we can read."""
+    t = re.sub(r"\s+", " ", str(text or "").strip().upper())
+    return ISO.get(t) or (t if re.fullmatch(r"[A-Z]{2}", t) and t in set(ISO.values()) else None)
+
+
+def record_countries(rec):
+    out = {str(rec.get("jurisdiction") or "").split("-")[0].upper()}
+    for k in ("legalAddress", "headquarters"):
+        out.add(str((rec.get(k) or {}).get("country") or "").upper())
+    return {c for c in out if c}
+
+
+def corroborated(rec, hint, name):
+    """The extra evidence a name match needs. Returns (ok, reason)."""
+    iso = country_iso(hint)
+    if iso:
+        return (iso in record_countries(rec), f"investor country {iso}, GLEIF says {','.join(sorted(record_countries(rec))) or 'none'}")
+    return (bool(LEGAL_FORM.search(str(name or ""))), "no known country and the name has no legal-form word")
+
+
 def today():
     return dt.date.today().isoformat()
 
@@ -51,6 +85,8 @@ def fresh(entry):
     try:
         age = (dt.date.today() - dt.date.fromisoformat(entry["checked_on"])).days
     except (KeyError, ValueError):
+        return False
+    if entry.get("rule") == "offline":                # dropped by the cautious offline pass: look it up again once the hints exist
         return False
     return age < (HIT_DAYS if entry.get("lei") else MISS_DAYS)
 
@@ -112,8 +148,8 @@ def parent(lei, which):
     return {"lei": p["lei"], "legalName": p["legalName"], "jurisdiction": p["jurisdiction"]}
 
 
-def lookup(name):
-    """One investor name -> an accepted GLEIF record or None."""
+def lookup(name, hint=None):
+    """One investor name (and the country the database knows for it) -> an accepted GLEIF record or None."""
     want = norm_name(name)
     if not want:
         return None
@@ -125,8 +161,8 @@ def lookup(name):
         d = get("/lei-records?" + urllib.parse.urlencode({"filter[entity.legalName]": variant, "page[size]": 10}, safe="[]."))
         for rec in (d or {}).get("data", []):
             s = shape(rec)
-            if norm_name(s["legalName"]) == want and s["registrationStatus"] in ("ISSUED", "PENDING_TRANSFER", "PENDING_ARCHIVAL", "LAPSED"):
-                s["matchedBy"] = "legal name, exact after cleaning"
+            if norm_name(s["legalName"]) == want and s["registrationStatus"] in ("ISSUED", "PENDING_TRANSFER", "PENDING_ARCHIVAL", "LAPSED") and corroborated(s, hint, name)[0]:
+                s["matchedBy"] = "legal name, exact after cleaning, corroborated by " + ("country" if country_iso(hint) else "a legal-form word in the searched name")
                 s["directParent"] = parent(s["lei"], "direct-parent")
                 s["ultimateParent"] = parent(s["lei"], "ultimate-parent")
                 return s
@@ -165,11 +201,60 @@ def write_out(cache, out):
     return len(entries)
 
 
+def hints_from_supabase():
+    """norm_name(investor) -> country as the database writes it. Register first, then Wikidata profiles, then the most common country in the stories."""
+    base = "https://india-capital-tracker.ironmanbro.workers.dev/sb/rest/v1/"
+    key = re.search(r'const KEY = "([^"]+)"', open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()).group(1)
+
+    def page(q):
+        out, off = [], 0
+        while True:
+            req = urllib.request.Request(f"{base}{q}&limit=1000&offset={off}", headers={"apikey": key, "User-Agent": "indian-capital-tracker-lei/1.0"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                rows = json.load(r)
+            out += rows
+            if len(rows) < 1000:
+                return out
+            off += 1000
+    h = {}
+    cnt = {}
+    for r in page("stories?select=investor,investor_country&investor=not.is.null&investor_country=not.is.null"):
+        c = cnt.setdefault(norm_name(r["investor"]), {}); c[r["investor_country"]] = c.get(r["investor_country"], 0) + 1
+    for k, c in cnt.items():
+        h[k] = max(c.items(), key=lambda x: x[1])[0]
+    for r in page("investor_profiles?select=holder,country&country=not.is.null"):
+        h[norm_name(r["holder"])] = r["country"]
+    for r in page("holder_registry?select=holder,registry_name,country&country=not.is.null"):
+        for n in (r.get("holder"), r.get("registry_name")):
+            if n:
+                h[norm_name(n)] = r["country"]
+    return h
+
+
+def revalidate(cache, hints, offline=False):
+    """Re-apply the corroboration rule to results collected earlier, without any network: drop what no longer qualifies.
+    offline=True is the cautious pass for when the database (and so the country hints) is unreachable: only a legal-form word in the
+    searched name counts. What it keeps is checked again later with the hints; what it drops is looked up again then."""
+    dropped = []
+    for k, v in cache.items():
+        if v.get("lei") and v.get("rule") != 2:
+            ok, why = corroborated(v, None if offline else hints.get(k), v.get("input"))
+            if ok:
+                if not offline:
+                    v["rule"] = 2
+            else:
+                dropped.append((v.get("input"), v.get("legalName"), why))
+                cache[k] = {"lei": None, "input": v.get("input"), "checked_on": today(), "rule": "offline" if offline else 2, "rejected": why}
+    return dropped
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--names", help="text file, one investor name per line")
     ap.add_argument("--from-supabase", action="store_true", help="read investor names from the public database")
     ap.add_argument("--max", type=int, default=400, help="most network lookups this run (default 400)")
+    ap.add_argument("--offline", action="store_true", help="with --revalidate: do not use the database; keep only matches whose searched name has a legal-form word")
+    ap.add_argument("--revalidate", action="store_true", help="re-check collected results against the corroboration rule (no network lookups), then write the file")
     ap.add_argument("--out", default=OUT)
     a = ap.parse_args()
     names = []
@@ -177,9 +262,18 @@ def main():
         names += [l.strip() for l in open(a.names, encoding="utf-8") if l.strip()]
     if a.from_supabase:
         names += names_from_supabase()
-    if not names:
-        ap.error("give --names FILE and/or --from-supabase")
+    if not names and not a.revalidate:
+        ap.error("give --names FILE and/or --from-supabase (or --revalidate)")
     cache, done, spent, stopped = load_cache(), 0, 0, None
+    hints = hints_from_supabase() if (a.from_supabase or (a.revalidate and not a.offline)) else {}
+    dropped = revalidate(cache, hints, offline=a.offline)
+    if dropped:
+        print(f"{len(dropped)} earlier matches no longer qualify and were dropped, e.g.:")
+        for inp, legal, why in dropped[:12]:
+            print(f"   {inp!r} -> {legal!r}: {why}")
+    if a.revalidate:
+        save_cache(cache); n_lei = write_out(cache, a.out)
+        print(f"{n_lei} matches kept after revalidation"); return
     uniq = {}
     for n in names:
         uniq.setdefault(norm_name(n), n)          # one lookup per cleaned name
@@ -191,7 +285,7 @@ def main():
         if spent >= a.max:
             break
         try:
-            rec = lookup(n)
+            rec = lookup(n, hints.get(k))
         except Stop as e:
             stopped = str(e)
             break
@@ -199,7 +293,7 @@ def main():
             print(f"  skipped {n!r}: {e}", file=sys.stderr)
             continue
         spent += 1
-        cache[k] = {**(rec or {"lei": None}), "input": n, "checked_on": today()}
+        cache[k] = {**(rec or {"lei": None}), "input": n, "checked_on": today(), "rule": 2}
         if spent % 10 == 0:
             save_cache(cache); write_out(cache, a.out)
         if spent % 50 == 0:
