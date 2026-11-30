@@ -1911,12 +1911,15 @@ R{
 :root:not(#r1):not(#r2):not(#r3):not([data-theme="light"]){
   --bg:#0a0c11;--page:#0a0c11;--deep:#07090d;--panel:#10131a;--panel-2:#141821;--raised:#1a1f29;--glass:var(--panel);--glass-bg:var(--panel);
   --ink:#eceef3;--ink-2:#a4abba;--muted:#8a92a3;--line:rgba(236,238,243,.08);--line-2:rgba(236,238,243,.15);--chip:rgba(236,238,243,.05);
-  --accent:#7cb8f4;--accent-ink:#06121e;--link:#a9cff5;
+  /* Economic Times red (its own stylesheet: --brand #cf1a1b), lightened to #ee5253 so text on this dark page keeps 5.6:1. Money out moves to amber so red is only the brand. */
+  --accent:#ee5253;--accent-ink:#1a0506;--link:var(--ink);
+  --out:#f5a524;--c-out:#f5a524;--exit:#f5a524;--sig-out:#f5a524;
 }
 :root:not(#r1):not(#r2):not(#r3)[data-theme="light"]{
-  --bg:#f6f7f9;--page:#f6f7f9;--deep:#eef0f3;--panel:#ffffff;--panel-2:#f8f9fb;--raised:#eff1f5;--glass:var(--panel);--glass-bg:var(--panel);
+  --bg:#fffaf8;--page:#fffaf8;--deep:#f7f1ee;--panel:#ffffff;--panel-2:#f8f9fb;--raised:#eff1f5;--glass:var(--panel);--glass-bg:var(--panel);
   --ink:#12151c;--ink-2:#4a5262;--muted:#5d6676;--line:rgba(18,21,28,.09);--line-2:rgba(18,21,28,.16);--chip:rgba(18,21,28,.04);
-  --accent:#1d5fb4;--accent-ink:#ffffff;--link:#1d5fb4;
+  --accent:#cf1a1b;--accent-ink:#ffffff;--link:var(--ink);
+  --out:#b45309;--c-out:#b45309;--exit:#b45309;--sig-out:#b45309;
 }
 
 /* ---- Type: one family, sentence case, mono only for figures that line up in columns ---- */
@@ -2075,6 +2078,12 @@ R{
 :root:not(#r1):not(#r2):not(#r3) .dir{color:var(--ink-2)}
 :root:not(#r1):not(#r2):not(#r3) .dir::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:.1em;background:var(--tc,var(--muted))}
 :root:not(#r1):not(#r2):not(#r3) .dir-entry{--tc:var(--entry)}:root:not(#r1):not(#r2):not(#r3) .dir-exit{--tc:var(--exit)}:root:not(#r1):not(#r2):not(#r3) .dir-outbound{--tc:var(--outbound)}:root:not(#r1):not(#r2):not(#r3) .dir-fund_launch{--tc:var(--fund_launch)}:root:not(#r1):not(#r2):not(#r3) .dir-relocation{--tc:var(--relocation)}:root:not(#r1):not(#r2):not(#r3) .dir-regulation{--tc:var(--regulation)}
+/* Brand red in four places only (ui-craft accent budget): logo mark, active nav underline, rule above the tape, the lead figure. Links and actions stay ink with an underline and turn red on hover. */
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) .pl-mark{background:#cf1a1b!important;color:#fff!important}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) .pl-btn.on{box-shadow:inset 0 -2px 0 var(--accent)!important}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) .tape{border-top:2px solid var(--accent)!important}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) :is(.link,.irow .go,.ftable a,.netmore>summary,.inv summary,.byline a,.maker a,.netpanel a,.gloss dt.on,.a-lnk){color:var(--ink)!important;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;text-decoration-thickness:1px}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) :is(.link,.irow .go,.ftable a,.netmore>summary,.inv summary,.byline a,.maker a,.netpanel a,.a-lnk):hover{text-decoration-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){:root:not(#r1):not(#r2):not(#r3) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* ---- Before vs after cards ---- */
 .rot td.num{font-variant-numeric:tabular-nums}.rot th[scope=row]{text-align:left;font-weight:500}
