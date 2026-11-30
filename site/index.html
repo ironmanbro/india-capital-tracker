@@ -2069,6 +2069,10 @@ R{
 :root:not(#r1):not(#r2):not(#r3) .tc:nth-child(2) .v .amt-tag{display:flex!important;flex-direction:column;align-items:flex-start}
 :root:not(#r1):not(#r2):not(#r3) .tc:nth-child(2) .v .amt-tag span{margin:2px 0 0!important}
 :root:not(#r1):not(#r2):not(#r3) .k4 .n{font-size:28px!important}
+/* Colour with a meaning (ui-craft): one dot for the kind of deal. Figures and changes stay neutral text, with no arrows (colour would imply a judgement). */
+:root:not(#r1):not(#r2):not(#r3) .dir{color:var(--ink-2)}
+:root:not(#r1):not(#r2):not(#r3) .dir::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:.1em;background:var(--tc,var(--muted))}
+:root:not(#r1):not(#r2):not(#r3) .dir-entry{--tc:var(--entry)}:root:not(#r1):not(#r2):not(#r3) .dir-exit{--tc:var(--exit)}:root:not(#r1):not(#r2):not(#r3) .dir-outbound{--tc:var(--outbound)}:root:not(#r1):not(#r2):not(#r3) .dir-fund_launch{--tc:var(--fund_launch)}:root:not(#r1):not(#r2):not(#r3) .dir-relocation{--tc:var(--relocation)}:root:not(#r1):not(#r2):not(#r3) .dir-regulation{--tc:var(--regulation)}
 @media (prefers-reduced-motion:reduce){:root:not(#r1):not(#r2):not(#r3) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* ---- Before vs after cards ---- */
 .rot td.num{font-variant-numeric:tabular-nums}.rot th[scope=row]{text-align:left;font-weight:500}
@@ -3493,7 +3497,7 @@ async function loadFlows() {
 }
 
 function tile(label, value, sub, sign) {
-  const arrow = sign > 0 ? `<span class="arrow" style="color:var(--in)" aria-hidden="true">↗</span>` : sign < 0 ? `<span class="arrow" style="color:var(--out)" aria-hidden="true">↘</span>` : "";
+  const arrow = "";
   return `<div class="ftile"><div class="l">${label}</div><div class="n">${arrow}${value}</div><div class="s">${sub}</div></div>`;
 }
 
@@ -3537,7 +3541,7 @@ function renderFlowTiles() {
 //  kind "pct": the change on the previous period, for levels that stay positive (growth).
 // With Both, bars use the left axis and the line uses its own axis on the right.
 const pctChg = (v, prev) => prev == null || prev === 0 || v == null ? null : (v - prev) / Math.abs(prev) * 100;
-const fmtPct = (c) => c == null ? "–" : `${c >= 0 ? "↗ +" : "↘ −"}${Math.abs(c) >= 100 ? Math.round(Math.abs(c)).toLocaleString("en-IN") : Math.abs(c).toFixed(1)}%`;
+const fmtPct = (c) => c == null ? "–" : `${c >= 0 ? "+" : "−"}${Math.abs(c) >= 100 ? Math.round(Math.abs(c)).toLocaleString("en-IN") : Math.abs(c).toFixed(1)}%`;
 const cumLine = (name = "Running total") => ({ kind: "cum", name, full: (m) => `${m < 0 ? "−" : "+"}${usdBr(Math.abs(m))}` });
 const pctLine = (name = "Change on previous") => ({ kind: "pct", name, full: fmtPct });
 function niceScale(vals) {
@@ -5455,7 +5459,7 @@ function renderTape() {
   const box = $("tape-cells"); if (!box || !state.events.length) return;
   const d = flows.daily, last = d[d.length - 1], cells = [];
   const cell = (l, v, s, tone) => `<div class="tc"><div class="l">${l}</div><div class="v ${tone || ""}">${v}</div><div class="s2">${s}</div></div>`;
-  cells.push(last ? cell(`Net FPI flow · ${toDMY(last.day)}`, `${last.Total < 0 ? "↘" : "↗"} ${crore(last.Total)}`, `Equity ${crore(last.Equity)}<br>Debt ${crore(last.Debt)} ${gradePill("A", "Grade A: NSDL daily FPI figures")}`, last.Total < 0 ? "out" : "in")
+  cells.push(last ? cell(`Net FPI flow · ${toDMY(last.day)}`, `${crore(last.Total)}`, `Equity ${crore(last.Equity)}<br>Debt ${crore(last.Debt)} ${gradePill("A", "Grade A: NSDL daily FPI figures")}`, last.Total < 0 ? "out" : "in")
     : cell("Net FPI flow", "–", "No NSDL figures yet"));
   const dl = tapeDeal();
   cells.push(dl ? cell(`Largest disclosed deal · ${dl.w}`, amtTag(dl.e), `${newPill(dl.e)}<a href="${safeUrl(dl.e.url)}" target="_blank" rel="noopener">${esc(dl.e.investor && dl.e.target ? `${dl.e.investor} → ${dl.e.target}` : dl.e.title).slice(0, 90)}</a> ${gradePill(srcOf(dl.e)[1] === "news" ? "C" : "A")}`)
@@ -5532,7 +5536,7 @@ function renderOverviewCore() {
   const deals = state.events.filter((e) => t7(e) && amountCr(e) && FIRM.has(e.deal_stage) && e.flow_kind !== "presence" && isNamedDeal(e)).sort((a, b) => amountCr(b).usd - amountCr(a).usd);
   asofStamps(deals);
   const pk = personaGet(), pdeals = (pk === "pe" ? deals.filter((e) => typeOf(e) === "entry") : deals).slice(0, 10);
-  $("ov-deals").innerHTML = pdeals.length ? pdeals.map((e, i) => `<div class="ovrow dl${i >= 5 ? " pv-row" : ""}"><span class="rk">${i + 1}</span><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.investor && e.target ? `${e.investor} → ${e.target}` : e.title)}</a></div><div class="sub">${newPill(e)}${TYPES[typeOf(e)]} · ${ago(e.published_at || e.fetched_at)} ${srcTag(e)}</div></div>${amtTag(e)}</div>`).join("") +
+  $("ov-deals").innerHTML = pdeals.length ? pdeals.map((e, i) => `<div class="ovrow dl${i >= 5 ? " pv-row" : ""}"><span class="rk">${i + 1}</span><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.investor && e.target ? `${e.investor} → ${e.target}` : e.title)}</a></div><div class="sub">${newPill(e)}<span class="dir dir-${typeOf(e)}">${TYPES[typeOf(e)]}</span> · ${ago(e.published_at || e.fetched_at)} ${srcTag(e)}</div></div>${amtTag(e)}</div>`).join("") +
     (pdeals.length > 5 ? `<div class="pv-unlock"><b>Unlock deals 6 to ${pdeals.length}</b><span>Free. No subscription, just a login.</span><button type="button" data-login>Sign in</button></div>` : "")
     : `<div class="sub">No deals with a reported amount in the last 7 days.</div>`;
   $("ov-stories").innerHTML = state.events.slice(0, 6).map((e) => `<div class="ovrow scard"><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a></div>
