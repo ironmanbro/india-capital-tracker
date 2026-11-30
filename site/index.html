@@ -3460,7 +3460,7 @@ const monLabel = (iso) => `${MON[+iso.slice(5, 7) - 1]} ${iso.slice(0, 4)}`;
 const flows = { daily: [], monthly: [], dpiit: [], seg: "Total", dseg: "sector", loaded: false };
 const DEBT = ["Debt-General Limit", "Debt-VRR", "Debt-FAR"];
 
-async function loadFlows() {
+async function loadFlows(retried) {
   try {
     const since = dayStr(new Date(Date.now() - 400 * 864e5));
     const [daily, monthly, dpiit] = await Promise.all([
@@ -3489,6 +3489,8 @@ async function loadFlows() {
     }
     flows.loaded = true;
   } catch (e) {
+    // One quiet second try first: a cold or busy database often answers the second time.
+    if (!retried) { await new Promise((r) => setTimeout(r, 1500)); return loadFlows(true); }
     // Name the problem in plain words and offer a retry, instead of showing the script's own error text.
     $("ftiles").innerHTML = `<div class="empty">The FPI flow figures did not load. <button type="button" class="link" id="retry-flows">Try again</button></div>`;
     const rb = $("retry-flows");
@@ -5460,7 +5462,8 @@ function renderTape() {
   const d = flows.daily, last = d[d.length - 1], cells = [];
   const cell = (l, v, s, tone) => `<div class="tc"><div class="l">${l}</div><div class="v ${tone || ""}">${v}</div><div class="s2">${s}</div></div>`;
   cells.push(last ? cell(`Net FPI flow · ${toDMY(last.day)}`, `${crore(last.Total)}`, `Equity ${crore(last.Equity)}<br>Debt ${crore(last.Debt)} ${gradePill("A", "Grade A: NSDL daily FPI figures")}`, last.Total < 0 ? "out" : "in")
-    : cell("Net FPI flow", "–", "No NSDL figures yet"));
+    : flows.loaded ? cell("Net FPI flow", "–", "No NSDL figures yet")
+    : cell("Net FPI flow", "–", `The NSDL figures did not load. <button type="button" class="link" data-retry-flows>Try again</button>`));
   const dl = tapeDeal();
   cells.push(dl ? cell(`Largest disclosed deal · ${dl.w}`, amtTag(dl.e), `${newPill(dl.e)}<a href="${safeUrl(dl.e.url)}" target="_blank" rel="noopener">${esc(dl.e.investor && dl.e.target ? `${dl.e.investor} → ${dl.e.target}` : dl.e.title).slice(0, 90)}</a> ${gradePill(srcOf(dl.e)[1] === "news" ? "C" : "A")}`)
     : cell("Largest disclosed deal", "–", "No agreed or completed deal with an amount in the last 7 days"));
@@ -5472,8 +5475,10 @@ function renderTape() {
   } else cells.push(cell("Latest rule update", "–", "No SEBI, RBI or IFSCA update yet"));
   const st = streakOf(d);
   cells.push(st ? cell("FPI streak", `${st.n}${st.capped ? "+" : ""} session${st.n === 1 ? "" : "s"}`, `Net ${st.dir === "in" ? "inflow" : "outflow"}, ${crore(st.sum)} in total${st.capped ? "<br>At least this long: the loaded series starts here" : ""}`, st.dir)
-    : cell("FPI streak", "–", "No net flow on the latest session"));
+    : flows.loaded ? cell("FPI streak", "–", "No net flow on the latest session")
+    : cell("FPI streak", "–", `The NSDL figures did not load. <button type="button" class="link" data-retry-flows>Try again</button>`));
   box.innerHTML = cells.join("");
+  box.querySelectorAll("[data-retry-flows]").forEach((b) => { b.onclick = async () => { b.disabled = true; b.textContent = "Loading…"; await loadFlows(); try { render(); } catch {} }; });
   const t = (k) => state.latest?.[k] ? `${istTime(state.latest[k])} IST` : "–";
   $("tape-ts").textContent = `NSDL run ${t("nsdl_flows")} · News reviewed ${state.lastReview ? `${istTime(state.lastReview)} IST` : "–"}`;
   try { glossify(box); } catch {}
