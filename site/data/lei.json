@@ -5716,6 +5716,47 @@
   },
   {
    "names": [
+    "Diageo Relay B.V."
+   ],
+   "lei": "213800GAGAEBRDYZFX02",
+   "legalName": "DIAGEO RELAY B.V.",
+   "jurisdiction": "NL",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "MOLENWERF 12"
+    ],
+    "city": "AMSTERDAM",
+    "region": "NL-NH",
+    "country": "NL",
+    "postalCode": "1014BG"
+   },
+   "headquarters": {
+    "lines": [
+     "MOLENWERF 12"
+    ],
+    "city": "AMSTERDAM",
+    "region": "NL-NH",
+    "country": "NL",
+    "postalCode": "1014BG"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "213800ZVIELEA55JMJ32",
+    "legalName": "DIAGEO PLC",
+    "jurisdiction": "GB"
+   },
+   "ultimateParent": {
+    "lei": "213800ZVIELEA55JMJ32",
+    "legalName": "DIAGEO PLC",
+    "jurisdiction": "GB"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "DISCOVERY GLOBAL OPPORTUNITY (MAURITIUS) LTD"
    ],
    "lei": "549300IZ2868NY5WQY75",
@@ -5749,6 +5790,154 @@
     "jurisdiction": "KY"
    },
    "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "DOWBIGGIN ENTERPRISES PTE LTD"
+   ],
+   "lei": "254900ME7G6QIS5UO702",
+   "legalName": "DOWBIGGIN ENTERPRISES PTE LTD",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "3 Joan Road"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "298897"
+   },
+   "headquarters": {
+    "lines": [
+     "3 Joan Road"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "298897"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Dt Fund"
+   ],
+   "lei": "335800OQDKJSXEVKN573",
+   "legalName": "DT FUND",
+   "jurisdiction": "IN",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "UNIT NO. 155, SEAT NO. 1-3",
+     "GROUND FLOOR, PRAGYA ACCELERATOR II",
+     "BUILDING-15B, BLOCK-15",
+     "ROAD NO. 1C, ZONE-1"
+    ],
+    "city": "GANDHINAGAR",
+    "region": "IN-GJ",
+    "country": "IN",
+    "postalCode": "382355"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O DT INVESTMENT MANAGEMENT IFSC LLP UNIT NO. 155, SEAT NO. 1-3",
+     "GROUND FLOOR, PRAGYA ACCELERATOR II",
+     "BUILDING-15B, BLOCK-15",
+     "ROAD NO. 1C, ZONE-1"
+    ],
+    "city": "GANDHINAGAR",
+    "region": "IN-GJ",
+    "country": "IN",
+    "postalCode": "382355"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "DUNEARN INVESTMENTS (MAURITIUS) PTE LTD"
+   ],
+   "lei": "549300TNVH7BUVXVFO20",
+   "legalName": "DUNEARN INVESTMENTS (MAURITIUS) PTE LTD",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O IQ EQ FUND SERVICES (MAURITIUS) LTD",
+     "33, EDITH CAVELL STREET"
+    ],
+    "city": "PORT LOUIS",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O IQ EQ FUND SERVICES (MAURITIUS) LTD",
+     "33, EDITH CAVELL STREET"
+    ],
+    "city": "PORT LOUIS",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "Dymon Asia Multi-Strategy Investment (Singapore) Pte. Ltd"
+   ],
+   "lei": "549300HOLWDBZTT61078",
+   "legalName": "DYMON ASIA MULTI-STRATEGY INVESTMENT (SINGAPORE) PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "1 TEMASEK AVENUE, #11-01, MILLENIA TOWER"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "039192"
+   },
+   "headquarters": {
+    "lines": [
+     "1 TEMASEK AVENUE, #11-01, MILLENIA TOWER"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "039192"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "549300A4JSLVTL7EP089",
+    "legalName": "DYMON ASIA MULTI-STRATEGY INVESTMENT MASTER FUND",
+    "jurisdiction": "KY"
+   },
+   "ultimateParent": {
+    "lei": "549300A4JSLVTL7EP089",
+    "legalName": "DYMON ASIA MULTI-STRATEGY INVESTMENT MASTER FUND",
+    "jurisdiction": "KY"
+   },
    "checkedOn": "2026-11-30"
   },
   {
@@ -5877,6 +6066,798 @@
    "matchedBy": "legal name, exact after cleaning",
    "directParent": null,
    "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "EAST BRIDGE CAPITAL MASTER FUND I LTD"
+   ],
+   "lei": "5493004CISERMYK8WI61",
+   "legalName": "EAST BRIDGE CAPITAL MASTER FUND I LTD",
+   "jurisdiction": "KY",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O Waystone Corporate Services (Cayman) Ltd",
+     "Suite 5B201, 2nd Floor",
+     "One Nexus Way",
+     "PO Box 1344"
+    ],
+    "city": "George Town",
+    "country": "KY",
+    "postalCode": "KY1-1108"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O East Bridge Capital Management L.P.",
+     "One Boston Place",
+     "Suite 3830",
+     "201 Washington Street"
+    ],
+    "city": "Boston",
+    "region": "US-MA",
+    "country": "US",
+    "postalCode": "02108"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "EASTSPRING INVESTMENTS INDIA CONSUMER EQUITY OPEN"
+   ],
+   "lei": "5493004BW8TH5385P382",
+   "legalName": "EASTSPRING INVESTMENTS INDIA CONSUMER EQUITY OPEN LIMITED",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "3RD FLOOR, 355 NEX, RUE DU SAVOIR, CYBERCITY",
+     "THE NEX EBENE"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "4TH FLOOR",
+     "SUITE 450 BARKLY WHARF EAST LE CAUDAN, WATERFRONT"
+    ],
+    "city": "PORT LOUIS",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11327"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "EASTSPRING INVESTMENTS INDIA FUND"
+   ],
+   "lei": "213800B3UV39XPCVT519",
+   "legalName": "EASTSPRING INVESTMENTS INDIA FUND",
+   "jurisdiction": "TW",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O EASTSPRING SECURITIES INVESTMENT TRUST CO., LTD",
+     "4F, NO.1, SONGZHI ROAD"
+    ],
+    "city": "TAIPEI",
+    "region": "TW-TPE",
+    "country": "TW",
+    "postalCode": "110"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O EASTSPRING SECURITIES INVESTMENT TRUST CO., LTD",
+     "4F, NO.1, SONGZHI ROAD"
+    ],
+    "city": "TAIPEI",
+    "region": "TW-TPE",
+    "country": "TW",
+    "postalCode": "110"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "EBISU GLOBAL OPPORTUNITIES FUND LIMITED"
+   ],
+   "lei": "984500C51C650BD69U07",
+   "legalName": "EBISU GLOBAL OPPORTUNITIES FUND LIMITED",
+   "jurisdiction": "MU",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Level 7, Tower B, 1 Exchange Square"
+    ],
+    "city": "Ebene",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "Level 7, Tower B, 1 Exchange Square"
+    ],
+    "city": "Ebene",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "EDORAS INVESTMENT HOLDINGS PTE LTD"
+   ],
+   "lei": "984500FS645DC7B55984",
+   "legalName": "EDORAS INVESTMENT HOLDINGS PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "158 Cecil Street, #03-01"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "069545"
+   },
+   "headquarters": {
+    "lines": [
+     "158 Cecil Street, #03-01"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "069545"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ELANA HOLDINGS PTE LTD."
+   ],
+   "lei": "984500G895E0B5FECA82",
+   "legalName": "ELANA HOLDINGS PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "10 MARINA BOULEVARD",
+     "#39-50 MARINA BAY FINANCIAL CENTRE"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "018983"
+   },
+   "headquarters": {
+    "lines": [
+     "10 MARINA BOULEVARD",
+     "#39-50 MARINA BAY FINANCIAL CENTRE"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "018983"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ELLIPSIS PARTNERS LLC"
+   ],
+   "lei": "5493006P8C51E6YE1C21",
+   "legalName": "ELLIPSIS PARTNERS LLC",
+   "jurisdiction": "US-DE",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O THE CORPORATION TRUST COMPANY",
+     "CORPORATION TRUST CENTER 1209 ORANGE ST"
+    ],
+    "city": "WILMINGTON",
+    "region": "US-DE",
+    "country": "US",
+    "postalCode": "19801"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O THE CORPORATION TRUST COMPANY",
+     "CORPORATION TRUST CENTER 1209 ORANGE ST"
+    ],
+    "city": "WILMINGTON",
+    "region": "US-DE",
+    "country": "US",
+    "postalCode": "19801"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ELM PARK FUND LIMITED"
+   ],
+   "lei": "213800K3FIAJW2B9KP16",
+   "legalName": "ELM PARK FUND LIMITED",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O Rogers Capital Fund Services Ltd",
+     "5 President John Kennedy Street",
+     "Level 3, Rogers Capital House"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11302"
+   },
+   "headquarters": {
+    "lines": [
+     "5 President John Kennedy Street",
+     "Level 3, Rogers Capital House"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11302"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ELYSIAN WEALTH FUND"
+   ],
+   "lei": "254900SALRHX6O75FB98",
+   "legalName": "ELYSIAN WEALTH FUND",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O IQ EQ FUND SERVICES (MAURITIUS) LTD",
+     "33",
+     "EDITH CAVELL STREET"
+    ],
+    "city": "PORT LOUIS",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "headquarters": {
+    "lines": [
+     "33",
+     "EDITH CAVELL STREET"
+    ],
+    "city": "PORT LOUIS",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "EMBTECH HOLDINGS LIMITED"
+   ],
+   "lei": "9845008D7F78F9CH4B63",
+   "legalName": "EMBTECH HOLDINGS LIMITED",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "19 CYBERCITY 10TH FLOOR STANDARD CHARTERED TOWER"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "19 CYBERCITY 10TH FLOOR STANDARD CHARTERED TOWER"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ENCORA HOLDCO LIMITED"
+   ],
+   "lei": "894500NKDW0ZKJ3Q8960",
+   "legalName": "ENCORA HOLDCO LIMITED",
+   "jurisdiction": "GB",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O Trustmoore (Uk) Ltd 120 Pall Mall, 4th Floor,"
+    ],
+    "city": "London",
+    "country": "GB",
+    "postalCode": "SW1Y 5EA"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O Trustmoore (Uk) Ltd 120 Pall Mall, 4th Floor,"
+    ],
+    "city": "London",
+    "country": "GB",
+    "postalCode": "SW1Y 5EA"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ENVISION INDIA FUND"
+   ],
+   "lei": "549300JHY2J5W737C713",
+   "legalName": "ENVISION INDIA FUND",
+   "jurisdiction": "MU",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O APEX FUND SERVICES (MAURITIUS) LTD",
+     "4TH FLOOR, 19 BANK STREET, CYBERCITY"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O APEX FUND SERVICES (MAURITIUS) LTD",
+     "4TH FLOOR, 19 BANK STREET, CYBERCITY"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ESAB Holdings Limited"
+   ],
+   "lei": "87550051M53CWK39BU87",
+   "legalName": "ESAB Holdings Limited",
+   "jurisdiction": "GB",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Platinum Way, Cheshunt",
+     "Theobalds Business Park, Innovation Place"
+    ],
+    "city": "Waltham Cross",
+    "region": "GB-ESS",
+    "country": "GB",
+    "postalCode": "EN8 8YD"
+   },
+   "headquarters": {
+    "lines": [
+     "Platinum Way, Cheshunt",
+     "Theobalds Business Park, Innovation Place"
+    ],
+    "city": "Waltham Cross",
+    "region": "GB-ESS",
+    "country": "GB",
+    "postalCode": "EN8 8YD"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": {
+    "lei": "549300ZNV0SWBXEIWT04",
+    "legalName": "ESAB CORPORATION",
+    "jurisdiction": "US-DE"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ESKAYLAB LIMITED"
+   ],
+   "lei": "5493008QEMJCWRW62058",
+   "legalName": "ESKAYLAB LIMITED",
+   "jurisdiction": "GB",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "LAPSED",
+   "legalAddress": {
+    "lines": [
+     "980 GREAT WEST ROAD",
+     "MIDDLESEX"
+    ],
+    "city": "BRENTFORD",
+    "region": "GB-HNS",
+    "country": "GB",
+    "postalCode": "TW8 9GS"
+   },
+   "headquarters": {
+    "lines": [
+     "980 GREAT WEST ROAD",
+     "MIDDLESEX"
+    ],
+    "city": "BRENTFORD",
+    "region": "GB-HNS",
+    "country": "GB",
+    "postalCode": "TW8 9GS"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "5493000HZTVUYLO1D793",
+    "legalName": "GSK PLC",
+    "jurisdiction": "GB"
+   },
+   "ultimateParent": {
+    "lei": "5493000HZTVUYLO1D793",
+    "legalName": "GSK PLC",
+    "jurisdiction": "GB"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "EUPAC FUND"
+   ],
+   "lei": "77WINTZWMLWP62JWI085",
+   "legalName": "EUPAC FUND",
+   "jurisdiction": "US",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O C T Corporation System",
+     "155 Federal Street",
+     "Suite 700"
+    ],
+    "city": "Boston",
+    "region": "US-MA",
+    "country": "US",
+    "postalCode": "02110"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O Capital Research and Management Company",
+     "333 South Hope Street",
+     "55th Floor"
+    ],
+    "city": "Los Angeles",
+    "region": "US-CA",
+    "country": "US",
+    "postalCode": "90071"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "EURO GLOBAL HOLDINGS PTE. LTD."
+   ],
+   "lei": "254900N66OKFQ15CUC11",
+   "legalName": "EURO GLOBAL HOLDINGS PTE LTD",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "LAPSED",
+   "legalAddress": {
+    "lines": [
+     "133 Cecil Street,",
+     "16-01 Keck Seng Tower,"
+    ],
+    "city": "Singapore",
+    "country": "SG",
+    "postalCode": "069535"
+   },
+   "headquarters": {
+    "lines": [
+     "133 Cecil Street,",
+     "16-01 Keck Seng Tower,"
+    ],
+    "city": "Singapore",
+    "country": "SG",
+    "postalCode": "069535"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "EIGHT ROADS INVESTMENTS MAURITIUS II LIMITED"
+   ],
+   "lei": "2549000MDJ2CCXH5OZ61",
+   "legalName": "Eight Roads Investments Mauritius II Limited",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O IQ EQ Fund Services (Mauritius) Ltd",
+     "33 Edith Cavell Street"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "headquarters": {
+    "lines": [
+     "33 Edith Cavell Street"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ELEVATION CAPITAL V LIMITED"
+   ],
+   "lei": "2549003XJ23CT1IYJQ72",
+   "legalName": "Elevation Capital V Limited",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6th Floor, Two Tribeca, Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "6th Floor, Two Tribeca, Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ELEVATION CAPITAL VIII LIMITED"
+   ],
+   "lei": "254900SV2CNKYLTGU103",
+   "legalName": "Elevation Capital VIII Limited",
+   "jurisdiction": "MU",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "c/o Apex Financial Services (Mauritius) Ltd",
+     "6th Floor, Two Tribeca",
+     "Tribeca Central",
+     "Trianon"
+    ],
+    "city": "Ebene",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "6th Floor, Two Tribeca",
+     "Tribeca Central",
+     "Trianon"
+    ],
+    "city": "Ebene",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "EMERALD SAGE INVESTMENT LTD"
+   ],
+   "lei": "549300NG71WLOQFLF420",
+   "legalName": "Emerald Sage Investment Ltd",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O Warburg Pincus Asia Ltd",
+     "Sir William Newton Street",
+     "8th Floor",
+     "Newton Tower"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11328"
+   },
+   "headquarters": {
+    "lines": [
+     "Sir William Newton Street",
+     "8th Floor",
+     "Newton Tower"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11328"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "EOF - DIRECT"
+   ],
+   "lei": "25490086AKSTARBCVA09",
+   "legalName": "EoF - Direct",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O AscentFS Management (Mauritius) Ltd",
+     "Rue Du Savoir",
+     "1st Floor",
+     "Maeva Tower, Ebene"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "Rue Du Savoir",
+     "1st Floor",
+     "Maeva Tower",
+     "Ebene"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "ERISKA INVESTMENT FUND LTD"
+   ],
+   "lei": "254900LNNO1LD2JFHJ60",
+   "legalName": "Eriska Investment Fund Ltd",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "LES CASCADES",
+     "EDITH CAVELL STREET"
+    ],
+    "city": "PORT LOUIS",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "headquarters": {
+    "lines": [
+     "LES CASCADES",
+     "EDITH CAVELL STREET"
+    ],
+    "city": "PORT LOUIS",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "254900V4DAUPR9BV8878",
+    "legalName": "M.I.H. International Ltd.",
+    "jurisdiction": "VG"
+   },
+   "ultimateParent": {
+    "lei": "254900V4DAUPR9BV8878",
+    "legalName": "M.I.H. International Ltd.",
+    "jurisdiction": "VG"
+   },
    "checkedOn": "2026-11-30"
   }
  ]
