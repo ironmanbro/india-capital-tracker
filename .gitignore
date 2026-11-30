@@ -15,3 +15,4 @@ node_modules/
 # the market context feed the workflow refreshes (see .github/workflows/refresh_market_data.yml)
 !site/data/
 pipeline/cache/
+node_modules/

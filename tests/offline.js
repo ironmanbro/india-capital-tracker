@@ -1,0 +1,124 @@
+// Offline checks for the GIFT City fund tracker and the investor tear sheet, run against clearly-labelled TEST-ONLY fixtures
+// (nothing here is shipped or looks like real data). The data API is stubbed, so this needs no network and tests the logic only.
+const { chromium } = require("playwright");
+const { serve } = require("./lib");
+const { execFileSync } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
+const fails = []; const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL ") + msg); if (!ok) fails.push(msg); };
+const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+const axeRun = async (p, sel) => { await p.addScriptTag({ content: axeSrc }); return p.evaluate(async (s) => (await axe.run(s ? document.querySelector(s) : document, { resultTypes: ['violations'], runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } })).violations.map((x) => x.id + '(' + x.nodes.length + '): ' + x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' ; ')), sel || null); };
+const day = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+
+// ---- fixtures (TEST ONLY) ----
+const FME = ["Registered FME (Non-Retail)", "Registered FME (Retail)", "Authorised FME"], AIF = ["Category I AIF", "Category II AIF", "Category III AIF"];
+const ENT = Array.from({ length: 40 }, (_, i) => ({ name: `Test Fund Entity ${i + 1}`, sub_category: [...FME, ...AIF][i % 6], reg_no: `TEST/${i + 1}`, reg_date: day(i * 9 + 1) }));
+const TYPES = [...FME, ...AIF].map((s) => ({ category: "Fund Management", sub_category: s, n: ENT.filter((e) => e.sub_category === s).length }));
+const ev = (id, title, investors, target, usd, stage = "completed", days = id * 11) => ({
+  id, source: id % 2 ? "news" : "nse_bulk", source_name: "Test Source", url: `https://example.test/story/${id}`, title, summary: "", published_at: day(days) + "T08:00:00Z", fetched_at: day(days) + "T08:05:00Z",
+  event_type: "investment", event_types: ["entry"], investor: investors[0], investor_type: "pe_vc", investor_country: "Singapore", origin_jurisdiction: null, target, amount_usd_m: usd, amount_text: usd ? `US$ ${usd} million` : "",
+  priority: 1, classifier: "t", reports: 1, parties: [...investors.map((n) => ({ name: n, role: "investor", type: "pe_vc" })), { name: target, role: "target" }], deal_stage: stage, flow_kind: "capital", region: null, regulator: null, instruments: [], doc_type: null });
+const EVENTS = [
+  ev(1, "Acme Capital Test invests in Solar Panel Energy Ltd", ["Acme Capital Test"], "Solar Panel Energy Ltd", 120),
+  ev(2, "Acme Capital Test and Borealis Test Partners back Cloud Software Pvt Ltd", ["Acme Capital Test", "Borealis Test Partners"], "Cloud Software Pvt Ltd", 60),
+  ev(3, "Acme Capital Test backs Wind Power Energy Ltd", ["Acme Capital Test"], "Wind Power Energy Ltd", 200),
+  ev(4, "Acme Capital Test eyes stake in Hydro Energy Ltd", ["Acme Capital Test"], "Hydro Energy Ltd", 80, "reported"),
+  ev(5, "Borealis Test Partners backs Retail Chain Pvt Ltd", ["Borealis Test Partners"], "Retail Chain Pvt Ltd", 30),
+];
+const HOLD = [
+  { company: "Solar Panel Energy Limited", symbol: "SOLTEST", period_end: "2026-09-30", holder: "Acme Capital Test", category: "FPI", pct: 4.21, source: "xbrl" },
+  { company: "Wind Power Energy Limited", symbol: "WINDTEST", period_end: "2026-09-30", holder: "Acme Capital Test", category: "FPI", pct: 1.5, source: "xbrl" },
+  { company: "Tiny Holdings Limited", symbol: "TINY", period_end: "2026-09-30", holder: "Acme Capital Test", category: "FPI", pct: 0.6, source: "xbrl" },
+];
+const LEI = { version: 1, generated: day(0), source: "TEST FIXTURE", entries: [{ names: ["Acme Capital Test"], lei: "TESTLEI000000000TEST", legalName: "ACME CAPITAL TEST PTE. LTD.", jurisdiction: "SG", headquarters: { lines: ["1 Test Road"], city: "SINGAPORE", country: "SG" }, legalAddress: { lines: ["1 Test Road"], city: "SINGAPORE", country: "SG" }, directParent: { lei: "TESTPARENT00000000TE", legalName: "ACME GROUP TEST", jurisdiction: "SG" }, ultimateParent: null, checkedOn: day(0) }] };
+
+async function open(browser, base, path, stubs = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1300, height: 1000 }, acceptDownloads: true }); await ctx.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
+  await ctx.addInitScript(() => localStorage.setItem("ict-opener-last", String(Date.now())));
+  await ctx.route(/\/sb\//, (r) => {
+    const u = r.request().url(), json = (b) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(b) });
+    if (r.request().method() === "POST" && /bundle/.test(u)) return json({});
+    if (/ifsca_entities/.test(u) && /Fund/.test(u) && stubs.ent) return json(stubs.ent);
+    if (/ifsca_type_counts/.test(u) && stubs.types) return json(stubs.types);
+    if (/directory_stats/.test(u) && stubs.types) return json([{ fpis: 1, ifsca: 40, ifsca_funds: 40, ifsca_detailed: 40, ifsca_new_30d: 4, fpi_this_year: 0, fpi_new_30d: 0, fpi_gift: 0 }]);
+    return json([]);
+  });
+  if (stubs.lei) await ctx.route("**/data/lei.json", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(stubs.lei) }));
+  const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => { if (m.type() === "error" && /^(Error|TypeError|ReferenceError)/.test(m.text())) errs.push(m.text().slice(0, 140)); });
+  await p.goto(base + path); await p.waitForFunction(() => typeof state !== "undefined" && state.urlReady, null, { timeout: 60000 }); await p.waitForTimeout(800);
+  return { ctx, p, errs };
+}
+const inject = (p) => p.evaluate(([events, hold]) => {
+  state.events = events.map((e) => ({ ...e, parties: e.parties.map(nameCaseParty) })); state.holdings = hold;
+  state.registry = new Map([[invKey("Acme Capital Test"), { holder: "Acme Capital Test", registry_name: "ACME CAPITAL TEST PTE LTD", country: "SINGAPORE", category: "I", sub_category: "Test Fund", reg_no: "INSFTEST0001", reg_year: 2019, valid_upto: "2027-12-31", status: "Registered" }]]);
+  state.profiles = new Map([[invKey("Acme Capital Test"), { holder: "Acme Capital Test", label: "Acme Capital Test", website: "https://acme.example.test", headquarters: "Singapore", country: "Singapore", owner: "Acme Group Test", checked_at: new Date().toISOString() }]]);
+  net.src = null; state.holdReady = true;
+}, [EVENTS, HOLD]);
+
+const T = {
+  async gift(browser, base) {
+    let { ctx, p, errs } = await open(browser, base, "/?tab=gift", { ent: ENT.slice().sort((a, b) => b.reg_date.localeCompare(a.reg_date)), types: TYPES });
+    await p.waitForFunction(() => document.querySelectorAll("#gift-hub .ftile").length === 4 && document.querySelector("#gift-hub-chart svg"), null, { timeout: 30000 });
+    const r = await p.evaluate(() => ({ tiles: [...document.querySelectorAll("#gift-hub .ftile .n")].map((x) => x.textContent.trim()), subs: [...document.querySelectorAll("#gift-hub .ftile .s")].map((x) => x.textContent), rows: [...document.querySelectorAll("#gift-hub table.ftable tbody tr")].map((tr) => tr.cells[0].textContent) }));
+    const fmeN = ENT.filter((e) => FME.includes(e.sub_category)).length, d30 = day(30);
+    check(r.tiles[0] === String(fmeN) && r.tiles[1] === String(ENT.length - fmeN), `FME ${r.tiles[0]} and AIF ${r.tiles[1]} tiles match the entity list`);
+    check(r.tiles[2] === String(ENT.filter((e) => e.reg_date >= d30).length), "registered-in-30-days tile matches");
+    check(r.rows.length === 15 && r.rows[0] === "Test Fund Entity 1", "newest-registrations table shows 15 rows, newest first");
+    check(await p.evaluate(() => document.querySelectorAll("#gift-hub-chart svg rect").length >= 12), "monthly chart draws");
+    check(!errs.length, "no script errors (GIFT tracker)");
+    for (const th of ["dark", "light"]) { await p.evaluate((x) => document.documentElement.setAttribute("data-theme", x), th); await p.waitForTimeout(400); const v = await axeRun(p); check(!v.length, `accessibility (axe) on the GIFT tab, ${th}: ${v.length ? v.join(" | ") : "clean"}`); }
+    await ctx.close();
+    ({ ctx, p, errs } = await open(browser, base, "/?tab=gift", { ent: [], types: [] })); await p.waitForTimeout(1500);
+    check(await p.evaluate(() => document.querySelector("#gift-hub .ftile .n")?.textContent === "0") && !errs.length, "empty data shows zeros without errors"); await ctx.close();
+  },
+  async tear(browser, base) {
+    const { ctx, p, errs } = await open(browser, base, "/investors/acme-capital-test", { lei: LEI });
+    await inject(p); await p.waitForSelector("#tear:not([hidden]) #ts-sheet h1", { timeout: 20000 });
+    const g = (s) => p.$eval(s, (e) => e.textContent.trim());
+    check((await g("#ts-sheet h1")).startsWith("Acme Capital Test"), "the route opens the tear sheet for that slug");
+    if (process.env.DBG) console.log(JSON.stringify(await p.$eval("#ts-sheet h1", (e) => { const c = getComputedStyle(e), b = getComputedStyle(e, "::before"), a = getComputedStyle(e, "::after"); return { outline: c.outline, border: c.border, shadow: c.boxShadow, bg: c.backgroundImage.slice(0, 80), before: [b.content, b.border, b.background.slice(0, 60)], after: [a.content, a.borderBottom, a.background.slice(0, 60)], parent: getComputedStyle(e.parentElement).border }; })));
+    check(await p.$eval(".ts-b.lei", (e) => /TESTLEI000000000TEST/.test(e.textContent)), "LEI badge shows the GLEIF identifier");
+    check(await p.$eval(".ts-b.reg", (e) => /NSDL Cat I FPI/.test(e.textContent)), "regulatory badge says NSDL Cat I FPI");
+    check(await p.$eval("a.ts-b.link", (e) => e.href === "https://acme.example.test/" && /acme\.example\.test/.test(e.textContent)), "official website link is present");
+    const k = await p.$$eval(".ts-k .v", (v) => v.map((x) => x.textContent.trim()));
+    const exp = await p.evaluate(() => { const d = state.events.filter((e) => /Acme Capital Test/.test(e.parties.map((x) => x.name).join()) && FIRM.has(e.deal_stage) && amountCr(e)); const c = new Map(); state.events.forEach((e) => { if (/Acme/.test(e.investor)) c.set(sectorOf(e), (c.get(sectorOf(e)) || 0) + 1); }); return { disclosed: d.length, top: [...c].sort((a, b) => b[1] - a[1])[0][0] }; });
+    check(k[0] === String(exp.disclosed), `disclosed deals ${k[0]} equals recount ${exp.disclosed} (agreed/completed with an amount; the "reported" one is excluded)`);
+    check(k[1] === "2", "listed stakes counts only holdings of 1% or more (3 filed, 1 under 1%)");
+    check(k[2] === exp.top || k[2] !== "–", `top sector is shown (${k[2]})`);
+    check(/^\d{4}$/.test(k[3]) && k[3] === "2019", "active since uses the NSDL registration year when it is the earliest");
+    check(await p.$$eval(".ts-t tbody tr", (r) => r.length === 2), "holdings table lists the two 1%+ stakes");
+    check(await p.$$eval(".ts-d li", (r) => r.length >= 3) && await p.$$eval(".ts-g", (g) => g.some((x) => x.textContent === "A") && g.some((x) => x.textContent === "C")), "recent deals show Grade A and Grade C badges");
+    check(await p.$$eval(".ts-s", (r) => r.length >= 2), "sector allocation bars are drawn");
+    const co = await p.$$eval(".ts-co a", (a) => a.map((x) => x.getAttribute("href")));
+    check(co.length === 1 && /^\/investors\/borealis/.test(co[0]), `top co-investors link to their tear sheet (${co[0]})`);
+    for (const th of ["dark", "light"]) { await p.evaluate((x) => document.documentElement.setAttribute("data-theme", x), th); await p.waitForTimeout(300); const v = await axeRun(p, "#tear"); check(!v.length, `accessibility (axe) on the tear sheet, ${th} theme: ${v.length ? v.join(" | ") : "clean"}`); }
+    // print stylesheet -> real PDF
+    await p.emulateMedia({ media: "print" });
+    const pr = await p.evaluate(() => ({ bg: getComputedStyle(document.querySelector(".ts")).backgroundColor, pos: getComputedStyle(document.getElementById("tear")).position, hidden: [...document.body.children].filter((c) => c.id !== "tear" && c.tagName !== "SCRIPT" && c.tagName !== "STYLE" && c.tagName !== "LINK" && getComputedStyle(c).display !== "none").length, bar: getComputedStyle(document.querySelector(".ts-bar")).display }));
+    check(pr.pos === "static" && pr.hidden === 0 && pr.bar === "none" && /255, 255, 255/.test(pr.bg), "print styles: light paper, app chrome and toolbar hidden");
+    const pdf = path.join(os.tmpdir(), "ts-test.pdf"); await p.pdf({ path: pdf, format: "A4", printBackground: true });
+    let pages = "?", text = ""; try { pages = /Pages:\s+(\d+)/.exec(execFileSync("pdfinfo", [pdf]).toString())[1]; text = execFileSync("pdftotext", ["-layout", pdf, "-"]).toString(); } catch {}
+    check(pages === "1", `Save-as-PDF fits on one page (${pages})`);
+    check(/Acme Capital/i.test(text) && /TESTLEI000000000TEST/.test(text) && /Listed Indian holdings/i.test(text), "the PDF carries the name, LEI and sections as text");
+    await p.emulateMedia({ media: "screen" });
+    // Copy PNG
+    await p.click("#ts-png"); await p.waitForFunction(() => /Copied|Saved|Could not/.test(document.getElementById("ts-msg").textContent), null, { timeout: 30000 });
+    const msg = await g("#ts-msg"); check(/Copied|Saved/.test(msg), `Copy PNG works (${msg})`);
+    if (/Copied/.test(msg)) check(await p.evaluate(async () => { const it = await navigator.clipboard.read(); return it[0].types.includes("image/png"); }), "the clipboard holds a PNG");
+    // co-investor navigation, Esc, back
+    await p.click(".ts-co a"); await p.waitForFunction(() => /Borealis/i.test(document.querySelector("#ts-sheet h1")?.textContent || ""), null, { timeout: 10000 });
+    check(/^\/investors\/borealis/.test(await p.evaluate(() => location.pathname)), "clicking a co-investor opens its tear sheet and updates the address");
+    await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+    check(await p.evaluate(() => document.getElementById("tear").hidden && location.pathname === "/"), "Esc closes the sheet and returns to the tracker");
+    await p.goto(base + "/investors/no-such-firm"); await p.waitForFunction(() => state.urlReady); await p.evaluate(() => { state.holdReady = true; state.events = [{ id: 1, parties: [], event_types: [], title: "x", url: "https://example.test", source: "news", published_at: new Date().toISOString(), fetched_at: new Date().toISOString() }]; });
+    await p.waitForSelector("#tear:not([hidden]) h1", { timeout: 15000 }); check(/No investor found/.test(await g("#tear h1")), "an unknown slug shows a clear not-found message");
+    check(!errs.length, "no script errors (tear sheet)" + (errs.length ? ": " + errs[0] : "")); await ctx.close();
+    // no LEI file: honest badge
+    const r2 = await open(browser, base, "/investors/acme-capital-test"); await inject(r2.p); await r2.p.waitForSelector("#ts-sheet h1", { timeout: 20000 });
+    check(await r2.p.$eval(".ts-b.off", (e) => /LEI not found/.test(e.textContent)), "without a GLEIF match the badge says LEI not found (nothing invented)"); await r2.ctx.close();
+  },
+};
+(async () => {
+  const { srv, base } = await serve(), browser = await chromium.launch(), only = process.argv[2] || "";
+  for (const [k, f] of Object.entries(T)) if (!only || only === k) { console.log("== " + k); await f(browser, base); }
+  await browser.close(); srv.close();
+  console.log(fails.length ? `${fails.length} problem(s)` : "offline test passed"); process.exit(fails.length ? 1 : 0);
+})();

@@ -60,8 +60,16 @@
     var since = regYear && (!dealYear || regYear <= dealYear) ? { year: regYear, basis: "NSDL FPI registration" } : dealYear ? { year: dealYear, basis: "first deal in our data" } : null;
     var cc = new Map(); (n ? Array.from(n.stories) : []).forEach(function (e) { if (e.investor_country && sideOf(e, key)) cc.set(e.investor_country, (cc.get(e.investor_country) || 0) + 1); });
     var storyCountry = Array.from(cc.entries()).sort(function (a, b) { return b[1] - a[1]; })[0];
-    var co = Array.from((net.g.adj.get(key) || new Map()).entries()).filter(function (kv) { var nd = net.g.nodes.get(kv[0]); return nd && !isCompany(nd) && kv[1].stories.size > 0; })
-      .sort(function (a, b) { return b[1].stories.size - a[1].stories.size; }).slice(0, 8).map(function (kv) { return { key: kv[0], name: net.g.nodes.get(kv[0]).name, slug: slugOf(kv[0]), stories: kv[1].stories.size }; });
+    // Co-investors: other investors named on the same side of the same stories (the network graph links investors to the company, not to each other).
+    var cm = new Map();
+    deals.forEach(function (d) {
+      var mine = d.role === "Exit" ? "sell" : "buy";
+      (d.e.parties || []).forEach(function (x) {
+        if (x.role === "target") return; var k = invKey((x.name || "").trim()); if (!k || k === key || (x.role === "seller" ? "sell" : "buy") !== mine) return;
+        var nd = net.g.nodes.get(k); if (!nd || isCompany(nd)) return; var o = cm.get(k) || { key: k, name: nd.name, stories: 0 }; o.stories++; cm.set(k, o);
+      });
+    });
+    var co = Array.from(cm.values()).sort(function (a, b) { return b.stories - a.stories || a.name.localeCompare(b.name); }).slice(0, 8).map(function (c) { return { key: c.key, name: c.name, slug: slugOf(c.key), stories: c.stories }; });
     var name = n ? n.name : titleCase((holds[0] && holds[0].holder) || (reg && reg.holder) || key);
     return {
       key: key, slug: slugOf(key), name: name, aka: n ? Array.from(n.names.keys()).filter(function (x) { return x !== n.name; }).slice(0, 6) : [],
@@ -93,7 +101,7 @@
     var m = p.metrics, kpi = function (l, v, s) { return '<div class="ts-k"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + s + "</div></div>"; };
     var kpis = kpi("Disclosed deals", nfmt(m.disclosed), nfmt(m.deals) + " stor" + (m.deals === 1 ? "y" : "ies") + " in all") + kpi("Listed stakes (1%+)", nfmt(m.stakes), m.stakes ? "Filed shareholding patterns" : "None filed") +
       kpi("Top sector", m.topSector ? esc(m.topSector) : "–", p.sectorBasis === "value" ? "By disclosed value" : "By number of deals") + kpi("Active since", m.since ? m.since.year : "–", m.since ? esc(m.since.basis) : "No registration or deal found");
-    var hold = p.holdings.length ? '<table class="ts-t"><thead><tr><th>Company</th><th class="n">Stake</th><th class="n">As of</th><th></th></tr></thead><tbody>' + p.holdings.slice(0, 12).map(function (h) { return "<tr><td>" + esc(h.company) + (h.symbol ? ' <span class="ts-sym">' + esc(h.symbol) + "</span>" : "") + '</td><td class="n">' + h.pct.toFixed(2) + '%</td><td class="n">' + dmy(h.asOf) + "</td><td>" + grade("A") + "</td></tr>"; }).join("") + "</tbody></table>" + (p.holdings.length > 12 ? '<p class="ts-more">+ ' + (p.holdings.length - 12) + " more in the app</p>" : "") : '<p class="ts-none">No holding of 1% or more found in the shareholding filings we read.</p>';
+    var hold = p.holdings.length ? '<table class="ts-t"><thead><tr><th>Company</th><th class="n">Stake</th><th class="n">As of</th><th><span class="ts-vh">Grade</span></th></tr></thead><tbody>' + p.holdings.slice(0, 12).map(function (h) { return "<tr><td>" + esc(h.company) + (h.symbol ? ' <span class="ts-sym">' + esc(h.symbol) + "</span>" : "") + '</td><td class="n">' + h.pct.toFixed(2) + '%</td><td class="n">' + dmy(h.asOf) + "</td><td>" + grade("A") + "</td></tr>"; }).join("") + "</tbody></table>" + (p.holdings.length > 12 ? '<p class="ts-more">+ ' + (p.holdings.length - 12) + " more in the app</p>" : "") : '<p class="ts-none">No holding of 1% or more found in the shareholding filings we read.</p>';
     var deals = p.deals.length ? '<ul class="ts-d">' + p.deals.slice(0, 8).map(function (d) { return "<li><div class=\"d1\"><span class=\"ts-role " + d.role.toLowerCase() + "\">" + d.role + "</span><span class=\"dt\">" + dmy(d.date) + "</span>" + grade(d.grade) + '<span class="amt">' + (d.usd != null && d.firm ? money(d.usd) : "") + "</span></div><a href=\"" + safeUrl(d.url) + '" target="_blank" rel="noopener">' + esc(d.title) + '</a><div class="src">' + esc(d.source) + (d.target ? " · " + esc(d.target) : "") + "</div></li>"; }).join("") + "</ul>" : '<p class="ts-none">No deals naming this investor in our stories.</p>';
     var max = Math.max.apply(null, p.sectors.map(function (s) { return p.sectorBasis === "value" ? s.usd : s.n; }).concat([1]));
     var sec = p.sectors.length ? p.sectors.map(function (s) { var v = p.sectorBasis === "value" ? s.usd : s.n; return '<div class="ts-s"><span class="nm">' + esc(s.sector) + '</span><span class="bar"><i style="width:' + Math.max(3, v / max * 100) + '%"></i></span><span class="vl">' + (p.sectorBasis === "value" ? money(s.usd) : nfmt(s.n) + " deal" + (s.n === 1 ? "" : "s")) + "</span></div>"; }).join("") : '<p class="ts-none">No sector to show.</p>';
