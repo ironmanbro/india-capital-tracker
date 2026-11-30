@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Indian Capital Tracker</title>
-<meta name="description" content="Flows, deals and investors: track foreign capital moving into and out of India, the deals behind it, and who the investors are.">
+<meta name="description" content="Track foreign capital moving into and out of India: investments, exits, FPI and FDI flows, and offshore and GIFT City fund launches, in one place.">
 <meta name="author" content="Kishan Singhania">
 <meta name="theme-color" content="#0a0c11">
 <link rel="canonical" href="https://india-capital-tracker.ironmanbro.workers.dev/">
@@ -20,7 +20,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Indian Capital Tracker">
 <meta property="og:title" content="Indian Capital Tracker: foreign capital into and out of India">
-<meta property="og:description" content="Flows, deals and investors: track foreign capital moving into and out of India, the deals behind it, and who the investors are.">
+<meta property="og:description" content="Track foreign capital moving into and out of India: investments, exits, FPI and FDI flows, and offshore and GIFT City fund launches, in one place.">
 <meta property="og:url" content="https://india-capital-tracker.ironmanbro.workers.dev/">
 <meta property="og:image" content="https://india-capital-tracker.ironmanbro.workers.dev/og.png">
 <meta property="og:image:width" content="1200">
@@ -28,7 +28,7 @@
 <meta property="og:image:alt" content="Indian Capital Tracker: foreign capital moving into and out of India. Built by Kishan Singhania.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Indian Capital Tracker: foreign capital into and out of India">
-<meta name="twitter:description" content="Flows, deals and investors: track foreign capital moving into and out of India, the deals behind it, and who the investors are.">
+<meta name="twitter:description" content="Track foreign capital moving into and out of India: investments, exits, FPI and FDI flows, and offshore and GIFT City fund launches, in one place.">
 <meta name="twitter:image" content="https://india-capital-tracker.ironmanbro.workers.dev/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1252,16 +1252,6 @@ body[data-dirview="ifsca"] #acc-fpilim,body[data-dirview="ifsca"] #acc-aum{displ
 @media (max-width:700px){.iconst-w .el{font-size:0.9375rem}}
 .iconst-w .nd text{font-size:0.75rem;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px}
 .iconst-w .nd:hover circle{stroke:var(--ink);stroke-width:2px}
-.iconst-w svg.hl .ed:not(.on),.iconst-w svg.hl .nd:not(.on){opacity:.18}
-.iconst-w .ed,.iconst-w .nd{transition:opacity .15s}
-@media (prefers-reduced-motion:reduce){.iconst-w .ed,.iconst-w .nd{transition:none}}
-.splitcol{display:grid;gap:12px;align-content:start;min-width:0}
-#ov-inv-card .ovh .link{white-space:nowrap}
-#ov-inv .ovrow:last-child{border-bottom:0}
-.pf-sum{margin:12px 0;font-size:.9375rem;line-height:1.5}
-.srct{font-size:.6875rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-left:4px;white-space:nowrap}
-.act{display:grid;gap:6px;margin-top:10px}.act-r{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;font-size:.8125rem}.act-y{color:var(--muted);font-variant-numeric:tabular-nums}.act-b{display:flex;height:10px;background:transparent}.act-b i{display:block;height:100%}.act-n{color:var(--muted);font-variant-numeric:tabular-nums}
-@media (max-width:700px){.act-r{grid-template-columns:36px 1fr;}.act-n{grid-column:2}}
 .iconst-k{display:flex;gap:16px;flex-wrap:wrap;font-size:0.75rem;color:var(--muted)}
 .iconst-k i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 
@@ -2261,10 +2251,7 @@ R{
       <div id="ov-pane-fdi" hidden><div class="sub" id="ov-fdi-sub">DPIIT</div><div class="fchart" id="ov-fdi"></div></div>
     </div>
     <div class="split">
-      <div class="splitcol">
       <div class="ovc" id="ov-week-card"><div class="ovh"><div><h3>This week in Indian capital</h3><div class="sub" id="ov-wk-sub">Deals, FPI flows and rule changes</div></div><button class="reset" type="button" id="ov-copy">Copy brief</button></div><ul class="digest" id="ov-digest"><li class="sub">Loading the week&hellip;</li></ul></div>
-  <div class="ovc" id="ov-inv-card"><div class="ovh"><div><h3>Most active investors</h3><div class="sub">Most deal stories in the last 90 days.</div></div><button class="link" data-go="investors">Investors &#8599;</button></div><div id="ov-inv"></div></div>
-      </div>
       <div class="ovc" id="ov-deals-card"><div class="ovh"><div><h3>Top deals this week</h3><div class="sub">Agreed or completed, by reported amount<span class="asof" id="asof-deals"></span></div></div><button class="link" data-go="feed" data-view="week">All deals &#8599;</button></div><div id="ov-deals"><!--skel--></div></div>
     </div>
     <section class="sp-sec" aria-labelledby="sp-h"><div class="ovh"><div><h3 id="sp-h">Explore the network</h3><div class="sub">Open the connections view already filtered</div></div></div><div class="sp-grid" id="ov-presets"></div></section>
@@ -2328,8 +2315,12 @@ R{
     <div id="investors"></div>
     <div style="text-align:center;margin-top:12px"><button class="reset" id="imore" hidden>Show more investors</button></div>
     <section class="watch" id="cbrief" aria-label="Country briefing"></section>
-    <section class="iconst" aria-label="Investor network"><div class="iconst-h"><div><h3>Network</h3><div class="sub">Who invested in what, and who else is in the same companies, with filters, a path finder and stakes from filings.</div></div>
-      <div class="iconst-ctl"><button class="reset" id="open-net" type="button">Open the network</button></div></div></section>
+    <section class="iconst" aria-label="Investor constellation">
+      <div class="iconst-h"><div><h3>Constellation</h3><div class="sub">Who invested in what, and who else is in the same companies. Click any dot to open its profile. Hold Shift (or Ctrl) while clicking to move the chart to that dot, or pick a firm from the list.</div></div>
+        <div class="iconst-ctl"><select id="cpick" aria-label="Centre the chart on"></select><select id="chops" aria-label="Hops"><option value="2">2 hops</option><option value="3">3 hops</option></select></div></div>
+      <div class="iconst-w" id="iconst"></div>
+      <div class="iconst-k"><span><i style="background:var(--accent)"></i>Investor</span><span><i style="background:#5cc6b0"></i>Indian company</span><span><i style="background:var(--exit);border-radius:2px"></i>Exit link</span><span>Numbers on the lines: largest agreed or completed deal, and the stake held where a shareholding filing shows one</span></div>
+    </section>
   </section>
 
   <section id="tab-network" hidden>
@@ -3288,6 +3279,85 @@ document.querySelectorAll("#iview button").forEach((b) => b.onclick = () => {
   document.querySelectorAll("#iview button").forEach((x) => x.setAttribute("aria-pressed", x === b));
   renderInvestors();
 });
+// ---------- Investors: summary of all investors and the constellation ----------
+const cst = { center: null, hops: 2 };
+const coKey = (n) => String(n || "").toLowerCase().replace(/['’]s\b/g, "").replace(/\b(ltd|limited|pvt|private|india)\b\.?/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+function constGraph() {
+  // Investor ↔ company links from every reviewed deal story (not regulation).
+  const inv = new Map(), co = new Map(), adj = new Map(), meta = new Map(), link = (a, b, ex) => { (adj.get(a) || adj.set(a, new Map()).get(a)).set(b, ex); (adj.get(b) || adj.set(b, new Map()).get(b)).set(a, ex); };
+  state.events.forEach((e) => {
+    // Named Indian companies only: no exchanges, no unnamed "hospital chain" or "two assets" targets.
+    if (e.event_type === "regulation" || !e.target || /^[a-z]/.test(e.target) || /stock exchange|^bse\b|^nse\b|\b(chain|assets?|company|firm|startup|projects?|portfolio|platform)$/i.test(e.target.trim())) return;
+    const ck = "c:" + coKey(e.target); if (ck === "c:") return;
+    if (!co.has(ck)) co.set(ck, e.target);
+    const ppl = e.parties.length ? e.parties : e.investor ? [{ name: e.investor }] : [];
+    ppl.forEach((p) => { const k = invKey(p.name || ""); if (!k || GENERIC.test(p.name || "") || "c:" + coKey(p.name) === ck) return; const ik = "i:" + k;
+      if (!inv.has(ik)) inv.set(ik, p.name); link(ik, ck, e.event_types.includes("exit") && !e.event_types.includes("entry"));
+      // The deal value belongs to this investor only if nobody else is on the same side of the deal (e.g. one of several IPO anchors).
+      const mk = ik + "|" + ck, m = meta.get(mk) || { n: 0, usd: 0, pct: 0 }, side = (x) => x.role === "seller" ? "sell" : "buy", am = amountCr(e);
+      m.n++; if (am && FIRM.has(e.deal_stage) && ppl.filter((x) => side(x) === side(p)).length === 1 && am.usd > m.usd) m.usd = am.usd;
+      meta.set(mk, m); });
+  });
+  // Stake held, from the shareholding filings (latest period of each company), where the same investor and company are linked above.
+  const latestP = new Map(); (state.holdings || []).forEach((h) => { if (!latestP.has(h.company) || h.period_end > latestP.get(h.company)) latestP.set(h.company, h.period_end); });
+  (state.holdings || []).filter((h) => h.period_end === latestP.get(h.company)).forEach((h) => {
+    const ik = "i:" + invKey(h.holder), ck = "c:" + coKey(h.company), m = meta.get(ik + "|" + ck);
+    if (m && adj.get(ik)?.has(ck)) m.pct = Math.max(m.pct, +h.pct || 0);
+  });
+  return { inv, co, adj, meta, name: (k) => inv.get(k) || co.get(k) || k.slice(2) };
+}
+function drawConst() {
+  const box = $("iconst"); if (!box || !state.events.length) return;
+  const G = constGraph();
+  const ranked = [...G.inv.keys()].map((k) => [k, G.adj.get(k)?.size || 0]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  if (!ranked.length) { box.innerHTML = '<div class="empty">No linked deals yet.</div>'; return; }
+  if (!cst.center || !G.adj.has(cst.center)) cst.center = ranked[0][0];
+  const pick = $("cpick");
+  const opts = ranked.slice(0, 60).map(([k, n]) => `<option value="${esc(k)}">${esc(G.name(k))} (${n})</option>`).join("");
+  pick.innerHTML = (ranked.slice(0, 60).some(([k]) => k === cst.center) ? "" : `<option value="${esc(cst.center)}">${esc(G.name(cst.center))}</option>`) + opts;
+  pick.value = cst.center; $("chops").value = String(cst.hops);
+  // Breadth-first rings, capped so the chart stays readable.
+  const narrow = innerWidth < 700, CAP = narrow ? [1, 8, 12, 12] : [1, 14, 22, 26], ring = [[cst.center]], seen = new Set([cst.center]), parent = new Map();
+  for (let h = 1; h <= cst.hops; h++) {
+    const next = [];
+    ring[h - 1].forEach((a) => [...(G.adj.get(a) || new Map()).keys()].sort((x, y) => (G.adj.get(y)?.size || 0) - (G.adj.get(x)?.size || 0)).forEach((b) => {
+      if (seen.has(b) || next.length >= CAP[h]) return; seen.add(b); next.push(b); parent.set(b, a);
+    }));
+    if (!next.length) break; ring.push(next);
+  }
+  const W = 900, H = 560, cx = W / 2, cy = H / 2, R = [0, 120, 210, 268];
+  const pos = new Map([[cst.center, [cx, cy]]]);
+  for (let h = 1; h < ring.length; h++) {
+    // Keep children near their parent: order by the parent's angle.
+    const ang = (k) => { const p = pos.get(parent.get(k)); return p ? Math.atan2(p[1] - cy, p[0] - cx) : 0; };
+    const list = ring[h].slice().sort((a, b) => ang(a) - ang(b)), n = list.length;
+    list.forEach((k, i) => { const t = -Math.PI / 2 + (i + 0.5) * 2 * Math.PI / n; pos.set(k, [cx + R[h] * Math.cos(t) * 1.45, cy + R[h] * Math.sin(t)]); });
+  }
+  const edgeInfo = (a, b) => G.meta.get(a.startsWith("i:") ? a + "|" + b : b + "|" + a);
+  const edgeText = (m) => m ? [m.usd > 0 ? fmtUsdS(m.usd) : "", m.pct > 0 ? `${+m.pct.toFixed(m.pct >= 10 ? 1 : 2)}% stake` : ""].filter(Boolean).join(" · ") : "";
+  const lines = [...parent].map(([b, a]) => { const [x1, y1] = pos.get(a), [x2, y2] = pos.get(b), ex = G.adj.get(a).get(b), m = edgeInfo(a, b), t = edgeText(m);
+    const tip = m ? `${G.name(a)} and ${G.name(b)}: ${m.n} stor${m.n === 1 ? "y" : "ies"}${m.usd > 0 ? `, largest agreed or completed deal ${fmtUsd(m.usd)}` : ""}${m.pct > 0 ? `, holds ${(+m.pct).toFixed(2)}% (shareholding filing)` : ""}` : "";
+    // The label sits 58% of the way from the parent toward the child, so labels of neighbouring links rarely meet.
+    const lx = x1 + (x2 - x1) * 0.58, ly = y1 + (y2 - y1) * 0.58;
+    return `<g><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ex ? "var(--exit)" : "var(--line)"}" stroke-width="${ex ? 1.6 : 1.2}"${ex ? ' stroke-dasharray="4 3"' : ""}/>` +
+      (tip ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="10"><title>${esc(tip)}</title></line>` : "") +
+      (t ? `<text class="el" x="${lx}" y="${ly - 3}" text-anchor="middle">${esc(t)}</text>` : "") + `</g>`; }).join("");
+  const nodes = [...pos].map(([k, [x, y]]) => {
+    const isC = k === cst.center, isInv = k.startsWith("i:"), r = isC ? 16 : Math.min(12, 5 + Math.sqrt(G.adj.get(k)?.size || 1) * 1.6);
+    const nm = G.name(k), mx = narrow ? 14 : 22, lab = nm.length > mx ? nm.slice(0, mx - 1) + "…" : nm, right = x >= cx;
+    return `<g class="nd" data-k="${esc(k)}" tabindex="0" role="button"><title>${esc(nm)} · ${G.adj.get(k)?.size || 0} links · click to open the profile</title><circle cx="${x}" cy="${y}" r="${r}" fill="${isInv ? "var(--accent)" : "#5cc6b0"}"${isC ? ' stroke="var(--ink)" stroke-width="2"' : ""}/>` +
+      `<text x="${isC ? x : x + (right ? r + 4 : -r - 4)}" y="${isC ? y + r + 14 : y + 4}" text-anchor="${isC ? "middle" : right ? "start" : "end"}"${isC ? ' style="font-weight:700;font-size:0.8125rem"' : ""}>${esc(lab)}</text></g>`;
+  }).join("");
+  box.innerHTML = `<svg viewBox="-70 0 ${W + 140} ${H}" role="group" aria-label="Constellation centred on ${esc(G.name(cst.center))}">${lines}${nodes}</svg>`;
+  box.querySelectorAll(".nd").forEach((g) => { const go = (ev) => {
+    const k = g.dataset.k, nm = G.name(k);
+    // Holding Shift, Ctrl or Alt while clicking moves the chart to that dot; a plain click opens its profile.
+    if (ev && (ev.shiftKey || ev.ctrlKey || ev.altKey || ev.metaKey) && k !== cst.center) { cst.center = k; drawConst(); return; }
+    location.hash = `#firm/${encodeURIComponent(invKey(nm))}`;
+  }; g.onclick = (ev) => go(ev); g.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(ev); } }; });
+}
+$("cpick")?.addEventListener("change", (ev) => { cst.center = ev.target.value; drawConst(); });
+$("chops")?.addEventListener("change", (ev) => { cst.hops = +ev.target.value; drawConst(); });
 function drawInvSummary(news) {
   const box = $("isumm"); if (!box) return;
   const yr = Date.now() - 365 * 864e5, act = news.filter((r) => r.last && new Date(r.last) >= yr);
@@ -3303,6 +3373,7 @@ function drawInvSummary(news) {
 }
 
 function renderInvestors() {
+  if (state.tab === "investors") { try { drawConst(); } catch {} }
   const news = buildInvestors(), holders = buildHolders();
   try { drawInvSummary(news); } catch {}
   // The type list offers only the types present in the current results.
@@ -3926,37 +3997,6 @@ function egoMap(key, el) {
   const open = (k) => { location.hash = `#firm/${encodeURIComponent(k)}`; };
   el.querySelectorAll(".gm").forEach((g) => { g.onclick = () => open(g.dataset.k); g.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(g.dataset.k); } }; });
 }
-// One plain sentence that leads the profile. Every figure is counted from the stories shown below it.
-function profileSummary(n, list, big, held) {
-  const ins = new Set(), outs = new Set(), sec = new Map();
-  list.forEach((e) => { const t = (e.target || "").trim(); if (!t || invKey(t) === n.key) return;
-    const ex = e.event_types.includes("exit") && !e.event_types.includes("entry"); (ex ? outs : ins).add(coKey(t));
-    const sc = sectorOf(e); if (sc !== "Other") sec.set(sc, (sec.get(sc) || 0) + 1); });
-  const top = [...sec].sort((a, b) => b[1] - a[1]).slice(0, 2).map((x) => x[0].toLowerCase());
-  const bits = [ins.size ? `named in ${ins.size} investment${ins.size === 1 ? "" : "s"}` : "", outs.size ? `${outs.size} exit${outs.size === 1 ? "" : "s"}` : "", big ? `largest disclosed deal ${fmtUsdS(amountCr(big).usd)}` : "", held?.length ? `holds ${held.length} listed compan${held.length === 1 ? "y" : "ies"} at 1% or more` : ""].filter(Boolean);
-  if (!bits.length) return "";
-  return `<p class="pf-sum">${esc(n.name)}: ${bits.join(", ")}${top.length ? `. Mostly ${esc(top.join(" and "))}` : ""}. <span class="sub">Counted from the stories and filings below.</span></p>`;
-}
-// Sectors this firm's stories fall in. Each chip opens the deal feed on that sector, so a profile leads into the wider flow.
-function sectorCard(list) {
-  const m = new Map(); list.forEach((e) => { const sc = sectorOf(e); if (sc) m.set(sc, (m.get(sc) || 0) + 1); });
-  const rows = [...m].sort((a, b) => b[1] - a[1]).slice(0, 8); if (!rows.length) return "";
-  return `<div class="fcard" style="margin-top:14px"><div class="fhead"><div><h3>Sectors</h3><div class="sub">Where its stories fall. Open a sector to see every deal there, from all investors.</div></div></div>
-    <div class="fchips" style="margin-top:8px">${rows.map(([sc, c]) => `<button type="button" class="reset" data-pfsec="${esc(sc)}">${esc(sc)} · ${c}</button>`).join("")}</div></div>`;
-}
-// Year-by-year count of this firm's stories: money in (entry) against money out (exit), with the biggest disclosed deal that year.
-function activityCard(list) {
-  const yrs = new Map();
-  list.forEach((e) => { const y = String(e.published_at || e.fetched_at || "").slice(0, 4); if (!/^\d{4}$/.test(y)) return;
-    const r = yrs.get(y) || { y, inn: 0, out: 0, usd: 0 }, ex = e.event_types.includes("exit") && !e.event_types.includes("entry");
-    if (ex) r.out++; else r.inn++;
-    const am = amountCr(e); if (am && FIRM.has(e.deal_stage) && am.usd > r.usd) r.usd = am.usd; yrs.set(y, r); });
-  const rows = [...yrs.values()].sort((a, b) => a.y < b.y ? -1 : 1);
-  if (rows.length < 2) return "";
-  const mx = Math.max(...rows.map((r) => r.inn + r.out));
-  return `<div class="fcard" style="margin-top:14px"><div class="fhead"><div><h3>Activity by year</h3><div class="sub">Stories naming this firm: entries and investments, and exits. Counts are stories, not deals.</div></div></div>
-    <div class="act">${rows.map((r) => `<div class="act-r"><span class="act-y">${r.y}</span><span class="act-b" role="img" aria-label="${r.y}: ${r.inn} entry, ${r.out} exit"><i style="width:${(r.inn / mx * 100).toFixed(1)}%;background:var(--accent)"></i><i style="width:${(r.out / mx * 100).toFixed(1)}%;background:var(--exit)"></i></span><span class="act-n">${r.inn} in${r.out ? ` · ${r.out} out` : ""}${r.usd > 0 ? ` · largest ${esc(fmtUsdS(r.usd))}` : ""}</span></div>`).join("")}</div></div>`;
-}
 const egoCard = (id = "ego-map") => `<div class="fcard" style="margin-top:14px"><div class="fhead"><div><h3>Connections map</h3><div class="sub">The firms it is linked to through deal stories and filed stakes, and the links among them</div></div></div><div id="${id}"></div></div>`;
 
 function renderFirm() {
@@ -4005,7 +4045,7 @@ function renderFirm() {
         <div class="pf-chips">${ptype ? `<span class="pf-chip">${esc(ptype)}</span>` : ""}${pcountry ? `<span class="pf-chip">${esc(pcountry)}</span>` : ""}${held.length ? `<span class="pf-chip">Holds ${held.length} listed ${held.length === 1 ? "company" : "companies"}</span>` : ""}${target ? `<span class="pf-chip">Invested in by others</span>` : ""}</div>
         <div class="sub">${others.length ? `Also written as ${others.map(esc).join(", ")} · ` : ""}First seen ${dmy(first)} · latest ${dmy(last)}</div></div>
       <div class="pf-actions"><button class="reset" id="firm-follow" type="button" aria-pressed="${follows().includes(n.key)}">${follows().includes(n.key) ? "★ Following" : "☆ Follow"}</button>
-        <button class="reset" id="firm-graph" type="button">Show in network</button>
+        <button class="reset" id="firm-graph" type="button">Show in constellation</button>
         <button class="reset" id="firm-feed" type="button">All deals</button>
         <button class="reset" id="firm-tear" type="button">Tear sheet</button></div></div>
     <div class="ftiles">
@@ -4016,9 +4056,8 @@ function renderFirm() {
       ${priv.length ? tile("Private rounds", priv.length, "Unlisted companies") : ""}
       ${target ? tile("As the company invested in", target) : ""}
     </div>
-    ${profileSummary(n, list, big, held)}
     <div class="seg viewseg" id="firm-views" role="group" aria-label="Profile sections">${nPane("o", "Overview")}${nPane("d", "Deals and news", list.length + heldNews.size)}${nPane("h", "Stakes", null, !hasStakes)}${nPane("l", "Linked firms", links.length, !links.length)}${nPane("x", "Registrations and filings")}</div>
-    <div class="fpane" data-p="o">${buy || sell ? `<div id="mb"></div>` : ""}${aboutHtml(n.key)}${activityCard(list)}${sectorCard(list)}${egoCard()}
+    <div class="fpane" data-p="o">${buy || sell ? `<div id="mb"></div>` : ""}${aboutHtml(n.key)}${egoCard()}
       <div class="fcard" style="margin-top:14px"><div class="fhead"><div><h3>Latest stories</h3><div class="sub">The five newest. Open Deals and news for all ${list.length}.</div></div></div>${list.length ? netStories(newest(list).slice(0, 5), 5, false) : `<div class="sub">No stories.</div>`}</div></div>
     <div class="fpane" data-p="d" hidden>
       ${priv.length ? `<div class="fcard" style="margin-top:4px"><div class="fhead"><div><h3>Private (unlisted) deals</h3><div class="sub">Funding rounds in companies that are not listed, from startup and business news. Amounts are as reported.</div></div></div>${netStories(priv, 200, true)}</div>` : ""}
@@ -4040,7 +4079,7 @@ function renderFirm() {
   };
   $("firm-back").onclick = () => { location.hash = ""; setTab(net.back && net.back !== "firm" ? net.back : "investors"); toTop(true); };
   $("firm-feed").onclick = () => { $("q").value = n.name; state.types.clear(); location.hash = ""; setTab("feed"); render(); };
-  $("firm-graph").onclick = () => { location.hash = ""; setTab("network"); toTop(); setTimeout(() => { net.center = n.key; net.edge = null; net.view = "one"; renderNetwork(); }, 150); };
+  $("firm-graph").onclick = () => { cst.center = "i:" + n.key; location.hash = ""; setTab("investors"); setTimeout(() => { try { drawConst(); $("iconst").scrollIntoView({ behavior: "smooth", block: "center" }); } catch {} }, 500); };
   firmXrefs(n);
   setTitle();
 }
@@ -4081,13 +4120,13 @@ function firmStakes(key) {
 function aboutHtml(key) {
   const r = state.registry.get(key), w = state.profiles.get(key);
   if (!r && !w) return "";
-  const rows = [], add = (l, v, src) => { if (v) rows.push(`<div><dt>${l}</dt><dd>${v}${src ? ` <span class="srct">${src}</span>` : ""}</dd></div>`); };
+  const rows = [], add = (l, v) => { if (v) rows.push(`<div><dt>${l}</dt><dd>${v}</dd></div>`); };
   const place = [w?.headquarters, w?.country].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(", ") || (r?.country ? countryName(r.country) : "");
-  add("Type", esc(w?.description || r?.sub_category || ""), w?.description ? "Wikidata" : "SEBI register");
-  add("Based in", esc(place), w?.headquarters || w?.country ? "Wikidata" : "SEBI register");
-  add("Founded", esc(w?.inception ? w.inception.slice(0, 4) : w?.site_founded || ""), w?.inception ? "Wikidata" : "its website");
-  add("Office", w?.site_address && !place.includes(w.site_address) ? esc(w.site_address) : "", "its website");
-  add("Owner or parent", esc(w?.owner || w?.parent || ""), "Wikidata");
+  add("Type", esc(w?.description || r?.sub_category || ""));
+  add("Based in", esc(place));
+  add("Founded", esc(w?.inception ? w.inception.slice(0, 4) : w?.site_founded || ""));
+  add("Office", w?.site_address && !place.includes(w.site_address) ? esc(w.site_address) : "");
+  add("Owner or parent", esc(w?.owner || w?.parent || ""));
   add("Registered in India as an FPI since", r?.reg_year ? `${r.reg_year}${r.category ? ` (Category ${esc(r.category)})` : ""}` : "");
   add("SEBI registration", r ? `${esc(r.reg_no)}${r.valid_upto ? ` · valid until ${dmy(r.valid_upto)}` : ""}${r.status && r.status !== "Registered" ? ` · ${esc(r.status)}` : ""}` : "");
   add("Website", w?.website && /^https?:\/\//.test(w.website) ? `<a href="${esc(w.website)}" target="_blank" rel="noopener">${esc(w.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>` : "");
@@ -4310,10 +4349,6 @@ function renderBreakdown() {
   };
   $("ov-break").innerHTML = `<div class="bkcols">${col("Foreign investor's home country", tally(foreignCountryOf), "country")}${col("Sector, read from the headline", tally(sectorOf), "sector")}</div>`;
 }
-document.addEventListener("click", (ev) => {
-  const b = ev.target.closest("[data-pfsec]"); if (!b) return;
-  state.country = null; state.sector = b.dataset.pfsec; state.story = null; state.types.clear(); location.hash = ""; setTab("feed"); render(); toTop(true);
-});
 $("ov-break").addEventListener("click", (ev) => {
   const b = ev.target.closest(".bkrow");
   if (!b) return;
@@ -4558,7 +4593,6 @@ document.addEventListener("click", (ev) => {
   const left = hid.length - n, bar = box.querySelector(".pgbar"), total = box.querySelectorAll("li,tbody tr").length;
   if (left <= 0) bar.remove(); else { bar.querySelector(".sub").textContent = `Showing ${total - left} of ${total}`; b.parentNode.querySelector('[data-pg="10"]').textContent = `View ${Math.min(10, left)} more`; }
 });
-$("open-net")?.addEventListener("click", () => { setTab("network"); toTop(); });
 $("net-panel").addEventListener("click", (ev) => {
   if (ev.target.closest("[data-clear]")) { net.focus = null; return renderNetwork(); }
   const fk = ev.target.closest("[data-f]")?.dataset.f;
@@ -4613,12 +4647,7 @@ function renderAllFirms() {
   if (f) lines.forEach((e) => { if (e.a === f) nb.add(e.b); if (e.b === f) nb.add(e.a); });
   const wt = (e) => e.stories.size + e.stakes.length, mxe = Math.max(1, ...lines.map(wt)), d0 = Math.max(1, deg(hubs[0]?.key));
   const rOf = (n) => (sm ? 5 : 6) + Math.sqrt(deg(n.key) / d0) * (sm ? 9 : 14);
-  // Investor dots take the colour of their most common type in the stories; companies stay orange, unknown types stay blue.
-  const TCOL = { pe_vc: "#7c5cff", sovereign: "#0fa37f", pension: "#d9488b", asset_manager: "#0a66e0", fpi: "#2b8fd6", strategic: "#8a6d3b", bank: "#5f6b7a", family_office: "#c2a000", hedge_fund: "#d4522a", government: "#3b7a3b" };
-  const ty = new Map(); state.events.forEach((e) => { if (!e.investor_type) return; (e.parties.length ? e.parties : e.investor ? [{ name: e.investor }] : []).forEach((x) => { const k = invKey((x.name || "").trim()), m = ty.get(k) || new Map(); m.set(e.investor_type, (m.get(e.investor_type) || 0) + 1); ty.set(k, m); }); });
-  const typeOf = (n) => { const m = ty.get(n.key); return m ? [...m].sort((x, y) => y[1] - x[1])[0][0] : null; };
-  const fillOf = (n) => isCompany(n) ? "var(--node-co,var(--muted))" : TCOL[typeOf(n)] || "var(--entry)";
-  const usedT = [...new Set(top.filter((n) => !isCompany(n)).map(typeOf).filter((t) => TCOL[t]))];
+  const fillOf = (n) => isCompany(n) ? "var(--node-co,var(--muted))" : "var(--entry)";
   // Hubs always carry a name; so does everything next to the clicked dot. Other dots show their name on hover.
   const named = (n) => f ? nb.has(n.key) : hubSet.has(n.key);
   // Names are placed biggest first, above the dot or else below it, so no two overlap.
@@ -4640,10 +4669,11 @@ function renderAllFirms() {
       return `<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}" stroke-opacity="${on ? 0.5 : 0.07}" stroke-width="${(0.8 + wt(e) / mxe * 3.5).toFixed(1)}"${e.stories.size ? "" : ' stroke-dasharray="4 3"'}/>`; }).join("")}</g>
     ${top.map((n) => { const { p, r, label, anchor, lx } = info(n), on = !f || nb.has(n.key);
       return `<g class="gn" data-k="${esc(n.key)}" tabindex="0" role="button" opacity="${on ? 1 : 0.2}" style="cursor:pointer">
-        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fillOf(n)}" stroke="${f === n.key ? "var(--ink)" : "var(--panel)"}" stroke-width="${f === n.key ? 3 : 2}"><title>${esc(n.name)}${typeOf(n) ? " · " + esc(INV_TYPES[typeOf(n)] || "") : ""} · ${deg(n.key)} linked firm${deg(n.key) === 1 ? "" : "s"}</title></circle>
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fillOf(n)}" stroke="${f === n.key ? "var(--ink)" : "var(--panel)"}" stroke-width="${f === n.key ? 3 : 2}"><title>${esc(n.name)} · ${deg(n.key)} linked firm${deg(n.key) === 1 ? "" : "s"}</title></circle>
         ${named(n) ? `<text x="${lx.toFixed(1)}" y="${ly.get(n.key).toFixed(1)}" text-anchor="${anchor}" font-size="${sm ? 11 : 12}" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--panel)" stroke-width="3">${esc(label)}</text>` : ""}</g>`; }).join("")}
   </svg>
-  <div class="flegend" style="padding:0 16px 12px">${usedT.map((t) => `<span><i style="background:${TCOL[t]}"></i>${esc(INV_TYPES[t])}</span>`).join("")}<span><i style="background:var(--entry)"></i>Investor, type unknown</span><span><i style="background:var(--node-co,var(--muted))"></i>Company invested in</span><span>Bigger dot = more links · thicker line = more stories · dashed line = stake only · hover a dot for its name</span></div>`;(linked.slice(0, hubSet.size), linked, deg, f);
+  <div class="flegend" style="padding:0 16px 12px"><span><i style="background:var(--entry)"></i>Investor or buyer</span><span><i style="background:var(--node-co,var(--muted))"></i>Company invested in</span><span>Bigger dot = more links · thicker line = more stories · dashed line = stake only · hover a dot for its name</span></div>`;
+  allPanel(linked.slice(0, hubSet.size), linked, deg, f);
 }
 function allPanel(top, linked, deg, f) {
   const { nodes, adj } = net.g;
@@ -4947,7 +4977,7 @@ document.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => {
 const TITLES = {
   feed: ["Deals", "Every investment, sale and new fund involving foreign money, newest first"],
   investors: ["Investors", "One page per foreign investor, from the news and from company filings"],
-  network: ["Network", "Which investors and companies show up on the same deals"],
+  network: ["Connections", "Which investors and companies show up on the same deals"],
   firm: ["Investor profile", "One investor's deals, connections and sources"],
   entity: ["Profile", "Everything the site holds on one name"],
   users: ["Users", "Who signs in and what they open (owner only)"],
@@ -5462,17 +5492,7 @@ function renderHomeV3() {
   if (ovc.tab === "fdi") renderOvFdi();
   try { glossifyPage(); } catch {}
 }
-function renderHomeInvestors() {
-  const box = $("ov-inv"); if (!box) return;
-  const since = Date.now() - 90 * 864e5, m = new Map();
-  state.events.forEach((e) => { if (e.event_type === "regulation" || new Date(e.published_at || e.fetched_at) < since) return;
-    (e.parties.length ? e.parties : e.investor ? [{ name: e.investor }] : []).forEach((p) => { const nm = (p.name || "").trim(), k = invKey(nm);
-      if (!k || GENERIC.test(nm) || p.role === "target" || (e.target && invKey(e.target.trim()) === k)) return;
-      const r = m.get(k) || { k, nm, n: 0, inn: 0, out: 0 }; r.n++; if (e.event_types.includes("exit") && !e.event_types.includes("entry")) r.out++; else r.inn++; m.set(k, r); }); });
-  const rows = [...m.values()].sort((a, b) => b.n - a.n).slice(0, 8);
-  box.innerHTML = rows.length ? rows.map((r) => `<a class="ovrow" href="#firm/${encodeURIComponent(r.k)}" style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none"><span class="t">${esc(r.nm)}</span><span class="sub">${r.inn} in${r.out ? ` · ${r.out} out` : ""}</span></a>`).join("") : '<div class="empty">No investor activity in the last 90 days.</div>';
-}
-function renderOverview() { renderOverviewCore(); try { renderHomeV3(); } catch (e) { console.error(e); } try { renderHomeInvestors(); } catch (e) { console.error(e); } }
+function renderOverview() { renderOverviewCore(); try { renderHomeV3(); } catch (e) { console.error(e); } }
 function renderOverviewCore() {
   renderHome();
   renderAlerts();
@@ -7393,10 +7413,9 @@ var gnav = { open: null };
 // showing them as sub-tabs. Tab ids are unchanged, so old links (#feed, #network, ...) still open the right view.
 const GNAV = [
   { id: "home", label: "Overview", icon: "overview", views: [["overview", "Overview", "What happened today, in a few lines"]] },
-  { id: "flows", label: "Flows", icon: "flows", views: [["flows", "FPI and FDI flows", "Are foreign funds buying or selling?"], ["odi", "Outbound investment", "Indian companies investing overseas"], ["markets", "Market data", "Big trades and daily buying and selling"]] },
-  { id: "deals", label: "Deals", icon: "feed", views: [["feed", "All deals", "Every investment, sale and new fund"], ["gift", "GIFT City funds", "New fund managers, banks and insurers in GIFT City"]] },
-  { id: "who", label: "Investors", icon: "investors", views: [["investors", "Investors", "One page per foreign investor"], ["network", "Network", "Who invests alongside whom"], ["directory", "FPI register", "Foreign funds allowed to invest in Indian markets"]], also: ["firm", "entity"] },
-  { id: "policy", label: "Rules", icon: "regulation", views: [["regulation", "Rules and circulars", "The rules for foreign money, in plain English"]] },
+  { id: "money", label: "Capital Flows", icon: "flows", views: [["flows", "FPI and FDI flows", "Are foreign funds buying or selling?"], ["feed", "Deals", "Every investment, sale and new fund"], ["odi", "Outbound investment", "Indian companies investing overseas"], ["markets", "Market data", "Big trades and daily buying and selling"]] },
+  { id: "who", label: "Entities & Network", icon: "investors", views: [["investors", "Investors", "One page per foreign investor"], ["network", "Connections", "Who invests alongside whom"], ["directory", "FPI register", "Foreign funds allowed to invest in Indian markets"]], also: ["firm", "entity"] },
+  { id: "policy", label: "Policy & GIFT City", icon: "regulation", views: [["regulation", "Rules and circulars", "The rules for foreign money, in plain English"], ["gift", "GIFT City register", "Fund managers, banks and insurers in GIFT City"]] },
   { id: "tools", label: "Data & Tools", icon: "health", views: [] },
 ];
 const gnavOwner = (t) => GNAV.find((g) => gnavViews(g).some((v) => v[0] === t) || (g.also || []).includes(t));
@@ -7952,6 +7971,7 @@ document.addEventListener("click", (e) => {
   body.appendChild(copy); apply(); document.body.appendChild(o); document.body.style.overflow = "hidden";
   if (zoomable) { body.scrollLeft = (body.scrollWidth - body.clientWidth) / 2; body.scrollTop = (body.scrollHeight - body.clientHeight) / 2; }
   // Taps on constellation dots re-centre the real chart, then redraw the full-screen copy.
+  copy.querySelectorAll(".nd").forEach((g) => g.addEventListener("click", (ev) => { ev.stopPropagation(); const k = g.dataset.k; if (k === cst.center) return; cst.center = k; drawConst(); close(); setTimeout(() => document.querySelector(".iconst > .cx-btn")?.click(), 50); }));
   const close = () => { o.remove(); document.body.style.overflow = ""; };
   o.querySelector("[data-x]").onclick = close;
   o.querySelectorAll("[data-z]").forEach((x) => x.onclick = () => { z = Math.min(4, Math.max(1, z + (+x.dataset.z) * 0.5)); apply(); });
