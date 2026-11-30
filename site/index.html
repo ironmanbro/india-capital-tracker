@@ -2058,6 +2058,17 @@ R{
 :root:not(#r1):not(#r2):not(#r3) :is(.ftile,.ftile *,.tsum,.tsum *,.watch-w td,.watch-w td *,.ftable td[colspan]){font-family:var(--font-ui)!important}
 :root:not(#r1):not(#r2):not(#r3) .ftile .n,:root:not(#r1):not(#r2):not(#r3) .tsum .n{font-feature-settings:'tnum' 1,'zero' 0;font-size:32px!important;font-weight:500!important}
 :root:not(#r1):not(#r2):not(#r3) main :is(h2,h3,h4){color:var(--ink)!important}
+/* ui-craft review: touch targets reach 44px on touch screens (hit area grows, the look does not). */
+@media (pointer:coarse){
+  :root:not(#r1):not(#r2):not(#r3) :is(main a:not([class]),.src-tag,.cnt,.flink,.mx-i,a.title){position:relative}
+  :root:not(#r1):not(#r2):not(#r3) :is(main a:not([class]),.src-tag,.cnt,.flink,.mx-i,a.title)::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
+}
+/* ui-craft review: one lead figure on Home (the largest deal); the rest stay smaller. */
+:root:not(#r1):not(#r2):not(#r3) .tc:nth-child(2) .v{font-size:38px!important;color:var(--accent)!important}
+:root:not(#r1):not(#r2):not(#r3) .tc:nth-child(2) .v .amt-tag{color:var(--accent)!important}
+:root:not(#r1):not(#r2):not(#r3) .tc:nth-child(2) .v .amt-tag{display:flex!important;flex-direction:column;align-items:flex-start}
+:root:not(#r1):not(#r2):not(#r3) .tc:nth-child(2) .v .amt-tag span{margin:2px 0 0!important}
+:root:not(#r1):not(#r2):not(#r3) .k4 .n{font-size:28px!important}
 /* Colour with a meaning (ui-craft): one dot for the kind of deal. Figures and changes stay neutral text, with no arrows (colour would imply a judgement). */
 :root:not(#r1):not(#r2):not(#r3) .dir{color:var(--ink-2)}
 :root:not(#r1):not(#r2):not(#r3) .dir::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:.1em;background:var(--tc,var(--muted))}
@@ -2233,15 +2244,15 @@ R{
       <div class="pp-go" id="pp-go" aria-live="polite"></div>
     </div>
     <div class="kpi4" id="ov-kpi4" role="region" aria-label="Key figures"><div class="k4 skl-k"></div><div class="k4 skl-k"></div><div class="k4 skl-k"></div><div class="k4 skl-k"></div></div>
-    <div class="split">
-      <div class="ovc" id="ov-week-card"><div class="ovh"><div><h3>This week in Indian capital</h3><div class="sub" id="ov-wk-sub">Deals, FPI flows and rule changes</div></div><button class="reset" type="button" id="ov-copy">Copy brief</button></div><ul class="digest" id="ov-digest"><li class="sub">Loading the week&hellip;</li></ul></div>
-      <div class="ovc" id="ov-deals-card"><div class="ovh"><div><h3>Top deals this week</h3><div class="sub">Agreed or completed, by reported amount<span class="asof" id="asof-deals"></span></div></div><button class="link" data-go="feed" data-view="week">All deals &#8599;</button></div><div id="ov-deals"><!--skel--></div></div>
-    </div>
     <div class="ovc" id="ov-chart-card"><div class="ovh"><div><h3>Foreign capital flows</h3></div>
         <div class="seg" role="group" aria-label="Chart" id="ov-ctabs"><button type="button" data-c="fpi" aria-pressed="true">FPI</button><button type="button" data-c="fdi" aria-pressed="false">FDI</button></div>
         <span class="grade grade-a" title="Grade A: NSDL daily FPI flows and DPIIT FDI fact sheet">Grade A, official</span><button class="link" data-go="flows">Flows &#8599;</button></div>
       <div id="ov-pane-fpi"><div class="sub" id="ov-flow-sub">NSDL</div><div class="flowwrap"><div id="ov-flow"></div><div class="fchart" id="ov-fpibars"></div></div></div>
       <div id="ov-pane-fdi" hidden><div class="sub" id="ov-fdi-sub">DPIIT</div><div class="fchart" id="ov-fdi"></div></div>
+    </div>
+    <div class="split">
+      <div class="ovc" id="ov-week-card"><div class="ovh"><div><h3>This week in Indian capital</h3><div class="sub" id="ov-wk-sub">Deals, FPI flows and rule changes</div></div><button class="reset" type="button" id="ov-copy">Copy brief</button></div><ul class="digest" id="ov-digest"><li class="sub">Loading the week&hellip;</li></ul></div>
+      <div class="ovc" id="ov-deals-card"><div class="ovh"><div><h3>Top deals this week</h3><div class="sub">Agreed or completed, by reported amount<span class="asof" id="asof-deals"></span></div></div><button class="link" data-go="feed" data-view="week">All deals &#8599;</button></div><div id="ov-deals"><!--skel--></div></div>
     </div>
     <section class="sp-sec" aria-labelledby="sp-h"><div class="ovh"><div><h3 id="sp-h">Explore the network</h3><div class="sub">Open the connections view already filtered</div></div></div><div class="sp-grid" id="ov-presets"></div></section>
     <details class="ovmore" id="ov-more"><summary><span>More on Home</span><small>Latest stories, registrations, rule changes, GIFT City, 30-day breakdown</small></summary>
@@ -3457,6 +3468,8 @@ async function loadFlows() {
       api(`fpi_monthly?select=month,segment,net_cr&segment=eq.Total&order=month.asc`),
       api(`dpiit_fdi?select=kind,name,fy,usd_m,edition&order=fy.asc`).catch(() => []),
     ]);
+    // A slow or failed reply can come back as an error object instead of a list; treat that as a failed load, not a script error.
+    if (!Array.isArray(daily) || !Array.isArray(monthly) || !Array.isArray(dpiit)) throw new Error("unexpected reply");
     flows.dpiit = dpiit.map((r) => ({ ...r, usd_m: +r.usd_m }));
     // One row per day with the segments the charts use.
     const byDay = new Map();
@@ -3476,7 +3489,10 @@ async function loadFlows() {
     }
     flows.loaded = true;
   } catch (e) {
-    $("ftiles").innerHTML = `<div class="empty">Could not load flows: ${esc(e.message)}</div>`;
+    // Name the problem in plain words and offer a retry, instead of showing the script's own error text.
+    $("ftiles").innerHTML = `<div class="empty">The FPI flow figures did not load. <button type="button" class="link" id="retry-flows">Try again</button></div>`;
+    const rb = $("retry-flows");
+    if (rb) rb.onclick = async () => { rb.disabled = true; rb.textContent = "Loading…"; await loadFlows(); if (flows.loaded) $("ftiles").innerHTML = ""; try { render(); } catch {} };
   }
 }
 
