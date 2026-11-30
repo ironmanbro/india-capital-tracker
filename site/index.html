@@ -1252,6 +1252,9 @@ body[data-dirview="ifsca"] #acc-fpilim,body[data-dirview="ifsca"] #acc-aum{displ
 @media (max-width:700px){.iconst-w .el{font-size:0.9375rem}}
 .iconst-w .nd text{font-size:0.75rem;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:3px}
 .iconst-w .nd:hover circle{stroke:var(--ink);stroke-width:2px}
+.iconst-w svg.hl .ed:not(.on),.iconst-w svg.hl .nd:not(.on){opacity:.18}
+.iconst-w .ed,.iconst-w .nd{transition:opacity .15s}
+@media (prefers-reduced-motion:reduce){.iconst-w .ed,.iconst-w .nd{transition:none}}
 .iconst-k{display:flex;gap:16px;flex-wrap:wrap;font-size:0.75rem;color:var(--muted)}
 .iconst-k i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 
@@ -2308,7 +2311,7 @@ R{
       <div class="iconst-h"><div><h3>Constellation</h3><div class="sub">Who invested in what, and who else is in the same companies. Click any dot to open its profile. Hold Shift (or Ctrl) while clicking to move the chart to that dot, or pick a firm from the list.</div></div>
         <div class="iconst-ctl"><select id="cpick" aria-label="Centre the chart on"></select><select id="chops" aria-label="Hops"><option value="2">2 hops</option><option value="3">3 hops</option></select></div></div>
       <div class="iconst-w" id="iconst"></div>
-      <div class="iconst-k"><span><i style="background:var(--accent)"></i>Investor</span><span><i style="background:#5cc6b0"></i>Indian company</span><span><i style="background:var(--exit);border-radius:2px"></i>Exit link</span><span>Numbers on the lines: largest agreed or completed deal, and the stake held where a shareholding filing shows one</span></div>
+      <div class="iconst-k"><span><i style="background:var(--accent)"></i>Investor</span><span><i style="background:#5cc6b0"></i>Indian company</span><span><i style="background:var(--exit);border-radius:2px"></i>Exit link</span><span>Thicker line = bigger deal.</span><span>Numbers on the lines: largest agreed or completed deal, and the stake held where a shareholding filing shows one</span></div>
     </section>
   </section>
 
@@ -3328,7 +3331,8 @@ function drawConst() {
     const tip = m ? `${G.name(a)} and ${G.name(b)}: ${m.n} stor${m.n === 1 ? "y" : "ies"}${m.usd > 0 ? `, largest agreed or completed deal ${fmtUsd(m.usd)}` : ""}${m.pct > 0 ? `, holds ${(+m.pct).toFixed(2)}% (shareholding filing)` : ""}` : "";
     // The label sits 58% of the way from the parent toward the child, so labels of neighbouring links rarely meet.
     const lx = x1 + (x2 - x1) * 0.58, ly = y1 + (y2 - y1) * 0.58;
-    return `<g><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ex ? "var(--exit)" : "var(--line)"}" stroke-width="${ex ? 1.6 : 1.2}"${ex ? ' stroke-dasharray="4 3"' : ""}/>` +
+    const sw = (m && m.usd > 0 ? 1.2 + Math.min(3.4, Math.log10(1 + m.usd / 1e7) * 0.9) : ex ? 1.6 : 1.2).toFixed(2);
+    return `<g class="ed" data-a="${esc(a)}" data-b="${esc(b)}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ex ? "var(--exit)" : "var(--line)"}" stroke-width="${sw}"${ex ? ' stroke-dasharray="4 3"' : ""}/>` +
       (tip ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="10"><title>${esc(tip)}</title></line>` : "") +
       (t ? `<text class="el" x="${lx}" y="${ly - 3}" text-anchor="middle">${esc(t)}</text>` : "") + `</g>`; }).join("");
   const nodes = [...pos].map(([k, [x, y]]) => {
@@ -3338,6 +3342,12 @@ function drawConst() {
       `<text x="${isC ? x : x + (right ? r + 4 : -r - 4)}" y="${isC ? y + r + 14 : y + 4}" text-anchor="${isC ? "middle" : right ? "start" : "end"}"${isC ? ' style="font-weight:700;font-size:0.8125rem"' : ""}>${esc(lab)}</text></g>`;
   }).join("");
   box.innerHTML = `<svg viewBox="-70 0 ${W + 140} ${H}" role="group" aria-label="Constellation centred on ${esc(G.name(cst.center))}">${lines}${nodes}</svg>`;
+  // Hover or focus a dot: dim everything except that dot, its direct links and its neighbours.
+  const lit = (k) => { const svg = box.querySelector("svg"); if (!svg) return; svg.classList.toggle("hl", !!k);
+    const near = new Set(k ? [k] : []); if (k) box.querySelectorAll(".ed").forEach((e) => { const on = e.dataset.a === k || e.dataset.b === k; e.classList.toggle("on", on); if (on) { near.add(e.dataset.a); near.add(e.dataset.b); } });
+    else box.querySelectorAll(".ed.on").forEach((e) => e.classList.remove("on"));
+    box.querySelectorAll(".nd").forEach((n) => n.classList.toggle("on", near.has(n.dataset.k))); };
+  box.querySelectorAll(".nd").forEach((g) => { g.onmouseenter = () => lit(g.dataset.k); g.onmouseleave = () => lit(null); g.onfocus = () => lit(g.dataset.k); g.onblur = () => lit(null); });
   box.querySelectorAll(".nd").forEach((g) => { const go = (ev) => {
     const k = g.dataset.k, nm = G.name(k);
     // Holding Shift, Ctrl or Alt while clicking moves the chart to that dot; a plain click opens its profile.
