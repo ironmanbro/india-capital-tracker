@@ -4536,6 +4536,222 @@
   },
   {
    "names": [
+    "CITADEL SECURITIES SINGAPORE PTE. LIMITED"
+   ],
+   "lei": "549300ZYKIM0LI2Z9223",
+   "legalName": "CITADEL SECURITIES SINGAPORE PTE. LIMITED",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "12 MARINA VIEW",
+     "#22-01/02",
+     "ASIA SQUARE TOWER 2"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "018961"
+   },
+   "headquarters": {
+    "lines": [
+     "12 MARINA VIEW",
+     "#22-01/02",
+     "ASIA SQUARE TOWER 2"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "018961"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CLAYMORE INVESTMENTS (MAURITIUS) PTE. LTD"
+   ],
+   "lei": "549300QTJELWPU1TVU76",
+   "legalName": "CLAYMORE INVESTMENTS (MAURITIUS) PTE. LTD.",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O IQ EQ FUND SERVICES (MAURITIUS) LTD",
+     "33, EDITH CAVELL STREET"
+    ],
+    "city": "PORT LOUIS",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O IQ EQ CORPORATE SERVICES (MAURITIUS) LTD",
+     "33, EDITH CAVELL STREET"
+    ],
+    "city": "PORT LOUIS",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CLEAR VISION INVESTMENT HOLDINGS PTE LIMITED"
+   ],
+   "lei": "254900TZ5E1E0I50S858",
+   "legalName": "CLEAR VISION INVESTMENT HOLDINGS PTE. LIMITED",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "5 SHENTON WAY",
+     "#13-03",
+     "UIC BUILDING"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068808"
+   },
+   "headquarters": {
+    "lines": [
+     "5 SHENTON WAY",
+     "#13-03",
+     "UIC BUILDING"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068808"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "COEUS GLOBAL OPPORTUNITIES FUND"
+   ],
+   "lei": "2549004RN7H1EHBCWO56",
+   "legalName": "COEUS Global Opportunities Fund",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Suite 305",
+     "3rd Floor",
+     "NG Tower",
+     "Ebene, Cybercity"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "Suite 305",
+     "3rd Floor",
+     "NG Tower",
+     "Ebene, Cybercity"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "COHESION MK BEST IDEAS SUB-TRUST"
+   ],
+   "lei": "213800LUCWBA1BKOO276",
+   "legalName": "COHESION MK BEST IDEAS SUB-TRUST",
+   "jurisdiction": "KY",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "CIBC FINANCIAL CENTRE",
+     "11 DR ROY’S DRIVE",
+     "P.O. BOX 694"
+    ],
+    "city": "GEORGE TOWN",
+    "country": "KY",
+    "postalCode": "KY1-1107"
+   },
+   "headquarters": {
+    "lines": [
+     "CIBC FINANCIAL CENTRE",
+     "11 DR ROY’S DRIVE",
+     "P.O. BOX 694"
+    ],
+    "city": "GEORGE TOWN",
+    "country": "KY",
+    "postalCode": "KY1-1107"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "COLGATE-PALMOLIVE COMPANY"
+   ],
+   "lei": "YMEGZFW4SBUSS5BQXF88",
+   "legalName": "COLGATE-PALMOLIVE COMPANY",
+   "jurisdiction": "US-DE",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "CORPORATION TRUST CENTER 1209 ORANGE ST"
+    ],
+    "city": "WILMINGTON",
+    "region": "US-DE",
+    "country": "US",
+    "postalCode": "19801"
+   },
+   "headquarters": {
+    "lines": [
+     "300 PARK AVENUE,"
+    ],
+    "city": "NEW YORK",
+    "region": "US-NY",
+    "country": "US",
+    "postalCode": "10022"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "CASTROL LIMITED"
    ],
    "lei": "254900K6YMQSGAT4GE02",
@@ -4600,6 +4816,107 @@
     "region": "SG-01",
     "country": "SG",
     "postalCode": "068912"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CITY OF NEW YORK GROUP TRUST"
+   ],
+   "lei": "549300MV5BLPG731MZ04",
+   "legalName": "City of New York Group Trust",
+   "jurisdiction": "US-NY",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "City Of The New York Office Of The Comptroller"
+    ],
+    "city": "New York",
+    "region": "US-NY",
+    "country": "US",
+    "postalCode": "10007"
+   },
+   "headquarters": {
+    "lines": [
+     "City Of The New York Office Of The Comptroller"
+    ],
+    "city": "New York",
+    "region": "US-NY",
+    "country": "US",
+    "postalCode": "10007"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CREDITACCESS INDIA B.V."
+   ],
+   "lei": "724500PCVI5J31MQCH77",
+   "legalName": "CreditAccess India B.V.",
+   "jurisdiction": "NL",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Strawinskylaan 1043",
+     "Tower C-10"
+    ],
+    "city": "Amsterdam",
+    "country": "NL",
+    "postalCode": "1077XX"
+   },
+   "headquarters": {
+    "lines": [
+     "Strawinskylaan 1043",
+     "Tower C-10"
+    ],
+    "city": "Amsterdam",
+    "country": "NL",
+    "postalCode": "1077XX"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CRESTA FUND LTD"
+   ],
+   "lei": "254900VBH5ISKMEWFC86",
+   "legalName": "Cresta Fund Ltd",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Les Cascades",
+     "Edith Cavell Street"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "headquarters": {
+    "lines": [
+     "Les Cascades",
+     "Edith Cavell Street"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
    },
    "matchedBy": "legal name, exact after cleaning",
    "directParent": null,
