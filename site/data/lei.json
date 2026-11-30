@@ -3210,6 +3210,40 @@
   },
   {
    "names": [
+    "Ben Nevis Investments Mauritius Ltd"
+   ],
+   "lei": "254900H5F8QZR94K5288",
+   "legalName": "BEN NEVIS INVESTMENTS (MAURITIUS) LTD",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "c/o Fideco Global Business Services Ltd",
+     "44 St Georges Street"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "11324"
+   },
+   "headquarters": {
+    "lines": [
+     "3 Joan Road"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "298897"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "BLACKBUCK ENERGY INVESTMENTS LIMITED"
    ],
    "lei": "254900ANNOMYLXACTO85",
@@ -3817,6 +3851,49 @@
   },
   {
    "names": [
+    "Bupa Singapore Holdings Pte Ltd"
+   ],
+   "lei": "875500FSU4726MYNZU35",
+   "legalName": "BUPA SINGAPORE HOLDINGS PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "600, North Bridge Road",
+     "#05-01 Parkview Square"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "188778"
+   },
+   "headquarters": {
+    "lines": [
+     "600, North Bridge Road",
+     "#05-01 Parkview Square"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "188778"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": {
+    "lei": "ZIMCVQHUFZ8GVHENP290",
+    "legalName": "BUPA FINANCE PLC.",
+    "jurisdiction": "GB"
+   },
+   "ultimateParent": {
+    "lei": "549300T5K5C5DBHXMC67",
+    "legalName": "BRITISH UNITED PROVIDENT ASSOCIATION LIMITED(THE)",
+    "jurisdiction": "GB"
+   },
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
     "BURROUGHS WELLCOME INTERNATIONAL LIMITED"
    ],
    "lei": "5493007KLUDIEIL2GR34",
@@ -4100,6 +4177,429 @@
     "region": "MU-PL",
     "country": "MU",
     "postalCode": "11328"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CA HULL INVESTMENTS"
+   ],
+   "lei": "549300BUMFCXPYNTK603",
+   "legalName": "CA HULL INVESTMENTS",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6th Floor",
+     "Two Tribeca",
+     "Tribeca Central",
+     "Trianon"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "LOT 15 A3",
+     "1ST FLOOR CYBERCITY",
+     "EBENE"
+    ],
+    "city": "QUATRE BORNES",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CA HARBOR INVESTMENTS"
+   ],
+   "lei": "5493005C7NRIRWS3L633",
+   "legalName": "CA Harbor Investments",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6th Floor",
+     "Two Tribeca",
+     "Tribeca Central",
+     "Trianon"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "6th Floor",
+     "Two Tribeca",
+     "Tribeca Central",
+     "Trianon"
+    ],
+    "city": "Quatre Bornes",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CA MAGNUM HOLDINGS"
+   ],
+   "lei": "549300ZRDHFR078MFZ78",
+   "legalName": "CA Magnum Holdings",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/o Apex Fund & Corporate Services (Mauritius) Ltd",
+     "6th Floor, Two Tribeca",
+     "Tribeca Central",
+     "Trianon"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PL",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "Lot 15 A3",
+     "1st Floor Cybercity",
+     "Ebene"
+    ],
+    "city": "Port Louis",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CAG-TECH (MAURITIUS) LIMITED"
+   ],
+   "lei": "549300KO4WU19LTFJO80",
+   "legalName": "CAG-TECH (MAURITIUS) LIMITED",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "6th Floor Two Tribeca, Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "headquarters": {
+    "lines": [
+     "6th Floor Two Tribeca, Tribeca Central"
+    ],
+    "city": "Trianon",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72261"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CALYPSO GLOBAL INVESTMENT FUND"
+   ],
+   "lei": "213800B3U5ARJJB4QX91",
+   "legalName": "CALYPSO GLOBAL INVESTMENT FUND.",
+   "jurisdiction": "MU",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O ANEX MANAGEMENT SERVICES LTD",
+     "8TH FLOOR, EBENE TOWER, 52 CYBERCITY"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O ANEX MANAGEMENT SERVICES LTD",
+     "8TH FLOOR, EBENE TOWER, 52 CYBERCITY"
+    ],
+    "city": "EBENE",
+    "region": "MU-PW",
+    "country": "MU",
+    "postalCode": "72201"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CAMAS INVESTMENTS PTE. LTD."
+   ],
+   "lei": "549300QE5FT8EIKP5K97",
+   "legalName": "CAMAS INVESTMENTS PTE. LTD.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "60B ORCHARD ROAD, #06-18, THE ATRIUM @ ORCHARD"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "238891"
+   },
+   "headquarters": {
+    "lines": [
+     "60B ORCHARD ROAD, #06-18, THE ATRIUM @ ORCHARD"
+    ],
+    "city": "SINGAPORE",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "238891"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CAPITALG INTERNATIONAL LLC"
+   ],
+   "lei": "254900BHYPTZLFJJN276",
+   "legalName": "CAPITALG INTERNATIONAL LLC",
+   "jurisdiction": "US-DE",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O Corporation Service Company",
+     "251 Little Falls Drive"
+    ],
+    "city": "Wilmington",
+    "region": "US-DE",
+    "country": "US",
+    "postalCode": "19808"
+   },
+   "headquarters": {
+    "lines": [
+     "1600 Amphitheatre Parkway"
+    ],
+    "city": "Mountain View",
+    "region": "US-CA",
+    "country": "US",
+    "postalCode": "94043"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CAPITALG LP"
+   ],
+   "lei": "254900T3F79EUQN6V116",
+   "legalName": "CAPITALG LP",
+   "jurisdiction": "US-DE",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "C/O Corporation Service Company",
+     "251 Little Falls Drive"
+    ],
+    "city": "Wilmington",
+    "region": "US-DE",
+    "country": "US",
+    "postalCode": "19808"
+   },
+   "headquarters": {
+    "lines": [
+     "1600 Amphitheatre Parkway"
+    ],
+    "city": "Mountain View",
+    "region": "US-CA",
+    "country": "US",
+    "postalCode": "94043"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CARMIGNAC EMERGENTS"
+   ],
+   "lei": "969500VVKKCHDLC43L73",
+   "legalName": "CARMIGNAC EMERGENTS",
+   "jurisdiction": "FR",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "24 PLACE VENDOME"
+    ],
+    "city": "PARIS",
+    "region": "FR-75C",
+    "country": "FR",
+    "postalCode": "75001"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O CARMIGNAC GESTION",
+     "24 PLACE VENDOME"
+    ],
+    "city": "PARIS",
+    "region": "FR-75C",
+    "country": "FR",
+    "postalCode": "75001"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CENTURY INDIA OPPORTUNITY FUND PC"
+   ],
+   "lei": "213800WA6R5NPLIMZJ08",
+   "legalName": "CENTURY INDIA OPPORTUNITY FUND PC",
+   "jurisdiction": "AE-DU",
+   "category": "FUND",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "UNIT OT 16-38, LEVEL 16, CENTRAL PARK OFFICES",
+     "DUBAI INTERNATIONAL FINANCIAL CENTRE"
+    ],
+    "city": "DUBAI",
+    "region": "AE-DU",
+    "country": "AE"
+   },
+   "headquarters": {
+    "lines": [
+     "C/O CENTURY PRIVATE WEALTH LIMITED",
+     "UNIT OT 16-38, LEVEL 16, CENTRAL PARK OFFICES, DUBAI INTERNATIONAL FINANCIAL CENTRE"
+    ],
+    "city": "DUBAI",
+    "region": "AE-DU",
+    "country": "AE"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CASTROL LIMITED"
+   ],
+   "lei": "254900K6YMQSGAT4GE02",
+   "legalName": "Castrol Limited",
+   "jurisdiction": "GB",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "Technology Centre",
+     "Whitchurch Hill",
+     "Pangbourne"
+    ],
+    "city": "Reading",
+    "country": "GB",
+    "postalCode": "RG8 7QR"
+   },
+   "headquarters": {
+    "lines": [
+     "Technology Centre",
+     "Whitchurch Hill",
+     "Pangbourne"
+    ],
+    "city": "Reading",
+    "country": "GB",
+    "postalCode": "RG8 7QR"
+   },
+   "matchedBy": "legal name, exact after cleaning",
+   "directParent": null,
+   "ultimateParent": null,
+   "checkedOn": "2026-11-30"
+  },
+  {
+   "names": [
+    "CHISWICK INVESTMENT PTE LTD"
+   ],
+   "lei": "254900HDUOCTIQPMVG71",
+   "legalName": "Chiswick Investment Pte. Ltd.",
+   "jurisdiction": "SG",
+   "category": "GENERAL",
+   "entityStatus": "ACTIVE",
+   "registrationStatus": "ISSUED",
+   "legalAddress": {
+    "lines": [
+     "168 Robinson Road",
+     "#37-01",
+     "Capital Tower"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068912"
+   },
+   "headquarters": {
+    "lines": [
+     "168 Robinson Road",
+     "#37-01",
+     "Capital Tower"
+    ],
+    "city": "Singapore",
+    "region": "SG-01",
+    "country": "SG",
+    "postalCode": "068912"
    },
    "matchedBy": "legal name, exact after cleaning",
    "directParent": null,
