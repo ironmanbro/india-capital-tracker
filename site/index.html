@@ -2250,6 +2250,7 @@ R{
       <div id="ov-pane-fpi"><div class="sub" id="ov-flow-sub">NSDL</div><div class="flowwrap"><div id="ov-flow"></div><div class="fchart" id="ov-fpibars"></div></div></div>
       <div id="ov-pane-fdi" hidden><div class="sub" id="ov-fdi-sub">DPIIT</div><div class="fchart" id="ov-fdi"></div></div>
     </div>
+    <div class="ovc" id="ov-inv-card"><div class="ovh"><div><h3>Most active investors</h3><div class="sub">Named in the most deal stories in the last 90 days. Open one for its deals, stakes and links.</div></div><button class="link" data-go="investors">Investors &#8599;</button></div><div id="ov-inv"></div></div>
     <section class="sp-sec" aria-labelledby="sp-h"><div class="ovh"><div><h3 id="sp-h">Explore the network</h3><div class="sub">Open the connections view already filtered</div></div></div><div class="sp-grid" id="ov-presets"></div></section>
     <details class="ovmore" id="ov-more"><summary><span>More on Home</span><small>Latest stories, registrations, rule changes, GIFT City, 30-day breakdown</small></summary>
     <div class="hsum-head"><h2>The whole picture</h2><div style="display:flex;gap:8px;align-items:center"><button type="button" class="csvbtn" id="wbrief-open">Weekly brief</button><span class="fxchip" id="fxchip" hidden></span></div></div>
@@ -5440,7 +5441,17 @@ function renderHomeV3() {
   if (ovc.tab === "fdi") renderOvFdi();
   try { glossifyPage(); } catch {}
 }
-function renderOverview() { renderOverviewCore(); try { renderHomeV3(); } catch (e) { console.error(e); } }
+function renderHomeInvestors() {
+  const box = $("ov-inv"); if (!box) return;
+  const since = Date.now() - 90 * 864e5, m = new Map();
+  state.events.forEach((e) => { if (e.event_type === "regulation" || new Date(e.published_at || e.fetched_at) < since) return;
+    (e.parties.length ? e.parties : e.investor ? [{ name: e.investor }] : []).forEach((p) => { const nm = (p.name || "").trim(), k = invKey(nm);
+      if (!k || GENERIC.test(nm) || p.role === "target" || (e.target && invKey(e.target.trim()) === k)) return;
+      const r = m.get(k) || { k, nm, n: 0, inn: 0, out: 0 }; r.n++; if (e.event_types.includes("exit") && !e.event_types.includes("entry")) r.out++; else r.inn++; m.set(k, r); }); });
+  const rows = [...m.values()].sort((a, b) => b.n - a.n).slice(0, 6);
+  box.innerHTML = rows.length ? rows.map((r) => `<a class="ovrow" href="#firm/${encodeURIComponent(r.k)}" style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none"><span class="t">${esc(r.nm)}</span><span class="sub">${r.inn} in${r.out ? ` · ${r.out} out` : ""}</span></a>`).join("") : '<div class="empty">No investor activity in the last 90 days.</div>';
+}
+function renderOverview() { renderOverviewCore(); try { renderHomeV3(); } catch (e) { console.error(e); } try { renderHomeInvestors(); } catch (e) { console.error(e); } }
 function renderOverviewCore() {
   renderHome();
   renderAlerts();
