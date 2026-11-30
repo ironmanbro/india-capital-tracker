@@ -38,11 +38,15 @@ async function open(browser, base, path, stubs = {}) {
     if (r.request().method() === "POST" && /bundle/.test(u)) return json({});
     if (/ifsca_entities/.test(u) && /Fund/.test(u) && stubs.ent) return json(stubs.ent);
     if (/ifsca_type_counts/.test(u) && stubs.types) return json(stubs.types);
+    if (/feed_records/.test(u) && /fii_dii/.test(u) && stubs.feed) return json(stubs.feed);
     if (/directory_stats/.test(u) && stubs.types) return json([{ fpis: 1, ifsca: 40, ifsca_funds: 40, ifsca_detailed: 40, ifsca_new_30d: 4, fpi_this_year: 0, fpi_new_30d: 0, fpi_gift: 0 }]);
     return json([]);
   });
+  // Serve pages with the production Content-Security-Policy from site/_headers, so a violation in the new features fails here.
+  const CSP = (fs.readFileSync(require("path").join(__dirname, "..", "site", "_headers"), "utf8").match(/Content-Security-Policy:\s*(.+)/) || [])[1], ORIGIN = new URL(base).origin;
+  await ctx.route((u) => u.origin === ORIGIN && !/\/(sb|data)\//.test(u.pathname), async (r) => { if (r.request().resourceType() !== "document") return r.fallback(); const res = await r.fetch(); await r.fulfill({ response: res, headers: { ...res.headers(), "content-security-policy": CSP } }); });
   if (stubs.lei) await ctx.route("**/data/lei.json", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(stubs.lei) }));
-  const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => { if (!/drawTabSums/.test(e.stack || "")) errs.push(e.message); });   // drawTabSums is existing code that needs real flow data; unrelated to what is tested here p.on("console", (m) => { if (m.type() === "error" && /^(Error|TypeError|ReferenceError)/.test(m.text())) errs.push(m.text().slice(0, 140)); });
+  const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => { if (!/drawTabSums/.test(e.stack || "")) errs.push(e.message); });   // drawTabSums is existing code that needs real flow data; unrelated to what is tested here p.on("console", (m) => { if (m.type() === "error" && /^(Error|TypeError|ReferenceError)|Refused to|Content Security Policy/.test(m.text())) errs.push(m.text().slice(0, 140)); });
   await p.goto(base + path); await p.waitForFunction(() => typeof state !== "undefined" && state.urlReady, null, { timeout: 60000 }); await p.waitForTimeout(800);
   return { ctx, p, errs };
 }
@@ -64,11 +68,53 @@ const T = {
     check(r.rows.length === 15 && r.rows[0] === "Test Fund Entity 1", "newest-registrations table shows 15 rows, newest first");
     check(await p.evaluate(() => document.querySelectorAll("#gift-hub-chart svg rect").length >= 12), "monthly chart draws");
     if (process.env.SHOT) { await p.evaluate(() => document.getElementById("gift-hub").scrollIntoView()); await p.waitForTimeout(400); await p.screenshot({ path: process.env.SHOT + "/o-gift.png" }); }
+    check(await p.evaluate(() => fetch("https://example.org/", { mode: "no-cors" }).then(() => false, () => true)), "canary: the production CSP is in force in these tests (an outside connection is refused)");
     check(!errs.length, "no script errors (GIFT tracker)");
     for (const th of ["dark", "light"]) { await p.evaluate((x) => document.documentElement.setAttribute("data-theme", x), th); await p.waitForTimeout(400); const v = await axeRun(p); check(!v.length, `accessibility (axe) on the GIFT tab, ${th}: ${v.length ? v.join(" | ") : "clean"}`); }
     await ctx.close();
     ({ ctx, p, errs } = await open(browser, base, "/?tab=gift", { ent: [], types: [] })); await p.waitForTimeout(1500);
     check(await p.evaluate(() => document.querySelector("#gift-hub .ftile .n")?.textContent === "0") && !errs.length, "empty data shows zeros without errors"); await ctx.close();
+  },
+  async rotation(browser, base) {
+    const dates = [day(60), day(45), day(30), day(15), day(1)];
+    const A = { "Financial Services": [400, 410, 420, 430, 450], "Information Technology": [300, 290, 280, 270, 250], "Oil Gas and Consumable Fuels": [100, 100, 100, 100, 100], Healthcare: [80, 82, 84, 86, 90], Automobile: [60, 62, 64, 66, 70] };
+    const feed = (n) => dates.slice(5 - n).flatMap((d, i) => [...Object.entries(A).map(([s, v]) => ({ dataset: "fpi_sector_hist", key: d + "|" + s, as_of: d, data: { Sectors: s, "AUC_Debt": "1", "AUC_Equity": String(v[5 - n + i]), _as_of: d } })), { dataset: "fpi_sector_hist", key: d + "|Total", as_of: d, data: { Sectors: "Total", AUC_Equity: "99999", _as_of: d } }]);
+    const open5 = async (n) => { const r = await open(browser, base, "/?tab=markets", { feed: feed(n) }); await r.p.waitForFunction(() => document.querySelector("#mk-body"), null, { timeout: 15000 }); await r.p.waitForTimeout(1200); return r; };
+    let { ctx, p, errs } = await open5(5);
+    await p.evaluate(() => { const b = [...document.querySelectorAll("#mk-body button")].find((x) => /^Holdings/.test(x.textContent.trim())); if (b) b.click(); }); await p.waitForTimeout(300);
+    await p.waitForSelector("table.rot", { state: "attached", timeout: 10000 });
+    const got = await p.evaluate(() => ({ head: [...document.querySelectorAll("table.rot thead th")].map((x) => x.textContent.trim()), rows: [...document.querySelectorAll("table.rot tbody tr")].map((tr) => [...tr.children].map((c) => c.textContent.trim())) }));
+    const tot = (i) => Object.values(A).reduce((a, v) => a + v[i], 0), sh = (s, i) => A[s][i] / tot(i) * 100, fmt = (x) => { const r = Math.round(x * 100) / 100; return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(2); };
+    const order = Object.keys(A).sort((a, b) => sh(b, 4) - sh(a, 4)), wantRows = order.map((s) => [s, sh(s, 4).toFixed(1) + "%", ...[0, 1, 2, 3].map((i) => fmt(sh(s, i + 1) - sh(s, i))), fmt(sh(s, 4) - sh(s, 0))]);
+    check(JSON.stringify(got.rows) === JSON.stringify(wantRows), "every share and every fortnight-to-fortnight change equals the independent recomputation from the raw figures");
+    check(got.rows.length === 5 && !got.rows.some((r) => /total/i.test(r[0])), "the report's Total row is not shown as a sector");
+    check(got.head.length === 7, "one column per fortnight-to-fortnight change, plus share now and the whole window");
+    check(await p.evaluate(() => { const c = [...document.querySelectorAll("table.rot tbody td")].find((x) => /^\+/.test(x.textContent)); return !!c && /var\(--in\)/.test(c.getAttribute("style")); }), "rises are shaded green and the figure carries its sign");
+    check(await p.evaluate(() => /gained most: Financial Services/.test(document.querySelector("#mk-body").textContent)), "the summary names the sector that gained most");
+    for (const th of ["dark", "light"]) { await p.evaluate((x) => document.documentElement.setAttribute("data-theme", x), th); await p.waitForTimeout(300); const v = await axeRun(p, "table.rot"); check(!v.length, `accessibility (axe) on the heatmap, ${th}: ${v.length ? v.join(" | ") : "clean"}`); }
+    check(!errs.length, "no script errors (heatmap)" + (errs.length ? ": " + errs[0] : "")); await ctx.close();
+    ({ ctx, p, errs } = await open5(2)); await p.evaluate(() => { const b = [...document.querySelectorAll("#mk-body button")].find((x) => /^Holdings/.test(x.textContent.trim())); if (b) b.click(); }); await p.waitForTimeout(300);
+    check(await p.evaluate(() => /needs at least three fortnightly reports; 2 collected so far/.test(document.querySelector("#mk-body").textContent)) && await p.$$eval("table.rot", (t) => t.length === 0), "with fewer than three fortnights it says so instead of drawing a misleading map"); await ctx.close();
+    const none = await open(browser, base, "/?tab=markets", {}); await none.p.waitForTimeout(2000);
+    check(await none.p.evaluate(() => !/Sector rotation/.test(document.querySelector("#mk-body")?.textContent || "")), "with no history collected the section is simply absent"); await none.ctx.close();
+  },
+  async diffs(browser, base) {
+    const J = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "site", "data", "rule-diffs.json"), "utf8"));
+    const bad = []; J.cards.forEach((c) => { if (!/^\d{4}-\d\d-\d\d$/.test(c.effective.date) || !c.rows.length || !c.sources.length) bad.push(c.id); c.sources.forEach((s) => { if (!/^https:\/\//.test(s.url)) bad.push(c.id + " url"); }); c.rows.forEach((r) => { if (!r.item || !r.before || !r.after) bad.push(c.id + " row"); }); });
+    check(!bad.length && J.cards.length >= 3, `rule-diffs.json is well formed: ${J.cards.length} cards, each with dated effect, rows and https sources${bad.length ? " (" + bad.join(", ") + ")" : ""}`);
+    const { ctx, p, errs } = await open(browser, base, "/?tab=regulation", {});
+    await p.evaluate(() => { document.getElementById("acc-diff").open = true; }); await p.waitForSelector("#diff-body .dfc", { timeout: 15000 });
+    check(await p.$$eval("#diff-body .dfc", (n) => n.length) === J.cards.length, "one card per entry in the data file");
+    const cells = await p.$$eval("#diff-body .dfc-r", (rs) => rs.map((r) => [...r.children].map((c) => c.childNodes[0] ? c.childNodes[0].textContent.trim() : "")));
+    const want = J.cards.flatMap((c) => c.rows.map((r) => [r.item, r.before, r.after]));
+    check(JSON.stringify(cells) === JSON.stringify(want), `all ${want.length} before/after rows match the data file word for word`);
+    const badges = await p.$$eval(".dfc-eff", (b) => b.map((x) => x.textContent)), today = new Date().toISOString().slice(0, 10);
+    check(J.cards.every((c, i) => c.effective.date <= today ? /^In force/.test(badges[i]) : /^Takes effect/.test(badges[i])), `effective badges follow today's date (${badges.join(" | ")})`);
+    check(await p.$$eval("#diff-body a[href^='https://']", (a) => a.length >= 6), "every card links its official sources");
+    if (process.env.SHOT) { await p.evaluate(() => document.getElementById("acc-diff").scrollIntoView()); await p.waitForTimeout(500); await p.screenshot({ path: process.env.SHOT + "/o-diff.png" }); }
+    for (const th of ["dark", "light"]) { await p.evaluate((x) => document.documentElement.setAttribute("data-theme", x), th); await p.waitForTimeout(300); const v = await axeRun(p, "#acc-diff"); check(!v.length, `accessibility (axe) on the before/after cards, ${th}: ${v.length ? v.join(" | ") : "clean"}`); }
+    await p.setViewportSize({ width: 390, height: 900 }); await p.waitForTimeout(300); check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no sideways scroll on a phone");
+    check(!errs.length, "no script errors (before/after)" + (errs.length ? ": " + errs[0] : "")); await ctx.close();
   },
   async fdi(browser, base) {
     const { ctx, p, errs } = await open(browser, base, "/?tab=flows", {});
@@ -139,9 +185,10 @@ const T = {
     const pr = await p.evaluate(() => ({ bg: getComputedStyle(document.querySelector(".ts")).backgroundColor, pos: getComputedStyle(document.getElementById("tear")).position, hidden: [...document.body.children].filter((c) => c.id !== "tear" && c.tagName !== "SCRIPT" && c.tagName !== "STYLE" && c.tagName !== "LINK" && getComputedStyle(c).display !== "none").length, bar: getComputedStyle(document.querySelector(".ts-bar")).display }));
     check(pr.pos === "static" && pr.hidden === 0 && pr.bar === "none" && /255, 255, 255/.test(pr.bg), "print styles: light paper, app chrome and toolbar hidden");
     const pdf = path.join(os.tmpdir(), "ts-test.pdf"); await p.pdf({ path: pdf, format: "A4", printBackground: true });
-    let pages = "?", text = ""; try { pages = /Pages:\s+(\d+)/.exec(execFileSync("pdfinfo", [pdf]).toString())[1]; text = execFileSync("pdftotext", ["-layout", pdf, "-"]).toString(); } catch {}
+    let pages = String((fs.readFileSync(pdf, "latin1").match(/\/Type\s*\/Page[^s]/g) || []).length), text = null;   // page count without needing poppler
+    try { pages = /Pages:\s+(\d+)/.exec(execFileSync("pdfinfo", [pdf]).toString())[1]; text = execFileSync("pdftotext", ["-layout", pdf, "-"]).toString(); } catch {}
     check(pages === "1", `Save-as-PDF fits on one page (${pages})`);
-    check(/Acme Capital/i.test(text) && /TESTLEI000000000TEST/.test(text) && /Listed Indian holdings/i.test(text), "the PDF carries the name, LEI and sections as text");
+    if (text === null) console.log("skip  PDF text check (pdftotext not installed)"); else check(/Acme Capital/i.test(text) && /TESTLEI000000000TEST/.test(text) && /Listed Indian holdings/i.test(text), "the PDF carries the name, LEI and sections as text");
     await p.emulateMedia({ media: "screen" });
     // Copy PNG
     await p.click("#ts-png"); await p.waitForFunction(() => /Copied|Saved|Could not/.test(document.getElementById("ts-msg").textContent), null, { timeout: 30000 });

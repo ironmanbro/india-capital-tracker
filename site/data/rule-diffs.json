@@ -1,0 +1,61 @@
+{
+ "version": 1,
+ "checkedOn": "2026-11-30",
+ "note": "Each card is written from the text of the official instrument itself. Where an instrument only states the new rule, the 'before' column quotes an earlier official text that is named in the card's sources. Only changes whose old and new wording could both be read in an official document are included.",
+ "cards": [
+  {
+   "id": "fvci-fees-2026",
+   "regulator": "SEBI",
+   "instruments": ["FVCI"],
+   "title": "FVCI registration, renewal and late fees move from dollars to rupees",
+   "document": "SEBI (Foreign Venture Capital Investors) (Amendment) Regulations, 2026 · No. SEBI/LAD-NRO/GN/309 · Gazette of India, 3 July 2026",
+   "effective": { "date": "2026-12-30", "approx": true, "rule": "On the 180th day after publication in the Gazette (3 July 2026)" },
+   "rows": [
+    { "item": "Registration fee", "before": "$2,500, or any other amount the Board specifies", "after": "Rs. 2,30,000 in eligible foreign exchange equivalent", "ref": "Second Schedule, clause 1" },
+    { "item": "When the registration fee is paid", "before": "At the time of submitting the Form to the designated depository participant", "after": "Before the certificate of registration is granted", "ref": "Second Schedule, clause 1" },
+    { "item": "Renewal fee, per block of five years", "before": "$100", "after": "Rs. 9,000 in eligible foreign exchange equivalent", "ref": "Second Schedule, clause 2" },
+    { "item": "Late fee on renewal", "before": "$5 a day of delay, up to $150", "after": "Rs. 500 a day of delay, up to Rs. 15,000 (in eligible foreign exchange equivalent)", "ref": "Second Schedule, clause 5" },
+    { "item": "Designated depository participant passes fees to SEBI", "before": "Fees collected in the preceding month, by the 5th working day of every month", "after": "In rupees, within 5 working days of the grant of registration (initial fees) or of receiving the fee (renewal and late fees)", "ref": "Second Schedule, clause 6" }
+   ],
+   "notes": ["Regulation 3(3) also drops the words 'by the fee specified in the Second Schedule and'."],
+   "sources": [
+    { "label": "2026 amendment (Gazette text)", "url": "https://www.sebi.gov.in/sebi_data/attachdocs/jul-2026/1783924857102.pdf" },
+    { "label": "2024 amendment, which restated the Second Schedule (the 'before' text)", "url": "https://www.sebi.gov.in/sebi_data/attachdocs/sep-2024/1725874862811.pdf" }
+   ]
+  },
+  {
+   "id": "fvci-swagat-fi-2025",
+   "regulator": "SEBI",
+   "instruments": ["FVCI", "FPI"],
+   "title": "Trusted foreign investors (SWAGAT-FI) get lighter FVCI rules",
+   "document": "SEBI (Foreign Venture Capital Investors) (Amendment) Regulations, 2025 · No. SEBI/LAD-NRO/GN/2025/280 · notified 1 December 2025, Gazette of 3 December 2025",
+   "effective": { "date": "2026-06-01", "approx": true, "rule": "On the 180th day after publication in the Gazette (3 December 2025)" },
+   "rows": [
+    { "item": "Investment limits in regulation 11(c)", "before": "The limits of 66.67% (sub-clause i) and 33.33% (sub-clause ii) applied, with no carve-out for SWAGAT-FIs", "after": "These limits do not apply to a SWAGAT-FI", "ref": "Regulation 11, new proviso" },
+    { "item": "Renewal fee for a SWAGAT-FI", "before": "$100 for every block of five years, collected from the beginning of the sixth year", "after": "Renewal fees for every block of ten years, from the beginning of the eleventh year", "ref": "Regulation 9(2) proviso; Second Schedule, clauses 2 and 3" }
+   ],
+   "notes": ["SWAGAT-FI means 'Single Window Automatic and Generalised Access for Trusted Foreign Investor', as defined in regulation 2(1)(r) of the SEBI (Foreign Portfolio Investors) Regulations, 2019.", "Regulation 3(2) is also stated not to apply to a SWAGAT-FI."],
+   "sources": [
+    { "label": "2025 amendment (Gazette text)", "url": "https://www.sebi.gov.in/sebi_data/attachdocs/dec-2025/1764762979981.pdf" },
+    { "label": "2024 amendment (the 'before' fee text)", "url": "https://www.sebi.gov.in/sebi_data/attachdocs/sep-2024/1725874862811.pdf" }
+   ]
+  },
+  {
+   "id": "rbi-schedule-iii-2026",
+   "regulator": "RBI",
+   "instruments": ["FPI"],
+   "title": "Listed Indian equity opens to all non-resident individuals under Schedule III",
+   "document": "RBI A.P. (DIR Series) Circular No. 14 (RBI/2026-27/114), 15 June 2026, on the FEMA (Non-debt Instruments) (Third Amendment) Rules, 2026 (S.O. 3030(E), 12 June 2026)",
+   "effective": { "date": "2026-06-15", "approx": false, "rule": "With immediate effect (circular of 15 June 2026)" },
+   "rows": [
+    { "item": "Who may invest in equity of a listed Indian company on a recognised stock exchange", "before": "Only Non-Resident Indians (NRIs) and Overseas Citizens of India (OCIs)", "after": "All individual persons resident outside India", "ref": "Schedule III to the NDI Rules" },
+    { "item": "Investment limits", "before": "The existing Schedule III limits", "after": "Enhanced limits. The circular does not give the figures; they are in the amended Rules", "ref": "S.O. 3030(E)" }
+   ],
+   "notes": ["Authorised Dealer Category-I banks may open a repatriable INR account for such an individual under the FEMA (Deposit) Regulations, 2016.", "Reporting and monitoring of limits follow the method used for NRIs and OCIs. Reclassification from FPI to FDI on a breach follows A.P. (DIR Series) Circular No. 19 of 11 November 2024."],
+   "sources": [
+    { "label": "RBI circular of 15 June 2026", "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13483&Mode=0" },
+    { "label": "FEMA Non-debt Instruments Rules and amendments", "url": "https://www.rbi.org.in/Scripts/Fema.aspx" }
+   ]
+  }
+ ]
+}

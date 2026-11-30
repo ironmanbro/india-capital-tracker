@@ -2059,6 +2059,19 @@ R{
 :root:not(#r1):not(#r2):not(#r3) .ftile .n,:root:not(#r1):not(#r2):not(#r3) .tsum .n{font-feature-settings:'tnum' 1,'zero' 0;font-size:32px!important;font-weight:500!important}
 :root:not(#r1):not(#r2):not(#r3) main :is(h2,h3,h4){color:var(--ink)!important}
 @media (prefers-reduced-motion:reduce){:root:not(#r1):not(#r2):not(#r3) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* ---- Before vs after cards ---- */
+.rot td.num{font-variant-numeric:tabular-nums}.rot th[scope=row]{text-align:left;font-weight:500}
+.dfc{margin-bottom:14px}
+.dfc .fhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.dfc-eff{font:500 11px/1 var(--font-mono,"Geist Mono",monospace);text-transform:uppercase;letter-spacing:.06em;padding:7px 10px;border-radius:8px;border:1px solid var(--line);white-space:nowrap}
+.dfc-eff.on{color:var(--in);border-color:color-mix(in srgb,var(--in) 45%,transparent)}.dfc-eff.soon{color:var(--warn,#9a6700);border-color:color-mix(in srgb,var(--warn,#9a6700) 45%,transparent)}
+.dfc-grid{display:grid;margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.dfc-h,.dfc-r{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,1.4fr);gap:0}
+.dfc-h span{padding:8px 12px;font:500 11px/1.2 var(--font-mono,"Geist Mono",monospace);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:var(--chip)}
+.dfc-r span{padding:11px 12px;border-top:1px solid var(--line);font-size:.8125rem;line-height:1.45}
+.dfc-i{font-weight:600}.dfc-i small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
+.dfc-b{background:color-mix(in srgb,var(--out) 7%,transparent)}.dfc-a{background:color-mix(in srgb,var(--in) 8%,transparent)}
+@media (max-width:760px){.dfc-h{display:none}.dfc-r{grid-template-columns:1fr}.dfc-b::before,.dfc-a::before{display:block;font:500 10px/1 var(--font-mono,monospace);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}.dfc-b::before{content:"Before"}.dfc-a::before{content:"After"}}
 /* ---- Motion: number tickers, tape border beam, sliding pills. All off under prefers-reduced-motion. ---- */
 .tick{position:relative;display:inline-block;font-variant-numeric:tabular-nums}
 .tick-f{color:transparent;-webkit-text-fill-color:transparent}
@@ -2466,6 +2479,7 @@ R{
     <p class="sub" style="margin:0 0 12px"><span class="lg">SEBI, RBI and IFSCA documents that change the rules for foreign investment and for GIFT City: FPI, FVCI, FDI, ODI and IFSC entities. IFSCA items are listed with the official title and a link; they are not summarised. Summaries state only what changed, for whom and from when; always read the official document.</span><span class="sm">SEBI and RBI rule changes for foreign investment. Read the official document.</span></p>
     <div class="tsum" id="reg-sum"></div>
     <div id="reg-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div>
+    <details class="acc" id="acc-diff"><summary><span class="acc-t">Before vs after</span><span class="acc-s">Major rule changes side by side: the old rule, the new rule, and when it takes effect</span></summary><div class="acc-body"><div id="diff-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div></div></details>
     <details class="acc" id="acc-cal"><summary><span class="acc-t">Compliance calendar</span><span class="acc-s">Rules by the date they take effect: what is coming up and what changed in the last 90 days</span></summary><div class="acc-body"><section class="watch" id="compcal" aria-label="Compliance calendar"></section></div></details>
     <details class="reglib" id="reglib"><summary><h3>Laws and regulations that apply to foreign investment (60)</h3><span>FEMA and RBI, FDI policy, SEBI, anti-money laundering, company law, tax, other laws, GIFT City</span></summary><div id="reglib-body"></div></details>
     <details class="acc" id="acc-wht"><summary><span class="acc-t">Withholding tax on payments to non-residents</span><span class="acc-s">Domestic rates before treaty relief</span></summary><div class="acc-body"><section class="watch" id="whtref" aria-label="Withholding tax reference"></section></div></details>
@@ -4681,6 +4695,28 @@ paneSwitch("fpiview", (v) => {
   if (v === "q" || v === "y") { const b = document.querySelector(`#fhseg [data-v="${v === "q" ? "q" : "fy"}"]`); if (b) b.click(); }
   showPane(box, pane);
 });
+// ---------- Before vs after: major rule changes, old rule next to new rule (data/rule-diffs.json, written from the official texts) ----------
+const ruleDiff = { d: null, p: null, shown: false };
+async function drawRuleDiffs() {
+  const box = $("diff-body"); if (!box || ruleDiff.shown) return;
+  try { ruleDiff.d = await (ruleDiff.p ||= fetch("/data/rule-diffs.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })); }
+  catch { ruleDiff.p = null; box.innerHTML = `<div class="empty">Could not load the rule changes. Try again in a moment.</div>`; return; }
+  ruleDiff.shown = true;
+  const today = dayStr(new Date()), link = (u, t) => `<a href="${safeUrl(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+  box.innerHTML = ruleDiff.d.cards.map((c) => {
+    const e = c.effective, inForce = e.date <= today, when = toDMY(e.date);
+    const badge = inForce ? `In force${e.approx ? " since about" : " since"} ${when}` : `Takes effect${e.approx ? " about" : ""} ${when}`;
+    return `<article class="fcard dfc" aria-labelledby="dfc-${esc(c.id)}">
+      <div class="fhead"><div><h3 id="dfc-${esc(c.id)}"><span class="tpill" style="--tc:var(--regulation)">${esc(c.regulator)}</span> ${esc(c.title)}</h3><div class="sub">${esc(c.document)}</div></div>
+        <span class="dfc-eff ${inForce ? "on" : "soon"}" title="${esc(e.rule)}">${esc(badge)}</span></div>
+      <div class="dfc-grid" role="table" aria-label="${esc(c.title)}: before and after"><div class="dfc-h" role="row"><span role="columnheader">What changes</span><span role="columnheader">Before</span><span role="columnheader">After</span></div>
+        ${c.rows.map((r) => `<div class="dfc-r" role="row"><span class="dfc-i" role="rowheader">${esc(r.item)}${r.ref ? `<small>${esc(r.ref)}</small>` : ""}</span><span class="dfc-b" role="cell">${esc(r.before)}</span><span class="dfc-a" role="cell">${esc(r.after)}</span></div>`).join("")}</div>
+      <p class="sub" style="margin:10px 0 0"><b>Effective date.</b> ${esc(e.rule)}${e.approx ? ". The date shown is counted from the Gazette date; confirm the exact day in the official text" : ""}.</p>
+      ${(c.notes || []).map((n) => `<p class="sub" style="margin:6px 0 0">${esc(n)}</p>`).join("")}
+      <p class="dsrc" style="margin-top:8px">Sources: ${c.sources.map((s) => link(s.url, s.label)).join(" · ")}</p></article>`;
+  }).join("") + `<p class="note">Checked against the official texts on ${esc(toDMY(ruleDiff.d.checkedOn))}. ${esc(ruleDiff.d.note)}</p>`;
+}
+document.addEventListener("toggle", (ev) => { if (ev.target && ev.target.id === "acc-diff" && ev.target.open) drawRuleDiffs(); }, true);
 // ---------- FDI cap and route check: sector rows from the 2020 policy (data/fdi-caps.json) and the land-border rule (Press Note 2 of 2026) ----------
 // Every row was read from the policy text and re-checked by pipeline/build_fdi_caps.py. A row can carry verified "amendments", which then override it.
 const fdiCap = { d: null, p: null };
@@ -4784,7 +4820,7 @@ watchGroups("odi-body", { mode: "tabs", labels: { "Each month": "By month", "Top
 watchGroups("mk-body", { mode: "acc", open: ["Daily FII and DII net flows"], drop: ["India's foreign exchange reserves", "Who invested in whom", "Most-pledged promoter holdings", "FPI debt limits"], panes: [
   ["Flows", ["Daily FII and DII net flows", "Did domestic buying cushion foreign selling?", "FII / FPI activity", "Derivatives positions"]],
   ["Deals", ["Bulk and block deals", "Competition Commission approvals", "Exchange announcements"]],
-  ["Holdings", ["Largest FPI government-bond holdings", "FPI equity by sector"]],
+  ["Holdings", ["Largest FPI government-bond holdings", "FPI equity by sector", "Sector rotation: where FPI weight moved"]],
   ["Filings", ["SEBI takeover filings", "SEBI public issue filings", "SEBI enforcement orders"]],
   ["News", ["Funding and deal news"]]] });
 // The Flows navigator: one tile per section; a tile opens the section and scrolls to it.
@@ -6658,6 +6694,33 @@ async function xRegistry(names) {
 }
 const lgsm = (a) => Array.isArray(a) ? `<span class="lg">${esc(a[0])}</span><span class="sm">${esc(a[1])}</span>` : esc(a);
 const mkSec = (title, note, body) => `<h2 class="fsec">${esc(normDatesIn(title))}</h2><p class="note">${lgsm(note)}</p>${body}`;
+// Sector rotation: how each sector's share of FPI equity assets under custody moved from one NSDL fortnightly report to the next.
+// A share change mixes new buying or selling with price moves, so it shows where the weight went, not net flows.
+function mkRotation(rows) {
+  if (!rows.length) return "";
+  const by = new Map();
+  rows.forEach((r) => {
+    const k = Object.keys(r).find((x) => /Equity$/.test(x)), s = String(r.Sectors || "").trim(), v = mkNum(r[k]), d = r._as_of;
+    if (!s || v == null || !d || /^(grand\s+)?total$/i.test(s)) return;
+    if (!by.has(d)) by.set(d, new Map()); by.get(d).set(s, v);
+  });
+  const dates = [...by.keys()].sort(), title = "Sector rotation: where FPI weight moved";
+  const note = "Share of FPI equity assets under custody by sector, and how it changed between NSDL's fortnightly reports. A change in share mixes new buying or selling with price moves: it shows where the weight went, not net flows.";
+  if (dates.length < 3) return mkSec(title, note, `<p class="note">This view needs at least three fortnightly reports; ${dates.length} collected so far.</p>`);
+  const use = dates.slice(-8), shareOf = (d) => { const m = by.get(d), tot = [...m.values()].reduce((a, v) => a + v, 0); return (s) => m.has(s) && tot > 0 ? m.get(s) / tot * 100 : null; };
+  const sh = use.map(shareOf), last = sh.length - 1, secs = [...by.get(use[last]).keys()].sort((a, b) => sh[last](b) - sh[last](a)).slice(0, 20);
+  const delta = (s, i, j) => { const a = sh[i](s), b = sh[j](s); return a == null || b == null ? null : b - a; };
+  let mx = 0; secs.forEach((s) => { for (let i = 0; i < last; i++) { const x = delta(s, i, i + 1); if (x != null) mx = Math.max(mx, Math.abs(x)); } });
+  const cell = (x) => { if (x == null) return `<td class="num">–</td>`; const pct = mx ? Math.round(Math.min(1, Math.abs(x) / mx) * 55) : 0, r = Math.round(x * 100) / 100;
+    return `<td class="num" style="background:color-mix(in srgb, var(${x >= 0 ? "--in" : "--out"}) ${pct}%, transparent)">${r > 0 ? "+" : r < 0 ? "−" : ""}${Math.abs(r).toFixed(2)}</td>`; };
+  const win = secs.map((s) => [s, delta(s, 0, last)]).filter((x) => x[1] != null).sort((a, b) => b[1] - a[1]);
+  const pp = (x) => `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(2)} pp`;
+  const sum = win.length >= 4 ? `<p class="sub"><b>Over the ${last} fortnights since ${toDMY(use[0])}:</b> gained most: ${win.slice(0, 3).map((x) => `${esc(x[0])} (${pp(x[1])})`).join(", ")}. Lost most: ${win.slice(-3).reverse().map((x) => `${esc(x[0])} (${pp(x[1])})`).join(", ")}.</p>` : "";
+  const head = `<tr><th scope="col">Sector</th><th scope="col" class="num">Share now</th>${use.slice(1).map((d) => `<th scope="col" class="num">${esc(toDMY(d))}</th>`).join("")}<th scope="col" class="num">Whole window</th></tr>`;
+  const body = secs.map((s) => `<tr><th scope="row">${esc(s)}</th><td class="num">${sh[last](s).toFixed(1)}%</td>${use.slice(1).map((_, i) => cell(delta(s, i, i + 1))).join("")}${cell(delta(s, 0, last))}</tr>`).join("");
+  return mkSec(title, note, `${sum}<div class="ftable-wrap"><div class="scroll"><table class="ftable rot" data-csv="skip"><caption class="sr-only">Change in each sector's share of FPI equity assets, in percentage points, fortnight by fortnight</caption><thead>${head}</thead><tbody>${body}</tbody></table></div></div>
+    <p class="dsrc" data-src="nsdl_fpi_list" data-what="NSDL fortnightly sector-wise FPI investment report"></p><p class="note">Figures are percentage points of the total. Green = the sector's share rose, red = it fell.</p>`);
+}
 // Did domestic institutions absorb foreign selling? DII net buying set against FII/FPI net selling, day by day.
 // Figures are NSE cash-market net values as published (₹ crore); nothing here is estimated.
 function mkCushion(pts) {
@@ -6732,7 +6795,7 @@ async function openMarkets() {
   const body = $("mk-body");
   try {
     const [rows, cci, rbi] = await Promise.all([
-      api("feed_records?select=dataset,key,as_of,data&dataset=in.(fii_dii,fpi_debt_summary,fpi_far_gsec,fpi_general_gsec,fpi_sector)&limit=20000&order=dataset"),
+      api("feed_records?select=dataset,key,as_of,data&dataset=in.(fii_dii,fpi_debt_summary,fpi_far_gsec,fpi_general_gsec,fpi_sector,fpi_sector_hist)&limit=20000&order=dataset"),
       api("feed_records?select=key,as_of,data&dataset=eq.cci&order=as_of.desc.nullslast&limit=25").catch(() => []),
       api("feed_records?select=key,as_of,data&dataset=eq.rbi_reserves&order=as_of.desc.nullslast&limit=1").catch(() => []),
     ]);
@@ -6801,6 +6864,7 @@ async function renderMarkets() {
   const sec = d("fpi_sector").map((r) => { const k = Object.keys(r).find((x) => /Equity$/.test(x)); return [r.Sectors, mkNum(r[k]) || 0, k]; })
     .sort((a, b) => b[1] - a[1]).slice(0, 25);
   out.push(mkSec("FPI equity by sector", "FPI equity assets under custody by sector, in the currency you chose, with a second currency in brackets (NSDL).", mkTable(["Sector", "Assets"], sec.map((r) => [r[0], mkUsd(r[1])]))));
+  try { out.push(mkRotation(d("fpi_sector_hist"))); } catch (e) { console.error(e); }
   try { out.push(...xtMarkets(await loadExtra())); } catch {}
   $("mk-body").innerHTML = out.join("");
   const sg = (v) => `${v < 0 ? "−" : "+"}`, usdP = flowPts.map((p) => ({ ...p, cr: p.v, diicr: p.dii, v: usdMOf(p.v), dii: usdMOf(p.dii) }));
