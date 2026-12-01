@@ -2084,6 +2084,10 @@ R{
 :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) .tape{border-top:2px solid var(--accent)!important}
 :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) :is(.link,.irow .go,.ftable a,.netmore>summary,.inv summary,.byline a,.maker a,.netpanel a,.gloss dt.on,.a-lnk){color:var(--ink)!important;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;text-decoration-thickness:1px}
 :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) :is(.link,.irow .go,.ftable a,.netmore>summary,.inv summary,.byline a,.maker a,.netpanel a,.a-lnk):hover{text-decoration-color:var(--accent)}
+/* Red text only where meant: the other places that used the accent for text (counts, small links, labels) use ink. */
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) :is(.reglib .cnt,.hc .go,.pp-link,.sp .sg,.ovmore>summary::before,.mbown summary,.pill.c1,.cmdk-it mark,.pl-menu button.on b,.ftable th[aria-sort] .arr){color:var(--ink-2)!important}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) :is(.reglib .cnt,.hc .go,.pp-link){text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px;text-decoration-thickness:1px}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) :is(.reglib .cnt,.hc .go,.pp-link):hover{color:var(--ink)!important;text-decoration-color:var(--accent)}
 @media (prefers-reduced-motion:reduce){:root:not(#r1):not(#r2):not(#r3) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* ---- Before vs after cards ---- */
 .rot td.num{font-variant-numeric:tabular-nums}.rot th[scope=row]{text-align:left;font-weight:500}
