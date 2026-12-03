@@ -1415,7 +1415,12 @@ body{font-variant-numeric:tabular-nums}
 #wbrief .wb .r{text-align:right}#wbrief .wb .m{color:#666}
 #wbrief .wb-bar{max-width:820px;margin:0 auto 10px;display:flex;justify-content:flex-end;gap:8px}
 #wbrief .wb-bar button{min-height:40px;padding:0 16px;border-radius:10px;border:0;font:inherit;font-weight:700;cursor:pointer}
-@media print{body>*:not(#wbrief){display:none!important}#wbrief{position:static;background:none;padding:0}#wbrief .wb-bar{display:none}#wbrief .wb{max-width:none;border-radius:0;padding:0}}
+@media print{
+  body:has(#wbrief)>*:not(#wbrief){display:none!important}
+  #wbrief{position:static;background:none;padding:0}
+  #wbrief .wb-bar{display:none}
+  #wbrief .wb{max-width:none;border-radius:0;padding:0}
+}
 </style>
 <style id="ds">
 /* =====================================================================================================
