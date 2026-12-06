@@ -5804,7 +5804,7 @@ async function drawGiftHub() {
   if (!giftHub.rows) {
     if (!box.firstChild) box.innerHTML = `<div class="skl" aria-busy="true"><i></i><i></i><i></i></div>`;
     const list = encodeURIComponent(`in.(${[...GIFT_FME, ...GIFT_AIF].map((s) => `"${s}"`).join(",")})`);
-    try { giftHub.rows = await (giftHub.p ||= api(`ifsca_entities?select=name,sub_category,reg_no,reg_date&category=eq.Fund%20Management&sub_category=${list}&reg_date=not.is.null&order=reg_date.desc&limit=2000`)); }
+    try { const got = await (giftHub.p ||= api(`ifsca_entities?select=name,sub_category,reg_no,reg_date&category=eq.Fund%20Management&sub_category=${list}&reg_date=not.is.null&order=reg_date.desc&limit=2000`)); if (!Array.isArray(got)) throw new Error("unexpected reply"); giftHub.rows = got; }
     catch (e) { giftHub.p = null; box.innerHTML = `<div class="empty">Could not load the fund tracker: ${esc(e.message)}</div>`; return; }
   }
   const rows = giftHub.rows, key = rows.length + "|" + (rows[0]?.reg_date || "") + "|" + CCY;
@@ -8251,7 +8251,7 @@ function bigFlows() {
 const fl = { view: "red_flag" };
 async function drawFpiLimits() {
   const box = $("fpilim"); if (!box || state.tab !== "directory") return;
-  if (!fl.data) { if (fl.loading) return; fl.loading = true; try { fl.data = await api("fpi_limits?select=list,as_of,raw&order=id.asc"); } catch { fl.data = []; } fl.loading = false; }
+  if (!fl.data) { if (fl.loading) return; fl.loading = true; try { const got = await api("fpi_limits?select=list,as_of,raw&order=id.asc"); fl.data = Array.isArray(got) ? got : []; } catch { fl.data = []; } fl.loading = false; }
   const list = fl.data.filter((r) => r.list === fl.view), asOf = fl.data[0]?.as_of;
   const g = (r, re) => { const k = Object.keys(r.raw || {}).find((x) => re.test(x)); return k ? r.raw[k] : ""; };
   const cols = ["Company", "ISIN", "Security", "Foreign holding", "Limit", "Headroom (shares)", fl.view === "breach" ? "In breach since" : "Flagged since", "Listed on"];
