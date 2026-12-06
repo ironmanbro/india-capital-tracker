@@ -2139,6 +2139,7 @@ R{
 :root{--sgn-pos:#34d399;--sgn-neg:#ff6b6b}
 :root[data-theme="light"]{--sgn-pos:#047857;--sgn-neg:#c4262e}
 .sgn.pos{color:var(--sgn-pos)!important}.sgn.neg{color:var(--sgn-neg)!important}
+svg .sgn.pos{fill:var(--sgn-pos)!important}svg .sgn.neg{fill:var(--sgn-neg)!important}
 :root[data-theme="light"]:not(#a) .irow .cat[style*="--c"]{color:color-mix(in srgb,var(--c) 72%,#000)!important}
 @media (pointer:coarse){
   html:root:not(#a):not(#b){--strip-h:52px}
@@ -5074,11 +5075,17 @@ addEventListener("afterprint", () => { if (printTheme !== null) { applyTheme(pri
 /* Sign colouring: "−₹970 cr" red, "+₹447 cr" green, everywhere, including after re-renders. Rupee-rate moves (.fxd) keep their own rule: a weaker rupee is not good news. */
 {
   const SIGN = /(^|[^\w.])([−+])\s?(?:₹|\$|USD\s)?\d[\d,]*(?:\.\d+)?(?:\s?(?:lakh cr|cr|bn|billion|million|m|k|%|pp|bps))?/g;
-  const SKIP = "script,style,textarea,input,select,code,pre,.sgn,.fxd,.cmdk,[data-nosgn],svg text.sgn";
+  const SKIP = "script,style,textarea,input,select,code,pre,.sgn,.fxd,.cmdk,[data-nosgn]";
   const wrap = (node) => {
     const t = node.nodeValue; SIGN.lastIndex = 0;
     if (!/[−+]/.test(t) || !SIGN.test(t)) return;
     SIGN.lastIndex = 0;
+    const host = node.parentElement;
+    if (host.closest("svg")) {   // spans are not valid inside SVG text: colour the whole label when it is one signed amount
+      const one = t.trim().match(/^([−+])\s?(?:₹|\$)?\d[\d,.]*(?:\s?(?:lakh cr|cr|bn|%))?$/);
+      if (one) host.classList.add("sgn", one[1] === "−" ? "neg" : "pos");
+      return;
+    }
     const frag = document.createDocumentFragment(); let last = 0, m;
     while ((m = SIGN.exec(t))) {
       const start = m.index + m[1].length;
