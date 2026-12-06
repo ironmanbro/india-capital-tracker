@@ -2136,6 +2136,9 @@ R{
    chrome is hidden, cards do not split across pages, grids use two columns so nothing clips at the paper edge. */
 /* light theme: tinted category chips on the grey chip fill fell under 4.5:1 */
 
+:root{--sgn-pos:#34d399;--sgn-neg:#ff6b6b}
+:root[data-theme="light"]{--sgn-pos:#047857;--sgn-neg:#c4262e}
+.sgn.pos{color:var(--sgn-pos)!important}.sgn.neg{color:var(--sgn-neg)!important}
 :root[data-theme="light"]:not(#a) .irow .cat[style*="--c"]{color:color-mix(in srgb,var(--c) 72%,#000)!important}
 @media (pointer:coarse){
   html:root:not(#a):not(#b){--strip-h:52px}
@@ -5068,6 +5071,35 @@ applyTheme(load("ict-theme") || (matchMedia("(prefers-color-scheme: light)").mat
 let printTheme = null;
 addEventListener("beforeprint", () => { if (printTheme === null) { printTheme = document.documentElement.dataset.theme || ""; applyTheme("light"); } });
 addEventListener("afterprint", () => { if (printTheme !== null) { applyTheme(printTheme === "light" ? "light" : "dark"); printTheme = null; } });
+/* Sign colouring: "−₹970 cr" red, "+₹447 cr" green, everywhere, including after re-renders. Rupee-rate moves (.fxd) keep their own rule: a weaker rupee is not good news. */
+{
+  const SIGN = /(^|[^\w.])([−+])\s?(?:₹|\$|USD\s)?\d[\d,]*(?:\.\d+)?(?:\s?(?:lakh cr|cr|bn|billion|million|m|k|%|pp|bps))?/g;
+  const SKIP = "script,style,textarea,input,select,code,pre,.sgn,.fxd,.cmdk,[data-nosgn],svg text.sgn";
+  const wrap = (node) => {
+    const t = node.nodeValue; SIGN.lastIndex = 0;
+    if (!/[−+]/.test(t) || !SIGN.test(t)) return;
+    SIGN.lastIndex = 0;
+    const frag = document.createDocumentFragment(); let last = 0, m;
+    while ((m = SIGN.exec(t))) {
+      const start = m.index + m[1].length;
+      frag.append(t.slice(last, start));
+      const sp = document.createElement("span"); sp.className = "sgn " + (m[2] === "−" ? "neg" : "pos"); sp.textContent = m[0].slice(m[1].length);
+      frag.append(sp); last = m.index + m[0].length;
+    }
+    frag.append(t.slice(last)); node.replaceWith(frag);
+  };
+  const paint = (root) => {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentElement && !n.parentElement.closest(SKIP) && /[−+]/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+    const list = []; let n; while ((n = w.nextNode())) list.push(n);
+    list.forEach(wrap);
+  };
+  let q = null; const todo = new Set();
+  new MutationObserver((ms) => {
+    ms.forEach((m) => m.addedNodes.forEach((a) => { if (a.nodeType === 1 && !a.classList.contains("sgn")) todo.add(a); else if (a.nodeType === 3 && a.parentElement) todo.add(a.parentElement); }));
+    if (!q && todo.size) q = requestAnimationFrame(() => { q = null; const r = [...todo]; todo.clear(); r.forEach((e) => e.isConnected && paint(e)); });
+  }).observe(document.body, { childList: true, subtree: true });
+  paint(document.body);
+}
 $("theme").onclick = () => { const v = document.documentElement.dataset.theme === "light" ? "dark" : "light"; store("ict-theme", v); applyTheme(v); };
 
 // ---------- One search box: the directory when it is open, the stories otherwise ----------
