@@ -2130,6 +2130,29 @@ R{
   .tape-beam::after{animation:none;display:none}
   :is(.seg,.subtabs).has-pill::before{transition:none}
 }
+/* ---- Polish pass (UAT findings) ------------------------------------------------------------------------------------
+   Touch: the status-strip tools (currency, search, theme) were 26px tall; controls are now 40px with a 16px select
+   (iOS zooms the page when a field under 16px gets focus). Print: tokens switch to the light set (see beforeprint),
+   chrome is hidden, cards do not split across pages, grids use two columns so nothing clips at the paper edge. */
+/* light theme: tinted category chips on the grey chip fill fell under 4.5:1 */
+
+:root[data-theme="light"]:not(#a) .irow .cat[style*="--c"]{color:color-mix(in srgb,var(--c) 72%,#000)!important}
+@media (pointer:coarse){
+  html:root:not(#a):not(#b){--strip-h:52px}
+  html:root:not(#a):not(#b) .ub-tools :is(select,button){height:40px!important;min-height:40px!important;min-width:40px!important}
+  html:root:not(#a):not(#b) .ub-tools select{font-size:16px!important}
+  html:root:not(#a):not(#b):not(#c) .ub-tools #cmdk-open{width:40px!important;min-width:40px!important}
+}
+@media print{
+  @page{margin:12mm}
+  #topbar,.cmdk,#busybar,.toast,nav.tabs{display:none!important}
+  *{box-shadow:none!important;text-shadow:none!important}
+  .board{grid-template-columns:1fr 1fr!important}
+  .ovgrid,.ftiles{grid-template-columns:1fr 1fr!important}
+  .board>*,.fcard,.ftile,.irow,.card,.tile,tr,li,figure{break-inside:avoid}
+  h1,h2,h3{break-after:avoid}
+  svg,.bar,[class*="chart"],.dot,.ub-dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body class="noauth">
@@ -3422,7 +3445,7 @@ function renderInvestors() {
     const n = r.news, h = r.hold, facts = n ? [n.country, INV_TYPES[n.type]].filter(Boolean).map(esc).join(" · ") : (() => { const g = state.registry.get(r.key); return g ? [countryName(g.country), g.sub_category].filter(Boolean).map(esc).join(" · ") : "Foreign holder named in filings"; })();
     return `<a class="irow" href="#firm/${encodeURIComponent(r.key)}" >
       <div class="in"><b>${esc(r.name)}</b>${n && n.first >= monthAgo ? `<span class="new" title="First appeared on this tracker in the last 30 days">NEW</span>` : ""}<div class="sub">${facts}</div>
-        ${n ? `<div class="cats">${Object.keys(TYPES).filter((t) => n.cats[t]).map((t) => `<span class="cat" style="color:${color(t)}">${TYPES[t]}${n.cats[t] > 1 ? ` × ${n.cats[t]}` : ""}</span>`).join("")}</div>` : ""}</div>
+        ${n ? `<div class="cats">${Object.keys(TYPES).filter((t) => n.cats[t]).map((t) => `<span class="cat" style="--c:${color(t)};color:${color(t)}">${TYPES[t]}${n.cats[t] > 1 ? ` × ${n.cats[t]}` : ""}</span>`).join("")}</div>` : ""}</div>
       <div class="ic${n ? "" : " nil"}"><b>${n ? n.stories.length : "–"}</b><span>In the news</span></div>
       <div class="ic${h ? "" : " nil"}"><b>${h ? h.cos.length : "–"}</b><span>Companies held</span></div>
       <div class="ic${h ? "" : " nil"}"><b>${h ? (+h.top.pct).toFixed(2) + "%" : "–"}</b><span>${h ? esc(titleCase(h.top.company).slice(0, 22)) : "Largest stake"}</span></div>
@@ -5041,6 +5064,10 @@ function confirmSheet(msg, action) {
 // ---------- Light or dark (dark is the default) ----------
 function applyTheme(v) { if (v === "light") document.documentElement.dataset.theme = "light"; else delete document.documentElement.dataset.theme; }
 applyTheme(load("ict-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+// Printing uses the light colours whatever the screen theme is (dark text on white), then puts the screen theme back.
+let printTheme = null;
+addEventListener("beforeprint", () => { if (printTheme === null) { printTheme = document.documentElement.dataset.theme || ""; applyTheme("light"); } });
+addEventListener("afterprint", () => { if (printTheme !== null) { applyTheme(printTheme === "light" ? "light" : "dark"); printTheme = null; } });
 $("theme").onclick = () => { const v = document.documentElement.dataset.theme === "light" ? "dark" : "light"; store("ict-theme", v); applyTheme(v); };
 
 // ---------- One search box: the directory when it is open, the stories otherwise ----------
