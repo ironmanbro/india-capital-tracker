@@ -2139,7 +2139,7 @@ R{
 :root{--sgn-pos:#34d399;--sgn-neg:#ff6b6b}
 :root[data-theme="light"]{--sgn-pos:#047857;--sgn-neg:#c4262e}
 .sgn.pos{color:var(--sgn-pos)!important}.sgn.neg{color:var(--sgn-neg)!important}
-svg .sgn.pos{fill:var(--sgn-pos)!important}svg .sgn.neg{fill:var(--sgn-neg)!important}
+html:root:not(#a):not(#b):not(#c) svg text.sgn.pos{fill:var(--sgn-pos)!important}html:root:not(#a):not(#b):not(#c) svg text.sgn.neg{fill:var(--sgn-neg)!important}
 :root[data-theme="light"]:not(#a) .irow .cat[style*="--c"]{color:color-mix(in srgb,var(--c) 72%,#000)!important}
 @media (pointer:coarse){
   html:root:not(#a):not(#b){--strip-h:52px}
