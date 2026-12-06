@@ -1,6 +1,7 @@
 // Offline support for the installed app. Pages and data load from the network first, so they are always current;
 // when there is no signal the last copy is shown. Only public GET requests are kept; nothing else is stored.
-const CACHE = "ict-v4";
+const CACHE = "ict-v5";   // v5 drops v4, whose data copies had been overwritten by their own timestamps (see dataFetch)
+const STAMPS = "ict-stamps-v1";
 const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png"];
 const DATA = "https://urpphqybqmxlwhjghsmf.supabase.co/rest/v1/";
 const EDGE = "/sb/rest/v1/";
@@ -9,18 +10,20 @@ self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== STAMPS).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 
 // Public data reads: a copy under ten minutes old is used straight away (repeat visits open instantly; the data itself refreshes hourly),
 // otherwise the network answers and the copy is renewed. Offline, the last copy of any age is shown.
 async function dataFetch(req) {
-  const c = await caches.open(CACHE), hit = await c.match(req), tk = req.url + "#t";
-  if (hit) { const t = await c.match(tk); const age = t ? Date.now() - Number(await t.text()) : Infinity; if (age < 600000) return hit; }
+  // The time each copy was stored lives in a second cache, under its own address. (It used to be stored in the same cache as
+  // "<url>#t", but the Cache API ignores the part after "#", so the timestamp replaced the data and every repeat visit read a number.)
+  const c = await caches.open(CACHE), st = await caches.open(STAMPS), hit = await c.match(req), tk = new Request(location.origin + "/__stamp?u=" + encodeURIComponent(req.url));
+  if (hit) { const t = await st.match(tk); const age = t ? Date.now() - Number(await t.text()) : Infinity; if (age < 600000) return hit; }
   try {
     const res = await fetch(req);
-    if (res.ok) { c.put(req, res.clone()); c.put(tk, new Response(String(Date.now()))); }
+    if (res.ok) { c.put(req, res.clone()); st.put(tk, new Response(String(Date.now()))); }
     return res;
   } catch { if (hit) return hit; throw new Error("offline"); }
 }
