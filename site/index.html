@@ -2139,6 +2139,40 @@ R{
 :root{--sgn-pos:#34d399;--sgn-neg:#ff6b6b}
 :root[data-theme="light"]{--sgn-pos:#047857;--sgn-neg:#c4262e}
 .sgn.pos{color:var(--sgn-pos)!important}.sgn.neg{color:var(--sgn-neg)!important}
+/* Colour pass: each tab has its own accent, deal cards carry their type colour, tiles lean green or red with the sign of their headline number */
+html:root:not(#a):not(#b)[data-tab="overview"]{--tab-accent:#60a5fa}
+html:root[data-theme="light"]:not(#a):not(#b)[data-tab="overview"]{--tab-accent:#2563eb}
+html:root:not(#a):not(#b)[data-tab="feed"]{--tab-accent:#22d3ee}
+html:root[data-theme="light"]:not(#a):not(#b)[data-tab="feed"]{--tab-accent:#0e7490}
+html:root:not(#a):not(#b)[data-tab="investors"]{--tab-accent:#a78bfa}
+html:root[data-theme="light"]:not(#a):not(#b)[data-tab="investors"]{--tab-accent:#6d28d9}
+html:root:not(#a):not(#b)[data-tab="network"]{--tab-accent:#818cf8}
+html:root[data-theme="light"]:not(#a):not(#b)[data-tab="network"]{--tab-accent:#4338ca}
+html:root:not(#a):not(#b)[data-tab="directory"]{--tab-accent:#2dd4bf}
+html:root[data-theme="light"]:not(#a):not(#b)[data-tab="directory"]{--tab-accent:#0f766e}
+html:root:not(#a):not(#b)[data-tab="flows"]{--tab-accent:#34d399}
+html:root[data-theme="light"]:not(#a):not(#b)[data-tab="flows"]{--tab-accent:#047857}
+html:root:not(#a):not(#b)[data-tab="markets"]{--tab-accent:#fbbf24}
+html:root[data-theme="light"]:not(#a):not(#b)[data-tab="markets"]{--tab-accent:#b45309}
+html:root:not(#a):not(#b)[data-tab="odi"]{--tab-accent:#fb923c}
+html:root[data-theme="light"]:not(#a):not(#b)[data-tab="odi"]{--tab-accent:#c2410c}
+html:root:not(#a):not(#b)[data-tab="gift"]{--tab-accent:#f472b6}
+html:root[data-theme="light"]:not(#a):not(#b)[data-tab="gift"]{--tab-accent:#be185d}
+html:root:not(#a):not(#b)[data-tab="regulation"]{--tab-accent:#fb7185}
+html:root[data-theme="light"]:not(#a):not(#b)[data-tab="regulation"]{--tab-accent:#9f1239}
+html:root:not(#a):not(#b):not(#c) .tpill{color:var(--tc)!important;font-weight:600!important}
+html:root:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .pl-btn.on{box-shadow:inset 0 -3px 0 var(--tab-accent,var(--accent))!important}
+html:root:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .tape{border-top-color:var(--tab-accent,var(--accent))!important}
+html:root:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not([data-theme="light"]) .subtabs button[aria-selected="true"]{color:#0a0c11!important}
+html:root:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .subtabs button[aria-selected="true"]{background:var(--tab-accent,var(--accent))!important;border-color:var(--tab-accent,var(--accent))!important}
+html:root:not(#a):not(#b):not(#c) .scard:has(.tpill[style*="var(--entry)"]){border-left:3px solid var(--entry)!important}
+html:root:not(#a):not(#b):not(#c) .scard:has(.tpill[style*="var(--exit)"]){border-left:3px solid var(--exit)!important}
+html:root:not(#a):not(#b):not(#c) .scard:has(.tpill[style*="var(--fund_launch)"]){border-left:3px solid var(--fund_launch)!important}
+html:root:not(#a):not(#b):not(#c) .scard:has(.tpill[style*="var(--relocation)"]){border-left:3px solid var(--relocation)!important}
+html:root:not(#a):not(#b):not(#c) .scard:has(.tpill[style*="var(--outbound)"]){border-left:3px solid var(--outbound)!important}
+html:root:not(#a):not(#b):not(#c) .scard:has(.tpill[style*="var(--regulation)"]){border-left:3px solid var(--regulation)!important}
+.tc[data-dir="pos"],.ftile[data-dir="pos"],.kpi[data-dir="pos"]{box-shadow:inset 0 3px 0 var(--sgn-pos)}
+.tc[data-dir="neg"],.ftile[data-dir="neg"],.kpi[data-dir="neg"]{box-shadow:inset 0 3px 0 var(--sgn-neg)}
 html:root:not(#a):not(#b):not(#c) svg text.sgn.pos{fill:var(--sgn-pos)!important}html:root:not(#a):not(#b):not(#c) svg text.sgn.neg{fill:var(--sgn-neg)!important}
 :root[data-theme="light"]:not(#a) .irow .cat[style*="--c"]{color:color-mix(in srgb,var(--c) 72%,#000)!important}
 @media (pointer:coarse){
@@ -4953,6 +4987,7 @@ function buildJump(t) {
   nav.onclick = (ev) => { const b = ev.target.closest("button[data-j]"); if (b && items[+b.dataset.j][1].tagName === "DETAILS") items[+b.dataset.j][1].open = true; if (b) items[+b.dataset.j][1].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); };
 }
 function setTab(t) {
+  document.documentElement.dataset.tab = t;
   [700, 2200, 5000].forEach((ms) => setTimeout(() => { try { buildJump(t); } catch {} }, ms));
   if (t === "investors") setTimeout(() => { try { drawCountryBrief(); } catch {} }, 400);
   if (t === "flows") setTimeout(() => { try { drawDebtLimits(); drawIndexEvents(); } catch {} }, 400);
@@ -5095,10 +5130,19 @@ addEventListener("afterprint", () => { if (printTheme !== null) { applyTheme(pri
     }
     frag.append(t.slice(last)); node.replaceWith(frag);
   };
+  const tint = (root) => {   // a tile takes the direction of its first headline number
+    (root.matches?.(".tc,.ftile,.kpi") ? [root] : []).concat([...root.querySelectorAll(".tc,.ftile,.kpi")]).forEach((tile) => {
+      const first = tile.querySelector(".sgn"), head = tile.querySelector(".n,.v,.k,.val");
+      const hit = head && head.querySelector(".sgn") ? head.querySelector(".sgn") : head && /^[−+]/.test(head.textContent.trim()) ? head : null;
+      const dir = hit ? (hit.classList.contains("neg") || /^−/.test(hit.textContent.trim()) ? "neg" : "pos") : first && first === tile.querySelector(".sgn") && tile.querySelector(".v.out,.v.in") ? (tile.querySelector(".v.out") ? "neg" : "pos") : "";
+      if (dir) tile.dataset.dir = dir; else delete tile.dataset.dir;
+    });
+  };
   const paint = (root) => {
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentElement && !n.parentElement.closest(SKIP) && /[−+]/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
     const list = []; let n; while ((n = w.nextNode())) list.push(n);
     list.forEach(wrap);
+    tint(root.nodeType === 1 ? root : document.body);
   };
   let q = null; const todo = new Set();
   new MutationObserver((ms) => {
