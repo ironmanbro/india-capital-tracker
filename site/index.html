@@ -2073,7 +2073,7 @@ R{
 }
 /* ui-craft review: one lead figure on Home (the largest deal); the rest stay smaller. */
 :root:not(#r1):not(#r2):not(#r3) .tc{container-type:inline-size}
-:root:not(#r1):not(#r2):not(#r3) .tc:nth-child(2) .v{font-size:clamp(30px,12cqw,38px)!important;color:var(--accent)!important}
+:root:not(#r1):not(#r2):not(#r3) .tc:nth-child(2) .v{font-size:clamp(30px,12cqw,38px)!important;color:var(--ink)!important}
 :root:not(#r1):not(#r2):not(#r3) .tc:nth-child(2) .v .amt-tag{white-space:normal!important;overflow-wrap:anywhere}
 :root:not(#r1):not(#r2):not(#r3) .tc:nth-child(2) .v .amt-tag{color:var(--accent)!important}
 :root:not(#r1):not(#r2):not(#r3) .tc:nth-child(2) .v .amt-tag{display:flex!important;flex-direction:column;align-items:flex-start}
@@ -2191,6 +2191,14 @@ html:root:not(#a):not(#b):not(#c) svg text.sgn.pos{fill:var(--sgn-pos)!important
   h1,h2,h3{break-after:avoid}
   svg,.bar,[class*="chart"],.dot,.ub-dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* ---- Colour fixes (contrast audit) ---- */
+/* Active sub-tab pill: light theme filled with a saturated accent, so the label must be white (was --ink, 2.3-3.6:1) */
+html:root[data-theme="light"]:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .subtabs button[aria-selected="true"]{color:#fff!important}
+/* Cat I pill: brand red on the grey chip was 4.49:1 */
+html:root[data-theme="light"] .pill.c1{color:#a51415}
+/* Weekly brief is always a white sheet, so it must not inherit the dark theme's near-white text */
+html:root:not(#a):not(#b) #wbrief .wb,html:root:not(#a):not(#b) #wbrief .wb :is(h1,h2,b,td,th,a,span,div,p,strong){color:#111!important}
+html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
 </style>
 </head>
 <body class="noauth">
@@ -3685,7 +3693,7 @@ function barChart(el, points, opts) {
   }
   // Line key and its latest value.
   const last = lv[lv.length - 1], lastLab = label(points[points.length - 1], points.length - 1) || "";
-  const key = canLine && showLine ? `<span style="color:var(--accent)">━ ${both ? "Right axis" : esc(lineSpec.name)}</span> · ` : "";
+  const key = canLine && showLine ? `<span style="color:${lc}">━ ${both ? "Right axis" : esc(lineSpec.name)}</span> · ` : "";
   const latest = lineSpec.kind === "cum" ? `${esc(lineSpec.name)} to ${esc(lastLab)}: <b>${lineSpec.full(last)}</b>` : last == null ? "" : `Latest ${esc(lastLab)} against the one before: <b style="color:var(--${last >= 0 ? "in" : "out"})">${fmtPct(last)}</b>`;
   // The switch lives inside the chart box, so it never becomes a cell of the card's own grid.
   const tog = canLine ? `<div class="seg ctog" role="group" aria-label="Chart type">${[["bar", "Bars"], ["line", "Line"], ["both", "Both"]].map(([m, l]) => `<button data-m="${m}" aria-pressed="${m === mode}">${l}</button>`).join("")}</div>` : "";
