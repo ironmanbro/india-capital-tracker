@@ -3678,11 +3678,13 @@ function barChart(el, points, opts) {
     const lab = label(p, i);
     if (lab && i % every === 0) g += `<text class="axis" x="${L + i * step + step / 2}" y="${H - 8}" text-anchor="middle">${esc(lab)}</text>`;
   });
+  let keyColor = "var(--accent)"; // line colour, reused by the "Right axis" label below
   if (showLine) {
     const cx = (i) => (L + i * step + step / 2).toFixed(1);
     const idx = lv.map((v, i) => [v, i]).filter(([v]) => v != null);
     // Running totals take the colour of where they ended (in or out); percentage lines stay the accent colour.
     const lc = lineSpec.kind === "cum" ? `var(--c-${idx[idx.length - 1][0] >= 0 ? "in" : "out"})` : "var(--accent)";
+    keyColor = lc;
     const gid = `lg${(barChart.n = (barChart.n || 0) + 1)}`, base = Math.min(H - B, Math.max(T, y2(0)));
     // Strongest at the line, fading toward the zero line: downward for a line above zero, upward below it.
     const below = idx.reduce((a, [v]) => a + v, 0) < 0;
@@ -3693,7 +3695,7 @@ function barChart(el, points, opts) {
   }
   // Line key and its latest value.
   const last = lv[lv.length - 1], lastLab = label(points[points.length - 1], points.length - 1) || "";
-  const key = canLine && showLine ? `<span style="color:${lc}">━ ${both ? "Right axis" : esc(lineSpec.name)}</span> · ` : "";
+  const key = canLine && showLine ? `<span style="color:${keyColor}">━ ${both ? "Right axis" : esc(lineSpec.name)}</span> · ` : "";
   const latest = lineSpec.kind === "cum" ? `${esc(lineSpec.name)} to ${esc(lastLab)}: <b>${lineSpec.full(last)}</b>` : last == null ? "" : `Latest ${esc(lastLab)} against the one before: <b style="color:var(--${last >= 0 ? "in" : "out"})">${fmtPct(last)}</b>`;
   // The switch lives inside the chart box, so it never becomes a cell of the card's own grid.
   const tog = canLine ? `<div class="seg ctog" role="group" aria-label="Chart type">${[["bar", "Bars"], ["line", "Line"], ["both", "Both"]].map(([m, l]) => `<button data-m="${m}" aria-pressed="${m === mode}">${l}</button>`).join("")}</div>` : "";
