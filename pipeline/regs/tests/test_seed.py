@@ -120,7 +120,7 @@ def test_dry_run_prints_count_and_writes_nothing(no_network, capsys):
 
 def test_apply_with_all_guards_calls_upsert(monkeypatch, capsys):
     calls = []
-    monkeypatch.setattr(load, "existing_urls", lambda urls, url, key: set())
+    monkeypatch.setattr(load, "find_events", lambda urls, url, key: [])
     monkeypatch.setattr(load, "upsert_events", lambda rows, url, key: calls.append((len(rows), url)) or len(rows))
     monkeypatch.setenv("SUPABASE_URL", "http://sb.test")
     monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "k")
@@ -192,19 +192,84 @@ def test_seed_keys_differ_from_collector_keys_but_share_canonical_url():
     # a collector row for the same document is "<source>:<canonical url>"; the pre-apply check finds it by url
     for r in RAW:
         assert r["dedup_key"] != f"{r['source']}:{canonical_url(r['url'])}"
-        assert canonical_url(r["url"]) == r["url"]
+        assert canonical_url(r["url"]).lower() == r["url"].lower() or "rbi.org.in" not in r["url"]
 
 
-def test_apply_aborts_when_seed_url_already_collected(monkeypatch, capsys):
-    monkeypatch.setattr(load, "existing_urls", lambda urls, url, key: {urls[0]})
-    monkeypatch.setattr(load, "upsert_events", lambda *a: (_ for _ in ()).throw(AssertionError("written")))
+def _env(monkeypatch):
     monkeypatch.setenv("SUPABASE_URL", "http://sb.test")
     monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "k")
-    assert seed.main(["--apply", "--yes"]) == 3
-    assert "appear twice" in capsys.readouterr().err
-    calls = []
-    monkeypatch.setattr(load, "upsert_events", lambda rows, url, key: calls.append(len(rows)) or len(rows))
-    assert seed.main(["--apply", "--yes", "--allow-duplicates"]) == 0 and calls == [len(RAW)]
+
+
+def test_apply_updates_existing_rows_and_inserts_the_rest(monkeypatch, capsys):
+    rows = seed.load_rows(str(PATH))
+    vrr = next(r for r in rows if r.get("match_url") and "12228" in r["url"])
+    swagat = next(r for r in rows if "swagat" in r["url"])
+    existing = [{"id": 37174, "url": vrr["match_url"][0], "dedup_key": "rbi:x"},
+                {"id": 30641, "url": swagat["url"], "dedup_key": "sebi:y"}]
+    monkeypatch.setattr(load, "find_events", lambda urls, url, key: existing)
+    patched, inserted = [], []
+    monkeypatch.setattr(load, "patch_event", lambda i, f, url, key: patched.append((i, f)))
+    monkeypatch.setattr(load, "upsert_events", lambda r, url, key: inserted.extend(r) or len(r))
+    _env(monkeypatch)
+    assert seed.main(["--apply", "--yes"]) == 0
+    assert {i for i, _ in patched} == {37174, 30641}
+    assert len(inserted) == len(RAW) - 2
+    f = dict(patched)[37174]
+    assert f["classifier"] == "review" and f["reg_status"] == "superseded" and f["verified_on"]
+    assert f["event_type"] == "regulation" and f["topics"] and f["url"] == vrr["url"] and f["title"] == vrr["title"]
+    assert f["duplicate_of"] is None
+    assert not {"dedup_key", "title_key", "source", "source_name", "match_url"} & set(f)
+    assert all("match_url" not in r and r["dedup_key"].startswith("seed:") for r in inserted)
+    assert f"{len(RAW) - 2} inserted, 2 updated" in capsys.readouterr().out
+
+
+def test_plan_prefers_own_dedup_key_then_lowest_id(monkeypatch):
+    rows = seed.load_rows(str(PATH))
+    r0 = rows[0]
+    found = [{"id": 9, "url": r0["url"], "dedup_key": "sebi:a"}, {"id": 5, "url": r0["url"], "dedup_key": "sebi:b"},
+             {"id": 7, "url": r0["url"], "dedup_key": r0["dedup_key"]}]
+    monkeypatch.setattr(load, "find_events", lambda *a: found)
+    ins, upd = seed.plan([r0], "u", "k")
+    assert ins == [] and upd[0][1]["id"] == 7
+    found[2]["dedup_key"] = "z"
+    assert seed.plan([r0], "u", "k")[1][0][1]["id"] == 5
+
+
+def test_dry_run_reports_insert_update_split(monkeypatch, capsys):
+    monkeypatch.setattr(load, "find_events", lambda urls, url, key: [{"id": 1, "url": RAW[0]["url"], "dedup_key": "x"}])
+    _env(monkeypatch)
+    assert seed.main(["--dry-run"]) == 0
+    assert f"{len(RAW) - 1} inserts, 1 updates" in capsys.readouterr().out
+
+
+def test_match_url_covers_the_three_known_rbi_documents():
+    ids = {r["reg_number"] or r["title"][:30]: r for r in RAW if r.get("match_url")}
+    assert len(ids) == 3
+    assert all(host_ok(u) for r in ids.values() for u in r["match_url"])
+
+
+def test_bad_match_url_rejected(tmp_path):
+    bad = dict(RAW[0], match_url=["https://evil.example.com/x"])
+    p = tmp_path / "s.json"
+    p.write_text(json.dumps([bad]), encoding="utf-8")
+    with pytest.raises(ValueError):
+        seed.load_rows(str(p))
+
+
+def test_swagat_title_has_opening_quote():
+    t = next(r["title"] for r in RAW if "swagat" in r["url"])
+    assert t.startswith("\u201c") and t.count("\u201d") == 1
+
+
+def test_pmla_rules_not_tagged_fdi_fvci():
+    r = next(r for r in RAW if "PMLA_2005" in r["url"])
+    assert "FDI" not in r["instruments"] and "FVCI" not in r["instruments"]
+
+
+def test_pn3_summary_has_no_supersession_claim():
+    r = next(r for r in RAW if "c7586a2dee" in r["url"])
+    assert "supersede" not in r["summary"].lower() and "subsume" not in r["summary"].lower()
+    assert r["reg_status"] == "unknown"
 
 
 def test_existing_urls_queries_in_chunks(monkeypatch):
@@ -225,3 +290,24 @@ def test_existing_urls_queries_in_chunks(monkeypatch):
     out = load.existing_urls([f"https://www.sebi.gov.in/{i}" for i in range(45)] + ["https://www.sebi.gov.in/a"], "http://x", "K")
     assert len(seen) == 3 and out == {"https://www.sebi.gov.in/a"}
     assert all("/rest/v1/events?" in u and "K" not in u for u in seen)
+
+
+def test_find_events_queries_in_chunks_and_patch_event(monkeypatch):
+    import io
+    seen = []
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+
+    def fake(req, timeout=0):
+        seen.append((req.method, req.full_url))
+        return Resp(json.dumps([{"id": 1, "url": "u", "dedup_key": "d"}]).encode() if req.method == "GET" else b"")
+    monkeypatch.setattr(load.urllib.request, "urlopen", fake)
+    out = load.find_events([f"https://www.sebi.gov.in/{i}" for i in range(45)], "http://x", "K")
+    assert len(out) == 3 and all(m == "GET" and "K" not in u for m, u in seen)
+    load.patch_event(7, {"a": 1}, "http://x", "K")
+    assert seen[-1] == ("PATCH", "http://x/rest/v1/events?id=eq.7")

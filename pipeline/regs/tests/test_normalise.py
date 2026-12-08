@@ -80,3 +80,11 @@ def test_supersession_excludes_own_number():
     row = to_event_row(RawItem("sebi", "SEBI", "Circular SEBI/HO/X/9 on FPI; supersedes SEBI/HO/X/1",
                                "https://x.gov.in/c", number="SEBI/HO/X/9"))
     assert row["supersedes_hint"] == ["SEBI/HO/X/1"]
+
+
+def test_canonical_url_lowercases_path_only_for_rbi():
+    from regs.normalise import canonical_url
+    a = canonical_url("https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=1&Mode=0")
+    assert a == canonical_url("https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=1&Mode=0")
+    assert "/scripts/notificationuser.aspx" in a and "Id=1" in a
+    assert canonical_url("https://www.sebi.gov.in/Legal/X_1.html") == "https://www.sebi.gov.in/Legal/X_1.html"

@@ -336,7 +336,7 @@
     "source": "sebi",
     "source_name": "SEBI",
     "url": "https://www.sebi.gov.in/legal/circulars/jan-2026/single-window-automatic-and-generalised-access-for-trusted-foreign-investors-swagat-fi-framework-for-fpis-and-fvcis_99107.html",
-    "title": "Single Window Automatic and Generalised Access for Trusted Foreign Investors (SWAGAT-FI)” framework for FPIs and FVCIs",
+    "title": "“Single Window Automatic and Generalised Access for Trusted Foreign Investors (SWAGAT-FI)” framework for FPIs and FVCIs",
     "summary": "Circular addressed to FPIs, DDPs and Custodians, the Depositories, and the Stock Exchanges and Clearing Corporations. Its subject is the SWAGAT-FI framework for FPIs and FVCIs.",
     "published_at": "2026-01-16T00:00:00+00:00",
     "event_type": "regulation",
@@ -439,8 +439,8 @@
     }
   },
   {
-    "dedup_key": "seed:https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11723&Mode=0",
-    "title_key": "seed:https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11723&Mode=0",
+    "dedup_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=11723&Mode=0",
+    "title_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=11723&Mode=0",
     "source": "rbi",
     "source_name": "RBI",
     "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11723&Mode=0",
@@ -494,8 +494,8 @@
     }
   },
   {
-    "dedup_key": "seed:https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12099&Mode=0",
-    "title_key": "seed:https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12099&Mode=0",
+    "dedup_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=12099&Mode=0",
+    "title_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=12099&Mode=0",
     "source": "rbi",
     "source_name": "RBI",
     "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12099&Mode=0",
@@ -548,8 +548,8 @@
     }
   },
   {
-    "dedup_key": "seed:https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13779",
-    "title_key": "seed:https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13779",
+    "dedup_key": "seed:https://rbi.org.in/scripts/bs_viewmasdirections.aspx?id=13779",
+    "title_key": "seed:https://rbi.org.in/scripts/bs_viewmasdirections.aspx?id=13779",
     "source": "rbi",
     "source_name": "RBI",
     "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13779",
@@ -598,11 +598,14 @@
         }
       ],
       "status_basis": "Page says the Directions are applicable with immediate effect (issued December 04, 2026) but does not describe itself as the current consolidated text; status left unknown."
-    }
+    },
+    "match_url": [
+      "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13779&Mode=0"
+    ]
   },
   {
-    "dedup_key": "seed:https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12765",
-    "title_key": "seed:https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12765",
+    "dedup_key": "seed:https://rbi.org.in/scripts/bs_viewmasdirections.aspx?id=12765",
+    "title_key": "seed:https://rbi.org.in/scripts/bs_viewmasdirections.aspx?id=12765",
     "source": "rbi",
     "source_name": "RBI",
     "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12765",
@@ -656,11 +659,14 @@
         "url": "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/481MD0412202608B5237576CB42A1B20F7B2EAD66F3F0.PDF",
         "quote": "82. FMRD.FMD.No.10/14.01.006/2024-25 dated January 7, 2025"
       }
-    }
+    },
+    "match_url": [
+      "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=12765&Mode=0"
+    ]
   },
   {
-    "dedup_key": "seed:https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12228&Mode=0",
-    "title_key": "seed:https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12228&Mode=0",
+    "dedup_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=12228&Mode=0",
+    "title_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=12228&Mode=0",
     "source": "rbi",
     "source_name": "RBI",
     "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12228&Mode=0",
@@ -709,11 +715,14 @@
         "url": "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/481MD0412202608B5237576CB42A1B20F7B2EAD66F3F0.PDF",
         "quote": "73. A.P. (DIR Series) Circular No.22 dated February 10, 2022"
       }
-    }
+    },
+    "match_url": [
+      "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=12228&Mode=0"
+    ]
   },
   {
-    "dedup_key": "seed:https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11850&Mode=0",
-    "title_key": "seed:https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11850&Mode=0",
+    "dedup_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=11850&Mode=0",
+    "title_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=11850&Mode=0",
     "source": "rbi",
     "source_name": "RBI",
     "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11850&Mode=0",
@@ -764,8 +773,8 @@
     }
   },
   {
-    "dedup_key": "seed:https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11161&Mode=0",
-    "title_key": "seed:https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11161&Mode=0",
+    "dedup_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=11161&Mode=0",
+    "title_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=11161&Mode=0",
     "source": "rbi",
     "source_name": "RBI",
     "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11161&Mode=0",
@@ -837,9 +846,7 @@
     "regulator": "Ministry of Finance (Department of Revenue)",
     "doc_type": "notification",
     "instruments": [
-      "FPI",
-      "FDI",
-      "FVCI"
+      "FPI"
     ],
     "issued_on": "2005-07-01",
     "effective_on": null,
@@ -873,7 +880,7 @@
     "source_name": "DPIIT",
     "url": "https://www.dpiit.gov.in/static/uploads/2025/07/c7586a2dee61bf88f73512a46d8a9ab1.pdf",
     "title": "Press Note No. 3(2020 Series)",
-    "summary": "DPIIT press note, subject: Review of Foreign Direct Investment (FDI) policy for curbing opportunistic takeovers/acquisitions of Indian companies due to the current COVID-19 pandemic; dated 17/04/2020. The Consolidated FDI Policy Circular of 2020 states that it subsumes and supersedes all Press Notes in force on its date.",
+    "summary": "DPIIT press note, subject: Review of Foreign Direct Investment (FDI) policy for curbing opportunistic takeovers/acquisitions of Indian companies due to the current COVID-19 pandemic; dated 17/04/2020.",
     "published_at": "2020-04-17T00:00:00+00:00",
     "event_type": "regulation",
     "event_types": [

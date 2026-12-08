@@ -40,6 +40,9 @@ def canonical_url(url: str) -> str:
     parts = urlsplit(url.strip())
     query = urlencode([(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if not _TRACKING.match(k)])
     path = parts.path.rstrip("/")
+    host = parts.netloc.lower()
+    if host == "rbi.org.in" or host.endswith(".rbi.org.in"):
+        path = path.lower()  # RBI's IIS paths are case-insensitive (scripts/ vs Scripts/); other hosts keep case
     return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), path, query, ""))
 
 

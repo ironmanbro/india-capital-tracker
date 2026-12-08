@@ -92,3 +92,18 @@ def existing_urls(urls: list[str], url: str, key: str) -> set[str]:
         q = urllib.parse.urlencode({"select": "url", "url": f"in.({quoted})", "limit": "1000"})
         found |= {r["url"] for r in _req("GET", f"{url}/rest/v1/events?{q}", key) or []}
     return found
+
+
+def find_events(urls: list[str], url: str, key: str) -> list[dict]:
+    """id, url, dedup_key of the events whose url is exactly one of `urls` (read-only)."""
+    out: list[dict] = []
+    for i in range(0, len(urls), 20):
+        quoted = ",".join('"' + u.replace('"', "%22") + '"' for u in urls[i:i + 20])
+        q = urllib.parse.urlencode({"select": "id,url,dedup_key", "url": f"in.({quoted})", "order": "id.asc", "limit": "1000"})
+        out += _req("GET", f"{url}/rest/v1/events?{q}", key) or []
+    return out
+
+
+def patch_event(event_id: int, fields: dict, url: str, key: str) -> None:
+    """Update one events row by id."""
+    _req("PATCH", f"{url}/rest/v1/events?id=eq.{int(event_id)}", key, fields, "return=minimal")
