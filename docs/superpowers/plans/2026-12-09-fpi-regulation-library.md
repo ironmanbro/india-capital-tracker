@@ -23,6 +23,7 @@
 - SQL lives in `supabase/migrations/`; the live `review_queue`/`apply_review`/`stories` definitions were applied directly to Supabase and are NOT in the repo, so Task 1 reads them from the database before changing them.
 - Never commit or print secrets. Secret names: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (already GitHub Actions secrets).
 - Disclaimer on the library: not legal advice, check the official document.
+- Bank-grade (owner will present this to a bank): every item keeps an audit trail (source URL, `fetched_at`, review time); coverage claims must be honest (show which sources are live and when each last returned items); source terms of use must be reviewed before any commercial or bank use (owner decision, see Task 10).
 
 ## Review Focus
 
@@ -60,7 +61,7 @@
 
 **Interfaces:**
 - Produces on `events`: `status text not null default 'unknown' check (status in ('unknown','current','amended','superseded'))`, `topics text[] not null default '{}'`, `verified_on date null`, `reg_number text null`, `supersedes_hint text[] not null default '{}'`.
-- Produces: `stories` view exposes the five new columns; `review_queue(n)` pending rows include `reg_number`, `supersedes_hint` and accept sources `fiu`, `cbdt`, `nsdl`, `cdsl`, `nse`, `bse` (besides `sebi`, `rbi`, `ifsca`); `apply_review` accepts regulation items with `status`, `topics`, `instruments`, `reg_number`.
+- Produces: `stories` view exposes the five new columns; `review_queue(n)` pending rows include `reg_number`, `supersedes_hint` and accept sources `fiu`, `cbdt`, `nsdl`, `cdsl`, `nse`, `bse`, `dpiit` (besides `sebi`, `rbi`, `ifsca`); `apply_review` accepts regulation items with `status`, `topics`, `instruments`, `reg_number`.
 
 - [ ] **Step 1: Dump current definitions.** With the Supabase tool `execute_sql` on project `urpphqybqmxlwhjghsmf` run `select pg_get_functiondef('public.review_queue(integer)'::regprocedure)`, same for `apply_review(jsonb)`, and `select pg_get_viewdef('public.stories'::regclass)`. Paste them into the migration file as the starting point (adjust the signatures if the dump says otherwise).
 - [ ] **Step 2: Write the failing SQL test** `supabase/tests/regulation_library.sql`: inside `begin; ... rollback;` insert one `events` row (source `fiu`, event_type `regulation`, classifier `rules`, unique dedup_key), call `select public.review_queue(10)` and assert the row appears; call `apply_review` with `[{"id":<id>,"relevant":true,"event_types":["regulation"],"regulator":"FIU-IND","instruments":["FPI"],"topics":["KYC/AML"],"status":"unknown","doc_type":"circular","issued_on":"2026-12-01","effective_on":null,"summary":"x"}]`; assert the `stories` row has `topics = {KYC/AML}`, `status = 'unknown'`, `verified_on is null`.
@@ -144,12 +145,16 @@ Same shape and steps as Task 5 for: `sources/depositories.py` (`nsdl.fetch()`, `
 
 - [ ] Steps 1-7 as in Task 5 (fixtures, failing tests incl. `layout changed` case, implement, pass, live dry run, commit `feat: depository and exchange regulation sources`).
 
+### Task 6b: Source DPIIT Press Notes
+
+Same shape and steps as Task 5 for `sources/dpiit.py` (`dpiit.fetch()`, regulator `DPIIT`, source `dpiit`): FDI Press Notes and Consolidated FDI Policy updates, which cover the Gazette gap. First read `pipeline/collectors/dpiit.py` to reuse its URLs and parsing; fixture `dpiit_list.html`; test in `tests/test_sources_gov.py` incl. the `layout changed` case. Commit `feat: DPIIT press notes regulation source`.
+
 ### Task 7: Daily review prompt
 
 **Files:**
 - Modify: `pipeline/REVIEW_PROMPT.md` (the `regulation` bullet in step 2 and the "kept regulation items" paragraph, plus the JSON example)
 
-- [ ] **Step 1: Edit the prompt**: change `regulation (source "sebi" or "rbi" only)` to sources `sebi, rbi, ifsca, fiu, cbdt, nsdl, cdsl, nse, bse`; add PMLA/AML, tax (s.115AD, 196D, treaty, indirect transfer), G-Sec/VRR/FAR, ODI/P-notes (name them "Offshore derivative instruments"; never confuse with Overseas Direct Investment), depositories and settlement as in-scope examples; require `regulator` to match the source's name; add output fields `topics` (any of `Registration, KYC/AML, Investment limits, Debt routes, FEMA, Tax, Custody & settlement, Derivatives & P-notes, Disclosure, GIFT City, Reporting, Other`), `status` (`unknown` unless the document text itself says it replaces or is replaced, then `superseded`/`amended`; never `current` for a non-verified item), `reg_number` (verbatim from the document or null), `supersedes` hints left to `supersedes_hint`. Keep the rule that summaries are factual, two sentences, no advice.
+- [ ] **Step 1: Edit the prompt**: change `regulation (source "sebi" or "rbi" only)` to sources `sebi, rbi, ifsca, fiu, cbdt, nsdl, cdsl, nse, bse, dpiit`; add PMLA/AML, tax (s.115AD, 196D, treaty, indirect transfer), G-Sec/VRR/FAR, ODI/P-notes (name them "Offshore derivative instruments"; never confuse with Overseas Direct Investment), depositories and settlement as in-scope examples; require `regulator` to match the source's name; add output fields `topics` (any of `Registration, KYC/AML, Investment limits, Debt routes, FEMA, Tax, Custody & settlement, Derivatives & P-notes, Disclosure, GIFT City, Reporting, Other`), `status` (`unknown` unless the document text itself says it replaces or is replaced, then `superseded`/`amended`; never `current` for a non-verified item), `reg_number` (verbatim from the document or null), `supersedes` hints left to `supersedes_hint`. Keep the rule that summaries are factual, two sentences, no advice.
 - [ ] **Step 2: Add** a line telling the reviewer to raise batch to 120 when `pending_total` > 120 (up to 4 batches already allowed).
 - [ ] **Step 3: Commit** `git commit -m "docs: widen the daily review to all FPI regulators"`
 - [ ] **Step 4: Hand-off (owner action, not automatable):** the owner pastes the updated prompt into the claude.ai scheduled task. Record this in Task 10's checklist.
@@ -189,6 +194,7 @@ Same shape and steps as Task 5 for: `sources/depositories.py` (`nsdl.fetch()`, `
 - Modify: `README.md` (one table row), `SECRETS.md` (no new secrets; note the two Actions secrets), `pipeline/SOURCES.md` (replace stale "Unverified" rows with the probe results)
 - Create: `docs/superpowers/plans/2026-12-09-go-live-checklist.md`
 
+- [ ] **Step 0: Write `docs/superpowers/plans/2026-12-09-source-terms.md`**: for each source, the terms-of-use / reuse position found on its site (quote the clause and link it) or "not found". Flag any that restrict commercial reuse or redistribution. The owner decides before bank use. This is not legal advice.
 - [ ] **Step 1: Write the checklist** (owner actions in order): apply migration (done in Task 1); confirm Actions secrets exist; merge to `main`; run `regs_probe`; run `regs_collect` once with `--dry-run` then for real; paste the updated review prompt into the claude.ai task; run the review once by hand; open the Regulation tab and spot-check five items against their official links; run `python -m pipeline.regs.seed --apply`; confirm the stale-source alert by checking the first workflow run summary.
 - [ ] **Step 2: Update README and SOURCES.md.**
 - [ ] **Step 3: Run** `cd pipeline && python -m pytest regs -v` and `cd tests && npm test`. Expected: all pass.
