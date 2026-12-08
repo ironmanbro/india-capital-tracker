@@ -15,6 +15,14 @@ const ROWS = [
   base(6, { title: "Legacy row no new fields", issued_on: day(30) }),
   base(7, { title: "L".repeat(400), issued_on: day(90), ...NEW }),
 ];
+const ist = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+ROWS.push(
+  base(8, { title: "Unverified current claim", issued_on: day(50), ...NEW, reg_status: "current" }),
+  base(9, { title: "Unverified amended rule", issued_on: day(55), ...NEW, reg_status: "amended" }),
+  base(10, { title: "Week edge inside", issued_on: ist(7), ...NEW }),
+  base(11, { title: "Week edge outside", issued_on: ist(8), ...NEW }),
+  base(12, { title: "Published only", issued_on: null, published_at: new Date().toISOString(), ...NEW }),
+);
 const url = (r) => r.request().url();
 async function open(browser, base0, mode) {
   const ctx = await browser.newContext({ viewport: { width: 1300, height: 1000 } });
@@ -47,6 +55,9 @@ const rowTexts = (p) => p.$$eval("#reg-body .regcard", (a) => a.map((x) => x.inn
     check(/Auto-reviewed/.test(by("Unverified old rule")), "unverified row shows Auto-reviewed");
     check(/Undated/.test(by("Undated rule")) && /Undated/.test(rows[rows.length - 1]), "undated row shows Undated and is last");
     check(/Status not checked/.test(by("Legacy row")), "row without new fields shows Status not checked");
+    check(/Status not checked/.test(by("Unverified current claim")) && !/In force/.test(by("Unverified current claim")), "unverified current shows Status not checked, never In force");
+    check(/Possibly amended/.test(by("Unverified amended rule")), "unverified amended shows Possibly amended");
+    check(/Undated/.test(by("Published only")), "item with only published_at is tagged Undated");
     check(await p.evaluate(() => window.__xss === undefined), "no window.__xss");
     check(rows.some((t) => t.includes("<img src=x onerror=window.__xss=1>")), "hostile title shown as text");
     check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "no horizontal overflow with a long title");
@@ -55,7 +66,7 @@ const rowTexts = (p) => p.$$eval("#reg-body .regcard", (a) => a.map((x) => x.inn
     let r2 = await rowTexts(p); check(r2.length === 1 && /FIU guidance/.test(r2[0]), "topic KYC/AML leaves only the FIU-IND row");
     await p.selectOption("#reg-t", "");
     await p.click('[data-rv] >> text="Changed this week"');
-    r2 = await rowTexts(p); check(r2.length === 1 && /Verified current rule/.test(r2[0]), "Changed this week shows only items from the last 7 days");
+    r2 = await rowTexts(p); check(r2.length === 3 && /Verified current rule/.test(r2.join("|")) && /Week edge inside/.test(r2.join("|")) && /Published only/.test(r2.join("|")) && !/Week edge outside/.test(r2.join("|")), "Changed this week: last 7 days in India's calendar, edge day in, day 8 out, published-only in");
     await p.click("text=Clear all"); await p.selectOption("#reg-s", "superseded");
     r2 = await rowTexts(p); check(r2.length === 1 && /Unverified old rule/.test(r2[0]), "status filter finds the possibly superseded row");
     check(await p.evaluate(() => typeof regBadge === "function" && /Auto-reviewed/.test(regBadge({}))), "regBadge is exposed");

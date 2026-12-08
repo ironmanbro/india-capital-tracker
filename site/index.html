@@ -2724,7 +2724,7 @@ function load(k) { try { return localStorage.getItem(k); } catch { return null; 
 // is fetched on its own as before, so a stale or empty bundle only costs the old speed, never wrong data: the bundle's answers
 // come from the same edge cache as single requests.
 // The default list is what a first visit asked for on 21-Nov-26; entries with a date in them simply stop matching and are fetched alone.
-const PRELOAD_KEY = "ict-preload-v1", PRELOAD_DEFAULT = ["rest/v1/fx_ref?select=day,ccy,rate&ccy=in.(USD,EUR,GBP,JPY,AED)&day=gte.2026-11-01&order=day.desc&limit=100", "rest/v1/fpi_flows?select=day,segment,route,net_cr,net_usd_m&route=in.(Sub-total,Total)&day=gte.2025-10-17&order=day.asc&limit=20000", "rest/v1/fpi_monthly?select=month,segment,net_cr&segment=eq.Total&order=month.asc", "rest/v1/dpiit_fdi?select=kind,name,fy,usd_m,edition&order=fy.asc", "rest/v1/stories?select=id,source,source_name,url,title,summary,published_at,fetched_at,event_type,investor,investor_type,investor_country,origin_jurisdiction,target,amount_usd_m,amount_text,priority,classifier,reports,event_types,parties,deal_stage,flow_kind,region,regulator,instruments,doc_type,issued_on,effective_on,reg_doc_url,reg_doc_title&order=published_at.desc.nullslast,id&limit=1000&offset=0", "rest/v1/runs?select=*&order=started_at.desc&limit=60", "rest/v1/runs_latest?select=source,finished_at", "rest/v1/runs?select=finished_at&source=eq.review&order=finished_at.desc&limit=1", "rest/v1/shareholdings?select=company,symbol,period_end,holder,category,pct,source&order=period_end.desc,company,holder&limit=1000&offset=0", "rest/v1/directory_stats?select=*", "rest/v1/fpi_registry?select=name,country,category,registered_on&registered_on=not.is.null&order=registered_on.desc,serial.desc&limit=4", "rest/v1/odi_monthly?select=*&order=month.desc&limit=2", "rest/v1/fpi_flows?select=day,net_cr&route=eq.Total&order=day.desc&limit=1", "rest/v1/stories?select=id,source,source_name,url,title,summary,published_at,fetched_at,event_type,investor,investor_type,investor_country,origin_jurisdiction,target,amount_usd_m,amount_text,priority,classifier,reports,event_types,parties,deal_stage,flow_kind,region,regulator,instruments,doc_type,issued_on,effective_on,reg_doc_url,reg_doc_title&order=published_at.desc.nullslast,id&limit=1000&offset=1000", "rest/v1/shareholdings?select=company,symbol,period_end,holder,category,pct,source&order=period_end.desc,company,holder&limit=1000&offset=1000", "rest/v1/odi_deals?select=indian_party,jv_name,country,total&month=eq.2026-09-01&is_individual=eq.false&order=total.desc&limit=4", "rest/v1/stories?select=id,source,source_name,url,title,summary,published_at,fetched_at,event_type,investor,investor_type,investor_country,origin_jurisdiction,target,amount_usd_m,amount_text,priority,classifier,reports,event_types,parties,deal_stage,flow_kind,region,regulator,instruments,doc_type,issued_on,effective_on,reg_doc_url,reg_doc_title&order=published_at.desc.nullslast,id&limit=1000&offset=2000", "rest/v1/shareholdings?select=company,symbol,period_end,holder,category,pct,source&order=period_end.desc,company,holder&limit=1000&offset=2000", "rest/v1/fpi_country_counts?select=country,n", "rest/v1/holder_registry?select=*&limit=1000", "rest/v1/investor_profiles?select=*&limit=1000"];
+const PRELOAD_KEY = "ict-preload-v1", PRELOAD_DEFAULT = ["rest/v1/fx_ref?select=day,ccy,rate&ccy=in.(USD,EUR,GBP,JPY,AED)&day=gte.2026-11-01&order=day.desc&limit=100", "rest/v1/fpi_flows?select=day,segment,route,net_cr,net_usd_m&route=in.(Sub-total,Total)&day=gte.2025-10-17&order=day.asc&limit=20000", "rest/v1/fpi_monthly?select=month,segment,net_cr&segment=eq.Total&order=month.asc", "rest/v1/dpiit_fdi?select=kind,name,fy,usd_m,edition&order=fy.asc", "rest/v1/stories?select=id,source,source_name,url,title,summary,published_at,fetched_at,event_type,investor,investor_type,investor_country,origin_jurisdiction,target,amount_usd_m,amount_text,priority,classifier,reports,event_types,parties,deal_stage,flow_kind,region,regulator,instruments,doc_type,issued_on,effective_on,reg_doc_url,reg_doc_title,reg_status,topics,verified_on,reg_number&order=published_at.desc.nullslast,id&limit=1000&offset=0", "rest/v1/runs?select=*&order=started_at.desc&limit=60", "rest/v1/runs_latest?select=source,finished_at", "rest/v1/runs?select=finished_at&source=eq.review&order=finished_at.desc&limit=1", "rest/v1/shareholdings?select=company,symbol,period_end,holder,category,pct,source&order=period_end.desc,company,holder&limit=1000&offset=0", "rest/v1/directory_stats?select=*", "rest/v1/fpi_registry?select=name,country,category,registered_on&registered_on=not.is.null&order=registered_on.desc,serial.desc&limit=4", "rest/v1/odi_monthly?select=*&order=month.desc&limit=2", "rest/v1/fpi_flows?select=day,net_cr&route=eq.Total&order=day.desc&limit=1", "rest/v1/stories?select=id,source,source_name,url,title,summary,published_at,fetched_at,event_type,investor,investor_type,investor_country,origin_jurisdiction,target,amount_usd_m,amount_text,priority,classifier,reports,event_types,parties,deal_stage,flow_kind,region,regulator,instruments,doc_type,issued_on,effective_on,reg_doc_url,reg_doc_title,reg_status,topics,verified_on,reg_number&order=published_at.desc.nullslast,id&limit=1000&offset=1000", "rest/v1/shareholdings?select=company,symbol,period_end,holder,category,pct,source&order=period_end.desc,company,holder&limit=1000&offset=1000", "rest/v1/odi_deals?select=indian_party,jv_name,country,total&month=eq.2026-09-01&is_individual=eq.false&order=total.desc&limit=4", "rest/v1/stories?select=id,source,source_name,url,title,summary,published_at,fetched_at,event_type,investor,investor_type,investor_country,origin_jurisdiction,target,amount_usd_m,amount_text,priority,classifier,reports,event_types,parties,deal_stage,flow_kind,region,regulator,instruments,doc_type,issued_on,effective_on,reg_doc_url,reg_doc_title,reg_status,topics,verified_on,reg_number&order=published_at.desc.nullslast,id&limit=1000&offset=2000", "rest/v1/shareholdings?select=company,symbol,period_end,holder,category,pct,source&order=period_end.desc,company,holder&limit=1000&offset=2000", "rest/v1/fpi_country_counts?select=country,n", "rest/v1/holder_registry?select=*&limit=1000", "rest/v1/investor_profiles?select=*&limit=1000"];
 const apiSeen = new Set();
 const preload = (() => {
   let list = null;
@@ -2758,7 +2758,7 @@ async function apiRaw(path, opts = {}) {
     try { res = await fetch(`/sb/rest/v1/${path}`, init); if (res.status === 404 || res.status >= 500) { res = null; edgeOk = res !== null; } } catch { res = null; edgeOk = false; }
   }
   if (!res) res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, init);
-  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || res.statusText);
+  if (!res.ok) { const err = new Error((await res.json().catch(() => ({}))).message || res.statusText); err.status = res.status; throw err; }
   return res.status === 204 ? null : res.json();
 }
 
@@ -2855,7 +2855,7 @@ async function refresh() {
     for (let attempt = 0; ; attempt++) {
       try {
         [events, runs, latest, reviewed] = await Promise.all([
-          apiAll(`stories?select=${cols}`, "published_at.desc.nullslast,id").catch((err) => { if (cols === cols0) throw err; cols = cols0; return apiAll(`stories?select=${cols}`, "published_at.desc.nullslast,id"); }),
+          apiAll(`stories?select=${cols}`, "published_at.desc.nullslast,id").catch((err) => { if (cols === cols0 || err?.status !== 400) throw err; cols = cols0; return apiAll(`stories?select=${cols}`, "published_at.desc.nullslast,id"); }),
           api(`runs?select=*&order=started_at.desc&limit=60`),
           api(`runs_latest?select=source,finished_at`).catch(() => []),
           api(`runs?select=finished_at&source=eq.review&order=finished_at.desc&limit=1`),
@@ -3088,6 +3088,9 @@ const DOC_TYPES = { circular: "Circular", notification: "Notification", "consult
 const REG_TIP = "Suggested by the automated review; confirm in the official document.";
 // Verification and legal-status labels. Nothing is called "In force" or "Superseded" unless a person verified it.
 const regDay = (e) => String(e.issued_on || e.published_at || "");
+// India's calendar day (IST) as YYYY-MM-DD, so "this week" does not shift by a day with the viewer's own time zone.
+const istDay = (d) => new Date(d).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+const regWeekDay = (e) => e.issued_on ? String(e.issued_on).slice(0, 10) : e.published_at ? istDay(e.published_at) : "";
 function regStatusLabel(e) {
   const v = !!e.verified_on, s = e.reg_status;
   if (s === "superseded") return v ? "Superseded" : "Possibly superseded";
@@ -3105,13 +3108,13 @@ const regMeta = (e) => [
   ...(Array.isArray(e.topics) ? e.topics : []).map((t) => `<span class="tpill" style="--tc:var(--regulation)">${esc(t)}</span>`),
   e.doc_type ? `<span class="src-tag">${esc(DOC_TYPES[e.doc_type] || e.doc_type)}</span>` : "",
   ...(e.instruments || []).map((i) => `<span class="src-tag">${esc(i)}</span>`),
-  e.issued_on ? `<span class="src-tag">Issued ${esc(toDMY(e.issued_on))}</span>` : (regDay(e) ? "" : `<span class="src-tag">Undated</span>`),
+  e.issued_on ? `<span class="src-tag">Issued ${esc(toDMY(e.issued_on))}</span>` : `<span class="src-tag" title="${esc(e.published_at ? "No issue date was stated; the list is ordered by the date the item was published or collected." : "No date is known.")}">Undated</span>`,
   e.effective_on ? `<span class="src-tag">Effective ${esc(toDMY(e.effective_on))}</span>` : "",
 ].join("");
 const regDocLink = (e) => e.reg_doc_url ? `<a class="src-tag" href="${safeUrl(e.reg_doc_url)}" target="_blank" rel="noopener" title="${esc(e.reg_doc_title || "Official document")}">Official document ↗</a>` : "";
 const regs = { regulator: "", instrument: "", doc: "", year: "", topic: "", status: "", q: "", soon: false, week: false, n: 50 };
 const REG_TOPICS = ["Registration", "KYC/AML", "Investment limits", "Debt routes", "FEMA", "Tax", "Custody & settlement", "Derivatives & P-notes", "Disclosure", "GIFT City", "Reporting", "Other"];
-const REG_STATUS = [["verified", "Verified"], ["superseded", "Possibly superseded/superseded"], ["amended", "Amended"], ["unchecked", "Status not checked"]];
+const REG_STATUS = [["verified", "Verified"], ["superseded", "Superseded (or possibly)"], ["amended", "Amended (or possibly)"], ["unchecked", "Status not checked"]];
 // The Regulation tab shows the newest 50 documents, then 100 more on each "Show more" tap.
 document.addEventListener("click", (e) => { if (e.target?.id === "reg-more") { regs.n += 100; renderRegs(); } });
 const regReset = () => Object.assign(regs, { regulator: "", instrument: "", doc: "", year: "", topic: "", status: "", q: "", soon: false, week: false, n: 50 });
@@ -3131,9 +3134,9 @@ function renderRegs(keepFocus) {
   const box = $("reg-body");
   if (!state.events?.length) { box.innerHTML = skelCards(3); return; }
   const all = state.events.filter((e) => e.event_type === "regulation");
-  const day = regDay, today = dayStr(new Date()), weekAgo = dayStr(new Date(Date.now() - 7 * 864e5)), q = regs.q.trim().toLowerCase();
+  const day = regDay, today = istDay(Date.now()), weekAgo = istDay(Date.now() - 7 * 864e5), q = regs.q.trim().toLowerCase();
   const list = all.filter((e) => (!regs.regulator || e.regulator === regs.regulator) && (!regs.instrument || (e.instruments || []).includes(regs.instrument)) && (!regs.doc || e.doc_type === regs.doc) &&
-      (!regs.year || day(e).slice(0, 4) === regs.year) && (!regs.soon || (e.effective_on && String(e.effective_on) > today)) && (!regs.week || (day(e).slice(0, 10) >= weekAgo && day(e).slice(0, 10) <= today)) &&
+      (!regs.year || day(e).slice(0, 4) === regs.year) && (!regs.soon || (e.effective_on && String(e.effective_on) > today)) && (!regs.week || (regWeekDay(e) >= weekAgo && regWeekDay(e) <= today)) &&
       (!regs.topic || (Array.isArray(e.topics) && e.topics.includes(regs.topic))) && (!regs.status || (regs.status === "verified" ? !!e.verified_on : regStatusKey(e) === regs.status)) &&
       (!q || [e.title, e.summary].some((x) => x && x.toLowerCase().includes(q))))
     .sort((a, b) => day(b).localeCompare(day(a)));
