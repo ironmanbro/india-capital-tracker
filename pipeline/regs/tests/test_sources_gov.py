@@ -2,6 +2,7 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+from urllib.parse import urlsplit
 
 from regs import common
 from regs.sources import SOURCES, SOURCE_NOTES, cbdt, fiu
@@ -22,7 +23,9 @@ def test_parse_fixture(name):
     assert len({i.url for i in items}) == len(items)
     for it in items:
         assert it.source == name and it.regulator == reg
-        assert it.url.startswith("https://") and host in it.url and it.title
+        assert it.url.startswith("https://") and it.title
+        h = urlsplit(it.url).hostname
+        assert h == host or h.endswith("." + host)
         assert it.published is None or isinstance(it.published, date)
 
 
@@ -83,3 +86,33 @@ def test_foreign_host_skipped():
             '<p>x y <a href="https://evil.example.com/a.pdf">Click here</a></p></div></div>')
     with pytest.raises(ValueError, match="layout changed"):
         cbdt.parse(html)
+
+
+def _fiu_html(*links):
+    lis = "".join(f'<li><a href="{h}">{t}</a></li>' for h, t in links)
+    return f'<div id="whatsnew"><ul>{lis}</ul></div>'
+
+
+def test_fiu_lookalike_host_skipped_and_relative_resolved():
+    items = fiu.parse(_fiu_html(("https://notfiuindia.gov.in/a.pdf", "Fake"),
+                                ("https://fiuindia.gov.in.evil.com/a.pdf", "Fake2"),
+                                ("http://fiuindia.gov.in/a.pdf", "Plain http"),
+                                ("../../pdfs/downloads/Real.pdf", "Real")))
+    assert [i.url for i in items] == ["https://fiuindia.gov.in/pdfs/downloads/Real.pdf"]
+
+
+def test_fiu_href_kept_verbatim_no_rewrite():
+    items = fiu.parse(_fiu_html(("../../pdfs/My File.pdf", "Spaced")))
+    assert items[0].url == "https://fiuindia.gov.in/pdfs/My File.pdf"
+
+
+def test_fiu_and_cbdt_dedupe_and_cap():
+    items = fiu.parse(_fiu_html(*[("../../a.pdf", "Same"), ("../../a.pdf", "Same again")]))
+    assert len(items) == 1
+    many = _fiu_html(*[(f"../../f{i}.pdf", f"T{i}") for i in range(100)])
+    assert len(fiu.parse(many)) == 60
+    rows = "".join(f'<div class="views-row"><p>Notification No. {i}/2026 x <a href="https://www.incometax.gov.in/n{i}">c</a></p></div>'
+                   for i in range(100))
+    assert len(cbdt.parse(f'<div class="view-content">{rows}</div>')) == 60
+    dup = ('<div class="view-content">' + '<div class="views-row"><p>T <a href="https://www.incometax.gov.in/x">c</a></p></div>' * 2 + '</div>')
+    assert len(cbdt.parse(dup)) == 1

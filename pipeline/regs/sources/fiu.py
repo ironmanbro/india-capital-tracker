@@ -32,7 +32,7 @@ def parse(html) -> list[RawItem]:
         a = li.find("a", href=True)
         if a is None:
             continue
-        url = urljoin(LIST_URL, a["href"].strip().replace(" ", "%20"))
+        url = urljoin(LIST_URL, a["href"].strip())  # the page's own href, only made absolute
         title = " ".join(a.get_text(" ", strip=True).split())
         if not title or not _official(url) or url in seen:
             continue

@@ -99,3 +99,48 @@ def test_bad_date_is_none():
 def test_non_https_url_skipped():
     with pytest.raises(ValueError, match="layout changed"):
         dpiit.parse(_payload("Press Note 1 (2020)", url="http://x/a.pdf"))
+
+
+def test_no_constructed_slug_url():
+    # a post whose file has no URL is skipped, never given a guessed documents/<slug> link
+    p = _payload("Press Note 1 (2020)")
+    p["files"]["posts"][0]["acf_data"] = {}
+    with pytest.raises(ValueError, match="layout changed"):
+        dpiit.parse(p)
+
+
+def test_duplicate_urls_deduped():
+    p = _payload("Press Note 1 (2020)")
+    p["list"]["posts"].append({**p["list"]["posts"][0], "ID": 2, "post_title": "Press Note 1 (2020) again"})
+    assert len(dpiit.parse(p)) == 1
+
+
+def test_first_file_id_guards():
+    for bad in (None, "x", {}, {"acf_data": "x"}, {"acf_data": {"file": "x"}},
+                {"acf_data": {"file": ["x", {"file": "y"}, {"file": []}]}}):
+        assert dpiit._first_file_id(bad) is None
+
+
+def test_fetch_odd_list_payload_and_empty_ids(monkeypatch):
+    calls = []
+
+    class R:
+        status_code = 200
+
+        def __init__(self, j):
+            self._j = j
+
+        def json(self):
+            return self._j
+
+    def fake(url, **kw):
+        calls.append(url)
+        return R({"posts": [{"post_title": "Press Note 1 (2020)", "acf_data": {}}]})
+
+    monkeypatch.setattr(common, "get", fake)
+    with pytest.raises(ValueError, match="layout changed"):
+        dpiit.fetch()
+    assert len(calls) == 1  # no ids: the files endpoint is not called
+    monkeypatch.setattr(common, "get", lambda url, **kw: R(["not", "a", "dict"]))
+    with pytest.raises(ValueError, match="layout changed"):
+        dpiit.fetch()

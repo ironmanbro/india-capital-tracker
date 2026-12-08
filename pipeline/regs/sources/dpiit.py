@@ -14,10 +14,15 @@ FILES_URL = API + "post-page/post?id="
 _NUM = re.compile(r"Press Note\s+\d+\s*\(\d{4}(?:\s*Series)?\)", re.I)
 
 
-def _first_file_id(post: dict) -> int | None:
-    for f in (post.get("acf_data") or {}).get("file") or []:
-        if f.get("file"):
-            return f["file"][0]
+def _first_file_id(post) -> int | None:
+    if not isinstance(post, dict):
+        return None
+    acf = post.get("acf_data")
+    files = acf.get("file") if isinstance(acf, dict) else None
+    for f in files if isinstance(files, list) else []:
+        ids = f.get("file") if isinstance(f, dict) else None
+        if isinstance(ids, list) and ids:
+            return ids[0]
     return None
 
 
@@ -28,16 +33,15 @@ def parse(payload) -> list[RawItem]:
                  for a in payload["files"]["posts"] if isinstance(a, dict)}
     except (KeyError, TypeError, AttributeError):
         raise ValueError("layout changed")
-    items = []
+    items, seen = [], set()
     for p in posts:
         if not isinstance(p, dict):
             continue
         title = (p.get("post_title") or "").strip()
-        url = files.get(_first_file_id(p))
-        if not url and p.get("post_slug"):
-            url = f"https://www.dpiit.gov.in/documents/{p['post_slug']}"
-        if not title or not url or not url.startswith("https://"):
+        url = files.get(_first_file_id(p))  # only a file URL the API itself returned; none is constructed
+        if not title or not isinstance(url, str) or not url.startswith("https://") or url in seen:
             continue
+        seen.add(url)
         try:
             published = datetime.strptime((p.get("acf_data") or {}).get("date") or "", "%d/%m/%Y").date()
         except ValueError:
@@ -52,6 +56,7 @@ def parse(payload) -> list[RawItem]:
 
 def fetch() -> list[RawItem]:
     lst = common.get(LIST_URL).json()
-    ids = [i for i in (_first_file_id(p) for p in lst.get("posts") or []) if i]
+    posts = lst.get("posts") if isinstance(lst, dict) else None
+    ids = [i for i in (_first_file_id(p) for p in posts) if i] if isinstance(posts, list) else []
     files = common.get(FILES_URL + ",".join(map(str, ids))).json() if ids else {}
     return parse({"list": lst, "files": files})

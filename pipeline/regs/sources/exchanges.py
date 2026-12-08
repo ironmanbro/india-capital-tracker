@@ -7,7 +7,7 @@ the feed gives no circular numbers. A BSE run with 0 in-scope items is therefore
 from __future__ import annotations
 
 from urllib.parse import urlsplit
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # stdlib parser: input is one fixed official BSE feed URL, not user input (no defusedxml dependency)
 from datetime import datetime
 from email.utils import parsedate_to_datetime
 
