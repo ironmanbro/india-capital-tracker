@@ -1,7 +1,8 @@
 -- Regulation library: adds the reg_* columns on events and updates stories, review_queue and apply_review.
 -- To be applied via the Supabase API after owner approval.
 
-set lock_timeout = '5s';
+begin;
+set local lock_timeout = '5s';
 
 alter table public.events
   add column if not exists reg_status text not null default 'unknown',
@@ -17,16 +18,17 @@ do $$ begin
       check (reg_status in ('unknown','current','amended','superseded'));
   end if;
 end $$;
-reset lock_timeout;
 
--- Same definition as live, new columns appended; regulation rows bypass the nse amount filter.
+-- Same definition as live, new columns appended; regulation rows bypass the nse amount filter and keep their OWN
+-- source_name, url and title (a better-ranked news duplicate must not replace a regulator's document link).
+-- The lock_timeout stays in force until commit, because the view swap needs an ACCESS EXCLUSIVE lock.
 -- CREATE OR REPLACE keeps owner, grants and options.
 create or replace view public.stories as
  SELECT e.id,
     e.source,
-    COALESCE(b.source_name, e.source_name) AS source_name,
-    COALESCE(b.url, e.url) AS url,
-    COALESCE(b.title, e.title) AS title,
+    CASE WHEN e.event_type = 'regulation' THEN e.source_name ELSE COALESCE(b.source_name, e.source_name) END AS source_name,
+    CASE WHEN e.event_type = 'regulation' THEN e.url ELSE COALESCE(b.url, e.url) END AS url,
+    CASE WHEN e.event_type = 'regulation' THEN e.title ELSE COALESCE(b.title, e.title) END AS title,
     e.summary,
     e.published_at,
     e.fetched_at,
@@ -206,3 +208,5 @@ begin
     values ('review', v_started, clock_timestamp(), true, jsonb_array_length(p_items), n_kept);
   return jsonb_build_object('kept', n_kept, 'duplicates', n_dup, 'dropped', n_dropped);
 end $function$;
+
+commit;

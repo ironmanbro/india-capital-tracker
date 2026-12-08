@@ -71,4 +71,32 @@ begin
   end;
 end $$;
 
+-- M7 / I2: gate for ifsca rules rows, review rows never re-enter the queue, own url/title for regulation rows
+insert into public.events (dedup_key, source, source_name, title, url, event_type, classifier, published_at, reg_status, verified_on)
+values ('test-reglib-ifsca-rules', 'ifsca', 'IFSCA', 'Test IFSCA unreviewed', 'https://ifsca.gov.in/test-a', 'regulation', 'rules', now(), 'unknown', null),
+       ('test-reglib-seed-1', 'sebi', 'SEBI', 'Test seed regulation', 'https://www.sebi.gov.in/test-seed', 'regulation', 'review', now(), 'superseded', current_date),
+       ('test-reglib-news-dup', 'news', 'Reuters', 'Test news headline', 'https://news.example.com/test', 'regulation', 'review', now(), 'unknown', null);
+update public.events set duplicate_of = (select id from public.events where dedup_key = 'test-reglib-seed-1')
+  where dedup_key = 'test-reglib-news-dup';
+
+do $$
+declare s record; i1 bigint; i2 bigint;
+begin
+  select id into i1 from public.events where dedup_key = 'test-reglib-ifsca-rules';
+  select id into i2 from public.events where dedup_key = 'test-reglib-seed-1';
+  if exists (select 1 from public.stories where id = i1) then
+    raise exception 'unreviewed ifsca rules row must stay hidden'; end if;
+  if not exists (select 1 from jsonb_array_elements(public.review_queue(10000)->'pending') p where (p->>'id')::bigint = i1) then
+    raise exception 'unreviewed ifsca row must be in the review queue'; end if;
+  if exists (select 1 from jsonb_array_elements(public.review_queue(10000)->'pending') p where (p->>'id')::bigint = i2) then
+    raise exception 'a classifier=review row must never re-enter the queue'; end if;
+  select * into s from public.stories where id = i2;
+  if s.id is null then raise exception 'seed-style review row missing from stories'; end if;
+  if s.url is distinct from 'https://www.sebi.gov.in/test-seed' or s.title is distinct from 'Test seed regulation'
+     or s.source_name is distinct from 'SEBI' then
+    raise exception 'regulation row must keep its own url/title/source_name, got % / % / %', s.url, s.title, s.source_name; end if;
+  if s.reg_status is distinct from 'superseded' or s.verified_on is null then
+    raise exception 'reg_status/verified_on lost'; end if;
+end $$;
+
 rollback;

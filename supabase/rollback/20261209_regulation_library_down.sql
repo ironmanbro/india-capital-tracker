@@ -3,6 +3,8 @@
 -- supersedes_hint). Their contents are deleted for every row, including the verified seed rows. Export them first, e.g.
 --   select id, reg_status, topics, verified_on, reg_number, supersedes_hint from public.events where reg_status is not null or topics is not null or verified_on is not null or reg_number is not null;
 -- Drops story_counts and stories first (stories depends on the columns, story_counts on stories), then recreates both as live.
+-- Gate: the rollback keeps the 11-source review gate (it needs none of the new columns), so unreviewed rows collected from
+-- ifsca, fiu, cbdt, nsdl, cdsl, nse, bse and dpiit stay hidden from the public site after a rollback.
 begin;
 set local lock_timeout = '5s';
 drop view if exists public.story_counts;
@@ -62,7 +64,7 @@ create view public.stories as
           ORDER BY (source_rank(d.source_name)), d.published_at
          LIMIT 1) b ON true
      LEFT JOIN events r ON r.id = e.reg_doc_id
-  WHERE e.duplicate_of IS NULL AND (e.event_type = ANY (ARRAY['entry'::text, 'exit'::text, 'fund_launch'::text, 'relocation'::text, 'outbound'::text, 'regulation'::text])) AND ((e.source <> ALL (ARRAY['news'::text, 'sebi'::text, 'rbi'::text])) OR e.classifier = 'review'::text) AND (e.source !~~ 'nse%'::text OR COALESCE(e.amount_usd_m, 0::numeric) >= 2.84);
+  WHERE e.duplicate_of IS NULL AND (e.event_type = ANY (ARRAY['entry'::text, 'exit'::text, 'fund_launch'::text, 'relocation'::text, 'outbound'::text, 'regulation'::text])) AND ((e.source <> ALL (ARRAY['news'::text, 'sebi'::text, 'rbi'::text, 'ifsca'::text, 'fiu'::text, 'cbdt'::text, 'nsdl'::text, 'cdsl'::text, 'nse'::text, 'bse'::text, 'dpiit'::text])) OR e.classifier = 'review'::text) AND (e.source !~~ 'nse%'::text OR COALESCE(e.amount_usd_m, 0::numeric) >= 2.84);
 
 CREATE OR REPLACE FUNCTION public.review_queue(p_limit integer DEFAULT 80)
  RETURNS jsonb
