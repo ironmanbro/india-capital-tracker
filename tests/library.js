@@ -24,6 +24,14 @@ ROWS.push(
   base(11, { title: "Week edge outside", issued_on: ist(8), ...NEW }),
   base(12, { title: "Published only", issued_on: null, published_at: new Date().toISOString(), ...NEW }),
 );
+const CH = ["change_before", "change_after", "change_quote", "change_checked_on", "supersedes_hint"];
+ROWS.push(
+  base(20, { title: "BA both", issued_on: day(70), ...NEW, change_before: "Limit was 10 percent", change_after: "Limit is 15 percent", change_quote: "raised from 10 to 15 percent" }),
+  base(21, { title: "BA after only", issued_on: day(71), ...NEW, change_after: "Form FPI-9 is now required", reg_doc_url: "https://example.com/old", change_checked_on: "2026-11-02" }),
+  base(22, { title: "BA none", issued_on: day(72), ...NEW }),
+  base(23, { title: "BA hostile", issued_on: day(73), ...NEW, change_before: "<img src=x onerror=window.__xss=1>", change_after: "<b>bold</b>", change_quote: "<script>window.__xss=2</script>" }),
+  { ...base(24, { title: "BA on deal", issued_on: day(74), ...NEW, change_after: "must not show" }), event_type: "entry", event_types: ["entry"] },
+);
 const url = (r) => r.request().url();
 async function open(browser, base0, mode) {
   const ctx = await browser.newContext({ viewport: { width: 1300, height: 1000 } });
@@ -36,7 +44,7 @@ async function open(browser, base0, mode) {
       const hasNew = /reg_status/.test(u);
       if (mode === "fallback" && hasNew) return json({ message: "column stories.reg_status does not exist" }, 400);
       const off = +(/offset=(\d+)/.exec(u) || [0, 0])[1];
-      return json(off ? [] : ROWS.map((x) => hasNew ? x : Object.fromEntries(Object.entries(x).filter(([k]) => !Object.keys(NEW).includes(k)))));
+      return json(off ? [] : ROWS.map((x) => hasNew ? x : Object.fromEntries(Object.entries(x).filter(([k]) => !Object.keys(NEW).includes(k) && !CH.includes(k)))));
     }
     return json([]);
   });
@@ -60,6 +68,11 @@ const rowTexts = (p) => p.$$eval("#reg-body .regcard", (a) => a.map((x) => x.inn
     check(/Possibly amended/.test(by("Unverified amended rule")), "unverified amended shows Possibly amended");
     check(/As amended/.test(by("Verified amended rule")), "verified amended shows As amended");
     check(/Undated/.test(by("Published only")), "item with only published_at is tagged Undated");
+    check(/Before/.test(by("BA both")) && /Limit was 10 percent/.test(by("BA both")) && /Limit is 15 percent/.test(by("BA both")) && /raised from 10 to 15 percent/.test(by("BA both")), "BA block shows before, after and quote");
+    check(/Suggested from the document text/.test(by("BA both")), "unchecked BA says Suggested from the document text");
+    check(/Earlier position not stated/.test(by("BA after only")) && /Earlier document/.test(by("BA after only")) && /Checked 2 Nov 2026/.test(by("BA after only")) && !/Suggested from/.test(by("BA after only")), "after-only BA: not stated, earlier-document link, Checked date");
+    check(!/Before/.test(by("BA none")), "no BA block without change text");
+    check(/<img src=x onerror=window.__xss=1>/.test(by("BA hostile")) && await p.evaluate(() => !document.querySelector("#reg-body .regba img, #reg-body .regba p b, #reg-body .regba script")), "BA text is escaped");
     check(await p.evaluate(() => window.__xss === undefined), "no window.__xss");
     check(rows.some((t) => t.includes("<img src=x onerror=window.__xss=1>")), "hostile title shown as text");
     check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "no horizontal overflow with a long title");
@@ -80,7 +93,7 @@ const rowTexts = (p) => p.$$eval("#reg-body .regcard", (a) => a.map((x) => x.inn
     const { ctx, p, storyReqs } = await open(browser, base, "fallback");
     const rows = await rowTexts(p);
     check(storyReqs.some((u) => /reg_status/.test(u)) && storyReqs.some((u) => !/reg_status/.test(u)), "400 on new columns triggers a retry without them");
-    check(rows.length === ROWS.length && rows.every((t) => /Status not checked/.test(t)), "rows render after the fallback with status not checked");
+    check(rows.length === ROWS.length - 1 && !rows.some((t) => /Earlier position not stated/.test(t)) && rows.every((t) => /Status not checked/.test(t)), "rows render after the fallback with status not checked");
     await ctx.close();
   }
   await browser.close(); srv.close();
