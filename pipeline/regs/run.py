@@ -29,7 +29,9 @@ def main(argv: list[str], stale_days: int = STALE_DAYS) -> int:
         print("no sources to run")
         return 1
     failed = 0
+    ran: list[str] = []
     for name in names:
+        ran.append(name)
         started = datetime.now(timezone.utc)
         found = added = 0
         err = None
@@ -58,6 +60,9 @@ def main(argv: list[str], stale_days: int = STALE_DAYS) -> int:
             load.log_run(name, started, err is None, found, added, err, url, key)
         except Exception as e2:  # a lost audit row must not flip the source's result
             print(f"{name}: WARNING could not log run: {type(e2).__name__}")
+    for name in ran:
+        if name in sources.SOURCE_NOTES:
+            print(f"NOTE {name}: {sources.SOURCE_NOTES[name]}")
     stale: list[str] = []
     stale_err = False
     if not args.dry_run:

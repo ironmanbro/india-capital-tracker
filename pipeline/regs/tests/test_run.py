@@ -89,3 +89,13 @@ def test_key_absent_from_output_on_failure(monkeypatch, calls, capsys):
     run.main([])
     out = capsys.readouterr()
     assert "SECRETKEY123" not in out.out + out.err
+
+
+@pytest.mark.parametrize("args", [[], ["--dry-run"]])
+def test_source_notes_printed(monkeypatch, calls, capsys, args):
+    set_sources(monkeypatch, good=good, other=good)
+    monkeypatch.setattr(sources, "SOURCE_NOTES", {"good": "only partial coverage."})
+    run.main(args)
+    out = capsys.readouterr().out
+    assert "NOTE good: only partial coverage." in out
+    assert "NOTE other" not in out

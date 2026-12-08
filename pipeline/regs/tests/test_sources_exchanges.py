@@ -73,15 +73,18 @@ class R:
 
 
 def test_fetch_nse_uses_common_get(monkeypatch):
-    calls = []
+    calls, kws = [], []
 
     def fake(url, **kw):
         calls.append(url)
+        kws.append(kw)
         return R(200, _nse()) if "/api/circulars" in url else R(200)
 
     monkeypatch.setattr(common, "get", fake)
     assert len(exchanges.fetch_nse()) >= 5
     assert len(calls) == 2 and "/api/circulars" in calls[1]
+    assert kws[1]["headers"]["Referer"].startswith("https://www.nseindia.com/")
+    assert "json" in kws[1]["headers"]["Accept"]
 
 
 def test_fetch_bse_uses_common_get(monkeypatch):
@@ -109,3 +112,15 @@ def test_fetch_non_200_raises(monkeypatch, fn):
 def test_registered():
     assert SOURCES["nse"] is exchanges.fetch_nse
     assert SOURCES["bse"] is exchanges.fetch_bse
+
+
+def test_foreign_host_skipped():
+    row = {"sub": "T", "cirDate": "20260101"}
+    items = exchanges.parse_nse({"data": [
+        {**row, "circFilelink": "https://evil.example.com/a.pdf"},
+        {**row, "circFilelink": "https://notnseindia.com/a.pdf"},
+        {**row, "circFilelink": "https://nsearchives.nseindia.com/a.pdf"}]})
+    assert [i.url for i in items] == ["https://nsearchives.nseindia.com/a.pdf"]
+    xml = ("<rss><channel><item><title>A</title><link>https://evil.example.com/a.pdf</link></item>"
+           "<item><title>B</title><link>https://www.bseindia.com/b.pdf</link></item></channel></rss>")
+    assert [i.url for i in exchanges.parse_bse(xml.encode())] == ["https://www.bseindia.com/b.pdf"]
