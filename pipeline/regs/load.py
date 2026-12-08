@@ -97,11 +97,11 @@ def existing_urls(urls: list[str], url: str, key: str) -> set[str]:
 
 
 def find_events(urls: list[str], url: str, key: str) -> list[dict]:
-    """id, url, dedup_key of the events whose url is exactly one of `urls` (read-only)."""
+    """id, url, dedup_key, duplicate_of of the events whose url is exactly one of `urls` (read-only)."""
     out: list[dict] = []
     for i in range(0, len(urls), 20):
         quoted = ",".join('"' + u.replace('"', "%22") + '"' for u in urls[i:i + 20])
-        q = urllib.parse.urlencode({"select": "id,url,dedup_key", "url": f"in.({quoted})", "order": "id.asc", "limit": "1000"})
+        q = urllib.parse.urlencode({"select": "id,url,dedup_key,duplicate_of", "url": f"in.({quoted})", "order": "id.asc", "limit": "1000"})
         out += _req("GET", f"{url}/rest/v1/events?{q}", key) or []
     return out
 

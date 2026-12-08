@@ -217,7 +217,7 @@ def test_apply_updates_existing_rows_and_inserts_the_rest(monkeypatch, capsys):
     f = dict(patched)[37174]
     assert f["classifier"] == "review" and f["reg_status"] == "superseded" and f["verified_on"]
     assert f["event_type"] == "regulation" and f["topics"] and f["url"] == vrr["url"] and f["title"] == vrr["title"]
-    assert f["duplicate_of"] is None
+    assert "duplicate_of" not in f
     assert not {"dedup_key", "title_key", "source", "source_name", "match_url"} & set(f)
     assert all("match_url" not in r and r["dedup_key"].startswith("seed:") for r in inserted)
     assert f"{len(RAW) - 2} inserted, 2 updated" in capsys.readouterr().out
@@ -311,3 +311,24 @@ def test_find_events_queries_in_chunks_and_patch_event(monkeypatch):
     assert len(out) == 3 and all(m == "GET" and "K" not in u for m, u in seen)
     load.patch_event(7, {"a": 1}, "http://x", "K")
     assert seen[-1] == ("PATCH", "http://x/rest/v1/events?id=eq.7")
+
+
+def test_plan_follows_duplicate_to_surviving_row_and_never_clears_link(monkeypatch):
+    rows = seed.load_rows(str(PATH))
+    d = next(r for r in rows if "id=13779" in r["url"])
+    assert any("Id=13778" in u for u in d["match_url"])
+    # production: 114196 (Id=13779) is a duplicate of 114197 (Id=13778)
+    found = [{"id": 114196, "url": d["match_url"][1], "dedup_key": "rbi:a", "duplicate_of": 114197}]
+    monkeypatch.setattr(load, "find_events", lambda *a: found)
+    ins, upd = seed.plan([d], "u", "k")
+    assert [e["id"] for _, e in upd if _ is d] == [114197]
+    found.append({"id": 114197, "url": d["match_url"][0], "dedup_key": "rbi:b", "duplicate_of": None})
+    ins, upd = seed.plan([d], "u", "k")
+    assert upd[0][1]["id"] == 114197 and ins == []
+    patched = []
+    monkeypatch.setattr(load, "patch_event", lambda i, f, url, key: patched.append((i, f)))
+    monkeypatch.setattr(load, "upsert_events", lambda *a: 0)
+    monkeypatch.setenv("SUPABASE_URL", "http://sb.test"); monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "k")
+    monkeypatch.setattr(load, "find_events", lambda *a: found)
+    assert seed.main(["--apply", "--yes"]) == 0
+    assert all("duplicate_of" not in f for _, f in patched) and 114196 not in {i for i, _ in patched}

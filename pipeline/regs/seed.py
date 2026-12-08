@@ -117,8 +117,15 @@ def plan(rows: list[dict], url: str, key: str) -> tuple[list[dict], list[tuple[d
     for r in rows:
         mine = {r["url"], *r.get("match_url", [])}
         hits = [e for e in found if e.get("url") in mine]
-        hits.sort(key=lambda e: (e.get("dedup_key") != r["dedup_key"], e["id"]))
-        (upd.append((r, hits[0])) if hits else ins.append(r))
+        # own dedup_key first, then rows that are not duplicates of another row, then lowest id
+        hits.sort(key=lambda e: (e.get("dedup_key") != r["dedup_key"], e.get("duplicate_of") is not None, e["id"]))
+        if not hits:
+            ins.append(r)
+            continue
+        best = hits[0]
+        if best.get("duplicate_of") is not None:  # only duplicates matched: update the row they point at
+            best = {"id": best["duplicate_of"], "url": best.get("url"), "dedup_key": None}
+        upd.append((r, best))
     return ins, upd
 
 
@@ -157,7 +164,6 @@ def main(argv: list[str]) -> int:
         return 1
     for r, ev in upd:
         fields = {k: v for k, v in r.items() if k not in _NO_UPDATE}
-        fields["duplicate_of"] = None
         try:
             load.patch_event(ev["id"], fields, url, key)
         except Exception as e:
