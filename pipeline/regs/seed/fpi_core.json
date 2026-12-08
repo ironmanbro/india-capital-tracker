@@ -665,7 +665,7 @@
     "source_name": "RBI",
     "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12228&Mode=0",
     "title": "‘Voluntary Retention Route’ (VRR) for Foreign Portfolio Investors (FPIs) investment in debt",
-    "summary": "Circular addressed to All Authorized Persons on the Voluntary Retention Route (VRR) for Foreign Portfolio Investors (FPIs) investment in debt, referring to the enhancement of the investment limit under the VRR. It is numbered RBI/2021-22/156.",
+    "summary": "Circular addressed to All Authorized Persons on the Voluntary Retention Route (VRR) for Foreign Portfolio Investors (FPIs) investment in debt, referring to the enhancement of the investment limit under the VRR. RBI's Directions, 2026 list this circular as repealed; that does not by itself mean the route has ended, so see those Directions.",
     "published_at": "2022-02-10T00:00:00+00:00",
     "event_type": "regulation",
     "event_types": [
@@ -718,7 +718,7 @@
     "source_name": "RBI",
     "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11850&Mode=0",
     "title": "‘Fully Accessible Route’ for Investment by Non-residents in Government Securities - (specified securities)",
-    "summary": "Circular addressed to all participants in the Government Securities market on a separate route, the Fully Accessible Route (FAR), for investment by non-residents in securities issued by the Government of India. It states that the Reserve Bank shall notify the Government securities eligible for investment under the FAR.",
+    "summary": "Circular addressed to all participants in the Government Securities market on a separate route, the Fully Accessible Route (FAR), for investment by non-residents in securities issued by the Government of India; it states that the Reserve Bank shall notify the eligible securities. RBI's Directions, 2026 list this circular as repealed; that does not by itself mean the route has ended, so see those Directions.",
     "published_at": "2020-03-30T00:00:00+00:00",
     "event_type": "regulation",
     "event_types": [
@@ -770,7 +770,7 @@
     "source_name": "RBI",
     "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11161&Mode=0",
     "title": "Foreign Exchange Management (Transfer or Issue of Security by a Person Resident Outside India) Regulations, 2017",
-    "summary": "Regulations made by the Reserve Bank, in supersession of the FEMA 20/2000-RB and FEMA 24/2000-RB notifications dated May 3, 2000, to regulate investment in India by a Person Resident Outside India. Historical text, kept for reference.",
+    "summary": "Regulations made by the Reserve Bank, in supersession of the FEMA 20/2000-RB and FEMA 24/2000-RB notifications dated May 3, 2000, to regulate investment in India by a Person Resident Outside India.",
     "published_at": "2017-11-07T00:00:00+00:00",
     "event_type": "regulation",
     "event_types": [
@@ -872,8 +872,8 @@
     "source": "dpiit",
     "source_name": "DPIIT",
     "url": "https://www.dpiit.gov.in/static/uploads/2025/07/c7586a2dee61bf88f73512a46d8a9ab1.pdf",
-    "title": "Press Note No. 3 (2020 Series): Review of Foreign Direct Investment (FDI) policy for curbing opportunistic takeovers/acquisitions of Indian companies due to the current COVID-19 pandemic",
-    "summary": "DPIIT press note reviewing the Foreign Direct Investment (FDI) policy for curbing opportunistic takeovers/acquisitions of Indian companies due to the current COVID-19 pandemic. It is dated 17/04/2020.",
+    "title": "Press Note No. 3(2020 Series)",
+    "summary": "DPIIT press note, subject: Review of Foreign Direct Investment (FDI) policy for curbing opportunistic takeovers/acquisitions of Indian companies due to the current COVID-19 pandemic; dated 17/04/2020. The Consolidated FDI Policy Circular of 2020 states that it subsumes and supersedes all Press Notes in force on its date.",
     "published_at": "2020-04-17T00:00:00+00:00",
     "event_type": "regulation",
     "event_types": [
@@ -886,13 +886,12 @@
     "regulator": "DPIIT",
     "doc_type": "press note",
     "instruments": [
-      "FDI",
-      "FPI"
+      "FDI"
     ],
     "issued_on": "2020-04-17",
     "effective_on": null,
     "query_tag": "seed",
-    "reg_number": "Press Note No. 3 (2020 Series)",
+    "reg_number": "Press Note No. 3(2020 Series)",
     "reg_status": "unknown",
     "topics": [
       "Investment limits",
@@ -920,7 +919,7 @@
           "quote": "5(5)/2020-FDI Policy, dated 17/04/2020"
         }
       ],
-      "status_basis": "The PDF text layer repeats every word (e.g. 'Press Press Note Note No. No.'); quotes were de-duplicated word-by-word for matching. The PDF does not state its own status; left unknown."
+      "status_basis": "The PDF does not state its own status; left unknown. The later Consolidated FDI Policy Circular of 2020 (also in this seed) says it 'subsumes and supersedes all Press Notes/Press Releases/Clarifications/Circulars issued by DPIIT that were in force on that date', so a reader must check that document; not marked superseded because the press note's own restrictions were not compared with the policy text. The PDF text layer repeats every word (e.g. 'Press Press Note Note No. No.'); quotes were de-duplicated word-by-word for matching."
     }
   },
   {
@@ -1038,7 +1037,7 @@
     "source_name": "IFSCA",
     "url": "https://ifsca.gov.in/Document/Legal/ifsca-fund-management-regulations-2022-as-amended-upto-april-11-202324042023105305.pdf",
     "title": "International Financial Services Centres Authority (Fund Management) Regulations, 2022",
-    "summary": "Regulations made by the International Financial Services Centres Authority on fund management; the IFSCA-hosted PDF is marked as amended up to 11th April, 2023. Historical text, kept for reference.",
+    "summary": "Regulations made by the International Financial Services Centres Authority on fund management; the IFSCA-hosted PDF is marked as amended up to 11th April, 2023.",
     "published_at": "2022-04-19T00:00:00+00:00",
     "event_type": "regulation",
     "event_types": [

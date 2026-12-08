@@ -2,7 +2,7 @@
 
 Rows come from seed/fpi_core.json; every entry was checked against the regulator's own page (see its
 `verification` object, which is dropped before loading). --apply needs SUPABASE_URL and
-SUPABASE_SERVICE_ROLE_KEY (never printed) and --yes, and writes with load.upsert_events (existing rows are kept).
+SUPABASE_SERVICE_ROLE_KEY (never printed) and --yes, and writes with load.upsert_events (existing rows are kept). It first refuses (exit 3) if a seed URL already exists under another dedup_key, unless --allow-duplicates.
 """
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from . import load
+from .normalise import canonical_url
 
 DEFAULT_PATH = str(Path(__file__).parent / "seed" / "fpi_core.json")
 OFFICIAL_DOMAINS = ("sebi.gov.in", "rbi.org.in", "fiuindia.gov.in", "incometaxindia.gov.in", "incometax.gov.in",
@@ -38,7 +39,14 @@ def _words(s: str) -> set[str]:
     return set(re.findall(r"[a-z]{4,}", s.lower()))
 
 
+def _sentences(s: str) -> int:
+    return len(re.findall(r"[.!?](?:\s|$)", s))
+
+
 def _validate(r: dict) -> None:
+    if not isinstance(r, dict):
+        raise ValueError(f"seed entry is not an object: {str(r)[:60]}")
+
     def need(cond: bool, msg: str) -> None:
         if not cond:
             raise ValueError(f"{r.get('url') or r.get('title')}: {msg}")
@@ -55,8 +63,11 @@ def _validate(r: dict) -> None:
     need(r.get("reg_status") in STATUSES, "reg_status invalid")
     need(r.get("classifier") == "review", "classifier must be 'review'")
     need(r.get("source") in SOURCES, "source not an accepted regulation source")
-    need(r.get("dedup_key") == "seed:" + r.get("url", ""), "dedup_key must be 'seed:' + url")
-    v = r.get("verification") or {}
+    need(r.get("dedup_key") == "seed:" + canonical_url(r.get("url", "")), "dedup_key must be 'seed:' + canonical url")
+    need(r.get("title_key") == r.get("dedup_key"), "title_key must equal dedup_key")
+    need(bool(str(r.get("summary", "")).strip()) and _sentences(str(r.get("summary", ""))) <= 2, "summary missing or over two sentences")
+    v = r.get("verification")
+    v = v if isinstance(v, dict) else {}
     ev = str(v.get("evidence", "")).strip()
     need(bool(ev) and len(ev) <= 200, "verification.evidence missing or over 200 chars")
     need(bool(_words(ev) & _words(r["title"])), "verification.evidence shares no words with the title")
@@ -71,11 +82,11 @@ def load_rows(path: str) -> list[dict]:
         raw = json.load(f)
     if not isinstance(raw, list) or not raw:
         raise ValueError("seed file must be a non-empty list")
-    keys = [r.get("dedup_key") for r in raw]
-    if len(keys) != len(set(keys)):
-        raise ValueError("duplicate dedup_key in seed file")
     for r in raw:
         _validate(r)
+    keys = [r["dedup_key"] for r in raw]
+    if len(keys) != len(set(keys)):
+        raise ValueError("duplicate dedup_key in seed file")
     return [{k: v for k, v in r.items() if k != "verification"} for r in raw]
 
 
@@ -85,6 +96,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--dry-run", action="store_true", help="validate and print the row count; write nothing")
     ap.add_argument("--apply", action="store_true", help="upsert into events (needs env vars and --yes)")
     ap.add_argument("--yes", action="store_true", help="confirm that --apply may write")
+    ap.add_argument("--allow-duplicates", action="store_true",
+                    help="write even if a seed URL already exists under another dedup_key")
     a = ap.parse_args(argv)
     if a.apply == a.dry_run:
         print("choose exactly one of --dry-run or --apply", file=sys.stderr)
@@ -100,6 +113,17 @@ def main(argv: list[str]) -> int:
     if not a.yes:
         print("--apply also needs --yes", file=sys.stderr)
         return 2
+    # The collectors store the same document under "<source>:<url>"; a seed row would then show it twice.
+    try:
+        dup = load.existing_urls([r["url"] for r in rows], url, key)
+    except Exception as e:
+        print(f"could not check for collected duplicates ({type(e).__name__}); nothing written", file=sys.stderr)
+        return 1
+    if dup and not a.allow_duplicates:
+        print("These seed documents already exist as other rows (the same document would appear twice).\n"
+              "Remove or mark the other row first, or re-run with --allow-duplicates:\n  " + "\n  ".join(sorted(dup)),
+              file=sys.stderr)
+        return 3
     added = load.upsert_events(rows, url, key)
     print(f"seed: {len(rows)} rows, {added} new")
     return 0

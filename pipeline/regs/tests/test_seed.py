@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 import pytest
 
 from regs import load, seed
+from regs.normalise import canonical_url
 
 PATH = Path(seed.__file__).parent / "seed" / "fpi_core.json"
 RAW = json.loads(PATH.read_text(encoding="utf-8")) if PATH.exists() else []
@@ -43,7 +44,7 @@ def test_entry_fields(r):
     assert r["reg_status"] in {"unknown", "current", "amended", "superseded"}
     assert r["classifier"] == "review" and r["event_type"] == "regulation" and r["event_types"] == ["regulation"]
     assert r["region"] == "india" and r["priority"] == 3 and r["confidence"] == 1.0 and r["query_tag"] == "seed"
-    assert r["dedup_key"] == "seed:" + r["url"]
+    assert r["dedup_key"] == "seed:" + canonical_url(r["url"]) and r["title_key"] == r["dedup_key"]
     assert r["source"] in {"sebi", "rbi", "fiu", "cbdt", "dpiit", "ifsca", "nsdl", "cdsl", "nse", "bse"}
     assert r["summary"].strip() and len(re.findall(r"[.!?](?:\s|$)", r["summary"])) <= 2
     v = r["verification"]
@@ -119,9 +120,108 @@ def test_dry_run_prints_count_and_writes_nothing(no_network, capsys):
 
 def test_apply_with_all_guards_calls_upsert(monkeypatch, capsys):
     calls = []
+    monkeypatch.setattr(load, "existing_urls", lambda urls, url, key: set())
     monkeypatch.setattr(load, "upsert_events", lambda rows, url, key: calls.append((len(rows), url)) or len(rows))
     monkeypatch.setenv("SUPABASE_URL", "http://sb.test")
     monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "k")
     assert seed.main(["--apply", "--yes"]) == 0
     assert calls == [(len(RAW), "http://sb.test")]
     assert "k" not in capsys.readouterr().out.replace("rows", "")
+
+
+def _write(tmp_path, rows):
+    p = tmp_path / "s.json"
+    p.write_text(json.dumps(rows))
+    return str(p)
+
+
+def _bad(**kw):
+    return dict(RAW[0], **kw)
+
+
+@pytest.mark.parametrize("mut", [
+    {"url": "https://www.sebi.gov.in.evil.com/x", "dedup_key": "seed:https://www.sebi.gov.in.evil.com/x"},
+    {"url": "https://notsebi.gov.in/x", "dedup_key": "seed:https://notsebi.gov.in/x"},
+    {"url": "http://www.sebi.gov.in/x", "dedup_key": "seed:http://www.sebi.gov.in/x"},
+    {"issued_on": "2026-13-45"},
+    {"verified_on": ""},
+    {"summary": "One. Two. Three."},
+    {"summary": ""},
+    {"reg_status": "bogus"},
+    {"classifier": "rules"},
+    {"instruments": ["Crypto"]},
+    {"dedup_key": "seed:https://www.sebi.gov.in/other"},
+    {"title_key": "different"},
+    {"verification": None},
+])
+def test_load_rows_rejects(tmp_path, mut):
+    with pytest.raises(ValueError):
+        seed.load_rows(_write(tmp_path, [_bad(**mut)]))
+
+
+def test_load_rows_rejects_non_dict_element_and_empty(tmp_path):
+    with pytest.raises(ValueError):
+        seed.load_rows(_write(tmp_path, [RAW[0], "oops"]))
+    with pytest.raises(ValueError):
+        seed.load_rows(_write(tmp_path, []))
+
+
+def test_superseded_needs_status_evidence(tmp_path):
+    sup = next(r for r in RAW if r["reg_status"] == "superseded")
+    v = {k: x for k, x in sup["verification"].items() if k != "status_evidence"}
+    with pytest.raises(ValueError):
+        seed.load_rows(_write(tmp_path, [dict(sup, verification=v)]))
+
+
+def test_duplicate_keys_rejected_by_loader(tmp_path):
+    with pytest.raises(ValueError, match="duplicate"):
+        seed.load_rows(_write(tmp_path, [RAW[0], RAW[0]]))
+
+
+def test_loaded_rows_leak_no_verification_material():
+    rows = seed.load_rows(str(PATH))
+    for row, raw in zip(rows, RAW):
+        assert set(row) == set(raw) - {"verification"}
+        v = raw["verification"]
+        blob = json.dumps(row)
+        for secret in [v.get("status_basis"), (v.get("status_evidence") or {}).get("quote")]:
+            assert not secret or secret not in blob
+
+
+def test_seed_keys_differ_from_collector_keys_but_share_canonical_url():
+    # a collector row for the same document is "<source>:<canonical url>"; the pre-apply check finds it by url
+    for r in RAW:
+        assert r["dedup_key"] != f"{r['source']}:{canonical_url(r['url'])}"
+        assert canonical_url(r["url"]) == r["url"]
+
+
+def test_apply_aborts_when_seed_url_already_collected(monkeypatch, capsys):
+    monkeypatch.setattr(load, "existing_urls", lambda urls, url, key: {urls[0]})
+    monkeypatch.setattr(load, "upsert_events", lambda *a: (_ for _ in ()).throw(AssertionError("written")))
+    monkeypatch.setenv("SUPABASE_URL", "http://sb.test")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "k")
+    assert seed.main(["--apply", "--yes"]) == 3
+    assert "appear twice" in capsys.readouterr().err
+    calls = []
+    monkeypatch.setattr(load, "upsert_events", lambda rows, url, key: calls.append(len(rows)) or len(rows))
+    assert seed.main(["--apply", "--yes", "--allow-duplicates"]) == 0 and calls == [len(RAW)]
+
+
+def test_existing_urls_queries_in_chunks(monkeypatch):
+    import io
+    seen = []
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            pass
+
+    def fake(req, timeout=0):
+        seen.append(req.full_url)
+        return Resp(json.dumps([{"url": "https://www.sebi.gov.in/a"}]).encode())
+    monkeypatch.setattr(load.urllib.request, "urlopen", fake)
+    out = load.existing_urls([f"https://www.sebi.gov.in/{i}" for i in range(45)] + ["https://www.sebi.gov.in/a"], "http://x", "K")
+    assert len(seen) == 3 and out == {"https://www.sebi.gov.in/a"}
+    assert all("/rest/v1/events?" in u and "K" not in u for u in seen)

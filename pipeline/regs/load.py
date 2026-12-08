@@ -81,3 +81,14 @@ def stale_sources(names: list[str], days: int, url: str, key: str) -> list[str]:
         return []
     mature = sources_with({"started_at": f"lt.{since}"}, quiet)
     return [n for n in quiet if f"regs_{n}" in mature]
+
+
+def existing_urls(urls: list[str], url: str, key: str) -> set[str]:
+    """Those of `urls` that already exist in events under any dedup_key (read-only)."""
+    found: set[str] = set()
+    for i in range(0, len(urls), 20):
+        chunk = urls[i:i + 20]
+        quoted = ",".join('"' + u.replace('"', "%22") + '"' for u in chunk)
+        q = urllib.parse.urlencode({"select": "url", "url": f"in.({quoted})", "limit": "1000"})
+        found |= {r["url"] for r in _req("GET", f"{url}/rest/v1/events?{q}", key) or []}
+    return found
