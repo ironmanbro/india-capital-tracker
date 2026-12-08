@@ -3094,7 +3094,7 @@ const regWeekDay = (e) => e.issued_on ? String(e.issued_on).slice(0, 10) : e.pub
 function regStatusLabel(e) {
   const v = !!e.verified_on, s = e.reg_status;
   if (s === "superseded") return v ? "Superseded" : "Possibly superseded";
-  if (s === "amended") return v ? "Amended" : "Possibly amended";
+  if (s === "amended") return v ? "As amended" : "Possibly amended";
   if (s === "current" && v) return "In force";
   return "Status not checked";
 }
@@ -5344,7 +5344,7 @@ function drawTabSums() {
     const recent = state.events.filter((e) => e.event_type === "regulation" && e.issued_on).sort((a, b) => String(b.issued_on).localeCompare(String(a.issued_on))).slice(0, 3);
     const ry = H.rules_by_year || [];
     $("reg-sum").innerHTML = card("Rule changes by year", "", vbars(ry.map((r) => ({ v: r.n, l: String(r.y), t: `${r.y}: ${r.n} documents. Shows that year`, dim: !!regs.year && regs.year !== String(r.y), a: () => { regs.year = regs.year === String(r.y) ? "" : String(r.y); regs.n = 50; renderRegs(); drawTabSums(); } })), { color: "var(--bar)" }), "SEBI and RBI documents on FPI, FDI, FVCI, ODI and GIFT City. 2021 covers October to December.") +
-      card("Taking effect soon", "", soon.length ? `<div class="soon">${soon.map((e) => `<div><b>${toDMY(String(e.effective_on))}</b>${esc(e.title)}</div>`).join("")}</div>` : (recent.length ? `<div class="s">Nothing scheduled. Most recent rules:</div><div class="soon">${recent.map((e) => `<div><b>${toDMY(String(e.issued_on))}</b>${esc(e.title)}</div>`).join("")}</div>` : '<div class="s">Nothing scheduled.</div>'), "");
+      card("Taking effect soon", "", soon.length ? `<div class="soon">${soon.map((e) => `<div><b>${toDMY(String(e.effective_on))}</b>${esc(e.title)} <span class="src-tag">${regStatusLabel(e)}</span></div>`).join("")}</div>` : (recent.length ? `<div class="s">Nothing scheduled. Most recent rules:</div><div class="soon">${recent.map((e) => `<div><b>${toDMY(String(e.issued_on))}</b>${esc(e.title)} <span class="src-tag">${regStatusLabel(e)}</span></div>`).join("")}</div>` : '<div class="s">Nothing scheduled.</div>'), "");
   }
   if (state.tab === "gift" && $("regx-sum")) {
     const gy2 = (H.gift_by_year || []).filter((r) => r.y >= 2019), cats = H.gift_by_cat || [];
@@ -5635,7 +5635,7 @@ function renderTape() {
   if (ru) {
     const days = ru.effective_on ? Math.ceil((new Date(ru.effective_on) - Date.now()) / 864e5) : null;
     const eff = ru.effective_on ? `Effective ${toDMY(String(ru.effective_on))}${days != null && days > 0 ? ` (in ${days} day${days === 1 ? "" : "s"})` : ""}` : "No effective date given";
-    cells.push(cell(`Latest rule update · ${esc(ru.regulator || "Regulator")}`, `${esc(ru.doc_type ? (DOC_TYPES[ru.doc_type] || ru.doc_type) : "Document")}${ru.issued_on ? ` · ${toDMY(String(ru.issued_on))}` : ""}`, `${newPill(ru)}<a href="${safeUrl(ru.url)}" target="_blank" rel="noopener">${esc(ru.title).slice(0, 90)}</a><br>${eff} ${gradePill("A", "Grade A: the regulator's own document")}`));
+    cells.push(cell(`Latest rule update · ${esc(ru.regulator || "Regulator")}`, `${esc(ru.doc_type ? (DOC_TYPES[ru.doc_type] || ru.doc_type) : "Document")}${ru.issued_on ? ` · ${toDMY(String(ru.issued_on))}` : ""}`, `${newPill(ru)}<a href="${safeUrl(ru.url)}" target="_blank" rel="noopener">${esc(ru.title).slice(0, 90)}</a><br>${eff} ${gradePill("A", "Grade A: the regulator's own document")} <span class="src-tag">${regStatusLabel(ru)}</span>`));
   } else cells.push(cell("Latest rule update", "–", "No SEBI, RBI or IFSCA update yet"));
   const st = streakOf(d);
   cells.push(st ? cell("FPI streak", `${st.n}${st.capped ? "+" : ""} session${st.n === 1 ? "" : "s"}`, `Net ${st.dir === "in" ? "inflow" : "outflow"}, ${crore(st.sum)} in total${st.capped ? "<br>At least this long: the loaded series starts here" : ""}`, st.dir)
@@ -7747,7 +7747,7 @@ class CommandPalette {
       ...firms.map((f) => ({ group: "Firms", html: `<b>${hl(f.name, q)}</b><small>${f.kind} · ${f.n} ${f.n === 1 ? "story" : "stories"}</small>`,
         run: () => { if (f.kind === "Investor") location.hash = `#firm/${encodeURIComponent(f.name)}`; else { $("q").value = f.name; setTab("feed"); render(); } } })),
       ...deals.map((e) => ({ group: "Recent deals", html: `${typePill(typeOf(e))}<b>${hl(e.title, q)}</b>${amtTag(e)}`, run: () => window.open(safeUrl(e.url), "_blank", "noopener") })),
-      ...circ.map((e) => ({ group: "Rules and circulars", html: `${newPill(e)}<b>${hl(e.title, q)}</b><small>${esc([e.regulator, DOC_TYPES[e.doc_type] || e.doc_type, e.issued_on && toDMY(e.issued_on)].filter(Boolean).join(" · "))}</small>`, run: () => window.open(safeUrl(e.reg_doc_url || e.url), "_blank", "noopener") })),
+      ...circ.map((e) => ({ group: "Rules and circulars", html: `${newPill(e)}<b>${hl(e.title, q)}</b><small>${esc([e.regulator, DOC_TYPES[e.doc_type] || e.doc_type, e.issued_on && toDMY(e.issued_on), regStatusLabel(e)].filter(Boolean).join(" · "))}</small>`, run: () => window.open(safeUrl(e.reg_doc_url || e.url), "_blank", "noopener") })),
       ...terms.map((t) => ({ group: "Jargon", keep: true, html: `<span style="display:block;min-width:0;flex:1"><b style="display:block">${hl(t.term, q)}</b><small style="display:block;max-width:none;margin-top:2px;white-space:${this.term === t.term ? "normal" : "nowrap"}">${esc(this.term === t.term ? t.def : t.def.slice(0, 90) + (t.def.length > 90 ? "…" : ""))}</small></span>`, run: () => { this.term = this.term === t.term ? null : t.term; this.search(this.i); } })),
       ...secs.map((x) => ({ group: "Sections", html: `<b>${hl(x.name, q)}</b><small>${esc(x.sub)}</small>`, run: () => { setTab(x.tab); toTop(); } })),
     ];

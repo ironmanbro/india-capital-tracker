@@ -19,6 +19,7 @@ const ist = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString("en-CA", 
 ROWS.push(
   base(8, { title: "Unverified current claim", issued_on: day(50), ...NEW, reg_status: "current" }),
   base(9, { title: "Unverified amended rule", issued_on: day(55), ...NEW, reg_status: "amended" }),
+  base(30, { title: "Verified amended rule", issued_on: day(56), ...NEW, reg_status: "amended", verified_on: "2026-11-01" }),
   base(10, { title: "Week edge inside", issued_on: ist(7), ...NEW }),
   base(11, { title: "Week edge outside", issued_on: ist(8), ...NEW }),
   base(12, { title: "Published only", issued_on: null, published_at: new Date().toISOString(), ...NEW }),
@@ -57,6 +58,7 @@ const rowTexts = (p) => p.$$eval("#reg-body .regcard", (a) => a.map((x) => x.inn
     check(/Status not checked/.test(by("Legacy row")), "row without new fields shows Status not checked");
     check(/Status not checked/.test(by("Unverified current claim")) && !/In force/.test(by("Unverified current claim")), "unverified current shows Status not checked, never In force");
     check(/Possibly amended/.test(by("Unverified amended rule")), "unverified amended shows Possibly amended");
+    check(/As amended/.test(by("Verified amended rule")), "verified amended shows As amended");
     check(/Undated/.test(by("Published only")), "item with only published_at is tagged Undated");
     check(await p.evaluate(() => window.__xss === undefined), "no window.__xss");
     check(rows.some((t) => t.includes("<img src=x onerror=window.__xss=1>")), "hostile title shown as text");
