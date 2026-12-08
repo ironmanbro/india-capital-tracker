@@ -1,7 +1,7 @@
 name: Collect regulation updates
 
-# NOTE: `python -m pipeline.regs.run` exits 1 until sources are registered in pipeline/regs/sources/__init__.py
-# ("no sources to run"), so this workflow shows red until the first source lands.
+# NOTE: the nse and fiu sources are disabled by default (terms of use). They run only if the REGS_ENABLE
+# environment variable lists them (comma list, e.g. nse,fiu); see docs/superpowers/plans/2026-12-09-source-terms.md.
 on:
   schedule:
     - cron: "15 */3 * * *"

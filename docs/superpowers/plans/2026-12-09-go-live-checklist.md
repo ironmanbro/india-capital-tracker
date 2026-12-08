@@ -1,8 +1,8 @@
 # FPI Regulation Library: go-live checklist (owner actions)
 
-Do these in order. Nothing here has been run against production by the build. Spec: `docs/superpowers/specs/2026-12-08-fpi-regulation-library-design.md`. Plan: `docs/superpowers/plans/2026-12-09-fpi-regulation-library.md`. Source terms: `docs/superpowers/plans/2026-12-09-source-terms.md` (read it before step 8; it is not legal advice).
+Do these in order. Nothing here has been run against production by the build. Spec: `docs/superpowers/specs/2026-12-08-fpi-regulation-library-design.md`. Plan: `docs/superpowers/plans/2026-12-09-fpi-regulation-library.md`. Source terms: `docs/superpowers/plans/2026-12-09-source-terms.md` (read it before steps 5 and 7; it is not legal advice).
 
-What exists in the repository: collectors for five sources in `pipeline/regs/sources/` (DPIIT, NSE, BSE, FIU-IND, CBDT), run by `.github/workflows/regs_collect.yml` every 3 hours; SEBI, RBI and IFSCA regulation rows come from the older Supabase edge functions (`regs`, `ifsca-regs`); the Regulation tab in `site/index.html`; a verified seed of 20 rows; the daily review prompt in `pipeline/REVIEW_PROMPT.md`.
+What exists in the repository: collectors for five sources in `pipeline/regs/sources/` (DPIIT, BSE, CBDT, and NSE and FIU-IND which are disabled by default, see step 5), run by `.github/workflows/regs_collect.yml` every 3 hours; SEBI, RBI and IFSCA regulation rows come from the older Supabase edge functions (`regs`, `ifsca-regs`); the Regulation tab in `site/index.html`; a verified seed of 20 rows; the daily review prompt in `pipeline/REVIEW_PROMPT.md`.
 
 ## 1. Review and apply the database migration
 
@@ -30,15 +30,18 @@ The development container saw: 200 for SEBI, RBI, FIU-IND (only a 247 byte stub)
 Decision rules, for each source that does not answer 200 from Actions:
 - Do not work around it (no proxies, no header tricks, no bypassing a bot wall).
 - Record it in `pipeline/SOURCES.md` (add the Actions result next to the dev-container result) and in the source's note in `SOURCE_NOTES` in `pipeline/regs/sources/__init__.py`, so the run output says what is not covered.
-- If a source that is registered (`dpiit`, `nse`, `bse`, `fiu`, `cbdt`) is blocked from Actions, expect it to fail every run and turn the workflow red after 3 days (step 5). Either leave it red on purpose and tell the bank it is not covered, or ask Claude to remove it from `SOURCES`.
+- If a source that is registered and enabled (`dpiit`, `bse`, `cbdt`; `nse` and `fiu` only if you opted them in) is blocked from Actions, expect it to fail every run and turn the workflow red after 3 days (step 5). Either leave it red on purpose and tell the bank it is not covered, or ask Claude to remove it from `SOURCES`.
 - NSDL, CDSL, CCIL and Income-tax's `incometaxindia.gov.in` have no collector in this workflow; the probe result is only a record.
 
-## 5. Run the collector once by hand
+## 5. Run the collector: locally with --dry-run, then for real
 
-Actions tab, workflow "Collect regulation updates" (`regs_collect`), Run workflow. It runs `python -m pipeline.regs.run` (needs the two secrets from step 2). Open the run log.
+**Terms of use first.** The `nse` and `fiu` sources are disabled by default: NSE's terms prohibit automated collection and FIU-IND's restrict commercial use (see the source-terms document). They run only if you set `REGS_ENABLE=nse,fiu` (a comma list; for example in the workflow's `env:` block). Leave them off unless you have decided, ideally with counsel, to turn them on. A disabled source prints `<name>: disabled (terms of use; set REGS_ENABLE=nse,fiu)` and is never counted as failed or stale.
+
+1. Dry run, from the repository root, locally (needs no secrets, writes nothing): `python -m pipeline.regs.run --dry-run`. Success: one line per enabled source, `<name>: <found> found, <kept> kept (dry run)`, then the `NOTE` lines. The workflow itself has no dry-run switch, so this is the only dry run.
+2. Real run: Actions tab, workflow "Collect regulation updates" (`regs_collect`), Run workflow. It runs `python -m pipeline.regs.run` (needs the two secrets from step 2). Open the run log.
 
 Read the log:
-- One line per source: `<name>: <found> found, <kept> kept, <new> new`. Sources: `dpiit`, `nse`, `bse`, `fiu`, `cbdt`. `FAILED <reason>` means that source failed; the others still ran.
+- One line per source: `<name>: <found> found, <kept> kept, <new> new`. Sources: `dpiit`, `bse`, `cbdt` (plus `nse` and `fiu` if enabled). `FAILED <reason>` means that source failed; the others still ran.
 - Then one `NOTE <source>: ...` line per source. These are the honest coverage limits (see "Known limits" below). Keep them in view when you talk about coverage.
 - A final `STALE (no new items in 3 days): ...` line, if any.
 
@@ -58,18 +61,18 @@ The daily review is a claude.ai scheduled task, outside this repository.
 
 After the review, kept regulation rows appear on the Regulation tab with the badge "Auto-reviewed". Be clear that the review is automated (an AI model), not a human check.
 
-## 7. Spot-check five items on the Regulation tab
-
-Open the site's Regulation tab (production site, after step 3 deploys). Pick five items from different regulators, at least two from the seed (badge "Verified") and at least two newly collected ones. For each, click the official link and compare title, date, number and regulator with the official page. Success: all five match. Any mismatch: note the item and tell Claude; do not present the library to the bank until it is explained.
-
-## 8. Load the verified seed
+## 7. Load the verified seed
 
 1. Open `pipeline/regs/seed/fpi_core.json` and read the 20 entries (title, number, date, URL, status, the quoted evidence). Also read `pipeline/regs/seed/UNVERIFIED.md`, the list of documents that were deliberately not added.
 2. From the repository root: `python -m pipeline.regs.seed --dry-run`. Success: `dry run: would write 20 rows`. It writes nothing.
 3. Set the two environment variables in your shell (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`; never paste the values into a chat) and run `python -m pipeline.regs.seed --apply --yes`. Success: `seed: 20 rows, N new` (N is 20 on a first run). This writes 20 rows to the production `events` table. It is one-way: re-running skips rows that already exist, so a later correction to the JSON file does not change the stored row; change a stored row with an SQL update.
 4. Open item (not yet resolved when this was written): a seed row is stored under the key `seed:<url>`, and a collector row for the same official document is stored under `<source>:<url>`, so the same document can appear twice (one Verified, one Auto-reviewed). The planned hardening round resolves this before the bank demo (see the progress ledger in `.superpowers/sdd/2026-12-09-fpi-regulation-library/progress.md` if you have it). Until then, check for doubles after step 5 and tell Claude about any.
 
-Do this after step 7 so you have seen the collected rows first.
+Do this before step 8 so the spot-check can include seed rows.
+
+## 8. Spot-check five items on the Regulation tab
+
+Open the site's Regulation tab (production site, after step 3 deploys). Pick five items from different regulators, at least two from the seed (badge "Verified", loaded in step 7) and at least two newly collected ones that the daily review (step 6) has published. For each, click the official link and compare title, date, number and regulator with the official page. Success: all five match. Any mismatch: note the item and tell Claude; do not present the library to the bank until it is explained.
 
 ## 9. Check that a quiet source shows up
 
@@ -90,8 +93,8 @@ When: the Regulation tab or the existing deal pages break after step 1, or the d
 The coverage notes below are the ones printed on every collector run (`SOURCE_NOTES` in `pipeline/regs/sources/__init__.py`) plus the seed's gaps (`pipeline/regs/seed/UNVERIFIED.md`). Do not say "every circular", "complete" or "real time".
 
 - BSE is thin: current-day RSS notices only; BSE's circulars API returned 403 and is not worked around; no circular numbers.
-- NSE: public circulars JSON, latest 60 only; some links are zip archives.
-- FIU-IND is weak: only the "What's New" notice page (tenders, vacancies, non-compliance lists, MoUs); no publication dates; PMLA rules, circulars and guidelines are not listed anywhere the collector can read; `www.fiuindia.gov.in` returned a firewall reject, so the collector uses the bare host.
+- NSE (disabled by default; terms prohibit automated collection): public circulars JSON, latest 60 only; some links are zip archives.
+- FIU-IND (disabled by default; terms restrict commercial use) is weak: only the "What's New" notice page (tenders, vacancies, non-compliance lists, MoUs); no publication dates; PMLA rules, circulars and guidelines are not listed anywhere the collector can read; `www.fiuindia.gov.in` returned a firewall reject, so the collector uses the bare host.
 - CBDT: only the Income-tax portal's latest-news items (about 10, mostly notifications) with the portal's summary titles, not official notification titles; `incometaxindia.gov.in` (the full notifications and circulars database) is blocked and not covered.
 - DPIIT: press notes and yearly compilation PDFs only; updates to the Consolidated FDI Policy are not covered.
 - NSDL and CDSL (depositories) are not collected at all.

@@ -1,6 +1,8 @@
 """Run the regulation collectors: python -m pipeline.regs.run [--dry-run] [--only NAME]
 
-Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (never printed). Exit 1 if every source failed or a source is stale.
+Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (never printed); REGS_ENABLE (comma list) opts in the sources
+that are disabled by default for terms-of-use reasons (nse, fiu). Disabled sources are skipped and are never
+counted as failed or stale. Exit 1 if every source failed or a source is stale.
 """
 from __future__ import annotations
 
@@ -24,7 +26,15 @@ def main(argv: list[str], stale_days: int = STALE_DAYS) -> int:
     if not args.dry_run and not (url and key):
         print("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required")
         return 1
-    names = [n for n in sources.SOURCES if not args.only or n == args.only]
+    enabled = {n.strip().lower() for n in os.environ.get("REGS_ENABLE", "").split(",") if n.strip()}
+    names = []
+    for n in sources.SOURCES:
+        if args.only and n != args.only:
+            continue
+        if n in sources.DISABLED_BY_DEFAULT and n not in enabled:
+            print(f"{n}: disabled (terms of use; set REGS_ENABLE=nse,fiu)")
+            continue
+        names.append(n)
     if not names:
         print("no sources to run")
         return 1

@@ -99,3 +99,37 @@ def test_source_notes_printed(monkeypatch, calls, capsys, args):
     out = capsys.readouterr().out
     assert "NOTE good: only partial coverage." in out
     assert "NOTE other" not in out
+
+
+def test_disabled_by_default_source_skipped_and_not_stale(monkeypatch, calls, capsys):
+    set_sources(monkeypatch, good=good, nse=bad)
+    monkeypatch.setattr(sources, "DISABLED_BY_DEFAULT", frozenset({"nse"}))
+    monkeypatch.delenv("REGS_ENABLE", raising=False)
+    seen = {}
+    monkeypatch.setattr(load, "stale_sources", lambda names, days, url, key: seen.setdefault("n", names) and [])
+    assert run.main([]) == 0
+    out = capsys.readouterr().out
+    assert "nse: disabled (terms of use; set REGS_ENABLE=nse,fiu)" in out
+    assert "FAILED" not in out
+    assert seen["n"] == ["good"]
+    assert [a[0] for a, _ in calls["runs"]] == ["good"]
+
+
+def test_regs_enable_opts_source_in(monkeypatch, calls):
+    set_sources(monkeypatch, good=good, nse=good, fiu=good)
+    monkeypatch.setattr(sources, "DISABLED_BY_DEFAULT", frozenset({"nse", "fiu"}))
+    monkeypatch.setenv("REGS_ENABLE", "NSE, other")
+    assert run.main([]) == 0
+    assert sorted(a[0] for a, _ in calls["runs"]) == ["good", "nse"]
+
+
+def test_only_all_disabled_runs_nothing(monkeypatch, calls, capsys):
+    set_sources(monkeypatch, nse=good)
+    monkeypatch.setattr(sources, "DISABLED_BY_DEFAULT", frozenset({"nse"}))
+    assert run.main(["--only", "nse"]) == 1
+    assert calls["upsert"] == []
+
+
+def test_real_registry_disables_nse_and_fiu():
+    assert sources.DISABLED_BY_DEFAULT == {"nse", "fiu"}
+    assert {"nse", "fiu"} <= set(sources.SOURCES)

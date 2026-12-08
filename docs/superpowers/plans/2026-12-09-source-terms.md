@@ -6,7 +6,7 @@ How this was gathered: on 2026-12-08, from the development container (behind an 
 
 Flag column meanings: **restricts** = restricts commercial reuse or redistribution, or reproduction needs prior permission, or automated collection is prohibited (the cell says which); **permits with attribution** = reproduction allowed if the source is acknowledged; **silent** = a terms/disclaimer page was read and no reuse clause was found; **could not check** = no readable terms page was found or reachable.
 
-Important for the owner (all from the quotes below): the NSE and CCIL pages prohibit automated data collection, and CCIL and FIU-IND restrict commercial use. This product collects from NSE (`pipeline/regs/sources/exchanges.py`) and FIU-IND (`fiu.py`) automatically, and an older edge function (`supabase/functions/ccil-fpi`) fetches CCIL's FPI page automatically. SEBI says reproduction needs permission by mail.
+Important for the owner (all from the quotes below): the NSE and CCIL pages prohibit automated data collection, and CCIL and FIU-IND restrict commercial use. The NSE (`pipeline/regs/sources/exchanges.py`) and FIU-IND (`fiu.py`) collectors are therefore DISABLED BY DEFAULT in `pipeline/regs/run.py`; they run only if the environment variable `REGS_ENABLE` lists them (`REGS_ENABLE=nse,fiu`), which is the owner's decision. Note that SEBI, RBI and CCIL fetches (the older `regs`, `ifsca-regs` and `ccil-fpi` edge functions) already run in production and are not affected by this switch. Before the switch the product collected from NSE and FIU-IND automatically, and an older edge function (`supabase/functions/ccil-fpi`) fetches CCIL's FPI page automatically. SEBI says reproduction needs permission by mail.
 
 ## Summary
 

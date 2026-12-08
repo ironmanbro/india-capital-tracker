@@ -20,4 +20,6 @@ Dev-container probe: 2026-12-08, `python -m pipeline.regs.probe`, behind an outb
 
 Not in the probe and not verified: CCI, EDGAR, the NSE shareholding master endpoints and the BSE shareholding endpoints from the October 2026 sandbox test (`pipeline/bse_master.py` is a tested interface only and stays disabled until a BSE endpoint and licence are verified). The existing repo ingests NSE shareholding RSS into the `shareholdings` table (Supabase `ingest/shp.ts`).
 
+Terms-of-use ruling: the NSE and FIU-IND collectors are DISABLED BY DEFAULT in `pipeline/regs/run.py` (NSE prohibits automated collection; FIU-IND restricts commercial use). They run only when the environment variable `REGS_ENABLE` lists them (`REGS_ENABLE=nse,fiu`); disabled sources print "disabled (terms of use; set REGS_ENABLE=nse,fiu)" and are not counted as failed or stale. The owner decides whether to enable them.
+
 Licensing: NSE/BSE storage and redistribution terms and every regulator's terms of use have NOT been legally reviewed. A factual extraction of what each site says is in `docs/superpowers/plans/2026-12-09-source-terms.md` (not legal advice); the owner must decide before commercial or bank use.
