@@ -1,6 +1,6 @@
 # FPI Regulation Library — Design
 
-Date: 2026-12-08. Status: DRAFT v2 (after independent review + owner answers), awaiting approval.
+Date: 2026-12-08. Status: DRAFT v3 (owner chose the same collect-then-daily-review flow as deals), awaiting approval.
 
 ## Intent
 One public page inside Indian Capital Tracker that holds every rule, circular, notification and
@@ -28,15 +28,17 @@ IFSCA, CBDT, depositories and CCIL by hand. Audience: everyone (public). Automat
 - Bot scraping that gets the site IP-blocked by a regulator.
 
 ## Owner decisions (2026-12-08)
-1. Review model: items are collected daily and go live at once. An automated daily review (the existing
-   LLM review in the `regs` function) then checks each new item and fills summary/tags/status. A human
-   spot-check is optional and later. No item waits for review before appearing.
+1. Flow = same as deals. Collectors download ALL regulations from every source all day (24h). Once a day
+   the Claude review (claude.ai scheduled task, Supabase connector, pipeline/REVIEW_PROMPT.md pattern)
+   reads the queue, keeps only what applies to FPIs, writes summary/tags/dates, then items publish.
+   "Same day" = live after the morning review. Nothing unreviewed is shown as a rule.
 2. Access: do what it takes to read official public pages within limits (see Access policy).
-3. "Same day" is enough. Cloudflare edge cache of ~2 min is accepted.
+3. "Same day" is enough; Cloudflare edge cache of ~2 min is accepted.
+4. Optional, off by default: a "Just collected, not yet reviewed" strip for raw titles only.
 
 ## Trust rule
-- Go live at once with badge "Auto-added, not yet reviewed". After the daily review the badge becomes
-  "Auto-reviewed". Human-confirmed items get "Verified" + a "last verified" date.
+- Items publish after the daily Claude review and carry badge "Auto-reviewed". Human-confirmed items get
+  "Verified" + a "last verified" date.
 - Verbatim source facts only for: title, date, number, URL, regulator. Never AI-written.
 - AI-written fields (summary, topics, status, replaces/replaced-by) are labelled "suggested".
 - Status defaults to **unknown**, not current. Supersession is found by rules first (text such as
@@ -63,20 +65,23 @@ IFSCA, CBDT, depositories and CCIL by hand. Audience: everyone (public). Automat
 | **A+B mix** | **Auto-publish, automated daily review, human later** | **Chosen by owner** |
 | Pipeline | New Python pipeline / new tables | Rejected (reviewer): repo already has the machinery |
 
-## Architecture (revised: build on what exists)
-- Extend existing Supabase edge functions `regs`, `ifsca-regs`, `ccil-fpi` and pg_cron (hourly RSS, daily
-  archive). Add new sources the same way (FIU-IND, CBDT, depositories, exchanges, GIFT City).
-- Reuse `events`/`stories` rows (event_type=regulation; regulator, instruments[], doc_type, issued_on,
-  effective_on, reg_doc_id). Add only: a review status column (unreviewed / auto-reviewed / verified),
-  `verified_on`, and a small `regulation_links` table (supersedes graph). New migration in
-  supabase/migrations/; check RLS and the Worker `/sb/*` allow-list for any new table.
-- Change `regs` so items appear before the daily review (today they wait for it).
-- LLM: reuse classify path but with its own daily cap, separate from the deal-news cap
-  (LLM_DAILY_CAP=300 is shared today and could be starved).
-- Site: one read path. Extend `site/rules.html` (live Supabase read) with filters, search, status badges,
-  "changed this week". Decide whether `build_regs.py`/`regs.js` stays; it fails the build under 100 rows,
-  so a bad ingest must not break the deploy (make it warn, not fail, or retire it).
-- Link hand-written `rule-diffs.json` cards to library items by id.
+## Architecture (revised: same pattern as deals)
+- Collect: GitHub Actions (own IPs, Python, like cron_sync.yml) and the existing Supabase edge functions
+  `regs`, `ifsca-regs`, `ccil-fpi` fetch ALL regulatory documents into the existing review queue
+  (`events`/`stories`, event_type=regulation). New sources added the same way: FIU-IND, CBDT/Income-tax,
+  RBI (all notifications), SEBI (all circulars), IFSCA, CCIL, depositories, exchanges, MCA.
+  Fetch from Actions where a site blocks Supabase IPs. Dedupe on (regulator, number) else (regulator, url).
+- Review: once a day, the Claude scheduled task runs `review_queue` then `apply_review`. Extend the
+  regulation rule in REVIEW_PROMPT.md beyond "sebi or rbi only" to the new regulators and to PMLA, tax,
+  G-Sec/VRR/FAR. It sets relevance, instruments, doc_type, issued_on, effective_on, summary, status
+  (default unknown), and supersession. Rule-based supersession detection runs in the collector first.
+- Reuse `events` columns (regulator, instruments[], doc_type, issued_on, effective_on, reg_doc_id). Add:
+  status, `verified_on`, `regulation_links` (supersedes). Check RLS and Worker `/sb/*` allow-list.
+- Review volume/cost: review_queue(80) per run; raise the batch or run twice daily if the queue grows.
+  Claude scheduled-task usage is the review cost; no LLM key cap needed in the collector.
+- Site: one read path. Extend `site/rules.html` (live Supabase) with filters, search, status, changed-this-week.
+  `build_regs.py` must warn, not fail the build, under 100 rows (or be retired).
+- Link `rule-diffs.json` cards to library items by id.
 
 ## Seed (hand-written, verified against official text, shown as Verified)
 SEBI (FPI) Regulations 2019 and the SEBI Master Circular for FPIs; FEMA (Non-debt Instruments) Rules 2019
@@ -88,7 +93,7 @@ disclosure circular (2023); Press Note 3 (2020); depositories/DDP rules; IFSCA/G
 Exact titles, numbers and dates are filled during the plan from official sources. Unverified = not listed.
 
 ## Phasing
-1. Prove production access; make `regs` publish-first; add review status; list page live (SEBI + RBI).
+1. Prove production access from Actions; collect all SEBI + RBI; extend review prompt; list page live.
 2. Add FIU, IFSCA, CCIL, CBDT, exchanges, depositories; tags, filters, search, changed-this-week; seed.
 3. Supersession graph, source-health panel, human verify page, email/RSS alerts.
 
@@ -98,6 +103,7 @@ cadence, NSDL/CDSL/eGazette route (not reachable from dev container).
 
 ## Open risks
 - Production runner may be blocked by SEBI/RBI. Mitigation: access policy + fallbacks + health alerts.
+- The daily review task lives in claude.ai, outside the repo: owner must paste the updated prompt.
 - AI status guesses can be wrong. Mitigation: defaults, labels, rule-first supersession, disclaimer.
 - Source licensing/ToS not reviewed. Owner to confirm.
 - Nobody is committed to human review cadence; automated review is the baseline.
