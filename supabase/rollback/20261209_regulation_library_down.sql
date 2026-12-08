@@ -1,9 +1,12 @@
 -- Rollback for 20261209_regulation_library.sql: restores the previous stories view and review functions, then drops the reg_* columns.
+-- WARNING, DATA LOSS: the final step drops five columns of public.events (reg_status, topics, verified_on, reg_number,
+-- supersedes_hint). Their contents are deleted for every row, including the verified seed rows. Export them first, e.g.
+--   select id, reg_status, topics, verified_on, reg_number, supersedes_hint from public.events where reg_status is not null or topics is not null or verified_on is not null or reg_number is not null;
 -- Drops story_counts and stories first (stories depends on the columns, story_counts on stories), then recreates both as live.
 begin;
 set local lock_timeout = '5s';
-drop view public.story_counts;
-drop view public.stories;
+drop view if exists public.story_counts;
+drop view if exists public.stories;
 create view public.stories as
  SELECT e.id,
     e.source,
