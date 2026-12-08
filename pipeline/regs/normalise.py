@@ -31,14 +31,16 @@ INSTRUMENTS: list[tuple[str, re.Pattern]] = [
 
 _TRACKING = re.compile(r"^(utm_.*|fbclid|gclid|mc_cid|mc_eid)$", I)
 _SUPERSEDES = re.compile(r"\b(?:in supersession of|supersedes|superseding|supersession of)\b", I)
-_REF = re.compile(r"[A-Z][A-Za-z0-9.\-]*(?:/[A-Za-z0-9.\-()]+)+")
+# A reference is either "A.P. (DIR Series) Circular No. 12[/2023-24]" or a slash-separated code such as
+# SEBI/HO/AFD/2023/12 or RBI/2023-24/45 (may start with a digit; must contain a letter so dates like 5/1/2023 are skipped).
+_REF = re.compile(r"A\.\s?P\.\s?\(DIR Series\)\s+Circular\s+No\.?\s*\d+(?:/\d{4}-\d{2,4})?|[A-Za-z0-9][A-Za-z0-9.\-&]*(?:/[A-Za-z0-9.\-()&]+)+")
 
 
 def canonical_url(url: str) -> str:
     parts = urlsplit(url.strip())
     query = urlencode([(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if not _TRACKING.match(k)])
     path = parts.path.rstrip("/")
-    return urlunsplit((parts.scheme, parts.netloc, path, query, ""))
+    return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), path, query, ""))
 
 
 def doc_type(title: str) -> str:
@@ -55,13 +57,16 @@ def doc_type(title: str) -> str:
     return "other"
 
 
-def supersession_hints(text: str) -> list[str]:
-    """Reference numbers named after a supersession phrase, verbatim, in order."""
+def supersession_hints(text: str, own: str | None = None) -> list[str]:
+    """Reference numbers named after a supersession phrase, verbatim, in order (never the document's own number)."""
     out: list[str] = []
+    own_l = (own or "").strip().lower()
     for m in _SUPERSEDES.finditer(text or ""):
         for ref in _REF.findall(text[m.end(): m.end() + 200]):
-            if ref not in out:
-                out.append(ref)
+            ref = ref.rstrip(".-")
+            if ref.lower() == own_l or not any(c.isalpha() for c in ref) or ref in out:
+                continue
+            out.append(ref)
     return out
 
 
@@ -89,5 +94,5 @@ def to_event_row(item: RawItem) -> dict | None:
         "doc_type": doc_type(title),
         "instruments": [n for n, re_ in INSTRUMENTS if re_.search(blob)],
         "issued_on": pub.isoformat() if pub else None, "query_tag": "regulation",
-        "reg_number": item.number, "supersedes_hint": supersession_hints(blob),
+        "reg_number": item.number, "supersedes_hint": supersession_hints(blob, item.number),
     }

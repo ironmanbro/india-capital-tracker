@@ -42,7 +42,7 @@ def main(argv: list[str], stale_days: int = STALE_DAYS) -> int:
     ran: list[str] = []
     for name in names:
         ran.append(name)
-        started = datetime.now(timezone.utc)
+        started = datetime.now(timezone.utc)  # taken before the fetch, so it includes fetch time
         found = added = 0
         err = None
         try:

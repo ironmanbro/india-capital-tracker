@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import time
 from datetime import date
+from urllib.parse import urlsplit
 
 import requests
 
@@ -31,7 +32,8 @@ _last = 0.0
 
 def _headers(url: str) -> dict:
     # RBI's RSS feed rejects a browser user-agent (see supabase/functions/regs/index.ts)
-    if "rbi.org.in" in url and "rss" in url.lower():
+    host = (urlsplit(url).hostname or "").lower()
+    if (host == "rbi.org.in" or host.endswith(".rbi.org.in")) and "rss" in url.lower():
         return {"User-Agent": "regs-collector", "Accept": "*/*"}
     return {"User-Agent": _UA, "Accept": _ACCEPT}
 
@@ -39,7 +41,7 @@ def _headers(url: str) -> dict:
 def get(url: str, *, timeout: int = 30, **kw) -> requests.Response:
     """Polite GET: ~1 request/second overall, 4 tries (2/4/8 s backoff). HTTP errors are returned, network errors raise."""
     global _last
-    kw.setdefault("headers", _headers(url))
+    kw["headers"] = {**_headers(url), **(kw.get("headers") or {})}  # custom headers add to, not replace, the defaults
     for attempt in range(_TRIES):
         wait = _MIN_GAP - (time.monotonic() - _last)
         if wait > 0:

@@ -47,3 +47,36 @@ def test_doc_type_cases():
     assert doc_type("Circular on Z") == "circular"
     assert doc_type("Amendment Regulations, 2026") == "notification"
     assert doc_type("Something else") == "other"
+
+
+def test_canonical_url_lowercases_scheme_and_host_only():
+    assert canonical_url("HTTPS://WWW.SEBI.GOV.IN/Legal/Circular-X.PDF/") == "https://www.sebi.gov.in/Legal/Circular-X.PDF"
+
+
+def test_canonical_url_keeps_non_tracking_params():
+    assert canonical_url("https://x.gov.in/a?id=7&utm_medium=m&fbclid=z") == "https://x.gov.in/a?id=7"
+
+
+def test_out_of_scope_item_dropped():
+    assert to_event_row(RawItem("nse", "NSE", "Trading holiday for Diwali", "https://x.gov.in/h")) is None
+
+
+def test_extra_terms_pmla_tax_debt_kept():
+    for t in ("Amendment to PMLA rules", "Changes in Taxation of gains", "Debt limits for investors"):
+        assert to_event_row(RawItem("fiu", "FIU-IND", t, "https://x.gov.in/" + t.split()[0])) is not None, t
+
+
+def test_supersession_multiple_refs_and_digit_led_and_ap_dir():
+    t = ("in supersession of SEBI/HO/AFD/2023/12 and RBI/2023-24/45 and "
+         "A.P. (DIR Series) Circular No. 12/2022-23 dated 5/1/2023")
+    assert supersession_hints(t) == ["SEBI/HO/AFD/2023/12", "RBI/2023-24/45",
+                                     "A.P. (DIR Series) Circular No. 12/2022-23"]
+    assert supersession_hints("supersedes 20/SEBI/2023-24 circular") == ["20/SEBI/2023-24"]
+
+
+def test_supersession_excludes_own_number():
+    t = "This circular SEBI/HO/X/9 supersedes SEBI/HO/X/1 and SEBI/HO/X/9"
+    assert supersession_hints(t, "sebi/ho/x/9") == ["SEBI/HO/X/1"]
+    row = to_event_row(RawItem("sebi", "SEBI", "Circular SEBI/HO/X/9 on FPI; supersedes SEBI/HO/X/1",
+                               "https://x.gov.in/c", number="SEBI/HO/X/9"))
+    assert row["supersedes_hint"] == ["SEBI/HO/X/1"]

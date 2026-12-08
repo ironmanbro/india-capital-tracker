@@ -72,12 +72,38 @@ def test_log_run_shape_and_truncation(net):
     assert body["items_found"] == 5 and body["items_new"] == 2 and len(body["error"]) == 500
 
 
-def test_stale_sources_query_and_result(net):
-    net["reply"] = lambda body: [{"source": "regs_fresh"}]
+def _stale_net(monkeypatch, recent, old):
+    urls = []
+
+    def fake(req, timeout=0):
+        urls.append(req.full_url)
+        rows = recent if "items_new=gt.0" in req.full_url else old
+        return Resp(json.dumps([{"source": f"regs_{n}"} for n in rows]).encode())
+    monkeypatch.setattr(load.urllib.request, "urlopen", fake)
+    return urls
+
+
+def test_stale_sources_query_and_result(monkeypatch):
+    urls = _stale_net(monkeypatch, recent=["fresh"], old=["fresh", "never"])
     assert load.stale_sources(["fresh", "never"], 3, URL, KEY) == ["never"]
-    url = net["reqs"][0][0].full_url
-    assert "items_new=gt.0" in url and "started_at=gte." in url
-    assert "regs_fresh" in url and "regs_never" in url
+    assert "items_new=gt.0" in urls[0] and "started_at=gte." in urls[0] and "order=started_at.desc" in urls[0]
+    assert "regs_fresh" in urls[0] and "regs_never" in urls[0]
+    assert "started_at=lt." in urls[1] and "regs_never" in urls[1] and "regs_fresh" not in urls[1]
+
+
+def test_stale_first_run_grace(monkeypatch):
+    # "brandnew" has no run older than 3 days: not judged yet
+    _stale_net(monkeypatch, recent=[], old=["old"])
+    assert load.stale_sources(["brandnew", "old"], 3, URL, KEY) == ["old"]
+
+
+def test_http_error_keeps_body_not_key(monkeypatch):
+    def fake(req, timeout=0):
+        raise urllib.error.HTTPError(req.full_url, 400, "Bad Request", {}, io.BytesIO(b'{"message":"column x missing"}'))
+    monkeypatch.setattr(load.urllib.request, "urlopen", fake)
+    with pytest.raises(load.UpsertError) as ei:
+        load.upsert_events([{"dedup_key": "a"}], URL, KEY)
+    assert "400" in str(ei.value) and "column x missing" in str(ei.value) and KEY not in str(ei.value)
 
 
 def test_stale_sources_empty_names_no_request(net):

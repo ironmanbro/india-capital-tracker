@@ -2,7 +2,7 @@
 
 Date: 2026-12-08
 
-Run from the dev container (behind an outbound proxy), NOT from GitHub Actions: the Actions result is an owner action after merge (run `regs_probe.yml` via workflow_dispatch once it is on the default branch and add the table here). Command: `python -m pipeline.regs.probe`. No blocks were bypassed.
+Run from the dev container (behind an outbound proxy), NOT from GitHub Actions: the Actions result is an owner action after merge (run `regs_probe.yml` via workflow_dispatch once it is on the default branch and add the table here). Command: `python -m pipeline.regs.probe`. No blocks were bypassed. A 403 or an SSL error seen here may be caused by the container's outbound proxy rather than by the site; only the Actions result settles it.
 
 | url | status | bytes | seconds |
 |---|---|---|---|

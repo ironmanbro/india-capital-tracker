@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -15,8 +16,16 @@ def _req(method: str, url: str, key: str, body=None, prefer: str | None = None):
         headers["Prefer"] = prefer
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers=headers)
-    with urllib.request.urlopen(req, timeout=60) as r:
-        raw = r.read()
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            raw = r.read()
+    except urllib.error.HTTPError as e:
+        try:
+            detail = e.read().decode("utf-8", "replace")[:300]
+        except Exception:
+            detail = ""
+        # keep the server's explanation (it names the failing column or rule); the key is never in a response body
+        raise RuntimeError(f"HTTP {e.code} {e.reason}: {detail}".strip()) from None
     return json.loads(raw) if raw else None
 
 
@@ -51,12 +60,24 @@ def log_run(source: str, started: datetime, ok: bool, found: int, added: int, er
 
 
 def stale_sources(names: list[str], days: int, url: str, key: str) -> list[str]:
-    """Names with no runs row showing new items in the last `days` days."""
+    """Names with no runs row showing new items in the last `days` days.
+
+    First-run grace: a source whose oldest runs row is newer than `days` days has not been running long enough
+    to judge, so it is not reported (otherwise a source with nothing new on its first day turns the run red).
+    """
     if not names:
         return []
     since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
-    srcs = ",".join(f"regs_{n}" for n in names)
-    q = urllib.parse.urlencode({"select": "source", "source": f"in.({srcs})", "items_new": "gt.0",
-                                "started_at": f"gte.{since}", "limit": "1000"})
-    seen = {r["source"] for r in _req("GET", f"{url}/rest/v1/runs?{q}", key) or []}
-    return [n for n in names if f"regs_{n}" not in seen]
+
+    def sources_with(extra: dict, among: list[str]) -> set[str]:
+        srcs = ",".join(f"regs_{n}" for n in among)
+        q = urllib.parse.urlencode({"select": "source", "source": f"in.({srcs})", **extra,
+                                    "order": "started_at.desc", "limit": "1000"})
+        return {r["source"] for r in _req("GET", f"{url}/rest/v1/runs?{q}", key) or []}
+
+    seen = sources_with({"items_new": "gt.0", "started_at": f"gte.{since}"}, names)
+    quiet = [n for n in names if f"regs_{n}" not in seen]
+    if not quiet:
+        return []
+    mature = sources_with({"started_at": f"lt.{since}"}, quiet)
+    return [n for n in quiet if f"regs_{n}" in mature]

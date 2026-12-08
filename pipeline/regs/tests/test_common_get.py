@@ -78,3 +78,28 @@ def test_spacing(monkeypatch):
     common.get("https://example.org/1")
     common.get("https://example.org/2")
     assert slept and 0 < slept[-1] <= 1.0
+
+
+def test_rbi_check_is_hostname_not_substring(monkeypatch):
+    calls = []
+    _patch(monkeypatch, [200], calls)
+    common.get("https://evil.example.com/rbi.org.in/rss.xml")
+    assert "Chrome" in calls[0][1]["headers"]["User-Agent"]
+
+
+def test_custom_headers_keep_default_user_agent(monkeypatch):
+    calls = []
+    _patch(monkeypatch, [200], calls)
+    common.get("https://example.org/x", headers={"Referer": "https://example.org/"})
+    h = calls[0][1]["headers"]
+    assert h["Referer"] == "https://example.org/" and "Chrome" in h["User-Agent"]
+
+
+def test_429_retried_with_exponential_backoff(monkeypatch):
+    calls = []
+    _patch(monkeypatch, [429, 429, 200], calls)
+    slept = []
+    monkeypatch.setattr(common.time, "sleep", lambda s: slept.append(s))
+    assert common.get("https://example.org/x").status_code == 200
+    assert len(calls) == 3
+    assert [s for s in slept if s >= 2] == [2, 4]

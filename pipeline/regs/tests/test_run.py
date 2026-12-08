@@ -133,3 +133,35 @@ def test_only_all_disabled_runs_nothing(monkeypatch, calls, capsys):
 def test_real_registry_disables_nse_and_fiu():
     assert sources.DISABLED_BY_DEFAULT == {"nse", "fiu"}
     assert {"nse", "fiu"} <= set(sources.SOURCES)
+
+
+def test_only_runs_one_source(monkeypatch, calls):
+    set_sources(monkeypatch, good=good, other=good)
+    assert run.main(["--only", "other"]) == 0
+    assert [a[0] for a, _ in calls["runs"]] == ["other"]
+
+
+def test_only_unknown_source_returns_1(monkeypatch, calls, capsys):
+    set_sources(monkeypatch, good=good)
+    assert run.main(["--only", "nope"]) == 1
+    assert "no sources to run" in capsys.readouterr().out
+
+
+def test_missing_env_returns_1_without_running(monkeypatch, calls, capsys):
+    monkeypatch.delenv("SUPABASE_URL")
+    set_sources(monkeypatch, good=good)
+    assert run.main([]) == 1
+    assert calls["upsert"] == [] and "required" in capsys.readouterr().out
+
+
+def test_empty_registry_returns_1(monkeypatch, calls):
+    set_sources(monkeypatch)
+    assert run.main([]) == 1
+
+
+def test_dry_run_all_failed_returns_1_and_writes_nothing(monkeypatch, calls, capsys):
+    monkeypatch.delenv("SUPABASE_URL")
+    set_sources(monkeypatch, bad=bad, bad2=bad)
+    assert run.main(["--dry-run"]) == 1
+    assert calls["upsert"] == [] and calls["runs"] == []
+    assert "FAILED" in capsys.readouterr().out

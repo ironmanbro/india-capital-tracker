@@ -47,7 +47,7 @@ Read the log:
 
 Run result: green means at least one source worked and no source is stale. Red (exit 1) means either every source failed, or a source has had no run with new items in the last 3 days, or the stale check itself could not read the `runs` table. A source that fails while the others work stays green but is logged as failed in the `runs` table (`ok = false`); check the log lines, not only the colour.
 
-Expect a red first run: the stale check has no grace period, so a source that finds nothing new on its very first day (for example BSE, which only reads the current day's notices) is reported stale at once. Look at which source is named, then check it again after 3 days. This is not an outage.
+The stale check has a first-run grace: a source whose oldest `runs` row is less than 3 days old is not reported stale, so a source that finds nothing new on its first day (for example BSE, which only reads the current day's notices) does not turn the first run red. After 3 days of runs, a source with no new items is reported.
 
 Newly collected documents do not appear on the site yet; they wait for the daily review (step 6). After this manual run, the 3-hourly schedule (`15 */3 * * *`, UTC) takes over; no action is needed.
 
