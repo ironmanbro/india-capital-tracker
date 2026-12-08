@@ -1,6 +1,8 @@
 -- Regulation library: adds the reg_* columns on events and updates stories, review_queue and apply_review.
 -- To be applied via the Supabase API after owner approval.
 
+set lock_timeout = '5s';
+
 alter table public.events
   add column if not exists reg_status text not null default 'unknown',
   add column if not exists topics text[] not null default '{}',
@@ -15,6 +17,7 @@ do $$ begin
       check (reg_status in ('unknown','current','amended','superseded'));
   end if;
 end $$;
+reset lock_timeout;
 
 -- Same definition as live, new columns appended; regulation rows bypass the nse amount filter.
 -- CREATE OR REPLACE keeps owner, grants and options.
@@ -78,7 +81,7 @@ create or replace view public.stories as
           ORDER BY (source_rank(d.source_name)), d.published_at
          LIMIT 1) b ON true
      LEFT JOIN events r ON r.id = e.reg_doc_id
-  WHERE e.duplicate_of IS NULL AND (e.event_type = ANY (ARRAY['entry'::text, 'exit'::text, 'fund_launch'::text, 'relocation'::text, 'outbound'::text, 'regulation'::text])) AND ((e.source <> ALL (ARRAY['news'::text, 'sebi'::text, 'rbi'::text])) OR e.classifier = 'review'::text) AND (e.source !~~ 'nse%'::text OR e.event_type = 'regulation'::text OR COALESCE(e.amount_usd_m, 0::numeric) >= 2.84);
+  WHERE e.duplicate_of IS NULL AND (e.event_type = ANY (ARRAY['entry'::text, 'exit'::text, 'fund_launch'::text, 'relocation'::text, 'outbound'::text, 'regulation'::text])) AND ((e.source <> ALL (ARRAY['news'::text, 'sebi'::text, 'rbi'::text, 'ifsca'::text, 'fiu'::text, 'cbdt'::text, 'nsdl'::text, 'cdsl'::text, 'nse'::text, 'bse'::text, 'dpiit'::text])) OR e.classifier = 'review'::text) AND (e.source !~~ 'nse%'::text OR e.event_type = 'regulation'::text OR COALESCE(e.amount_usd_m, 0::numeric) >= 2.84);
 
 CREATE OR REPLACE FUNCTION public.review_queue(p_limit integer DEFAULT 80)
  RETURNS jsonb
@@ -171,14 +174,16 @@ begin
       effective_on = nullif(it->>'effective_on', '')::date,
       reg_doc_id = case when v_type = 'irrelevant' then null
                         else (select id from events where id = nullif(it->>'reg_doc_id', '')::bigint and event_type = 'regulation') end,
-      -- Regulation library fields; a review never marks a rule 'current' (that needs verification), verified_on is never set here.
+      -- Regulation library fields; the scraped reg_number wins, review only fills a blank; a review never marks a rule 'current' (that needs verification), verified_on is never set here.
       reg_status = case when v_type <> 'regulation' then reg_status
                         when it->>'reg_status' = 'current' then 'unknown'
                         when it->>'reg_status' in ('unknown','amended','superseded') then it->>'reg_status'
                         else reg_status end,
       topics = case when v_type = 'regulation' and jsonb_typeof(it->'topics') = 'array'
-                    then coalesce((select array_agg(x) from jsonb_array_elements_text(it->'topics') x), '{}') else topics end,
-      reg_number = case when v_type = 'regulation' then coalesce(nullif(it->>'reg_number', ''), reg_number) else reg_number end,
+                    then coalesce((select array_agg(distinct x) from jsonb_array_elements_text(it->'topics') x
+                                  where x in ('Registration','KYC/AML','Investment limits','Debt routes','FEMA','Tax','Custody & settlement','Derivatives & P-notes','Disclosure','GIFT City','Reporting','Other')), '{}')
+                    else topics end,
+      reg_number = case when v_type = 'regulation' then coalesce(reg_number, nullif(it->>'reg_number', '')) else reg_number end,
       classifier = 'review',
       duplicate_of = v_root,
       dedup_checked = true,
