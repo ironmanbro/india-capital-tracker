@@ -6,13 +6,14 @@
     "syntax": "node syntax.js",
     "smoke": "node smoke.js",
     "a11y": "node a11y.js",
-    "test": "node syntax.js && node smoke.js && node a11y.js && node habit.js && node motion.js && node gaps.js && node offline.js && node worker.js",
+    "test": "node syntax.js && node smoke.js && node a11y.js && node library.js && node habit.js && node motion.js && node gaps.js && node offline.js && node worker.js",
     "motion": "node motion.js",
     "gaps": "node gaps.js",
     "offline": "node offline.js",
     "worker": "node worker.js",
     "features": "node features.js",
-    "habit": "node habit.js"
+    "habit": "node habit.js",
+    "library": "node library.js"
   },
   "devDependencies": {
     "axe-core": "4.14.1",

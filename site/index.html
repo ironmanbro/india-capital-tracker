@@ -2577,7 +2577,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
 
   <section id="tab-regulation" hidden>
     <a class="rulebook" href="/rules">Rulebook: FPI, FDI and FVCI &mdash; plain-English summaries, official documents and the latest changes</a>
-    <p class="sub" style="margin:0 0 12px"><span class="lg">SEBI, RBI and IFSCA documents that change the rules for foreign investment and for GIFT City: FPI, FVCI, FDI, ODI and IFSC entities. IFSCA items are listed with the official title and a link; they are not summarised. Summaries state only what changed, for whom and from when; always read the official document.</span><span class="sm">SEBI and RBI rule changes for foreign investment. Read the official document.</span></p>
+    <p class="sub" style="margin:0 0 12px"><span class="lg">Official documents from SEBI, RBI, IFSCA and other regulators that change the rules for foreign investment and for GIFT City: FPI, FVCI, FDI, ODI and IFSC entities. IFSCA items are listed with the official title and a link; they are not summarised. Summaries state only what changed, for whom and from when; always read the official document.</span><span class="sm">SEBI and RBI rule changes for foreign investment. Read the official document.</span></p>
     <div class="tsum" id="reg-sum"></div>
     <div id="reg-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div>
     <details class="acc" id="acc-diff"><summary><span class="acc-t">Before vs after</span><span class="acc-s">Major rule changes side by side: the old rule, the new rule, and when it takes effect</span></summary><div class="acc-body"><div id="diff-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div></div></details>
@@ -2843,7 +2843,10 @@ const usdAxis = (v) => v === 0 ? "0" : `${v < 0 ? "−" : ""}${fmtUsdS(Math.abs(
 // All stories are loaded once; every filter is applied in the page so the tiles, chips,
 // feed and investor list always describe the same set.
 async function refresh() {
-  const cols = "id,source,source_name,url,title,summary,published_at,fetched_at,event_type,investor,investor_type,investor_country,origin_jurisdiction,target,amount_usd_m,amount_text,priority,classifier,reports,event_types,parties,deal_stage,flow_kind,region,regulator,instruments,doc_type,issued_on,effective_on,reg_doc_url,reg_doc_title";
+  const cols0 = "id,source,source_name,url,title,summary,published_at,fetched_at,event_type,investor,investor_type,investor_country,origin_jurisdiction,target,amount_usd_m,amount_text,priority,classifier,reports,event_types,parties,deal_stage,flow_kind,region,regulator,instruments,doc_type,issued_on,effective_on,reg_doc_url,reg_doc_title";
+  // The verification columns come from a database migration; until it is applied the request is repeated without them.
+  const colsNew = cols0 + ",reg_status,topics,verified_on,reg_number";
+  let cols = colsNew;
   try {
     // A cold database can answer the first request slowly or time out; try again twice before giving up.
     let events, runs, latest, reviewed;
@@ -2852,7 +2855,7 @@ async function refresh() {
     for (let attempt = 0; ; attempt++) {
       try {
         [events, runs, latest, reviewed] = await Promise.all([
-          apiAll(`stories?select=${cols}`, "published_at.desc.nullslast,id"),
+          apiAll(`stories?select=${cols}`, "published_at.desc.nullslast,id").catch((err) => { if (cols === cols0) throw err; cols = cols0; return apiAll(`stories?select=${cols}`, "published_at.desc.nullslast,id"); }),
           api(`runs?select=*&order=started_at.desc&limit=60`),
           api(`runs_latest?select=source,finished_at`).catch(() => []),
           api(`runs?select=finished_at&source=eq.review&order=finished_at.desc&limit=1`),
@@ -3082,62 +3085,84 @@ function renderKpis() {
 const REGIONS = { gulf: "Gulf", japan: "Japan", korea: "Korea", singapore: "Singapore", hubs: "Fund hubs", global: "Overseas rules" };
 const regionTag = (e) => e.region && REGIONS[e.region] ? `<span class="src-tag" title="From a foreign source">${esc(REGIONS[e.region])}</span>` : "";
 const DOC_TYPES = { circular: "Circular", notification: "Notification", "consultation paper": "Consultation paper", "press note": "Press note", "master direction": "Master direction", other: "Other" };
+const REG_TIP = "Suggested by the automated review; confirm in the official document.";
+// Verification and legal-status labels. Nothing is called "In force" or "Superseded" unless a person verified it.
+const regDay = (e) => String(e.issued_on || e.published_at || "");
+function regStatusLabel(e) {
+  const v = !!e.verified_on, s = e.reg_status;
+  if (s === "superseded") return v ? "Superseded" : "Possibly superseded";
+  if (s === "amended") return v ? "Amended" : "Possibly amended";
+  if (s === "current" && v) return "In force";
+  return "Status not checked";
+}
+const regBadge = (e) => `<span class="src-tag" title="${esc(e.verified_on ? "Checked against the official document." : REG_TIP)}">${e.verified_on ? "Verified " + esc(toDMY(e.verified_on)) : "Auto-reviewed"}</span><span class="src-tag" title="${esc(e.verified_on ? "Status confirmed by a person." : REG_TIP)}">${regStatusLabel(e)}</span>`;
 // Regulator, document type, instruments and dates for a regulation item.
 const regMeta = (e) => [
   newPill(e),
   gradePill("A", "Grade A: the regulator's own document"),
+  regBadge(e),
   `<span class="tpill" style="--tc:var(--regulation)">${esc(e.regulator || "Regulator")}</span>`,
+  ...(Array.isArray(e.topics) ? e.topics : []).map((t) => `<span class="tpill" style="--tc:var(--regulation)">${esc(t)}</span>`),
   e.doc_type ? `<span class="src-tag">${esc(DOC_TYPES[e.doc_type] || e.doc_type)}</span>` : "",
   ...(e.instruments || []).map((i) => `<span class="src-tag">${esc(i)}</span>`),
-  e.issued_on ? `<span class="src-tag">Issued ${esc(toDMY(e.issued_on))}</span>` : "",
+  e.issued_on ? `<span class="src-tag">Issued ${esc(toDMY(e.issued_on))}</span>` : (regDay(e) ? "" : `<span class="src-tag">Undated</span>`),
   e.effective_on ? `<span class="src-tag">Effective ${esc(toDMY(e.effective_on))}</span>` : "",
 ].join("");
 const regDocLink = (e) => e.reg_doc_url ? `<a class="src-tag" href="${safeUrl(e.reg_doc_url)}" target="_blank" rel="noopener" title="${esc(e.reg_doc_title || "Official document")}">Official document ↗</a>` : "";
-const regs = { regulator: "", instrument: "", doc: "", year: "", q: "", soon: false, n: 50 };
+const regs = { regulator: "", instrument: "", doc: "", year: "", topic: "", status: "", q: "", soon: false, week: false, n: 50 };
+const REG_TOPICS = ["Registration", "KYC/AML", "Investment limits", "Debt routes", "FEMA", "Tax", "Custody & settlement", "Derivatives & P-notes", "Disclosure", "GIFT City", "Reporting", "Other"];
+const REG_STATUS = [["verified", "Verified"], ["superseded", "Possibly superseded/superseded"], ["amended", "Amended"], ["unchecked", "Status not checked"]];
 // The Regulation tab shows the newest 50 documents, then 100 more on each "Show more" tap.
 document.addEventListener("click", (e) => { if (e.target?.id === "reg-more") { regs.n += 100; renderRegs(); } });
-const regReset = () => Object.assign(regs, { regulator: "", instrument: "", doc: "", year: "", q: "", soon: false, n: 50 });
-const regPlain = () => !regs.regulator && !regs.doc && !regs.year && !regs.q;
+const regReset = () => Object.assign(regs, { regulator: "", instrument: "", doc: "", year: "", topic: "", status: "", q: "", soon: false, week: false, n: 50 });
+const regPlain = () => !regs.regulator && !regs.doc && !regs.year && !regs.q && !regs.topic && !regs.status;
+const regStatusKey = (e) => e.reg_status === "superseded" ? "superseded" : e.reg_status === "amended" ? "amended" : e.reg_status === "current" && e.verified_on ? "current" : "unchecked";
 const REG_VIEWS = [
-  ["All rules", () => {}, () => regPlain() && !regs.instrument && !regs.soon],
+  ["All rules", () => {}, () => regPlain() && !regs.instrument && !regs.soon && !regs.week],
   ["FPI", () => { regs.instrument = "FPI"; }, () => regs.instrument === "FPI" && !regs.soon],
   ["FDI", () => { regs.instrument = "FDI"; }, () => regs.instrument === "FDI" && !regs.soon],
   ["FVCI", () => { regs.instrument = "FVCI"; }, () => regs.instrument === "FVCI" && !regs.soon],
   ["GIFT City", () => { regs.instrument = "GIFT City"; }, () => regs.instrument === "GIFT City" && !regs.soon],
   ["Proposals", () => { regs.doc = "consultation paper"; }, () => regs.doc === "consultation paper"],
   ["Not yet in force", () => { regs.soon = true; }, () => regs.soon],
+  ["Changed this week", () => { regs.week = true; }, () => regs.week],
 ];
 function renderRegs(keepFocus) {
   const box = $("reg-body");
   if (!state.events?.length) { box.innerHTML = skelCards(3); return; }
   const all = state.events.filter((e) => e.event_type === "regulation");
-  const day = (e) => String(e.issued_on || e.published_at || ""), today = dayStr(new Date()), q = regs.q.trim().toLowerCase();
+  const day = regDay, today = dayStr(new Date()), weekAgo = dayStr(new Date(Date.now() - 7 * 864e5)), q = regs.q.trim().toLowerCase();
   const list = all.filter((e) => (!regs.regulator || e.regulator === regs.regulator) && (!regs.instrument || (e.instruments || []).includes(regs.instrument)) && (!regs.doc || e.doc_type === regs.doc) &&
-      (!regs.year || day(e).slice(0, 4) === regs.year) && (!regs.soon || (e.effective_on && String(e.effective_on) > today)) &&
+      (!regs.year || day(e).slice(0, 4) === regs.year) && (!regs.soon || (e.effective_on && String(e.effective_on) > today)) && (!regs.week || (day(e).slice(0, 10) >= weekAgo && day(e).slice(0, 10) <= today)) &&
+      (!regs.topic || (Array.isArray(e.topics) && e.topics.includes(regs.topic))) && (!regs.status || (regs.status === "verified" ? !!e.verified_on : regStatusKey(e) === regs.status)) &&
       (!q || [e.title, e.summary].some((x) => x && x.toLowerCase().includes(q))))
     .sort((a, b) => day(b).localeCompare(day(a)));
   const years = [...new Set(all.map((e) => day(e).slice(0, 4)).filter(Boolean))].sort().reverse();
+  const regulators = [...new Set(all.map((e) => e.regulator).filter(Boolean))].sort(), instruments = [...new Set(["FPI", "FDI", "FVCI", "ODI", "GIFT City", ...all.flatMap((e) => e.instruments || [])])];
   const sel = (id, label, cur, opts) => `<select id="${id}" aria-label="${label}"><option value="">${label}: all</option>${opts.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
   const chips = [];
   if (regs.regulator) chips.push([regs.regulator, "regulator"]);
   if (regs.instrument) chips.push([regs.instrument, "instrument"]);
   if (regs.doc) chips.push([DOC_TYPES[regs.doc] || regs.doc, "doc"]);
   if (regs.year) chips.push([regs.year, "year"]);
+  if (regs.topic) chips.push([regs.topic, "topic"]);
+  if (regs.status) chips.push([(REG_STATUS.find((x) => x[0] === regs.status) || [0, regs.status])[1], "status"]);
   if (regs.soon) chips.push(["Not yet in force", "soon"]);
+  if (regs.week) chips.push(["Changed this week", "week"]);
   if (q) chips.push([`“${regs.q.trim()}”`, "q"]);
-  box.innerHTML = `<div class="qviews" role="group" aria-label="Quick views">${REG_VIEWS.map((v, i) => `<button type="button" data-rv="${i}" aria-pressed="${v[2]()}">${v[0]}</button>`).join("")}</div>` +
-    `<div class="filters"><input type="search" id="reg-q" placeholder="Search rules: KYC, custodian, VRR…" aria-label="Search rules" value="${esc(regs.q)}" autocomplete="off">${sel("reg-r", "Regulator", regs.regulator, [["SEBI", "SEBI"], ["RBI", "RBI"], ["IFSCA", "IFSCA"]])}${sel("reg-i", "Applies to", regs.instrument, ["FPI", "FDI", "FVCI", "ODI", "GIFT City"].map((x) => [x, x]))}${sel("reg-d", "Document", regs.doc, Object.entries(DOC_TYPES))}${sel("reg-y", "Year", regs.year, years.map((y) => [y, y]))}</div>` +
+  box.innerHTML = `<p class="sub" style="margin:0 0 8px">Not legal advice. Check the official document.</p><div class="qviews" role="group" aria-label="Quick views">${REG_VIEWS.map((v, i) => `<button type="button" data-rv="${i}" aria-pressed="${v[2]()}">${v[0]}</button>`).join("")}</div>` +
+    `<div class="filters"><input type="search" id="reg-q" placeholder="Search rules: KYC, custodian, VRR…" aria-label="Search rules" value="${esc(regs.q)}" autocomplete="off">${sel("reg-r", "Regulator", regs.regulator, regulators.map((x) => [x, x]))}${sel("reg-i", "Applies to", regs.instrument, instruments.map((x) => [x, x]))}${sel("reg-t", "Topic", regs.topic, REG_TOPICS.map((x) => [x, x]))}${sel("reg-s", "Status", regs.status, REG_STATUS)}${sel("reg-d", "Document", regs.doc, Object.entries(DOC_TYPES))}${sel("reg-y", "Year", regs.year, years.map((y) => [y, y]))}</div>` +
     `<div class="fchips">${chips.length ? `<span><b>${list.length}</b> ${list.length === 1 ? "document" : "documents"}</span>` + chips.map((c) => `<button type="button" data-rc="${c[1]}" aria-label="Remove filter: ${esc(c[0])}">${esc(c[0])} ✕</button>`).join("") + `<button type="button" class="clr" data-rc="all">Clear all</button>` : ""}</div>` +
     (list.length ? list.slice(0, regs.n).map((e) => `<article class="card scard regcard"><div class="meta">${regMeta(e)}</div>
       <div style="margin:6px 0 4px"><a class="title" href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a></div>
       ${e.summary ? `<div class="summary">${esc(e.summary)}</div>` : ""}
       <div class="scard-foot"><a class="src-tag" href="${safeUrl(e.url)}" target="_blank" rel="noopener">Official document ↗</a></div></article>`).join("") + (list.length > regs.n ? `<div class="filters" style="justify-content:center"><button class="reset" id="reg-more" type="button">Show more (${list.length - regs.n} older)</button></div>` : "")
-      : noRows(all.length ? "No documents match these filters." : "No regulatory updates yet. SEBI and RBI documents on FPI, FVCI, FDI, ODI and GIFT City appear here after the daily review."));
-  [["reg-r", "regulator"], ["reg-i", "instrument"], ["reg-d", "doc"], ["reg-y", "year"]].forEach(([id, k]) => { $(id).onchange = (ev) => { regs[k] = ev.target.value; regs.n = 50; renderRegs(); }; });
+      : noRows(all.length ? "No documents match these filters." : "No regulatory updates yet. Official documents from SEBI, RBI, IFSCA and other regulators on FPI, FVCI, FDI, ODI and GIFT City appear here after the daily review."));
+  [["reg-r", "regulator"], ["reg-i", "instrument"], ["reg-d", "doc"], ["reg-y", "year"], ["reg-t", "topic"], ["reg-s", "status"]].forEach(([id, k]) => { $(id).onchange = (ev) => { regs[k] = ev.target.value; regs.n = 50; renderRegs(); }; });
   $("reg-q").oninput = (ev) => { regs.q = ev.target.value; regs.n = 50; renderRegs(true); };
   if (keepFocus) { const i = $("reg-q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
   box.querySelectorAll("[data-rv]").forEach((b) => b.onclick = () => { regReset(); REG_VIEWS[b.dataset.rv][1](); renderRegs(); });
-  box.querySelectorAll("[data-rc]").forEach((b) => b.onclick = () => { const k = b.dataset.rc; if (k === "all") regReset(); else regs[k] = k === "soon" ? false : ""; renderRegs(); });
+  box.querySelectorAll("[data-rc]").forEach((b) => b.onclick = () => { const k = b.dataset.rc; if (k === "all") regReset(); else regs[k] = k === "soon" || k === "week" ? false : ""; renderRegs(); });
 }
 // Home: regulatory changes issued this calendar month (the last 30 days early in a month).
 function renderOvRegChanges() {
