@@ -1,6 +1,8 @@
 -- Rollback for 20261209_regulation_library.sql: restores the previous stories view and review functions, then drops the reg_* columns.
--- Drops stories first (it depends on the columns) and re-grants as before.
+-- Drops story_counts and stories first (stories depends on the columns, story_counts on stories), then recreates both as live.
 begin;
+set local lock_timeout = '5s';
+drop view public.story_counts;
 drop view public.stories;
 create view public.stories as
  SELECT e.id,
@@ -173,8 +175,19 @@ begin
 end $function$;
 
 alter view public.stories owner to postgres;
-grant select on public.stories to anon, authenticated;
+grant select, maintain on public.stories to anon, authenticated;
 grant all on public.stories to service_role;
+
+create view public.story_counts with (security_invoker = true) as
+ SELECT event_type,
+    count(*)::integer AS total,
+    count(*) FILTER (WHERE COALESCE(published_at, fetched_at) >= (now() - '7 days'::interval))::integer AS last_7d
+   FROM stories
+  WHERE status <> 'ignored'::text
+  GROUP BY event_type;
+alter view public.story_counts owner to postgres;
+grant select, maintain on public.story_counts to anon, authenticated;
+grant all on public.story_counts to service_role;
 
 alter table public.events drop constraint if exists events_reg_status_check;
 alter table public.events
