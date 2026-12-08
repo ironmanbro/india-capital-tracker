@@ -11,6 +11,18 @@ What exists in the repository: collectors for five sources in `pipeline/regs/sou
 3. Then run `supabase/tests/regulation_library.sql` in the SQL editor. It inserts test rows and ends with `rollback`, so nothing is kept.
 4. Success: the migration returns without error; the test script finishes without an `exception` message. Failure: an error naming the check that failed. Stop and send it to Claude; do not continue.
 
+## 1b. Install the updated review prompt (right after step 1, before any collection in step 5)
+
+The daily review is a claude.ai scheduled task, outside this repository.
+1. Open `pipeline/REVIEW_PROMPT.md`; copy everything below the `---` line.
+2. In claude.ai, open the existing daily 9am review task (Supabase connector attached) and replace its prompt with the copied text.
+3. Run the task once by hand.
+4. Success: its last line is one line of counts in the form "reviewed / kept / regulation kept / duplicates / dropped / still pending". If it says "NO SUPABASE TOOL", the connector is not attached. If a call fails twice it stops; send Claude the error.
+
+After the review, kept regulation rows appear on the Regulation tab with the badge "Auto-reviewed". Be clear that the review is automated (an AI model), not a human check.
+
+Why this order: the migration queues rows from fiu, cbdt, nse, bse and dpiit for review as soon as they exist. The old prompt only accepts regulation rows from SEBI and RBI, so if the 9am task runs with the old prompt it marks collected rows from the new sources as irrelevant and reviewed; those rows never return (they leave the queue and their dedup key blocks re-insertion). Order: migration (1), prompt (1b), then collect (5). If you cannot install the prompt immediately, pause the daily task until you have.
+
 ## 2. Confirm the GitHub Actions secrets
 
 GitHub, repository Settings, Secrets and variables, Actions. Both `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` must be listed (names only; values are hidden). No new secret is needed. Success: both names are there. If one is missing, add it before step 5.
@@ -30,7 +42,7 @@ The development container saw: 200 for SEBI, RBI, FIU-IND (only a 247 byte stub)
 Decision rules, for each source that does not answer 200 from Actions:
 - Do not work around it (no proxies, no header tricks, no bypassing a bot wall).
 - Record it in `pipeline/SOURCES.md` (add the Actions result next to the dev-container result) and in the source's note in `SOURCE_NOTES` in `pipeline/regs/sources/__init__.py`, so the run output says what is not covered.
-- If a source that is registered and enabled (`dpiit`, `bse`, `cbdt`; `nse` and `fiu` only if you opted them in) is blocked from Actions, expect it to fail every run and turn the workflow red after 3 days (step 5). Either leave it red on purpose and tell the bank it is not covered, or ask Claude to remove it from `SOURCES`.
+- If a source that is registered and enabled (`dpiit`, `bse`, `cbdt`; `nse` and `fiu` only if you opted them in) is blocked from Actions, expect it to fail every run and turn the workflow red once its stale threshold passes (step 5). Either leave it red on purpose and tell the bank it is not covered, or ask Claude to remove it from `SOURCES`.
 - NSDL, CDSL, CCIL and Income-tax's `incometaxindia.gov.in` have no collector in this workflow; the probe result is only a record.
 
 ## 5. Run the collector: locally with --dry-run, then for real
@@ -38,35 +50,29 @@ Decision rules, for each source that does not answer 200 from Actions:
 **Terms of use first.** The `nse` and `fiu` sources are disabled by default: NSE's terms prohibit automated collection and FIU-IND's restrict commercial use (see the source-terms document). They run only if you set `REGS_ENABLE=nse,fiu` (a comma list; for example in the workflow's `env:` block). Leave them off unless you have decided, ideally with counsel, to turn them on. A disabled source prints `<name>: disabled (terms of use; set REGS_ENABLE=nse,fiu)` and is never counted as failed or stale.
 
 1. Dry run, from the repository root, locally (needs no secrets, writes nothing): `python -m pipeline.regs.run --dry-run`. Success: one line per enabled source, `<name>: <found> found, <kept> kept (dry run)`, then the `NOTE` lines. The workflow itself has no dry-run switch, so this is the only dry run.
-2. Real run: Actions tab, workflow "Collect regulation updates" (`regs_collect`), Run workflow. It runs `python -m pipeline.regs.run` (needs the two secrets from step 2). Open the run log.
+2. Real run (only after steps 1 and 1b): Actions tab, workflow "Collect regulation updates" (`regs_collect`), Run workflow. It runs `python -m pipeline.regs.run` (needs the two secrets from step 2). Open the run log.
 
 Read the log:
 - One line per source: `<name>: <found> found, <kept> kept, <new> new`. Sources: `dpiit`, `bse`, `cbdt` (plus `nse` and `fiu` if enabled). `FAILED <reason>` means that source failed; the others still ran.
 - Then one `NOTE <source>: ...` line per source. These are the honest coverage limits (see "Known limits" below). Keep them in view when you talk about coverage.
-- A final `STALE (no new items in 3 days): ...` line, if any.
+- A final `STALE (no successful run that found items within its threshold): <name> (<days>d)` line, if any.
 
-Run result: green means at least one source worked and no source is stale. Red (exit 1) means either every source failed, or a source has had no run with new items in the last 3 days, or the stale check itself could not read the `runs` table. A source that fails while the others work stays green but is logged as failed in the `runs` table (`ok = false`); check the log lines, not only the colour.
+Run result: green means at least one source worked and no source is stale. Red (exit 1) means either every source failed, or a source has had no successful run that found items within its own threshold (dpiit 30 days, cbdt 14, bse 7, others 3; `STALE_DAYS` in `pipeline/regs/sources/__init__.py`), or the stale check itself could not read the `runs` table. A source that fails while the others work stays green but is logged as failed in the `runs` table (`ok = false`); check the log lines, not only the colour.
 
-The stale check has a first-run grace: a source whose oldest `runs` row is less than 3 days old is not reported stale, so a source that finds nothing new on its first day (for example BSE, which only reads the current day's notices) does not turn the first run red. After 3 days of runs, a source with no new items is reported.
+The stale check counts a run as healthy when it succeeded and found at least one item (found, not newly stored), so a source with nothing new but a working page stays green. It has a first-run grace: a source whose oldest `runs` row is newer than its threshold is not judged yet.
 
 Newly collected documents do not appear on the site yet; they wait for the daily review (step 6). After this manual run, the 3-hourly schedule (`15 */3 * * *`, UTC) takes over; no action is needed.
 
-## 6. Install the updated review prompt
+## 6. Review prompt (already done in step 1b)
 
-The daily review is a claude.ai scheduled task, outside this repository.
-1. Open `pipeline/REVIEW_PROMPT.md`; copy everything below the `---` line.
-2. In claude.ai, open the existing daily 9am review task (Supabase connector attached) and replace its prompt with the copied text.
-3. Run the task once by hand.
-4. Success: its last line is one line of counts in the form "reviewed / kept / regulation kept / duplicates / dropped / still pending". If it says "NO SUPABASE TOOL", the connector is not attached. If a call fails twice it stops; send Claude the error.
-
-After the review, kept regulation rows appear on the Regulation tab with the badge "Auto-reviewed". Be clear that the review is automated (an AI model), not a human check.
+If you skipped step 1b, do it now, before the daily review next runs. See step 1b.
 
 ## 7. Load the verified seed
 
 1. Open `pipeline/regs/seed/fpi_core.json` and read the 20 entries (title, number, date, URL, status, the quoted evidence). Also read `pipeline/regs/seed/UNVERIFIED.md`, the list of documents that were deliberately not added.
-2. From the repository root: `python -m pipeline.regs.seed --dry-run`. Success: `dry run: would write 20 rows`. It writes nothing.
-3. Set the two environment variables in your shell (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`; never paste the values into a chat) and run `python -m pipeline.regs.seed --apply --yes`. Success: `seed: 20 rows, N new` (N is 20 on a first run). This writes 20 rows to the production `events` table. It is one-way: re-running skips rows that already exist, so a later correction to the JSON file does not change the stored row; change a stored row with an SQL update.
-4. Duplicates: the seed row for a document is stored under `seed:<url>`, a collector row under `<source>:<url>`. Before writing, `--apply` looks up every seed URL in `events` and stops with exit code 3, listing the URLs, if any already exists as another row (for example after step 5 collected it). Remove or hide the collected row first (SQL, in the Supabase editor), or re-run with `--allow-duplicates` if you accept the document showing twice. A collected row whose URL differs from the seed URL for the same document is not detected; look for doubles on the Regulation tab after loading.
+2. From the repository root: `python -m pipeline.regs.seed --dry-run`. Success: `dry run: would write 20 rows` (with the two variables set it also prints the insert and update split; it only reads).
+3. Set the two environment variables in your shell (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`; never paste the values into a chat) and run `python -m pipeline.regs.seed --apply --yes`. Success: `seed: 20 rows, I inserted, U updated`. Documents that already exist in production are UPDATED in place, not duplicated; only the rest are inserted. Run `python -m pipeline.regs.seed --dry-run` with the two variables set first to see the split without writing: about 10 of the 20 documents already exist (SEBI circulars, FPI and FVCI Regulations, and the RBI VRR, Master Direction 2025 and Directions 2026 pages stored under other URLs), so expect roughly 10 inserts and 10 updates, not 20 new. Re-running is safe and re-applies the verified values, so a later correction to the JSON file does reach the stored rows.
+4. Existing documents: an update sets `classifier='review'`, `reg_status`, `verified_on`, `topics`, `reg_number`, the title and URL (verbatim from the seed), type, regulator, instruments, dates and summary, makes the row a regulation row again, and clears `duplicate_of`. Note: the earlier review had marked three seed documents (the SEBI FPI Regulations, the FVCI Regulations and SWAGAT-FI) as `irrelevant`; the seed re-asserts them as regulation rows, which is intended. Three RBI documents are stored under other URLs; the seed lists them in `match_url` so they are updated rather than duplicated. A collected copy of a document under a URL the seed does not know is not detected; look for doubles on the Regulation tab after loading.
 
 Do this before step 8 so the spot-check can include seed rows.
 
@@ -79,14 +85,14 @@ Open the site's Regulation tab (production site, after step 3 deploys). Pick fiv
 Each run of each source writes a row to the `runs` table with the source name `regs_<name>`. Run this in the Supabase SQL editor, any time:
 
 ```sql
-select source, max(started_at) filter (where items_new > 0) from runs where source like 'regs_%' group by 1;
+select source, max(started_at) filter (where ok and items_found > 0) from runs where source like 'regs_%' group by 1;
 ```
 
-Success: each source has a recent date. A source whose date is older than 3 days is stale; the collector prints `STALE (no new items in 3 days): <names>` and the Actions run turns red. A source that always runs but never finds anything (for example a page whose layout changed) is meant to raise an error rather than return zero, so it shows as `FAILED` in the log and `ok = false` in `runs`. The older edge functions (`regs`, `ifsca-regs`) are not covered by this check.
+Success: each source has a recent date. A source whose date is older than its threshold (dpiit 30 days, cbdt 14, bse 7, others 3) is stale; the collector prints `STALE (...): <name> (<days>d)` and the Actions run turns red. A source that always runs but never finds anything (for example a page whose layout changed) is meant to raise an error rather than return zero, so it shows as `FAILED` in the log and `ok = false` in `runs`. The older edge functions (`regs`, `ifsca-regs`) are not covered by this check.
 
 ## 10. Rollback (how and when)
 
-When: the Regulation tab or the existing deal pages break after step 1, or the daily review misbehaves, and a fix is not quick. How: run `supabase/rollback/20261209_regulation_library_down.sql` in the SQL editor (it drops and recreates `story_counts` and `stories`, restores the previous review functions, and drops the five new columns). Warning: dropping the columns deletes their contents, including `reg_status`, `topics` and `verified_on` for every row, seed included. Before rolling back, ask Claude to export those columns. After a rollback, set the claude.ai review prompt back to the previous version and disable `regs_collect` (Actions, workflow menu, Disable workflow), because the collector needs the new columns.
+When: the Regulation tab or the existing deal pages break after step 1, or the daily review misbehaves, and a fix is not quick. How: run `supabase/rollback/20261209_regulation_library_down.sql` in the SQL editor (it drops and recreates `story_counts` and `stories`, restores the previous review functions, and drops the five new columns). Warning: dropping the columns deletes their contents, including `reg_status`, `topics` and `verified_on` for every row, seed included. Before rolling back, ask Claude to export those columns. After a rollback, set the claude.ai review prompt back to the previous version and disable `regs_collect` (Actions, workflow menu, Disable workflow), because the collector needs the new columns. The rollback keeps the review gate for the 11 sources (sebi, rbi, ifsca, fiu, cbdt, nsdl, cdsl, nse, bse, dpiit, news), so rows already collected from the new sources and not yet reviewed stay hidden from the public site; reviewed rows stay visible. Rows that were verified by the seed remain (as ordinary reviewed rows) but lose their Verified labels with the columns.
 
 ## Known limits you must not overclaim to the bank
 
