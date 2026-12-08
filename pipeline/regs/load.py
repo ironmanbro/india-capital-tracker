@@ -60,7 +60,9 @@ def log_run(source: str, started: datetime, ok: bool, found: int, added: int, er
 
 
 def stale_sources(names: list[str], days: int, url: str, key: str) -> list[str]:
-    """Names with no runs row showing new items in the last `days` days.
+    """Names with no successful runs row that found items (items_found > 0, ok) in the last `days` days.
+
+    A source that fetched fine but had nothing new is healthy; one that finds nothing or fails is not.
 
     First-run grace: a source whose oldest runs row is newer than `days` days has not been running long enough
     to judge, so it is not reported (otherwise a source with nothing new on its first day turns the run red).
@@ -75,7 +77,7 @@ def stale_sources(names: list[str], days: int, url: str, key: str) -> list[str]:
                                     "order": "started_at.desc", "limit": "1000"})
         return {r["source"] for r in _req("GET", f"{url}/rest/v1/runs?{q}", key) or []}
 
-    seen = sources_with({"items_new": "gt.0", "started_at": f"gte.{since}"}, names)
+    seen = sources_with({"ok": "eq.true", "items_found": "gt.0", "started_at": f"gte.{since}"}, names)
     quiet = [n for n in names if f"regs_{n}" not in seen]
     if not quiet:
         return []

@@ -77,7 +77,7 @@ def _stale_net(monkeypatch, recent, old):
 
     def fake(req, timeout=0):
         urls.append(req.full_url)
-        rows = recent if "items_new=gt.0" in req.full_url else old
+        rows = recent if "items_found=gt.0" in req.full_url else old
         return Resp(json.dumps([{"source": f"regs_{n}"} for n in rows]).encode())
     monkeypatch.setattr(load.urllib.request, "urlopen", fake)
     return urls
@@ -86,7 +86,7 @@ def _stale_net(monkeypatch, recent, old):
 def test_stale_sources_query_and_result(monkeypatch):
     urls = _stale_net(monkeypatch, recent=["fresh"], old=["fresh", "never"])
     assert load.stale_sources(["fresh", "never"], 3, URL, KEY) == ["never"]
-    assert "items_new=gt.0" in urls[0] and "started_at=gte." in urls[0] and "order=started_at.desc" in urls[0]
+    assert "items_found=gt.0" in urls[0] and "ok=eq.true" in urls[0] and "items_new" not in urls[0] and "started_at=gte." in urls[0] and "order=started_at.desc" in urls[0]
     assert "regs_fresh" in urls[0] and "regs_never" in urls[0]
     assert "started_at=lt." in urls[1] and "regs_never" in urls[1] and "regs_fresh" not in urls[1]
 

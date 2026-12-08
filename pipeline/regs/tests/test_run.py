@@ -165,3 +165,23 @@ def test_dry_run_all_failed_returns_1_and_writes_nothing(monkeypatch, calls, cap
     assert run.main(["--dry-run"]) == 1
     assert calls["upsert"] == [] and calls["runs"] == []
     assert "FAILED" in capsys.readouterr().out
+
+
+def test_stale_threshold_is_per_source(monkeypatch, calls):
+    set_sources(monkeypatch, dpiit=good, bse=good, other=good)
+    seen = {}
+    monkeypatch.setattr(load, "stale_sources", lambda names, days, url, key: seen.setdefault(days, list(names)) and [])
+    assert run.main([]) == 0
+    assert seen == {30: ["dpiit"], 7: ["bse"], 3: ["other"]}
+
+
+def test_stale_days_override_and_report_names_threshold(monkeypatch, calls, capsys):
+    set_sources(monkeypatch, dpiit=good)
+    monkeypatch.setattr(load, "stale_sources", lambda names, days, url, key: list(names))
+    assert run.main([]) == 1
+    assert "dpiit (30d)" in capsys.readouterr().out
+
+
+def test_stale_thresholds_registry():
+    assert sources.STALE_DAYS["dpiit"] == 30 and sources.STALE_DAYS["cbdt"] == 14 and sources.STALE_DAYS["bse"] == 7
+    assert sources.STALE_DAYS_DEFAULT == 3

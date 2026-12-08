@@ -15,6 +15,11 @@ SOURCES: dict[str, Callable[[], list[RawItem]]] = {"dpiit": dpiit.fetch, "nse": 
 # (comma list, e.g. REGS_ENABLE=nse,fiu). See docs/superpowers/plans/2026-12-09-source-terms.md.
 DISABLED_BY_DEFAULT: frozenset[str] = frozenset({"nse", "fiu"})
 
+# Days without a successful run that found items before a source counts as stale. Slow-moving sources get longer
+# thresholds: DPIIT issues press notes a few times a year, CBDT lists about ten items in total, BSE's feed is current-day.
+STALE_DAYS_DEFAULT = 3
+STALE_DAYS: dict[str, int] = {"dpiit": 30, "bse": 7, "cbdt": 14}
+
 # Honest coverage limits, printed by run.py so a quiet source is not mistaken for full coverage.
 SOURCE_NOTES: dict[str, str] = {
     "bse": "Current-day RSS notices only; BSE's circulars API returns 403 and is not worked around; no circular numbers.",
