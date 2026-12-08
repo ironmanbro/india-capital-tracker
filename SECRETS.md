@@ -10,3 +10,5 @@
 | `ANTHROPIC_API_KEY` (optional) | LLM step in `ingest` | Supabase edge function environment | No | Not exposed |
 
 Rules: never paste these into a chat or commit them; refer to them by name; rotate by deploying the new value before revoking the old one.
+
+The regulation workflows (`regs_collect`, `regs_probe`) use the two existing GitHub Actions secrets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` and never print them. No new secrets were added.

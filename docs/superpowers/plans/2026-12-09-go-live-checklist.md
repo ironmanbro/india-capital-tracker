@@ -1,0 +1,103 @@
+# FPI Regulation Library: go-live checklist (owner actions)
+
+Do these in order. Nothing here has been run against production by the build. Spec: `docs/superpowers/specs/2026-12-08-fpi-regulation-library-design.md`. Plan: `docs/superpowers/plans/2026-12-09-fpi-regulation-library.md`. Source terms: `docs/superpowers/plans/2026-12-09-source-terms.md` (read it before step 8; it is not legal advice).
+
+What exists in the repository: collectors for five sources in `pipeline/regs/sources/` (DPIIT, NSE, BSE, FIU-IND, CBDT), run by `.github/workflows/regs_collect.yml` every 3 hours; SEBI, RBI and IFSCA regulation rows come from the older Supabase edge functions (`regs`, `ifsca-regs`); the Regulation tab in `site/index.html`; a verified seed of 20 rows; the daily review prompt in `pipeline/REVIEW_PROMPT.md`.
+
+## 1. Review and apply the database migration
+
+1. Read `supabase/migrations/20261209_regulation_library.sql` (adds five columns to `events`: `reg_status`, `topics`, `verified_on`, `reg_number`, `supersedes_hint`; replaces the `stories` view, `review_queue` and `apply_review`). Read the undo script `supabase/rollback/20261209_regulation_library_down.sql` so you know what step 10 does.
+2. Apply the migration through the Supabase API (ask Claude to apply it with the Supabase connector, or paste the file into the Supabase SQL editor). The migration is idempotent (`add column if not exists`, `create or replace`), so a second run is harmless. It takes a brief lock on `events` (it sets a 5 second `lock_timeout` and fails rather than waiting); apply it off-peak, for example late evening India time.
+3. Then run `supabase/tests/regulation_library.sql` in the SQL editor. It inserts test rows and ends with `rollback`, so nothing is kept.
+4. Success: the migration returns without error; the test script finishes without an `exception` message. Failure: an error naming the check that failed. Stop and send it to Claude; do not continue.
+
+## 2. Confirm the GitHub Actions secrets
+
+GitHub, repository Settings, Secrets and variables, Actions. Both `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` must be listed (names only; values are hidden). No new secret is needed. Success: both names are there. If one is missing, add it before step 5.
+
+## 3. Merge the branch to `main`
+
+Merge the pull request for this branch into `main`. Cloudflare publishes `site/` on every push to `main` (about a minute or two). The workflows also only become runnable from the Actions tab once they are on the default branch.
+
+If you merge before step 1, the Regulation tab still loads: it falls back to the older column list when the new columns do not exist yet, so it shows documents without the new badges. Do step 1 first anyway so the daily review can use the new fields.
+
+## 4. Run the access probe from GitHub Actions
+
+Actions tab, workflow "Regulation sources access probe" (`regs_probe`), Run workflow. Open the run; the table is in the job summary. Success: a table of 13 URLs with a status each.
+
+The development container saw: 200 for SEBI, RBI, FIU-IND (only a 247 byte stub), IFSCA, NSE, BSE, CCIL and DPIIT; 403 for incometaxindia.gov.in and cdslindia.com; an SSL error for nsdl.co.in. See `docs/superpowers/plans/2026-12-09-probe-results.md`. The Actions answer may differ.
+
+Decision rules, for each source that does not answer 200 from Actions:
+- Do not work around it (no proxies, no header tricks, no bypassing a bot wall).
+- Record it in `pipeline/SOURCES.md` (add the Actions result next to the dev-container result) and in the source's note in `SOURCE_NOTES` in `pipeline/regs/sources/__init__.py`, so the run output says what is not covered.
+- If a source that is registered (`dpiit`, `nse`, `bse`, `fiu`, `cbdt`) is blocked from Actions, expect it to fail every run and turn the workflow red after 3 days (step 5). Either leave it red on purpose and tell the bank it is not covered, or ask Claude to remove it from `SOURCES`.
+- NSDL, CDSL, CCIL and Income-tax's `incometaxindia.gov.in` have no collector in this workflow; the probe result is only a record.
+
+## 5. Run the collector once by hand
+
+Actions tab, workflow "Collect regulation updates" (`regs_collect`), Run workflow. It runs `python -m pipeline.regs.run` (needs the two secrets from step 2). Open the run log.
+
+Read the log:
+- One line per source: `<name>: <found> found, <kept> kept, <new> new`. Sources: `dpiit`, `nse`, `bse`, `fiu`, `cbdt`. `FAILED <reason>` means that source failed; the others still ran.
+- Then one `NOTE <source>: ...` line per source. These are the honest coverage limits (see "Known limits" below). Keep them in view when you talk about coverage.
+- A final `STALE (no new items in 3 days): ...` line, if any.
+
+Run result: green means at least one source worked and no source is stale. Red (exit 1) means either every source failed, or a source has had no run with new items in the last 3 days, or the stale check itself could not read the `runs` table. A source that fails while the others work stays green but is logged as failed in the `runs` table (`ok = false`); check the log lines, not only the colour.
+
+Expect a red first run: the stale check has no grace period, so a source that finds nothing new on its very first day (for example BSE, which only reads the current day's notices) is reported stale at once. Look at which source is named, then check it again after 3 days. This is not an outage.
+
+Newly collected documents do not appear on the site yet; they wait for the daily review (step 6). After this manual run, the 3-hourly schedule (`15 */3 * * *`, UTC) takes over; no action is needed.
+
+## 6. Install the updated review prompt
+
+The daily review is a claude.ai scheduled task, outside this repository.
+1. Open `pipeline/REVIEW_PROMPT.md`; copy everything below the `---` line.
+2. In claude.ai, open the existing daily 9am review task (Supabase connector attached) and replace its prompt with the copied text.
+3. Run the task once by hand.
+4. Success: its last line is one line of counts in the form "reviewed / kept / regulation kept / duplicates / dropped / still pending". If it says "NO SUPABASE TOOL", the connector is not attached. If a call fails twice it stops; send Claude the error.
+
+After the review, kept regulation rows appear on the Regulation tab with the badge "Auto-reviewed". Be clear that the review is automated (an AI model), not a human check.
+
+## 7. Spot-check five items on the Regulation tab
+
+Open the site's Regulation tab (production site, after step 3 deploys). Pick five items from different regulators, at least two from the seed (badge "Verified") and at least two newly collected ones. For each, click the official link and compare title, date, number and regulator with the official page. Success: all five match. Any mismatch: note the item and tell Claude; do not present the library to the bank until it is explained.
+
+## 8. Load the verified seed
+
+1. Open `pipeline/regs/seed/fpi_core.json` and read the 20 entries (title, number, date, URL, status, the quoted evidence). Also read `pipeline/regs/seed/UNVERIFIED.md`, the list of documents that were deliberately not added.
+2. From the repository root: `python -m pipeline.regs.seed --dry-run`. Success: `dry run: would write 20 rows`. It writes nothing.
+3. Set the two environment variables in your shell (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`; never paste the values into a chat) and run `python -m pipeline.regs.seed --apply --yes`. Success: `seed: 20 rows, N new` (N is 20 on a first run). This writes 20 rows to the production `events` table. It is one-way: re-running skips rows that already exist, so a later correction to the JSON file does not change the stored row; change a stored row with an SQL update.
+4. Open item (not yet resolved when this was written): a seed row is stored under the key `seed:<url>`, and a collector row for the same official document is stored under `<source>:<url>`, so the same document can appear twice (one Verified, one Auto-reviewed). The planned hardening round resolves this before the bank demo (see the progress ledger in `.superpowers/sdd/2026-12-09-fpi-regulation-library/progress.md` if you have it). Until then, check for doubles after step 5 and tell Claude about any.
+
+Do this after step 7 so you have seen the collected rows first.
+
+## 9. Check that a quiet source shows up
+
+Each run of each source writes a row to the `runs` table with the source name `regs_<name>`. Run this in the Supabase SQL editor, any time:
+
+```sql
+select source, max(started_at) filter (where items_new > 0) from runs where source like 'regs_%' group by 1;
+```
+
+Success: each source has a recent date. A source whose date is older than 3 days is stale; the collector prints `STALE (no new items in 3 days): <names>` and the Actions run turns red. A source that always runs but never finds anything (for example a page whose layout changed) is meant to raise an error rather than return zero, so it shows as `FAILED` in the log and `ok = false` in `runs`. The older edge functions (`regs`, `ifsca-regs`) are not covered by this check.
+
+## 10. Rollback (how and when)
+
+When: the Regulation tab or the existing deal pages break after step 1, or the daily review misbehaves, and a fix is not quick. How: run `supabase/rollback/20261209_regulation_library_down.sql` in the SQL editor (it drops and recreates `story_counts` and `stories`, restores the previous review functions, and drops the five new columns). Warning: dropping the columns deletes their contents, including `reg_status`, `topics` and `verified_on` for every row, seed included. Before rolling back, ask Claude to export those columns. After a rollback, set the claude.ai review prompt back to the previous version and disable `regs_collect` (Actions, workflow menu, Disable workflow), because the collector needs the new columns.
+
+## Known limits you must not overclaim to the bank
+
+The coverage notes below are the ones printed on every collector run (`SOURCE_NOTES` in `pipeline/regs/sources/__init__.py`) plus the seed's gaps (`pipeline/regs/seed/UNVERIFIED.md`). Do not say "every circular", "complete" or "real time".
+
+- BSE is thin: current-day RSS notices only; BSE's circulars API returned 403 and is not worked around; no circular numbers.
+- NSE: public circulars JSON, latest 60 only; some links are zip archives.
+- FIU-IND is weak: only the "What's New" notice page (tenders, vacancies, non-compliance lists, MoUs); no publication dates; PMLA rules, circulars and guidelines are not listed anywhere the collector can read; `www.fiuindia.gov.in` returned a firewall reject, so the collector uses the bare host.
+- CBDT: only the Income-tax portal's latest-news items (about 10, mostly notifications) with the portal's summary titles, not official notification titles; `incometaxindia.gov.in` (the full notifications and circulars database) is blocked and not covered.
+- DPIIT: press notes and yearly compilation PDFs only; updates to the Consolidated FDI Policy are not covered.
+- NSDL and CDSL (depositories) are not collected at all.
+- IFSCA regulation rows come from the `ifsca-regs` edge function, which publishes without the daily review.
+- SEBI and RBI come from the older `regs` edge function (RSS feeds, with a daily listing-page backup); the seed holds the base FPI documents only, and later amending SEBI circulars are not all in it.
+- The daily review is automated (an AI model), labelled "Auto-reviewed"; a human spot-check comes later. Only seed rows carry "Verified" with a date, and only 20 of them exist. AI-written fields (summary, topics, status, replaces) are suggestions; a status of "superseded" that nobody verified is shown as "Possibly superseded".
+- No item uses status `current`: nothing has been confirmed as in force on the day.
+- Source terms: several sources restrict reuse or automated collection (see `2026-12-09-source-terms.md`). That is the owner's decision before bank use.
+- The library says "Not legal advice. Check the official document." Keep that wording.
