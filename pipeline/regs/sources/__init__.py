@@ -5,6 +5,7 @@ from typing import Callable
 
 from ..common import RawItem
 
-from . import dpiit
+from . import dpiit, exchanges
 
-SOURCES: dict[str, Callable[[], list[RawItem]]] = {"dpiit": dpiit.fetch}
+SOURCES: dict[str, Callable[[], list[RawItem]]] = {"dpiit": dpiit.fetch, "nse": exchanges.fetch_nse,
+                                                "bse": exchanges.fetch_bse}
