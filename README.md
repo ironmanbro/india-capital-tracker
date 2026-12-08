@@ -30,4 +30,10 @@ Built by [Kishan Singhania](https://www.linkedin.com/in/kishansinghania/).
 | GIFT City fund tracker | GIFT City tab | New fund managers (FMEs) and AIFs from IFSCA's directory. |
 | FII vs DII cushion | Markets tab, Flows group | Computed from the NSE FII/DII feed already loaded. |
 
+## Tools added in December 2026
+
+| What | Where | Notes |
+|---|---|---|
+| FPI regulation library | Collectors in `pipeline/regs/` (sources in `pipeline/regs/sources/`, seed in `pipeline/regs/seed/`); database changes in `supabase/migrations/20261209_regulation_library.sql` (undo: `supabase/rollback/`); Regulation tab in `site/index.html`; workflows `.github/workflows/regs_probe.yml` and `regs_collect.yml`; daily review prompt `pipeline/REVIEW_PROMPT.md` | Collected documents appear after the daily automated review, labelled "Auto-reviewed"; only seed rows are "Verified". The NSE and FIU-IND collectors are off by default (terms of use; opt in with `REGS_ENABLE=nse,fiu`). Coverage is partial and stated per source, so do not claim every circular. Not legal advice. Docs: [spec](docs/superpowers/specs/2026-12-08-fpi-regulation-library-design.md), [plan](docs/superpowers/plans/2026-12-09-fpi-regulation-library.md), [go-live checklist](docs/superpowers/plans/2026-12-09-go-live-checklist.md), [source terms](docs/superpowers/plans/2026-12-09-source-terms.md). |
+
 `tests/offline.js` checks the tear sheet, GIFT tracker, cap check, before/after cards and heatmap against test-only fixtures (no network, under the production CSP): `cd tests && node offline.js`. `node worker.js` tests the Worker route.

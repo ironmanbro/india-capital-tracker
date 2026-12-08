@@ -1,0 +1,1099 @@
+[
+  {
+    "dedup_key": "seed:https://www.sebi.gov.in/legal/regulations/jul-2026/securities-and-exchange-board-of-india-foreign-portfolio-investors-regulations-2019-last-amended-on-july-07-2026-_102902.html",
+    "title_key": "seed:https://www.sebi.gov.in/legal/regulations/jul-2026/securities-and-exchange-board-of-india-foreign-portfolio-investors-regulations-2019-last-amended-on-july-07-2026-_102902.html",
+    "source": "sebi",
+    "source_name": "SEBI",
+    "url": "https://www.sebi.gov.in/legal/regulations/jul-2026/securities-and-exchange-board-of-india-foreign-portfolio-investors-regulations-2019-last-amended-on-july-07-2026-_102902.html",
+    "title": "Securities and Exchange Board of India (Foreign Portfolio Investors) Regulations, 2019",
+    "summary": "Regulations to provide the framework for registration and procedures with regard to foreign investors who propose to make portfolio investment in India. The official consolidated text is marked as last amended on July 07, 2026.",
+    "published_at": "2019-09-23T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "SEBI",
+    "doc_type": "notification",
+    "instruments": [
+      "FPI"
+    ],
+    "issued_on": "2019-09-23",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "SEBI/LAD-NRO/GN/2019/36",
+    "reg_status": "amended",
+    "topics": [
+      "Registration",
+      "Investment limits",
+      "Custody & settlement",
+      "Disclosure"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "Foreign Portfolio Investors) Regulations, 2019 [Last amended on July 07, 2026]",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on (original gazette date, from the PDF footnote)",
+        "issuer",
+        "url domain",
+        "status"
+      ],
+      "evidence_url": "https://www.sebi.gov.in/legal/regulations/jul-2026/securities-and-exchange-board-of-india-foreign-portfolio-investors-regulations-2019-last-amended-on-july-07-2026-_102902.html",
+      "supporting_quotes": [
+        {
+          "url": "https://www.sebi.gov.in/sebi_data/attachdocs/aug-2026/1785911821382.pdf",
+          "quote": "to provide the framework for registration and procedures with regard to foreign investors who propose to make portfolio investment in India"
+        },
+        {
+          "url": "https://www.sebi.gov.in/sebi_data/attachdocs/aug-2026/1785911821382.pdf",
+          "quote": "published in the Gazette of India on September 23, 2019 vide No. SEBI/LAD-NRO/GN/2019/36"
+        }
+      ],
+      "status_basis": "Page title states 'Last amended on July 07, 2026'."
+    }
+  },
+  {
+    "dedup_key": "seed:https://www.sebi.gov.in/legal/regulations/jul-2026/securities-and-exchange-board-of-india-foreign-venture-capital-investors-regulations-2000-last-amended-on-july-10-2026-_102904.html",
+    "title_key": "seed:https://www.sebi.gov.in/legal/regulations/jul-2026/securities-and-exchange-board-of-india-foreign-venture-capital-investors-regulations-2000-last-amended-on-july-10-2026-_102904.html",
+    "source": "sebi",
+    "source_name": "SEBI",
+    "url": "https://www.sebi.gov.in/legal/regulations/jul-2026/securities-and-exchange-board-of-india-foreign-venture-capital-investors-regulations-2000-last-amended-on-july-10-2026-_102904.html",
+    "title": "Securities and Exchange Board of India (Foreign Venture Capital Investors) Regulations, 2000",
+    "summary": "Regulations covering registration of Foreign Venture Capital Investors, investment conditions and restrictions, and general obligations and responsibilities. The official consolidated text is marked as last amended on July 10, 2026.",
+    "published_at": "2000-09-15T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "SEBI",
+    "doc_type": "notification",
+    "instruments": [
+      "FVCI"
+    ],
+    "issued_on": "2000-09-15",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "S.O. No.832 (E)",
+    "reg_status": "amended",
+    "topics": [
+      "Registration",
+      "Investment limits"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "Foreign Venture Capital Investors) Regulations, 2000 [Last amended on July 10, 2026]",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on (original gazette date, from the PDF note)",
+        "issuer",
+        "url domain",
+        "status"
+      ],
+      "evidence_url": "https://www.sebi.gov.in/legal/regulations/jul-2026/securities-and-exchange-board-of-india-foreign-venture-capital-investors-regulations-2000-last-amended-on-july-10-2026-_102904.html",
+      "supporting_quotes": [
+        {
+          "url": "https://www.sebi.gov.in/sebi_data/attachdocs/aug-2026/1785912302660.pdf",
+          "quote": "CHAPTER II: REGISTRATION OF FOREIGN VENTURE CAPITAL INVESTORS 3."
+        },
+        {
+          "url": "https://www.sebi.gov.in/sebi_data/attachdocs/aug-2026/1785912302660.pdf",
+          "quote": "were published in the Gazette of India on September 15, 2000 vide S.O. No.832 (E)"
+        }
+      ],
+      "status_basis": "Page title states 'Last amended on July 10, 2026'."
+    }
+  },
+  {
+    "dedup_key": "seed:https://www.sebi.gov.in/legal/master-circulars/may-2024/master-circular-for-foreign-portfolio-investors-designated-depository-participants-and-eligible-foreign-investors-_83689.html",
+    "title_key": "seed:https://www.sebi.gov.in/legal/master-circulars/may-2024/master-circular-for-foreign-portfolio-investors-designated-depository-participants-and-eligible-foreign-investors-_83689.html",
+    "source": "sebi",
+    "source_name": "SEBI",
+    "url": "https://www.sebi.gov.in/legal/master-circulars/may-2024/master-circular-for-foreign-portfolio-investors-designated-depository-participants-and-eligible-foreign-investors-_83689.html",
+    "title": "Master Circular for Foreign Portfolio Investors, Designated Depository Participants and Eligible Foreign Investors",
+    "summary": "Master circular addressed to FPIs, DDPs and Custodians, the Depositories and recognized stock exchanges and clearing corporations. It states that it supersedes the earlier Master Circular dated December 19, 2022.",
+    "published_at": "2024-05-30T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "SEBI",
+    "doc_type": "circular",
+    "instruments": [
+      "FPI"
+    ],
+    "issued_on": "2024-05-30",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "SEBI/HO/AFD/AFD-PoD-2/P/CIR/2024/70",
+    "reg_status": "unknown",
+    "topics": [
+      "Registration",
+      "KYC/AML",
+      "Custody & settlement",
+      "Disclosure"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "Master Circular for Foreign Portfolio Investors, Designated Depository Participants and Eligible Foreign Investors. May 30, 2024",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "issuer",
+        "url domain"
+      ],
+      "evidence_url": "https://www.sebi.gov.in/legal/master-circulars/may-2024/master-circular-for-foreign-portfolio-investors-designated-depository-participants-and-eligible-foreign-investors-_83689.html",
+      "supporting_quotes": [
+        {
+          "url": "https://www.sebi.gov.in/sebi_data/attachdocs/may-2024/1717066343989.pdf",
+          "quote": "SEBI/HO/AFD/AFD-PoD-2/P/CIR/2024/70 May 30, 2024"
+        },
+        {
+          "url": "https://www.sebi.gov.in/sebi_data/attachdocs/may-2024/1717066343989.pdf",
+          "quote": "which supersedes the earlier Master Circular dated December 19,2022"
+        }
+      ],
+      "status_basis": "The page and PDF do not state whether this master circular is itself amended or superseded; status left unknown."
+    }
+  },
+  {
+    "dedup_key": "seed:https://www.sebi.gov.in/legal/master-circulars/jun-2024/guidelines-on-anti-money-laundering-aml-standards-and-combating-the-financing-of-terrorism-cft-obligations-of-securities-market-intermediaries-under-the-prevention-of-money-laundering-act-2002-a-_83942.html",
+    "title_key": "seed:https://www.sebi.gov.in/legal/master-circulars/jun-2024/guidelines-on-anti-money-laundering-aml-standards-and-combating-the-financing-of-terrorism-cft-obligations-of-securities-market-intermediaries-under-the-prevention-of-money-laundering-act-2002-a-_83942.html",
+    "source": "sebi",
+    "source_name": "SEBI",
+    "url": "https://www.sebi.gov.in/legal/master-circulars/jun-2024/guidelines-on-anti-money-laundering-aml-standards-and-combating-the-financing-of-terrorism-cft-obligations-of-securities-market-intermediaries-under-the-prevention-of-money-laundering-act-2002-a-_83942.html",
+    "title": "Guidelines on Anti-Money Laundering (AML) Standards and Combating the Financing of Terrorism (CFT) /Obligations of Securities Market Intermediaries under the Prevention of Money Laundering Act, 2002 and Rules framed there under.",
+    "summary": "Master circular addressed to all intermediaries registered with SEBI under Section 12 of the SEBI Act and to stock exchanges. It concerns AML standards and CFT obligations under the Prevention of Money Laundering Act, 2002 and the rules framed thereunder.",
+    "published_at": "2024-06-06T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "SEBI",
+    "doc_type": "circular",
+    "instruments": [
+      "FPI"
+    ],
+    "issued_on": "2024-06-06",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "SEBI/HO/MIRSD/MIRSDSECFATF/P/CIR/2024/78",
+    "reg_status": "unknown",
+    "topics": [
+      "KYC/AML"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "Obligations of Securities Market Intermediaries under the Prevention of Money Laundering Act, 2002 and Rules framed there under. Jun 06, 2024",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "issuer",
+        "url domain"
+      ],
+      "evidence_url": "https://www.sebi.gov.in/legal/master-circulars/jun-2024/guidelines-on-anti-money-laundering-aml-standards-and-combating-the-financing-of-terrorism-cft-obligations-of-securities-market-intermediaries-under-the-prevention-of-money-laundering-act-2002-a-_83942.html",
+      "supporting_quotes": [
+        {
+          "url": "https://www.sebi.gov.in/sebi_data/attachdocs/jun-2024/1717664538363.pdf",
+          "quote": "MASTER CIRCULAR SEBI/HO/MIRSD/MIRSDSECFATF/P/CIR/2024/78 June 06, 2024"
+        },
+        {
+          "url": "https://www.sebi.gov.in/sebi_data/attachdocs/jun-2024/1717664538363.pdf",
+          "quote": "1. All Intermediaries registered with SEBI under Section 12 of the Securities and Exchange Board of India Act, 1992 2. Stock Exchanges"
+        }
+      ],
+      "status_basis": "Neither page nor PDF states whether it is amended or superseded; status left unknown. Applies to FPIs only in so far as they transact through SEBI-registered intermediaries."
+    }
+  },
+  {
+    "dedup_key": "seed:https://www.sebi.gov.in/legal/circulars/aug-2023/mandating-additional-disclosures-by-foreign-portfolio-investors-fpis-that-fulfil-certain-objective-criteria_75886.html",
+    "title_key": "seed:https://www.sebi.gov.in/legal/circulars/aug-2023/mandating-additional-disclosures-by-foreign-portfolio-investors-fpis-that-fulfil-certain-objective-criteria_75886.html",
+    "source": "sebi",
+    "source_name": "SEBI",
+    "url": "https://www.sebi.gov.in/legal/circulars/aug-2023/mandating-additional-disclosures-by-foreign-portfolio-investors-fpis-that-fulfil-certain-objective-criteria_75886.html",
+    "title": "Mandating additional disclosures by Foreign Portfolio Investors (FPIs) that fulfil certain objective criteria",
+    "summary": "Circular addressed to FPIs, DDPs and Custodians, the Depositories, stock exchanges and clearing corporations, RTAs and listed companies. It mandates additional disclosures by FPIs that fulfil certain objective criteria.",
+    "published_at": "2023-08-24T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "SEBI",
+    "doc_type": "circular",
+    "instruments": [
+      "FPI"
+    ],
+    "issued_on": "2023-08-24",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "SEBI/HO/AFD/AFD-PoD-2/CIR/P/2023/148",
+    "reg_status": "unknown",
+    "topics": [
+      "Disclosure"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "Mandating additional disclosures by Foreign Portfolio Investors (FPIs) that fulfil certain objective criteria Aug 24, 2023",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "issuer",
+        "url domain"
+      ],
+      "evidence_url": "https://www.sebi.gov.in/legal/circulars/aug-2023/mandating-additional-disclosures-by-foreign-portfolio-investors-fpis-that-fulfil-certain-objective-criteria_75886.html",
+      "supporting_quotes": [
+        {
+          "url": "https://www.sebi.gov.in/sebi_data/attachdocs/aug-2023/1692890118636.pdf",
+          "quote": "CIRCULAR SEBI/ HO/ AFD/ AFD – PoD – 2/ CIR/ P/ 2023/ 148 August 24, 2023"
+        }
+      ],
+      "status_basis": "Page does not state status. The SEBI circular of April 09, 2025 (SEBI/HO/AFD/AFD-POD-3/P/CIR/2025/52) is titled as an amendment to this circular, but this page does not say so; status left unknown."
+    }
+  },
+  {
+    "dedup_key": "seed:https://www.sebi.gov.in/legal/circulars/dec-2024/measures-to-address-regulatory-arbitrage-with-respect-to-offshore-derivative-instruments-odis-and-fpis-with-segregated-portfolios-vis-vis-fpis_89986.html",
+    "title_key": "seed:https://www.sebi.gov.in/legal/circulars/dec-2024/measures-to-address-regulatory-arbitrage-with-respect-to-offshore-derivative-instruments-odis-and-fpis-with-segregated-portfolios-vis-vis-fpis_89986.html",
+    "source": "sebi",
+    "source_name": "SEBI",
+    "url": "https://www.sebi.gov.in/legal/circulars/dec-2024/measures-to-address-regulatory-arbitrage-with-respect-to-offshore-derivative-instruments-odis-and-fpis-with-segregated-portfolios-vis-vis-fpis_89986.html",
+    "title": "Measures to address regulatory arbitrage with respect to Offshore Derivative Instruments (ODIs) and FPIs with segregated portfolios vis-à-vis FPIs",
+    "summary": "Circular addressed to FPIs, DDPs and Custodians, the Depositories, and the Stock Exchanges and Clearing Corporations. Its subject is measures to address regulatory arbitrage with respect to Offshore Derivative Instruments (ODIs) and FPIs with segregated portfolios vis-à-vis FPIs.",
+    "published_at": "2024-12-17T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "SEBI",
+    "doc_type": "circular",
+    "instruments": [
+      "FPI"
+    ],
+    "issued_on": "2024-12-17",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "SEBI/HO/AFD/AFD-POD-3/P/CIR/2024/176",
+    "reg_status": "unknown",
+    "topics": [
+      "Derivatives & P-notes"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "ODIs) and FPIs with segregated portfolios vis-à-vis FPIs Dec 17, 2024 | Circular No.: SEBI/HO/AFD/AFD-POD-3/P/CIR/2024/176",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "issuer",
+        "url domain"
+      ],
+      "evidence_url": "https://www.sebi.gov.in/legal/circulars/dec-2024/measures-to-address-regulatory-arbitrage-with-respect-to-offshore-derivative-instruments-odis-and-fpis-with-segregated-portfolios-vis-vis-fpis_89986.html",
+      "supporting_quotes": [
+        {
+          "url": "https://www.sebi.gov.in/sebi_data/attachdocs/dec-2024/1734433925581.pdf",
+          "quote": "Subject: Measures to address regulatory arbitrage with respect to Offshore Derivative Instruments (ODIs) and FPIs with segregated portfolios vis-à-vis FPIs"
+        }
+      ],
+      "status_basis": "Page does not state status; status left unknown. A later SEBI circular (May 2025) is titled as extending the timeline for its provisions, which this page does not state."
+    }
+  },
+  {
+    "dedup_key": "seed:https://www.sebi.gov.in/legal/circulars/jan-2026/single-window-automatic-and-generalised-access-for-trusted-foreign-investors-swagat-fi-framework-for-fpis-and-fvcis_99107.html",
+    "title_key": "seed:https://www.sebi.gov.in/legal/circulars/jan-2026/single-window-automatic-and-generalised-access-for-trusted-foreign-investors-swagat-fi-framework-for-fpis-and-fvcis_99107.html",
+    "source": "sebi",
+    "source_name": "SEBI",
+    "url": "https://www.sebi.gov.in/legal/circulars/jan-2026/single-window-automatic-and-generalised-access-for-trusted-foreign-investors-swagat-fi-framework-for-fpis-and-fvcis_99107.html",
+    "title": "“Single Window Automatic and Generalised Access for Trusted Foreign Investors (SWAGAT-FI)” framework for FPIs and FVCIs",
+    "summary": "Circular addressed to FPIs, DDPs and Custodians, the Depositories, and the Stock Exchanges and Clearing Corporations. Its subject is the SWAGAT-FI framework for FPIs and FVCIs.",
+    "published_at": "2026-01-16T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "SEBI",
+    "doc_type": "circular",
+    "instruments": [
+      "FPI",
+      "FVCI"
+    ],
+    "issued_on": "2026-01-16",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "HO/19/34/14(5)2025-AFD-POD2/I/2703/2026",
+    "reg_status": "unknown",
+    "topics": [
+      "Registration",
+      "KYC/AML"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "(SWAGAT-FI)” framework for FPIs and FVCIs Jan 16, 2026 | Circular No.: HO/19/34/14(5)2025-AFD-POD2/I/2703/2026",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "issuer",
+        "url domain"
+      ],
+      "evidence_url": "https://www.sebi.gov.in/legal/circulars/jan-2026/single-window-automatic-and-generalised-access-for-trusted-foreign-investors-swagat-fi-framework-for-fpis-and-fvcis_99107.html",
+      "supporting_quotes": [
+        {
+          "url": "https://www.sebi.gov.in/sebi_data/attachdocs/jan-2026/1768563562814.pdf",
+          "quote": "CIRCULAR January 16, 2026 HO/19/34/14(5)2025-AFD-POD2/I/2703/2026"
+        }
+      ],
+      "status_basis": "Page does not state status; status left unknown."
+    }
+  },
+  {
+    "dedup_key": "seed:https://rbi.org.in/scripts/bs_viewcontent.aspx?Id=5083",
+    "title_key": "seed:https://rbi.org.in/scripts/bs_viewcontent.aspx?Id=5083",
+    "source": "rbi",
+    "source_name": "Ministry of Finance (Department of Economic Affairs)",
+    "url": "https://rbi.org.in/scripts/bs_viewcontent.aspx?Id=5083",
+    "title": "Foreign Exchange Management (Non-debt Instruments) Rules, 2019",
+    "summary": "Ministry of Finance (Department of Economic Affairs) notification made under clauses (aa) and (ab) of sub-section (2) of section 46 of the Foreign Exchange Management Act, 1999, in supersession of the Foreign Exchange Management (Transfer or Issue of Security by a Person Resident outside India) Regulations, 2017. The RBI-hosted text is marked as updated up to September 02, 2026.",
+    "published_at": "2019-10-17T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "Ministry of Finance (Department of Economic Affairs)",
+    "doc_type": "notification",
+    "instruments": [
+      "FPI",
+      "FDI",
+      "FVCI"
+    ],
+    "issued_on": "2019-10-17",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "S.O. 3732(E)",
+    "reg_status": "amended",
+    "topics": [
+      "FEMA",
+      "Investment limits"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "Foreign Exchange Management (Non-debt Instruments) Rules, 2019 MINISTRY OF FINANCE (Department of Economic Affairs) NOTIFICATION New Delhi, the 17 th October, 2019 (updated up to September 02, 2026)",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "issuer",
+        "url domain",
+        "status"
+      ],
+      "evidence_url": "https://rbi.org.in/scripts/bs_viewcontent.aspx?Id=5083",
+      "supporting_quotes": [
+        {
+          "url": "https://rbi.org.in/scripts/bs_viewcontent.aspx?Id=5083",
+          "quote": "S.O. 3732(E)."
+        }
+      ],
+      "status_basis": "Page text is marked 'updated up to September 02, 2026'. Row source is 'rbi' because the page is hosted on rbi.org.in; the issuer is the Ministry of Finance."
+    }
+  },
+  {
+    "dedup_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=11723&Mode=0",
+    "title_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=11723&Mode=0",
+    "source": "rbi",
+    "source_name": "RBI",
+    "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11723&Mode=0",
+    "title": "Foreign Exchange Management (Mode of Payment and Reporting of Non-Debt Instruments) Regulations, 2019",
+    "summary": "Regulations made by the Reserve Bank relating to mode of payment and reporting requirements for investment in India by a person resident outside India. The page is marked as amended up to June 13, 2026.",
+    "published_at": "2019-10-17T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "RBI",
+    "doc_type": "notification",
+    "instruments": [
+      "FPI",
+      "FDI",
+      "FVCI"
+    ],
+    "issued_on": "2019-10-17",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "FEMA 395/2019-RB",
+    "reg_status": "amended",
+    "topics": [
+      "FEMA",
+      "Reporting"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "Foreign Exchange Management (Mode of Payment and Reporting of Non-Debt Instruments) Regulations, 2019 ( Amended upto June 13, 2026 )",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "issuer",
+        "url domain",
+        "status"
+      ],
+      "evidence_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11723&Mode=0",
+      "supporting_quotes": [
+        {
+          "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11723&Mode=0",
+          "quote": "Notification No. FEMA. 395/2019-RB October 17, 2019"
+        }
+      ],
+      "status_basis": "Page states 'Amended upto June 13, 2026'."
+    }
+  },
+  {
+    "dedup_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=12099&Mode=0",
+    "title_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=12099&Mode=0",
+    "source": "rbi",
+    "source_name": "RBI",
+    "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12099&Mode=0",
+    "title": "Foreign Exchange Management (Debt Instruments) Regulations, 2019",
+    "summary": "Regulations made by the Reserve Bank, in supersession of the Foreign Exchange Management (Transfer of Issue of Security by a Person Resident outside India) Regulations, 2017, to regulate investment in India by a Person Resident Outside India. The page is marked as amended up to December 04, 2026.",
+    "published_at": "2019-10-17T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "RBI",
+    "doc_type": "notification",
+    "instruments": [
+      "FPI"
+    ],
+    "issued_on": "2019-10-17",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "FEMA 396/2019-RB",
+    "reg_status": "amended",
+    "topics": [
+      "FEMA",
+      "Debt routes",
+      "Investment limits"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "Foreign Exchange Management (Debt Instruments) Regulations, 2019 ( Amended up to December 04, 2026 )",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "issuer",
+        "url domain",
+        "status"
+      ],
+      "evidence_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12099&Mode=0",
+      "supporting_quotes": [
+        {
+          "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12099&Mode=0",
+          "quote": "Notification No. FEMA 396/2019-RB October 17, 2019"
+        }
+      ],
+      "status_basis": "Page states 'Amended up to December 04, 2026'."
+    }
+  },
+  {
+    "dedup_key": "seed:https://rbi.org.in/scripts/bs_viewmasdirections.aspx?id=13779",
+    "title_key": "seed:https://rbi.org.in/scripts/bs_viewmasdirections.aspx?id=13779",
+    "source": "rbi",
+    "source_name": "RBI",
+    "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13779",
+    "title": "Reserve Bank of India (Non-resident Investment in Debt Instruments) Directions, 2026",
+    "summary": "Directions applicable to investments in debt instruments undertaken by Persons Resident Outside India (PROIs). They cover the General Route, the Fully Accessible Route, Sovereign Green Bonds in IFSC, the Single Access Route, the Special Rupee Vostro Account route and investments by individual PROIs.",
+    "published_at": "2026-12-04T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "RBI",
+    "doc_type": "master direction",
+    "instruments": [
+      "FPI"
+    ],
+    "issued_on": "2026-12-04",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "RBI/FMRD/2026-27/481",
+    "reg_status": "unknown",
+    "topics": [
+      "Debt routes",
+      "FEMA",
+      "Investment limits"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "RBI/FMRD/2026-27/481 FMRD.FMD.07/14.01.006/2026-27 December 04, 2026 Reserve Bank of India (Non-resident Investment in Debt Instruments) Directions, 2026",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "issuer",
+        "url domain"
+      ],
+      "evidence_url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13779",
+      "supporting_quotes": [
+        {
+          "url": "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/481MD0412202608B5237576CB42A1B20F7B2EAD66F3F0.PDF",
+          "quote": "These Directions shall be applicable with immediate effect."
+        }
+      ],
+      "status_basis": "Page says the Directions are applicable with immediate effect (issued December 04, 2026) but does not describe itself as the current consolidated text; status left unknown."
+    },
+    "match_url": [
+      "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13778&Mode=0",
+      "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13779&Mode=0"
+    ]
+  },
+  {
+    "dedup_key": "seed:https://rbi.org.in/scripts/bs_viewmasdirections.aspx?id=12765",
+    "title_key": "seed:https://rbi.org.in/scripts/bs_viewmasdirections.aspx?id=12765",
+    "source": "rbi",
+    "source_name": "RBI",
+    "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12765",
+    "title": "Master Direction - Reserve Bank of India (Non-resident Investment in Debt Instruments) Directions, 2025",
+    "summary": "Master Direction addressed to All Authorised Persons on non-resident investment in debt instruments in India, issued under section 6 read with section 47 of the Foreign Exchange Management Act, 1999. The page is marked as updated up to June 05, 2026.",
+    "published_at": "2025-01-07T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "RBI",
+    "doc_type": "master direction",
+    "instruments": [
+      "FPI"
+    ],
+    "issued_on": "2025-01-07",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "RBI/2024-25/126",
+    "reg_status": "superseded",
+    "topics": [
+      "Debt routes",
+      "FEMA",
+      "Investment limits"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "Master Direction - Reserve Bank of India (Non-resident Investment in Debt Instruments) Directions, 2025",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "issuer",
+        "url domain",
+        "status (repeal list in the 2026 Directions)"
+      ],
+      "evidence_url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12765",
+      "supporting_quotes": [
+        {
+          "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12765",
+          "quote": "RBI/2024-25/126 FMRD.FMD.No.10/14.01.006/2024-25 January 07, 2025"
+        }
+      ],
+      "status_basis": "Annex IV (list of circulars that are repealed) of RBI's own Directions, 2026 (RBI/FMRD/2026-27/481, December 04, 2026) lists FMRD.FMD.No.10/14.01.006/2024-25 dated January 7, 2025, the reference of this Master Direction, and para 42 says those listed stand repealed.",
+      "status_evidence": {
+        "url": "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/481MD0412202608B5237576CB42A1B20F7B2EAD66F3F0.PDF",
+        "quote": "82. FMRD.FMD.No.10/14.01.006/2024-25 dated January 7, 2025"
+      }
+    },
+    "match_url": [
+      "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=12765&Mode=0"
+    ]
+  },
+  {
+    "dedup_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=12228&Mode=0",
+    "title_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=12228&Mode=0",
+    "source": "rbi",
+    "source_name": "RBI",
+    "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12228&Mode=0",
+    "title": "‘Voluntary Retention Route’ (VRR) for Foreign Portfolio Investors (FPIs) investment in debt",
+    "summary": "Circular addressed to All Authorized Persons on the Voluntary Retention Route (VRR) for Foreign Portfolio Investors (FPIs) investment in debt, referring to the enhancement of the investment limit under the VRR. RBI's Directions, 2026 list this circular as repealed; that does not by itself mean the route has ended, so see those Directions.",
+    "published_at": "2022-02-10T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "RBI",
+    "doc_type": "circular",
+    "instruments": [
+      "FPI"
+    ],
+    "issued_on": "2022-02-10",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "A.P. (DIR Series) Circular No. 22",
+    "reg_status": "superseded",
+    "topics": [
+      "Debt routes",
+      "FEMA",
+      "Investment limits"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "Voluntary Retention Route’ (VRR) for Foreign Portfolio Investors (FPIs) investment in debt RBI/2021-22/156 A.P. (DIR Series) Circular No. 22 February 10, 2022",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "issuer",
+        "url domain",
+        "status (repeal list in the 2026 Directions)"
+      ],
+      "evidence_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12228&Mode=0",
+      "supporting_quotes": [],
+      "status_basis": "Listed in Annex IV (circulars that are repealed) of RBI's Directions, 2026, para 42 'stand repealed'.",
+      "status_evidence": {
+        "url": "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/481MD0412202608B5237576CB42A1B20F7B2EAD66F3F0.PDF",
+        "quote": "73. A.P. (DIR Series) Circular No.22 dated February 10, 2022"
+      }
+    },
+    "match_url": [
+      "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=12228&Mode=0"
+    ]
+  },
+  {
+    "dedup_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=11850&Mode=0",
+    "title_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=11850&Mode=0",
+    "source": "rbi",
+    "source_name": "RBI",
+    "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11850&Mode=0",
+    "title": "‘Fully Accessible Route’ for Investment by Non-residents in Government Securities - (specified securities)",
+    "summary": "Circular addressed to all participants in the Government Securities market on a separate route, the Fully Accessible Route (FAR), for investment by non-residents in securities issued by the Government of India; it states that the Reserve Bank shall notify the eligible securities. RBI's Directions, 2026 list this circular as repealed; that does not by itself mean the route has ended, so see those Directions.",
+    "published_at": "2020-03-30T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "RBI",
+    "doc_type": "circular",
+    "instruments": [
+      "FPI"
+    ],
+    "issued_on": "2020-03-30",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "RBI/2019-20/201",
+    "reg_status": "superseded",
+    "topics": [
+      "Debt routes",
+      "Investment limits"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "‘Fully Accessible Route’ for Investment by Non-residents in Government Securities - (specified securities) RBI/2019-20/201 FMRD.FMSD.No.25/14.01.006/2019-20 March 30, 2020",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "issuer",
+        "url domain",
+        "status (repeal list in the 2026 Directions)"
+      ],
+      "evidence_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11850&Mode=0",
+      "supporting_quotes": [],
+      "status_basis": "Reference FMRD.FMSD.No.25/14.01.006/2019-20 dated March 30, 2020 is listed in Annex IV (circulars that are repealed) of RBI's Directions, 2026.",
+      "status_evidence": {
+        "url": "https://rbidocs.rbi.org.in/rdocs/notification/PDFs/481MD0412202608B5237576CB42A1B20F7B2EAD66F3F0.PDF",
+        "quote": "64. FMRD.FMSD.No.25/14.01.006/2019-20 dated March 30, 2020"
+      }
+    }
+  },
+  {
+    "dedup_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=11161&Mode=0",
+    "title_key": "seed:https://www.rbi.org.in/scripts/notificationuser.aspx?Id=11161&Mode=0",
+    "source": "rbi",
+    "source_name": "RBI",
+    "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11161&Mode=0",
+    "title": "Foreign Exchange Management (Transfer or Issue of Security by a Person Resident Outside India) Regulations, 2017",
+    "summary": "Regulations made by the Reserve Bank, in supersession of the FEMA 20/2000-RB and FEMA 24/2000-RB notifications dated May 3, 2000, to regulate investment in India by a Person Resident Outside India.",
+    "published_at": "2017-11-07T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "RBI",
+    "doc_type": "notification",
+    "instruments": [
+      "FPI",
+      "FDI",
+      "FVCI"
+    ],
+    "issued_on": "2017-11-07",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "FEMA 20(R)/2017-RB",
+    "reg_status": "superseded",
+    "topics": [
+      "FEMA",
+      "Investment limits"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "Notification No. FEMA 20(R)/ 2017-RB November 07, 2017 Foreign Exchange Management (Transfer or Issue of Security by a Person Resident Outside India) Regulations, 2017",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "issuer",
+        "url domain",
+        "status (supersession clause in the NDI Rules 2019)"
+      ],
+      "evidence_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11161&Mode=0",
+      "supporting_quotes": [],
+      "status_basis": "The Ministry of Finance's Non-debt Instruments Rules, 2019 (hosted on rbi.org.in) are made 'in supersession of' these 2017 Regulations, and RBI's Debt Instruments Regulations, 2019 state the same. The FEMA 20(R) page itself does not say it is superseded.",
+      "status_evidence": {
+        "url": "https://rbi.org.in/scripts/bs_viewcontent.aspx?Id=5083",
+        "quote": "in supersession of the Foreign Exchange Management (Transfer or Issue of Security by a Person Resident outside India) Regulations, 2017"
+      }
+    }
+  },
+  {
+    "dedup_key": "seed:https://fiuindia.gov.in/pdfs/AML_legislation/PMLA_2005.pdf",
+    "title_key": "seed:https://fiuindia.gov.in/pdfs/AML_legislation/PMLA_2005.pdf",
+    "source": "fiu",
+    "source_name": "Ministry of Finance (Department of Revenue)",
+    "url": "https://fiuindia.gov.in/pdfs/AML_legislation/PMLA_2005.pdf",
+    "title": "The Prevention of Money-Laundering (Maintenance of Records) Rules, 2005",
+    "summary": "Rules made by the Central Government for maintenance of records of the nature and value of transactions, the procedure and manner of maintaining and time for furnishing of information and verification of records of the identity of clients of banking companies, financial institutions and intermediaries. Published by authority on July 1, 2005.",
+    "published_at": "2005-07-01T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "Ministry of Finance (Department of Revenue)",
+    "doc_type": "notification",
+    "instruments": [
+      "FPI"
+    ],
+    "issued_on": "2005-07-01",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "G.S.R.444(E)",
+    "reg_status": "unknown",
+    "topics": [
+      "KYC/AML",
+      "Reporting"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "(Prevention of Money-Laundering (Maintenance of Records) Rules, 2005) MINISTRY OF FINANCE (DEPARTMENT OF REVENUE) N OT I FI CAT I O N New Delhi, dated the 1st July, 2005 G.S.R.444(E).",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "issuer",
+        "url domain"
+      ],
+      "evidence_url": "https://fiuindia.gov.in/pdfs/AML_legislation/PMLA_2005.pdf",
+      "supporting_quotes": [],
+      "status_basis": "The FIU-IND PDF carries amendments in square brackets but states no 'amended up to' date; status left unknown. Row source is 'fiu' because the document is hosted on fiuindia.gov.in; the issuer is the Ministry of Finance."
+    }
+  },
+  {
+    "dedup_key": "seed:https://www.dpiit.gov.in/static/uploads/2025/07/c7586a2dee61bf88f73512a46d8a9ab1.pdf",
+    "title_key": "seed:https://www.dpiit.gov.in/static/uploads/2025/07/c7586a2dee61bf88f73512a46d8a9ab1.pdf",
+    "source": "dpiit",
+    "source_name": "DPIIT",
+    "url": "https://www.dpiit.gov.in/static/uploads/2025/07/c7586a2dee61bf88f73512a46d8a9ab1.pdf",
+    "title": "Press Note No. 3(2020 Series)",
+    "summary": "DPIIT press note, subject: Review of Foreign Direct Investment (FDI) policy for curbing opportunistic takeovers/acquisitions of Indian companies due to the current COVID-19 pandemic; dated 17/04/2020.",
+    "published_at": "2020-04-17T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "DPIIT",
+    "doc_type": "press note",
+    "instruments": [
+      "FDI"
+    ],
+    "issued_on": "2020-04-17",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "Press Note No. 3(2020 Series)",
+    "reg_status": "unknown",
+    "topics": [
+      "Investment limits",
+      "FEMA"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "Press Note No. 3(2020 Series) Subject: Review of Foreign Direct Investment (FDI) policy for curbing opportunistic",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "issuer",
+        "url domain"
+      ],
+      "evidence_url": "https://www.dpiit.gov.in/static/uploads/2025/07/c7586a2dee61bf88f73512a46d8a9ab1.pdf",
+      "supporting_quotes": [
+        {
+          "url": "https://www.dpiit.gov.in/static/uploads/2025/07/c7586a2dee61bf88f73512a46d8a9ab1.pdf",
+          "quote": "takeovers/acquisitions of Indian companies due to the current COVID-19 pandemic"
+        },
+        {
+          "url": "https://www.dpiit.gov.in/static/uploads/2025/07/c7586a2dee61bf88f73512a46d8a9ab1.pdf",
+          "quote": "5(5)/2020-FDI Policy, dated 17/04/2020"
+        }
+      ],
+      "status_basis": "The PDF does not state its own status; left unknown. The later Consolidated FDI Policy Circular of 2020 (also in this seed) says it 'subsumes and supersedes all Press Notes/Press Releases/Clarifications/Circulars issued by DPIIT that were in force on that date', so a reader must check that document; not marked superseded because the press note's own restrictions were not compared with the policy text. The PDF text layer repeats every word (e.g. 'Press Press Note Note No. No.'); quotes were de-duplicated word-by-word for matching."
+    }
+  },
+  {
+    "dedup_key": "seed:https://www.dpiit.gov.in/static/uploads/2025/07/6457fc2703ee6082366c4a958b6473a8.pdf",
+    "title_key": "seed:https://www.dpiit.gov.in/static/uploads/2025/07/6457fc2703ee6082366c4a958b6473a8.pdf",
+    "source": "dpiit",
+    "source_name": "DPIIT",
+    "url": "https://www.dpiit.gov.in/static/uploads/2025/07/6457fc2703ee6082366c4a958b6473a8.pdf",
+    "title": "Consolidated FDI Policy Circular of 2020",
+    "summary": "DPIIT circular attaching the Consolidated FDI Policy, which it states takes effect from October 15, 2020. The document states that the present consolidation subsumes and supersedes all Press Notes/Press Releases/Clarifications/Circulars issued by DPIIT that were in force on that date.",
+    "published_at": "2020-10-15T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "DPIIT",
+    "doc_type": "circular",
+    "instruments": [
+      "FDI",
+      "FPI"
+    ],
+    "issued_on": "2020-10-15",
+    "effective_on": "2020-10-15",
+    "query_tag": "seed",
+    "reg_number": "DPIIT File Number 5(2)/2020-FDI Policy",
+    "reg_status": "unknown",
+    "topics": [
+      "Investment limits",
+      "FEMA"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "Consolidated FDI Policy Circular of 2020 Subject: Consolidated FDI Policy The “Consolidated FDI Policy” is attached. 2. This Circular will take effect from October 15, 2020",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "effective_on",
+        "issuer",
+        "url domain"
+      ],
+      "evidence_url": "https://www.dpiit.gov.in/static/uploads/2025/07/6457fc2703ee6082366c4a958b6473a8.pdf",
+      "supporting_quotes": [
+        {
+          "url": "https://www.dpiit.gov.in/static/uploads/2025/07/6457fc2703ee6082366c4a958b6473a8.pdf",
+          "quote": "DPIIT File Number 5(2)/2020-FDI Policy Dated the October 15, 2020"
+        }
+      ],
+      "status_basis": "The PDF is the October 15, 2020 text and does not state whether later amendments exist; status left unknown. Later DPIIT notices amending it were not verified here."
+    }
+  },
+  {
+    "dedup_key": "seed:https://ifsca.gov.in/Common/PreviewPdf?id=b64bc220b28b988fb41d045999a2a508&fileName=IFSCA__Fund_Management__Regulations__2025__as_amended_up_to_September_10__2026_20260914_0701.pdf",
+    "title_key": "seed:https://ifsca.gov.in/Common/PreviewPdf?id=b64bc220b28b988fb41d045999a2a508&fileName=IFSCA__Fund_Management__Regulations__2025__as_amended_up_to_September_10__2026_20260914_0701.pdf",
+    "source": "ifsca",
+    "source_name": "IFSCA",
+    "url": "https://ifsca.gov.in/Common/PreviewPdf?id=b64bc220b28b988fb41d045999a2a508&fileName=IFSCA__Fund_Management__Regulations__2025__as_amended_up_to_September_10__2026_20260914_0701.pdf",
+    "title": "International Financial Services Centres Authority (Fund Management) Regulations, 2025",
+    "summary": "Regulations made by the International Financial Services Centres Authority on fund management, with the PDF marked as amended up to September 10, 2026. Regulation 148 states that the IFSCA (Fund Management) Regulations, 2022 stand repealed.",
+    "published_at": "2025-02-10T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "IFSCA",
+    "doc_type": "notification",
+    "instruments": [
+      "GIFT City",
+      "FPI"
+    ],
+    "issued_on": "2025-02-10",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "IFSCA/GN/2025/002",
+    "reg_status": "amended",
+    "topics": [
+      "GIFT City",
+      "Registration"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "INTERNATIONAL FINANCIAL SERVICES CENTRES AUTHORITY (FUND MANAGEMENT) REGULATIONS, 20251 [As amended up to September 10, 2026]",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "issuer",
+        "url domain",
+        "status"
+      ],
+      "evidence_url": "https://ifsca.gov.in/Common/PreviewPdf?id=b64bc220b28b988fb41d045999a2a508&fileName=IFSCA__Fund_Management__Regulations__2025__as_amended_up_to_September_10__2026_20260914_0701.pdf",
+      "supporting_quotes": [
+        {
+          "url": "https://ifsca.gov.in/Common/PreviewPdf?id=b64bc220b28b988fb41d045999a2a508&fileName=IFSCA__Fund_Management__Regulations__2025__as_amended_up_to_September_10__2026_20260914_0701.pdf",
+          "quote": "Vide Notification No. IFSCA/GN/2025/002 dated February 10, 2025, published in the Gazette of India"
+        }
+      ],
+      "status_basis": "PDF states '[As amended up to September 10, 2026]'. The URL is the IFSCA-hosted consolidated PDF; the listing page https://ifsca.gov.in/Legal/Index?MId=g7m9VdAJ1+8%3D lists it as 'IFSCA (Fund Management) Regulations, 2025' dated 19/02/2025."
+    }
+  },
+  {
+    "dedup_key": "seed:https://ifsca.gov.in/Document/Legal/ifsca-fund-management-regulations-2022-as-amended-upto-april-11-202324042023105305.pdf",
+    "title_key": "seed:https://ifsca.gov.in/Document/Legal/ifsca-fund-management-regulations-2022-as-amended-upto-april-11-202324042023105305.pdf",
+    "source": "ifsca",
+    "source_name": "IFSCA",
+    "url": "https://ifsca.gov.in/Document/Legal/ifsca-fund-management-regulations-2022-as-amended-upto-april-11-202324042023105305.pdf",
+    "title": "International Financial Services Centres Authority (Fund Management) Regulations, 2022",
+    "summary": "Regulations made by the International Financial Services Centres Authority on fund management; the IFSCA-hosted PDF is marked as amended up to 11th April, 2023.",
+    "published_at": "2022-04-19T00:00:00+00:00",
+    "event_type": "regulation",
+    "event_types": [
+      "regulation"
+    ],
+    "classifier": "review",
+    "priority": 3,
+    "confidence": 1.0,
+    "region": "india",
+    "regulator": "IFSCA",
+    "doc_type": "notification",
+    "instruments": [
+      "GIFT City",
+      "FPI"
+    ],
+    "issued_on": "2022-04-19",
+    "effective_on": null,
+    "query_tag": "seed",
+    "reg_number": "IFSCA/2021-22/GN/REG024",
+    "reg_status": "superseded",
+    "topics": [
+      "GIFT City",
+      "Registration"
+    ],
+    "verified_on": "2026-12-08",
+    "verification": {
+      "fetched_on": "2026-12-08",
+      "evidence": "INTERNATIONAL FINANCIAL SERVICES CENTRES AUTHORITY (FUND MANAGEMENT) REGULATIONS, 20221 [As amended up to 11th April, 2023]",
+      "checked_fields": [
+        "title",
+        "number",
+        "issued_on",
+        "issuer",
+        "url domain",
+        "status (repeal clause in the 2025 Regulations)"
+      ],
+      "evidence_url": "https://ifsca.gov.in/Document/Legal/ifsca-fund-management-regulations-2022-as-amended-upto-april-11-202324042023105305.pdf",
+      "supporting_quotes": [
+        {
+          "url": "https://ifsca.gov.in/Document/Legal/ifsca-fund-management-regulations-2022-as-amended-upto-april-11-202324042023105305.pdf",
+          "quote": "Vide Notification No. IFSCA/2021-22/GN/REG024, dated 19th April, 2022"
+        }
+      ],
+      "status_basis": "Regulation 148(1) of the IFSCA (Fund Management) Regulations, 2025 states the 2022 Regulations 'shall stand repealed'.",
+      "status_evidence": {
+        "url": "https://ifsca.gov.in/Common/PreviewPdf?id=b64bc220b28b988fb41d045999a2a508&fileName=IFSCA__Fund_Management__Regulations__2025__as_amended_up_to_September_10__2026_20260914_0701.pdf",
+        "quote": "Fund Management) Regulations, 2022, shall stand repealed."
+      }
+    }
+  }
+]
