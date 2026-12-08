@@ -52,3 +52,40 @@ def test_stale_source_returns_1_and_is_listed_in_output(monkeypatch, calls, caps
     calls["stale"] = ["good"]
     assert run.main([]) == 1
     assert "good" in capsys.readouterr().out
+
+
+def test_partial_batch_failure_logs_real_counts(monkeypatch, calls):
+    def up(rows, url, key):
+        raise load.UpsertError(200, RuntimeError("batch 2"))
+    monkeypatch.setattr(load, "upsert_events", up)
+    set_sources(monkeypatch, good=good)
+    run.main([])
+    (a, _), = calls["runs"]
+    assert a[2] is False and a[3] == 1 and a[4] == 200
+
+
+def test_log_run_failure_does_not_flip_ok(monkeypatch, calls, capsys):
+    def boom(*a, **k):
+        raise RuntimeError("503")
+    monkeypatch.setattr(load, "log_run", boom)
+    set_sources(monkeypatch, good=good)
+    assert run.main([]) == 0
+    out = capsys.readouterr().out
+    assert "FAILED" not in out and "WARNING" in out
+
+
+def test_stale_check_failure_exits_1(monkeypatch, calls, capsys):
+    def boom(*a):
+        raise RuntimeError("x")
+    monkeypatch.setattr(load, "stale_sources", boom)
+    set_sources(monkeypatch, good=good)
+    assert run.main([]) == 1
+    assert "STALE CHECK FAILED" in capsys.readouterr().out
+
+
+def test_key_absent_from_output_on_failure(monkeypatch, calls, capsys):
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "SECRETKEY123")
+    set_sources(monkeypatch, bad=bad)
+    run.main([])
+    out = capsys.readouterr()
+    assert "SECRETKEY123" not in out.out + out.err

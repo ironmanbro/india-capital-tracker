@@ -20,12 +20,23 @@ def _req(method: str, url: str, key: str, body=None, prefer: str | None = None):
     return json.loads(raw) if raw else None
 
 
+class UpsertError(Exception):
+    """A batch failed; `added` rows from earlier batches were already committed."""
+
+    def __init__(self, added: int, cause: Exception):
+        super().__init__(f"{type(cause).__name__}: {cause}"[:500])
+        self.added = added
+
+
 def upsert_events(rows: list[dict], url: str, key: str) -> int:
     """Insert rows, ignoring duplicates on dedup_key. Returns the number of new rows."""
     added = 0
     for i in range(0, len(rows), BATCH):
-        out = _req("POST", f"{url}/rest/v1/events?on_conflict=dedup_key", key, rows[i:i + BATCH],
-                   "resolution=ignore-duplicates,return=representation")
+        try:
+            out = _req("POST", f"{url}/rest/v1/events?on_conflict=dedup_key", key, rows[i:i + BATCH],
+                       "resolution=ignore-duplicates,return=representation")
+        except Exception as e:
+            raise UpsertError(added, e) from e
         added += len(out or [])
     return added
 

@@ -31,8 +31,11 @@ def main(argv: list[str], stale_days: int = STALE_DAYS) -> int:
     failed = 0
     for name in names:
         started = datetime.now(timezone.utc)
+        found = added = 0
+        err = None
         try:
             items = sources.SOURCES[name]()
+            found = len(items)
             rows, seen = [], set()
             for it in items:
                 row = to_event_row(it)
@@ -40,29 +43,32 @@ def main(argv: list[str], stale_days: int = STALE_DAYS) -> int:
                     seen.add(row["dedup_key"])
                     rows.append(row)
             if args.dry_run:
-                print(f"{name}: {len(items)} found, {len(rows)} kept (dry run)")
+                print(f"{name}: {found} found, {len(rows)} kept (dry run)")
                 continue
             added = load.upsert_events(rows, url, key) if rows else 0
-            load.log_run(name, started, True, len(items), added, None, url, key)
-            print(f"{name}: {len(items)} found, {len(rows)} kept, {added} new")
+            print(f"{name}: {found} found, {len(rows)} kept, {added} new")
         except Exception as e:  # one source failing must not stop the others
             failed += 1
-            msg = f"{type(e).__name__}: {e}"[:500]
-            print(f"{name}: FAILED {msg}")
-            if not args.dry_run:
-                try:
-                    load.log_run(name, started, False, 0, 0, msg, url, key)
-                except Exception as e2:
-                    print(f"{name}: could not log run: {type(e2).__name__}")
+            added = getattr(e, "added", 0)
+            err = f"{type(e).__name__}: {e}"[:500]
+            print(f"{name}: FAILED {err} ({added} new before failure)")
+        if args.dry_run:
+            continue
+        try:
+            load.log_run(name, started, err is None, found, added, err, url, key)
+        except Exception as e2:  # a lost audit row must not flip the source's result
+            print(f"{name}: WARNING could not log run: {type(e2).__name__}")
     stale: list[str] = []
+    stale_err = False
     if not args.dry_run:
         try:
             stale = load.stale_sources(names, stale_days, url, key)
         except Exception as e:
-            print(f"stale check failed: {type(e).__name__}")
+            print(f"STALE CHECK FAILED: {type(e).__name__}")
+            stale_err = True
     if stale:
         print(f"STALE (no new items in {stale_days} days): {', '.join(stale)}")
-    return 1 if (failed == len(names) or stale) else 0
+    return 1 if (failed == len(names) or stale or stale_err) else 0
 
 
 if __name__ == "__main__":
