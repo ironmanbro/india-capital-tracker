@@ -9,6 +9,11 @@ Before a client meeting, the owner (working in foreign custody) wants one page w
 - Every fact carries a source link and an "as of" date. Anything not found says "Not found". No estimates.
 - Zero extra cost: runs on the owner's Claude Pro.
 
+## Custodian extras
+- **FPI health check** (top of the brief): category, registration status, expiry date and home country, from the NSDL register we already hold. Flag "Expires soon" within 180 days, and "Expired" after the date. No register match says "Not matched in NSDL register", not "unregistered".
+- **Red flags:** the research task looks for SEBI/RBI orders, sanctions listings and serious adverse news. Each needs a source link and date. If none turn up it says "None found in sources searched", never "clean".
+- **Talking points:** three things to say or ask in the meeting, each based on a fact in the brief and labelled "Suggested by Claude".
+
 ## Not doing
 - Instant results. Paid APIs or databases. LinkedIn scraping. Guessed emails or phone numbers.
 - Showing briefs to the public. Auto-refresh of old briefs (press "Research again").
