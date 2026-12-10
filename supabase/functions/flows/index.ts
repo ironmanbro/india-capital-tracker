@@ -198,8 +198,7 @@ async function latestFactSheet() {
   const post = list.posts.find((p: any) => /fact\s*sheet/i.test(p.post_title));
   // deno-lint-ignore no-explicit-any
   const id = post?.acf_data.file?.flatMap((f: any) => f.file || [])[0];
-  // `posts` is one object for a single id and an array for several.
-  const url = id ? [(await json(`post-page/post?id=${id}`)).posts].flat()[0]?.acf_data?.pdf?.url : null;
+  const url = id ? (await json(`post-page/post?id=${id}`)).posts[0]?.acf_data?.pdf?.url : null;
   if (!url) throw new Error("no fact sheet found in DPIIT's publication list");
   return url as string;
 }
