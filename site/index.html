@@ -3810,6 +3810,8 @@ function renderFlowCharts() {
 // ---------- DPIIT fact sheet: by country, sector and state, and the long-run total ----------
 // "Apr–Sep" when the latest fact sheet covers only part of a financial year, else "".
 const fdiPart = (rows) => { const m = (rows[0]?.edition || "").slice(0, 3); return m && m !== "Mar" ? `Apr–${m}` : ""; };
+// The long-run totals can stop at the last full year even when the by-country tables run into the next one.
+const fdiPartAnnual = (all, last) => all.some((r) => r.kind === "country" && r.fy !== "cumulative" && r.fy > last) ? "" : fdiPart(all);
 function hbars(el, legendEl, kind) {
   const rows = flows.dpiit.filter((r) => r.kind === kind && r.fy !== "cumulative");
   const fys = [...new Set(rows.map((r) => r.fy))].sort();
@@ -3844,7 +3846,7 @@ function renderDpiit() {
     : "Ten sectors with the most FDI equity since 2000, by latest year. Services covers banking, insurance, outsourcing, R&D and similar.";
   const yrs = [...new Set(flows.dpiit.filter((r) => r.kind === "annual").map((r) => r.fy))].sort();
   const av = (fy, name) => flows.dpiit.find((r) => r.kind === "annual" && r.fy === fy && r.name === name)?.usd_m ?? 0;
-  const part = fdiPart(flows.dpiit);
+  const part = fdiPartAnnual(flows.dpiit, yrs[yrs.length - 1]);
   const pts = yrs.map((fy, i) => { const short = i === yrs.length - 1 && part; return { fy, v: av(fy, "Total FDI"), eq: av(fy, "Equity"), prev: i && !short ? av(yrs[i - 1], "Total FDI") : null, partial: i === yrs.length - 1, short }; });
   $("dannual").dataset.title = "Total FDI into India by financial year";
   barChart($("dannual"), pts, {
@@ -5600,7 +5602,7 @@ function renderOvFdi() {
   if (!el.clientWidth) { if (++ovc.tries < 30) requestAnimationFrame(renderOvFdi); return; }
   ovc.tries = 0;
   const av = (fy, name) => rows.find((r) => r.fy === fy && r.name === name)?.usd_m ?? 0;
-  const part = fdiPart(rows);
+  const part = fdiPartAnnual(flows.dpiit, yrs[yrs.length - 1]);
   const pts = yrs.map((fy, i) => ({ fy, v: av(fy, "Total FDI"), eq: av(fy, "Equity"), partial: i === yrs.length - 1, short: i === yrs.length - 1 && part }));
   el.dataset.title = "Total FDI into India by financial year";
   barChart(el, pts, { height: 190, line: pctLine("Change on previous year"), label: (p) => `FY${p.fy.slice(5)}`,
