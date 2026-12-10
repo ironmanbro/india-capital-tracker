@@ -4,6 +4,7 @@
   "use strict";
   function fpiHealth(fpi, today) {
     if (!fpi) return "Not matched in NSDL register";
+    if (fpi.status && !/^registered$/i.test(fpi.status)) return fpi.status;
     var days = Math.round((Date.parse(String(fpi.validUpto).slice(0, 10)) - Date.parse(today)) / 864e5);
     if (isNaN(days)) return "No expiry date listed";
     return days < 0 ? "Expired" : days <= 180 ? "Expires soon" : "Valid";
@@ -25,7 +26,7 @@
     });
     var points = (b.talking_points || []).map(function (t) { return "<li>" + esc(t.text) + ' <span class="ts-src">' + link(t.based_on) + "</span></li>"; });
     return '<section class="ts-brief" aria-label="Research brief"><p class="ts-none">Researched ' + esc(dmy(row.researched_at)) + " by Claude. Check the source before quoting a figure.</p>" +
-      '<section><h2>FPI health check</h2><p class="ts-health" data-h="' + esc(health) + '"><b>' + health + "</b>" + (detail ? " · " + esc(detail) : "") + "</p></section>" +
+      '<section><h2>FPI health check</h2><p class="ts-health" data-h="' + esc(health) + '"><b>' + esc(health) + "</b>" + (detail ? " · " + esc(detail) : "") + "</p></section>" +
       block("Talking points <small>Suggested by Claude</small>", points) +
       block("Red flags", list("red_flags"), "None found in sources searched") +
       block("Company basics", basics) + block("Global leadership", list("leadership")) + block("India presence", list("india_offices")) +
@@ -45,10 +46,11 @@
     }).catch(function () { return null; });
   }
   // Resolves to a message for the owner.
-  function request(name) {
-    name = String(name || "").trim(); var key = name.length > 1 ? invKey(name) : "";
+  // key and slug are passed from a tear sheet, so the brief lands on that same page.
+  function request(name, key, slug) {
+    name = String(name || "").trim(); key = key || (name.length > 1 ? invKey(name) : "");
     if (!key) return Promise.resolve("Type the investor's name.");
-    return authRest("research_requests", { method: "POST", headers: { Prefer: "return=minimal" }, body: { name: name.slice(0, 200), holder_key: key, slug: ictInvestor.slugOf(key) } })
+    return authRest("research_requests", { method: "POST", headers: { Prefer: "return=minimal" }, body: { name: name.slice(0, 200), holder_key: key, slug: slug || ictInvestor.slugOf(key) } })
       .then(function () { return "Queued. Open Claude and press Run now on the research task."; })
       .catch(function (e) { return /duplicate key/i.test(e.message) ? "Already in the queue." : "Could not queue it: " + e.message; });
   }

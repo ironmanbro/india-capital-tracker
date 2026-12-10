@@ -134,7 +134,7 @@
     el.querySelector("#ts-print").onclick = function () { window.print(); };
     el.querySelector("#ts-png").onclick = copyPng;
     el.querySelector("#ts-research").hidden = !auth.admin;
-    el.querySelector("#ts-research").onclick = function () { if (current) briefJs().then(function () { return ictBrief.request(current.name); }).then(say); };
+    el.querySelector("#ts-research").onclick = function () { var c = current; if (c) briefJs().then(function () { return ictBrief.request(c.name, c.key, c.slug); }).then(say); };
     el.addEventListener("click", function (e) { var a = e.target.closest("a[data-ts]"); if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); open(a.dataset.ts, { push: true }); } });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !el.hidden && !document.querySelector(".cmdk:not([hidden])")) close(true); });
     return el;
@@ -150,7 +150,7 @@
       return htmlToImage.toBlob(node, { pixelRatio: 2, backgroundColor: "#0B0E14", skipFonts: true }).then(function (blob) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (current ? current.slug : "tear-sheet") + ".png"; document.body.appendChild(a); a.click(); a.remove(); say("Saved as an image file"); });
     }).catch(function () { say("Could not make the image. Use Print / Save PDF instead."); });
   }
-  var briefJs = function () { return window.ictBrief ? Promise.resolve() : script("/research-brief.js"); };
+  var briefJs = function () { return window.ictBrief ? Promise.resolve() : loadScript("/research-brief.js"); };
   var seq = 0;
   // The saved research brief, if the signed-in owner has one for this investor. Resolves to null on any failure: the sheet still works.
   function brief(key, slug) {
@@ -160,7 +160,7 @@
   function ready() { return new Promise(function (ok) { (function t(n) { if (state.events && state.events.length && state.holdReady) return ok(true); if (n > 240) return ok(false); setTimeout(function () { t(n + 1); }, 250); })(0); }); }
   function open(target, o) {
     o = o || {}; var isSlug = !!o.slug; shell(); el.hidden = false; document.body.classList.add("tear-on"); lastFocus = lastFocus || document.activeElement;
-    var mine = ++seq; el.querySelector("#ts-research").textContent = "Research";
+    var mine = ++seq; current = null; el.querySelector("#ts-research").textContent = "Research";
     var body = el.querySelector("#ts-body"); body.innerHTML = '<div class="ts"><div class="ts-load" aria-busy="true"><i></i><i></i><i></i></div></div>';
     return Promise.all([css(), ready(), loadLei()]).then(function (r) {
       if (!r[1]) { body.innerHTML = '<div class="ts"><p class="ts-none">The data did not load. Reload to try again.</p></div>'; return; }

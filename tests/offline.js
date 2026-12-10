@@ -260,7 +260,22 @@ const T = {
     v = await axeRun(r.p, "#tear"); check(!v.length, "accessibility on the sheet with a brief: " + (v.join(" | ") || "clean"));
     await r.p.evaluate(() => openTearSheet("brand-new-fund", { slug: true }));
     check(await r.p.waitForFunction(() => /Brand New Fund/.test(document.querySelector("#ts-sheet h1")?.textContent || "") && document.querySelector("#ts-sheet .ts-brief"), null, { timeout: 10000 }).then(() => true, () => false), "a new name opens a page with just the brief");
+    dup = false; posts.length = 0;
+    await r.p.evaluate(() => openTearSheet(invKey("Acme Capital Test"), {})); await r.p.waitForSelector("#ts-sheet .ts-brief", { timeout: 10000 });
+    await r.p.click("#ts-research"); await r.p.waitForTimeout(500);
+    check(posts[0] && posts[0].holder_key === await r.p.evaluate(() => invKey("Acme Capital Test")) && posts[0].slug === "acme-capital-test", "the sheet button queues under that sheet's own key and address");
+    posts.length = 0;
+    await r.p.evaluate(() => ictInvestor.open("no such firm at all", {})); await r.p.waitForFunction(() => /No investor found/.test(document.querySelector("#tear h1")?.textContent || ""), null, { timeout: 10000 });
+    await r.p.click("#ts-research"); await r.p.waitForTimeout(500);
+    check(posts.length === 0, "on a not-found page the button does not queue the firm viewed before");
+    check(await r.p.evaluate(() => ictBrief.fpiHealth({ status: "Cancelled", validUpto: "2099-01-01" }, "2026-12-10")) === "Cancelled", "a cancelled registration is never shown as valid");
     check(!r.errs.length, "no script errors (research brief)" + (r.errs[0] ? ": " + r.errs[0] : ""));
+    await r.ctx.close();
+
+    r = await open(browser, base, "/");
+    await inject(r.p);
+    const n = await r.p.evaluate(async () => { auth.session = { access_token: "t", expires_at: 4e9, user: {} }; auth.admin = true; const a = openTearSheet(invKey("Acme Capital Test"), {}); researchUi(); await a; await new Promise((ok) => setTimeout(ok, 800)); return document.querySelectorAll('script[src="/investor-profile.js"]').length; });
+    check(n === 1, "the tear sheet script loads once even when two things ask for it together (" + n + ")");
     await r.ctx.close();
   },
 };

@@ -53,6 +53,8 @@ begin
       raise exception 'unknown or malformed key %', k using errcode = bad;
     end if;
   end loop;
+  -- an empty result must not replace an earlier brief; the task should call fail_brief instead
+  if jsonb_array_length(facts) = 0 then raise exception 'brief has no facts' using errcode = bad; end if;
   for f in select * from jsonb_array_elements(facts) loop
     if coalesce(btrim(f->>'value'), '') = '' or coalesce(f->>'url', '') !~ '^https://' or coalesce(f->>'as_of', '') !~ '^\d{4}-\d{2}-\d{2}$' then
       raise exception 'every fact needs value, https url and as_of: %', left(f::text, 200) using errcode = bad; end if;

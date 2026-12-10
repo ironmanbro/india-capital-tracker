@@ -19,6 +19,8 @@ begin
     'red_flags', '[]'::jsonb, 'talking_points', jsonb_build_array(jsonb_build_object('text', 'Ask', 'based_on', 'https://a.test/x')));
 
   foreach bad in array array[
+    '{}'::jsonb,
+    '{"news":[],"red_flags":[]}'::jsonb,
     jsonb_build_object('news', jsonb_build_array(f || '{"url":"javascript:alert(1)"}')),
     jsonb_build_object('news', jsonb_build_array(f || '{"url":"http://x.test"}')),
     jsonb_build_object('news', jsonb_build_array(f - 'as_of')),
