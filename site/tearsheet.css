@@ -130,3 +130,13 @@ body.tear-on{overflow:hidden}
   :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts .ts-t td{color:#0F172A}
 }
 :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear table.ts-t{border:0!important;border-radius:0!important;overflow:visible!important;background:none!important;box-shadow:none!important;min-width:0!important}
+
+/* Research brief (owner only) */
+.ts-brief{display:flex;flex-direction:column;gap:22px;margin-top:26px;font-size:13.5px;line-height:1.5}
+.ts-brief ul{margin:0;padding-left:18px;overflow-wrap:anywhere}
+.ts-brief li{margin-bottom:5px}
+.ts-brief p{margin:0}
+.ts-src{color:#94A3B8;font-size:12px}
+.ts-brief a{color:inherit;text-decoration:underline}
+.ts-health[data-h="Expired"] b{color:#F87171}.ts-health[data-h="Expires soon"] b{color:#FBBF24}
+@media print{.ts-brief{gap:12px;margin-top:14px}.ts-src{color:#475569!important}.ts-health b{color:#0F172A!important}}

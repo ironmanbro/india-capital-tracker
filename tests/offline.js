@@ -210,6 +210,21 @@ const T = {
     const r2 = await open(browser, base, "/investors/acme-capital-test"); await inject(r2.p); await r2.p.waitForSelector("#ts-sheet h1", { timeout: 20000 });
     check(await r2.p.$eval(".ts-b.off", (e) => /LEI not found/.test(e.textContent)), "without a GLEIF match the badge says LEI not found (nothing invented)"); await r2.ctx.close();
   },
+  async brief(browser, base) {
+    const { ctx, p } = await open(browser, base, "/");
+    await p.addScriptTag({ url: base + "/research-brief.js" });
+    const f = (d) => p.evaluate(([v]) => ictBrief.fpiHealth(v === null ? null : { validUpto: v }, "2026-12-10"), [d]);
+    check(await f(null) === "Not matched in NSDL register", "no match");
+    check(await f("") === "No expiry date listed", "blank date");
+    check(await f("2026-12-09") === "Expired", "yesterday");
+    check(await f("2026-12-10") === "Expires soon", "today");
+    check(await f("2027-06-08") === "Expires soon", "180 days");
+    check(await f("2027-06-09") === "Valid", "181 days");
+    const out = await p.evaluate(() => ictBrief.html({ name: "X", researched_at: "2026-12-10T00:00:00Z", brief: { basics: { hq: { value: "<img src=x onerror=1>", url: "javascript:alert(1)", as_of: "2026-12-01" } }, red_flags: [], talking_points: [{ text: "Ask about GIFT City", based_on: "https://a.test" }] } }, null));
+    check(!out.includes("<img") && !out.includes("javascript:"), "hostile text escaped and bad link dropped");
+    check(out.includes("None found in sources searched") && out.includes("Not found") && out.includes("Suggested by Claude"), "empty states and label");
+    await ctx.close();
+  },
 };
 (async () => {
   const { srv, base } = await serve(), browser = await chromium.launch(), only = process.argv[2] || "";
