@@ -219,17 +219,26 @@ const T = {
       await r.p.goto(base + path); await r.p.waitForFunction(() => state.urlReady); await r.p.waitForTimeout(1500);
       return { ...r, clerk, tokens };
     };
+    const boxText = (p) => p.$eval("#owner-box", (e) => e.textContent).catch(() => "");
     let r = await run("/", null, false);
-    check(r.clerk.length === 0 && !(await r.p.$("#owner-box")), "a normal visitor loads nothing from Clerk and sees no sign-in"); await r.ctx.close();
+    check(r.clerk.length === 0 && !(await r.p.$("#owner-box")), "a visitor loads nothing from Clerk and gets no pop-up");
+    check(await r.p.isVisible("#signin"), "every visitor sees a Sign in button");
+    await r.p.click("#signin"); await r.p.waitForTimeout(1500);
+    check(/FAKE SIGN IN/.test(await boxText(r.p)), "the button opens Clerk sign-in");
+    await r.p.click("#owner-box button"); await r.p.click("#signin"); await r.p.waitForTimeout(300);
+    check(/FAKE SIGN IN/.test(await boxText(r.p)), "and opens it again after closing");
+    await r.p.reload(); await r.p.waitForTimeout(1500);
+    check(!(await r.p.$("#owner-box")), "closing it means no pop-up on the next visit"); await r.ctx.close();
     r = await run("/?owner", null, false);
-    check(await r.p.$eval("#owner-box", (e) => /FAKE SIGN IN/.test(e.textContent)).catch(() => false), "the owner link shows Clerk sign-in");
+    check(/FAKE SIGN IN/.test(await boxText(r.p)), "the old owner link still opens sign-in");
     check(!r.errs.length, "no script errors, and Clerk is allowed by the security policy" + (r.errs[0] ? ": " + r.errs[0] : "")); await r.ctx.close();
     r = await run("/?owner", { id: "user_abc" }, true);
     check(await r.p.waitForSelector("#rq:not([hidden]) #rq-name", { timeout: 10000 }).then(() => true, () => false), "the signed-in owner gets the research box");
     check(r.tokens.length > 0 && r.tokens.every((t) => t === "Bearer clerk-token"), "database requests carry the Clerk token");
     await r.ctx.close();
-    r = await run("/?owner", { id: "user_abc" }, false);
-    check(await r.p.$eval("#owner-box", (e) => /user_abc/.test(e.textContent)).catch(() => false), "a signed-in account that is not the owner is shown its id");
+    r = await run("/?owner", { id: "user_abc", primaryEmailAddress: { emailAddress: "someone@example.com" } }, false);
+    check(/someone@example.com/.test(await r.p.textContent("#signin-box")) && /Sign out/.test(await r.p.textContent("#signin-box")), "another signed-in user sees their email and Sign out");
+    check(!(await r.p.$("#owner-box")) && await r.p.evaluate(() => !auth.session), "with no pop-up and no account features that need the old sign-in");
     check(await r.p.$eval("#rq", (e) => e.hidden), "and gets no research box"); await r.ctx.close();
   },
 

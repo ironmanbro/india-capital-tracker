@@ -2208,7 +2208,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
 </style>
 </head>
 <body class="noauth">
-<script>/* Read before the app tidies the address. */ try { if (new URLSearchParams(location.search).has("owner")) localStorage.setItem("ict-owner-signin", "1"); } catch (e) {}</script>
+<script>/* Read before the app tidies the address. */ var OWNER_LINK = new URLSearchParams(location.search).has("owner"); if (OWNER_LINK) try { localStorage.setItem("ict-owner-signin", "1"); } catch (e) {}</script>
 <div class="opener" id="opener" role="dialog" aria-label="Introduction">
   <canvas id="op-canvas" aria-hidden="true"></canvas>
   <div class="op-ticker" id="op-ticker" aria-hidden="true"></div>
@@ -2242,7 +2242,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
         <input type="search" id="gq" title="Press / to search" placeholder="Search firms, FPIs, deals…" aria-label="Search everything" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gdrop">
         <div id="gdrop" role="listbox" hidden></div>
       </div>
-      <div class="hstatus"><div class="sub" id="visits"></div><div class="sub" id="acct"></div></div>
+      <div class="hstatus"><div class="sub" id="visits"></div><div class="sub" id="acct"></div><div class="sub" id="signin-box"><button class="link" id="signin" type="button">Sign in</button></div></div>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -8703,7 +8703,12 @@ function openTearSheet(key, opts) {
     .then(function () { return ictInvestor.open(key, opts || { push: true }); });
 }
 // Owner sign-in: hidden from visitors. Opening /?owner once switches it on for this browser.
-try { if (localStorage.getItem("ict-owner-signin")) loadScript("/owner-auth.js"); } catch (e) {}
+(function () {
+  const open = () => loadScript("/owner-auth.js").then(() => window.ictSignIn());
+  $("signin").onclick = () => { try { localStorage.setItem("ict-owner-signin", "1"); } catch (e) {} open(); };   // remembered, so the return from Google finds the account
+  if (OWNER_LINK) open();
+  else try { if (localStorage.getItem("ict-owner-signin")) loadScript("/owner-auth.js"); } catch (e) {}
+})();
 // Research box (Investors tab) and button (tear sheet): owner only. The database enforces it; this only shows or hides.
 function researchUi() {
   var leads = document.getElementById("leads");
