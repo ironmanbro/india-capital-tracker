@@ -1,0 +1,2 @@
+-- DPIIT publishes a new FDI fact sheet each quarter. Check weekly; reloading the same edition is harmless.
+select cron.schedule('dpiit-factsheet', '45 3 * * 1', $$select net.http_post('https://urpphqybqmxlwhjghsmf.supabase.co/functions/v1/flows?only=dpiit', headers:=jsonb_build_object('x-ingest-key',(select value from public.app_secrets where name='ingest_key'),'x-region','ap-south-1','content-type','application/json'), body:='{}'::jsonb, timeout_milliseconds:=150000)$$);

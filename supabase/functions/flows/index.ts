@@ -2,7 +2,7 @@
 //   POST /functions/v1/flows          (both)
 //   POST /functions/v1/flows?only=nsdl
 //   POST /functions/v1/flows?only=rbi
-//   POST /functions/v1/flows?only=dpiit&u=<DPIIT fact sheet PDF>   (quarterly; the PDF link changes each edition)
+//   POST /functions/v1/flows?only=dpiit          (loads the newest fact sheet DPIIT lists; &u=<PDF> to choose one)
 // Requires header x-ingest-key = app_secrets.ingest_key. NSDL refuses requests from outside
 // India, so callers send x-region: ap-south-1 (Mumbai).
 
@@ -189,9 +189,24 @@ async function runRbi() {
   }
 }
 
+// dpiit.gov.in is a JS app over a WordPress API; the newest fact sheet's PDF link is only available there.
+async function latestFactSheet() {
+  const api = "https://www.dpiit.gov.in/cms/wp-json/";
+  const json = async (path: string) => await (await get(api + path)).json();
+  const list = await json("document/documents?document_category=publications&limit=20&page=1&sort=acf&order=DESC&search=FDI");
+  // deno-lint-ignore no-explicit-any
+  const post = list.posts.find((p: any) => /fact\s*sheet/i.test(p.post_title));
+  // deno-lint-ignore no-explicit-any
+  const id = post?.acf_data.file?.flatMap((f: any) => f.file || [])[0];
+  const url = id ? (await json(`post-page/post?id=${id}`)).posts[0]?.acf_data?.pdf?.url : null;
+  if (!url) throw new Error("no fact sheet found in DPIIT's publication list");
+  return url as string;
+}
+
 async function runDpiit(u: string) {
   const started = new Date();
   try {
+    u ||= await latestFactSheet();
     if (!/^https:\/\/(www\.)?dpiit\.gov\.in\/.+\.pdf/i.test(u)) throw new Error("expected a dpiit.gov.in PDF link");
     const buf = new Uint8Array(await (await get(u)).arrayBuffer());
     const pages = (await extractText(await getDocumentProxy(buf), { mergePages: false })).text as string[];
@@ -199,6 +214,9 @@ async function runDpiit(u: string) {
     const now = new Date().toISOString();
     const { error } = await db.from("dpiit_fdi").upsert(rows.map((r) => ({ ...r, edition, source_url: u, updated_at: now })), { onConflict: "kind,name,fy" });
     if (error) throw new Error(error.message);
+    // Names that left the top ten, and years that left the three-year window, would otherwise linger beside the new edition.
+    const old = await db.from("dpiit_fdi").delete().in("kind", ["country", "sector", "state"]).neq("edition", edition);
+    if (old.error) throw new Error(old.error.message);
     await logRun("dpiit_fdi", started, true, rows.length, rows.length);
     return { edition, fys, rows: rows.length };
   } catch (e) {
