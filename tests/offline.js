@@ -210,6 +210,29 @@ const T = {
     const r2 = await open(browser, base, "/investors/acme-capital-test"); await inject(r2.p); await r2.p.waitForSelector("#ts-sheet h1", { timeout: 20000 });
     check(await r2.p.$eval(".ts-b.off", (e) => /LEI not found/.test(e.textContent)), "without a GLEIF match the badge says LEI not found (nothing invented)"); await r2.ctx.close();
   },
+  // Clerk is replaced by a stand-in script; this checks our side of the owner sign-in.
+  async owner(browser, base) {
+    const run = async (path, user, isAdmin) => {
+      const r = await open(browser, base, "/"); const clerk = [], tokens = [];
+      await r.ctx.route(/clerk.accounts.dev/, (q) => { const u = q.request().url(); clerk.push(u); q.fulfill({ status: 200, contentType: "text/javascript", headers: { "access-control-allow-origin": "*" }, body: /ui.browser/.test(u) ? "window.__internal_ClerkUICtor = 1;" : "window.Clerk = { load: async () => {}, user: " + JSON.stringify(user) + ", session: { getToken: async () => 'clerk-token' }, mountSignIn: (el) => { el.textContent = 'FAKE SIGN IN'; }, signOut: async () => {} };" }); });
+      await r.ctx.route(/is_admin|research_requests/, (q) => { if (q.request().method() !== "OPTIONS") tokens.push(q.request().headers().authorization); q.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: /is_admin/.test(q.request().url()) ? String(isAdmin) : "[]" }); });
+      await r.p.goto(base + path); await r.p.waitForFunction(() => state.urlReady); await r.p.waitForTimeout(1500);
+      return { ...r, clerk, tokens };
+    };
+    let r = await run("/", null, false);
+    check(r.clerk.length === 0 && !(await r.p.$("#owner-box")), "a normal visitor loads nothing from Clerk and sees no sign-in"); await r.ctx.close();
+    r = await run("/?owner", null, false);
+    check(await r.p.$eval("#owner-box", (e) => /FAKE SIGN IN/.test(e.textContent)).catch(() => false), "the owner link shows Clerk sign-in");
+    check(!r.errs.length, "no script errors, and Clerk is allowed by the security policy" + (r.errs[0] ? ": " + r.errs[0] : "")); await r.ctx.close();
+    r = await run("/?owner", { id: "user_abc" }, true);
+    check(await r.p.waitForSelector("#rq:not([hidden]) #rq-name", { timeout: 10000 }).then(() => true, () => false), "the signed-in owner gets the research box");
+    check(r.tokens.length > 0 && r.tokens.every((t) => t === "Bearer clerk-token"), "database requests carry the Clerk token");
+    await r.ctx.close();
+    r = await run("/?owner", { id: "user_abc" }, false);
+    check(await r.p.$eval("#owner-box", (e) => /user_abc/.test(e.textContent)).catch(() => false), "a signed-in account that is not the owner is shown its id");
+    check(await r.p.$eval("#rq", (e) => e.hidden), "and gets no research box"); await r.ctx.close();
+  },
+
   async brief(browser, base) {
     const { ctx, p } = await open(browser, base, "/");
     await p.addScriptTag({ url: base + "/research-brief.js" });

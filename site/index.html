@@ -2208,6 +2208,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
 </style>
 </head>
 <body class="noauth">
+<script>/* Read before the app tidies the address. */ try { if (new URLSearchParams(location.search).has("owner")) localStorage.setItem("ict-owner-signin", "1"); } catch (e) {}</script>
 <div class="opener" id="opener" role="dialog" aria-label="Introduction">
   <canvas id="op-canvas" aria-hidden="true"></canvas>
   <div class="op-ticker" id="op-ticker" aria-hidden="true"></div>
@@ -6613,12 +6614,13 @@ async function authRest(path, { method = "GET", body, headers = {} } = {}) {
   if (!auth.session) throw new Error("Sign in first.");
   if (auth.session.expires_at * 1000 < Date.now() + 15000) await authRefresh();
   if (!auth.session) throw new Error("Your session ended. Sign in again.");
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { method, keepalive: method === "POST", headers: { apikey: KEY, Authorization: `Bearer ${auth.session.access_token}`, "Content-Type": "application/json", ...headers }, body: body ? JSON.stringify(body) : undefined });
+  const token = auth.session.clerk ? await Clerk.session.getToken() : auth.session.access_token;   // Clerk tokens last a minute: ask each time
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { method, keepalive: method === "POST", headers: { apikey: KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...headers }, body: body ? JSON.stringify(body) : undefined });
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || res.statusText);
   return res.status === 204 || res.headers.get("content-length") === "0" ? null : res.json().catch(() => null);
 }
 function track(kind, page, detail) {
-  if (!auth.session) return;
+  if (!auth.session || auth.session.clerk) return;   // the activity table is keyed to the old accounts
   const key = `${kind}|${page}|${detail || ""}`;
   if (key === lastTrack.k && Date.now() - lastTrack.t < 2500) return;
   lastTrack = { k: key, t: Date.now() };
@@ -8673,6 +8675,8 @@ function openTearSheet(key, opts) {
   return (window.ictInvestor ? Promise.resolve() : loadScript("/investor-profile.js"))
     .then(function () { return ictInvestor.open(key, opts || { push: true }); });
 }
+// Owner sign-in: hidden from visitors. Opening /?owner once switches it on for this browser.
+try { if (localStorage.getItem("ict-owner-signin")) loadScript("/owner-auth.js"); } catch (e) {}
 // Research box (Investors tab) and button (tear sheet): owner only. The database enforces it; this only shows or hides.
 function researchUi() {
   var box = document.getElementById("rq"), btn = document.getElementById("ts-research");
