@@ -1,0 +1,77 @@
+/* Investor research brief: what the Claude research task found, shown on the tear sheet to the owner only.
+   Every line carries its source; anything missing says so. */
+(function () {
+  "use strict";
+  function fpiHealth(fpi, today) {
+    if (!fpi) return "Not matched in NSDL register";
+    if (fpi.status && !/^registered$/i.test(fpi.status)) return fpi.status;
+    var days = Math.round((Date.parse(String(fpi.validUpto).slice(0, 10)) - Date.parse(today)) / 864e5);
+    if (isNaN(days)) return "No expiry date listed";
+    return days < 0 ? "Expired" : days <= 180 ? "Expires soon" : "Valid";
+  }
+  var link = function (u) { return /^https:\/\//i.test(u || "") ? ' <a href="' + safeUrl(u) + '" target="_blank" rel="noopener">source ↗</a>' : ""; };
+  var item = function (f, label) {
+    var head = label || f.name;
+    return "<li>" + (head ? "<b>" + esc(head) + "</b>: " : "") + esc(f.value) + ' <span class="ts-src">' + (f.as_of ? "as of " + esc(dmy(f.as_of)) : "") + link(f.url) + "</span></li>";
+  };
+  var block = function (title, items, empty) {
+    return "<section><h2>" + title + "</h2>" + (items.length ? "<ul>" + items.join("") + "</ul>" : '<p class="ts-none">' + (empty || "Not found") + "</p>") + "</section>";
+  };
+  function html(row, fpi) {
+    var b = row.brief || {}, list = function (k) { return (b[k] || []).map(function (f) { return item(f); }); };
+    var health = fpiHealth(fpi, new Date().toISOString().slice(0, 10));
+    var detail = fpi ? [fpi.category ? "Category " + fpi.category : "", fpi.country, fpi.status, fpi.validUpto ? "valid to " + dmy(fpi.validUpto) : ""].filter(Boolean).join(" · ") : "";
+    var basics = [["founded", "Founded"], ["hq", "Headquarters"], ["business", "What they do"], ["aum", "Assets under management"], ["revenue", "Revenue"], ["valuation", "Valuation"]].map(function (k) {
+      var f = (b.basics || {})[k[0]]; return f ? item(f, k[1]) : "<li><b>" + k[1] + "</b>: Not found</li>";
+    });
+    var points = (b.talking_points || []).map(function (t) { return "<li>" + esc(t.text) + ' <span class="ts-src">' + link(t.based_on) + "</span></li>"; });
+    return '<section class="ts-brief" aria-label="Research brief"><p class="ts-none">Researched ' + esc(dmy(row.researched_at)) + " by Claude. Check the source before quoting a figure.</p>" +
+      '<section><h2>FPI health check</h2><p class="ts-health" data-h="' + esc(health) + '"><b>' + esc(health) + "</b>" + (detail ? " · " + esc(detail) : "") + "</p></section>" +
+      block("Talking points <small>Suggested by Claude</small>", points) +
+      block("Red flags", list("red_flags"), "None found in sources searched") +
+      block("Company basics", basics) + block("Global leadership", list("leadership")) + block("India presence", list("india_offices")) +
+      block("India team", list("india_team")) + block("India investments and deals", list("india_deals")) + block("Latest news", list("news")) + "</section>";
+  }
+  // The saved brief for an investor, or null. Signed-out visitors never ask.
+  function load(key, slug) {
+    if (!auth.session) return Promise.resolve(null);
+    return authRest("investor_briefs?select=*&limit=1&" + (key ? "holder_key=eq." + encodeURIComponent(key) : "slug=eq." + encodeURIComponent(slug))).then(function (r) { return (r && r[0]) || null; }).catch(function () { return null; });
+  }
+  // FPI register details for a name we hold no filing for: only an exact name match counts.
+  function registry(name, key) {
+    var first = String(name).replace(/[*%,()]/g, " ").trim().split(/\s+/)[0];
+    return api("fpi_registry?select=name,country,category,status,valid_upto&name=ilike." + encodeURIComponent(first + "*") + "&limit=200").then(function (rows) {
+      var r = (rows || []).find(function (x) { return invKey(x.name) === key; });
+      return r ? { category: r.category, country: r.country, status: r.status, validUpto: r.valid_upto } : null;
+    }).catch(function () { return null; });
+  }
+  // Resolves to a message for the owner.
+  // key and slug are passed from a tear sheet, so the brief lands on that same page.
+  function request(name, key, slug) {
+    name = String(name || "").trim(); key = key || (name.length > 1 ? invKey(name) : "");
+    if (!key) return Promise.resolve("Type the investor's name.");
+    return authRest("research_requests", { method: "POST", headers: { Prefer: "return=minimal" }, body: { name: name.slice(0, 200), holder_key: key, slug: slug || ictInvestor.slugOf(key) } })
+      .then(function () { return "Queued. Open Claude and press Run now on the research task."; })
+      .catch(function (e) { return /duplicate key/i.test(e.message) ? "Already in the queue." : "Could not queue it: " + e.message; });
+  }
+  function list(box) {
+    authRest("research_requests?select=name,slug,status,note&order=created_at.desc&limit=10").then(function (rows) {
+      box.querySelector("ul").innerHTML = (rows || []).map(function (r) {
+        var n = r.status === "done" ? '<a class="link" href="/investors/' + esc(r.slug) + '" data-slug="' + esc(r.slug) + '">' + esc(r.name) + "</a>" : esc(r.name);
+        return "<li>" + n + " · " + esc(r.status) + (r.note ? " · " + esc(r.note) : "") + "</li>";
+      }).join("");
+    }).catch(function (e) { box.querySelector("#rq-msg").textContent = "Could not load requests: " + e.message; });
+  }
+  function panel(box) {
+    if (!box.firstChild) {
+      box.innerHTML = '<form class="filters"><input type="text" id="rq-name" placeholder="Investor name…" aria-label="Research an investor" maxlength="200" autocomplete="off"><button type="submit" class="link">Research</button></form><p class="sub" id="rq-msg" role="status"></p><ul class="sub"></ul>';
+      box.querySelector("form").onsubmit = function (e) {
+        e.preventDefault(); var input = box.querySelector("#rq-name");
+        request(input.value).then(function (m) { box.querySelector("#rq-msg").textContent = m; if (/^(Queued|Already)/.test(m)) input.value = ""; list(box); });
+      };
+      box.addEventListener("click", function (e) { var a = e.target.closest("a[data-slug]"); if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); openTearSheet(a.dataset.slug, { slug: true }).then(function () { history.pushState(null, "", "/investors/" + a.dataset.slug); }); } });
+    }
+    list(box);
+  }
+  window.ictBrief = { fpiHealth: fpiHealth, html: html, load: load, registry: registry, request: request, panel: panel };
+})();

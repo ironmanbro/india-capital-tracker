@@ -128,11 +128,13 @@
   function shell() {
     if (el) return el;
     el = document.createElement("div"); el.id = "tear"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "Investor tear sheet");
-    el.innerHTML = '<div class="ts-wrap"><div class="ts-bar"><button type="button" class="ts-btn" id="ts-back">← Back to the tracker</button><div class="ts-tools"><span id="ts-msg" role="status" aria-live="polite"></span><button type="button" class="ts-btn" id="ts-png">Copy PNG</button><button type="button" class="ts-btn" id="ts-print">Print / Save PDF</button></div></div><div id="ts-body"></div></div>';
+    el.innerHTML = '<div class="ts-wrap"><div class="ts-bar"><button type="button" class="ts-btn" id="ts-back">← Back to the tracker</button><div class="ts-tools"><span id="ts-msg" role="status" aria-live="polite"></span><button type="button" class="ts-btn" id="ts-research" hidden>Research</button><button type="button" class="ts-btn" id="ts-png">Copy PNG</button><button type="button" class="ts-btn" id="ts-print">Print / Save PDF</button></div></div><div id="ts-body"></div></div>';
     document.body.appendChild(el);
     el.querySelector("#ts-back").onclick = function () { close(true); };
     el.querySelector("#ts-print").onclick = function () { window.print(); };
     el.querySelector("#ts-png").onclick = copyPng;
+    el.querySelector("#ts-research").hidden = !auth.admin;
+    el.querySelector("#ts-research").onclick = function () { var c = current; if (c) briefJs().then(function () { return ictBrief.request(c.name, c.key, c.slug); }).then(say); };
     el.addEventListener("click", function (e) { var a = e.target.closest("a[data-ts]"); if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); open(a.dataset.ts, { push: true }); } });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !el.hidden && !document.querySelector(".cmdk:not([hidden])")) close(true); });
     return el;
@@ -148,20 +150,48 @@
       return htmlToImage.toBlob(node, { pixelRatio: 2, backgroundColor: "#0B0E14", skipFonts: true }).then(function (blob) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (current ? current.slug : "tear-sheet") + ".png"; document.body.appendChild(a); a.click(); a.remove(); say("Saved as an image file"); });
     }).catch(function () { say("Could not make the image. Use Print / Save PDF instead."); });
   }
+  var briefJs = function () { return window.ictBrief ? Promise.resolve() : loadScript("/research-brief.js"); };
+  var seq = 0;
+  // The saved research brief, if the signed-in owner has one for this investor. Resolves to null on any failure: the sheet still works.
+  function brief(key, slug) {
+    if (!auth.session) return Promise.resolve(null);
+    return briefJs().then(function () { return ictBrief.load(key, slug); }).catch(function () { return null; });
+  }
   function ready() { return new Promise(function (ok) { (function t(n) { if (state.events && state.events.length && state.holdReady) return ok(true); if (n > 240) return ok(false); setTimeout(function () { t(n + 1); }, 250); })(0); }); }
   function open(target, o) {
     o = o || {}; var isSlug = !!o.slug; shell(); el.hidden = false; document.body.classList.add("tear-on"); lastFocus = lastFocus || document.activeElement;
+    var mine = ++seq; current = null; el.querySelector("#ts-research").textContent = "Research";
     var body = el.querySelector("#ts-body"); body.innerHTML = '<div class="ts"><div class="ts-load" aria-busy="true"><i></i><i></i><i></i></div></div>';
     return Promise.all([css(), ready(), loadLei()]).then(function (r) {
       if (!r[1]) { body.innerHTML = '<div class="ts"><p class="ts-none">The data did not load. Reload to try again.</p></div>'; return; }
       var key = isSlug ? keyOfSlug(target) : target, p = key && profile(key);
-      if (!p) { document.title = "Investor not found · Indian Capital Tracker"; body.innerHTML = '<div class="ts"><h1 tabindex="-1">No investor found for “' + esc(String(target)) + '”</h1><p class="ts-none">It may be spelled differently, or no story or filing names it yet. <a href="/" data-home>Go to the tracker</a>.</p></div>'; return; }
-      current = p; var lei = leiMap.get(key) || null;
-      body.innerHTML = html(p, lei, null); document.title = (lei ? smartCase(lei.legalName) : p.name) + " · Investor tear sheet · Indian Capital Tracker";
+      if (!p) return brief(isSlug ? null : key, String(target)).then(function (row) {
+        if (mine !== seq) return;
+        if (!row) return notFound();
+        return ictBrief.registry(row.name, row.holder_key || invKey(row.name)).then(function (fpi) {
+          if (mine !== seq) return;
+          current = { name: row.name, slug: row.slug || String(target), key: row.holder_key };
+          body.innerHTML = '<article class="ts" id="ts-sheet" aria-label="Research brief for ' + esc(row.name) + '"><h1 tabindex="-1">' + esc(row.name) + "</h1>" + ictBrief.html(row, fpi) + '<footer class="ts-f">Not investment advice.</footer></article>';
+          el.querySelector("#ts-research").textContent = "Research again"; document.title = row.name + " · Research brief · Indian Capital Tracker";
+          if (o.push) history.pushState({ tear: current.key }, "", "/investors/" + current.slug);
+          body.querySelector("h1").focus({ preventScroll: true });
+        });
+      });
+      function notFound() { document.title = "Investor not found · Indian Capital Tracker"; body.innerHTML = '<div class="ts"><h1 tabindex="-1">No investor found for “' + esc(String(target)) + '”</h1><p class="ts-none">It may be spelled differently, or no story or filing names it yet. <a href="/" data-home>Go to the tracker</a>.</p></div>'; }
+      current = p; var lei = leiMap.get(key) || null, found = null, extra = "";
+      // Redrawn when late data arrives, so the brief is put back each time.
+      var draw = function () { body.innerHTML = html(p, lei, found); if (extra) body.querySelector(".ts-f").insertAdjacentHTML("beforebegin", extra); };
+      draw();
+      brief(key, p.slug).then(function (row) {
+        if (!row || current !== p) return;
+        return (p.fpi ? Promise.resolve(Object.assign({ country: p.country }, p.fpi)) : ictBrief.registry(p.name, key)).then(function (fpi) {
+          if (current !== p) return; extra = ictBrief.html(row, fpi); draw(); el.querySelector("#ts-research").textContent = "Research again";
+        });
+      }); document.title = (lei ? smartCase(lei.legalName) : p.name) + " · Investor tear sheet · Indian Capital Tracker";
       if (o.push) history.pushState({ tear: p.key }, "", "/investors/" + p.slug);
       el.scrollTop = 0; var h1 = body.querySelector("h1"); if (h1) h1.focus({ preventScroll: true });
       var names = [p.name].concat(p.aka).slice(0, 3); if (typeof api === "function") Promise.all(names.map(function (nm) { return api("ifsca_entities?select=name,category,sub_category,reg_date&name=eq." + encodeURIComponent(typeof gClean === "function" ? gClean(nm) : nm) + "&limit=2").catch(function () { return []; }); }))
-        .then(function (rs) { var rows = [].concat.apply([], rs); if (rows.length && current === p) body.innerHTML = html(p, lei, rows); });
+        .then(function (rs) { var rows = [].concat.apply([], rs); if (rows.length && current === p) { found = rows; draw(); } });
     });
   }
   function close(push) {
