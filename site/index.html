@@ -4979,7 +4979,8 @@ function watchGroups(id, o) {
   const mo = new MutationObserver(run); mo.observe(box, { childList: true }); run();
 }
 watchGroups("odi-body", { mode: "tabs", labels: { "Each month": "By month", "Top destinations": "Top destinations", "Every investment": "All investments" } });
-watchGroups("mk-body", { mode: "acc", open: ["Daily FII and DII net flows"], drop: ["India's foreign exchange reserves", "Who invested in whom", "Most-pledged promoter holdings", "FPI debt limits"], panes: [
+watchGroups("mk-body", { mode: "acc", open: ["New this week", "Daily FII and DII net flows"], drop: ["India's foreign exchange reserves", "Who invested in whom", "Most-pledged promoter holdings", "FPI debt limits"], panes: [
+  ["New this week", ["New this week"]],
   ["Flows", ["Daily FII and DII net flows", "Did domestic buying cushion foreign selling?", "FII / FPI activity", "Derivatives positions"]],
   ["Deals", ["Bulk and block deals", "Competition Commission approvals", "Exchange announcements"]],
   ["Holdings", ["Largest FPI government-bond holdings", "FPI equity by sector", "Sector rotation: where FPI weight moved"]],
@@ -7007,6 +7008,21 @@ async function renderOdi() {
   if ($("odi-more")) $("odi-more").onclick = () => { odi.n = (odi.n || 100) + 200; renderOdi(); };
 }
 
+// New this week: the three early signs of a new custody client, in one place.
+// A draft offer is a DRHP or UDRHP; addenda and corrections to one are not new filings.
+const wkDraft = (title) => /DRHP|draft/i.test(title) && !/addendum|corrigendum/i.test(title);
+function mkWeek(fpis, cci, X) {
+  const since = dayStr(new Date(Date.now() - 7 * 864e5));
+  const approvals = cci.filter((r) => String(r.as_of || "") >= since);
+  const drafts = xtSebi(X, "public_issues").filter((r) => wkDraft(r.title) && r.t && dayStr(new Date(r.t)) >= since);
+  // Plain headings, not nested fold-outs: the section card clips those. Short lists go first.
+  const part = (title, n, table) => `<h3 style="margin:16px 0 6px">${title} (${n})</h3>${n ? table : `<p class="note">None in the last 7 days.</p>`}`;
+  return mkSec("New this week", "The last 7 days: mergers the Competition Commission cleared, new draft IPO papers, and foreign investors who just registered.",
+    part("CCI approvals", approvals.length, mkTable(["Decision", "Parties"], approvals.map((r) => [toDMY(r.as_of), r.data.parties || "–"]), 2)) +
+    part("Draft IPO papers", drafts.length, mkTable(["Filed", "Filing"], drafts.map((r) => [xtD(r.t), xtA(r.url, r.title.split(/\s*[-–_]\s*U?DRHP/i)[0])]), 2)) +
+    part("New FPIs", fpis.length, mkTable(["Registered", "FPI", "Country", "Category"], fpis.map((r) => [toDMY(r.registered_on), nameCase(r.name), countryName(r.country) || "–", r.category ? `Cat ${r.category}` : "–"]), 4)));
+}
+
 async function openMarkets() {
   if (mk.loaded) return;
   const body = $("mk-body");
@@ -7017,6 +7033,7 @@ async function openMarkets() {
       api("feed_records?select=key,as_of,data&dataset=eq.rbi_reserves&order=as_of.desc.nullslast&limit=1").catch(() => []),
     ]);
     mk.cci = cci; mk.rbi = rbi;
+    mk.newFpis = await api(`fpi_registry?select=name,country,category,registered_on&registered_on=gte.${dayStr(new Date(Date.now() - 7 * 864e5))}&order=registered_on.desc,serial.desc&limit=200`).catch(() => null);
     rows.push(...await dealRecords().catch(() => []));
     for (const r of rows) (mk.data[r.dataset] ||= []).push(r);
     mk.loaded = true;
@@ -7029,6 +7046,8 @@ async function renderMarkets() {
   const latest = (n, f) => { const all = d(n); const m = all.map(f).sort().pop(); return all.filter((x) => f(x) === m); };
   const dt = (x) => safeDate(x || 0).getTime() || 0;
   const out = [];
+  // A failed load must not read as "nothing new".
+  if (mk.newFpis) try { out.push(mkWeek(mk.newFpis, mk.cci || [], await loadExtra())); } catch (e) { console.error(e); }
   const fii = d("fii_dii").filter((r) => !/^dii$/i.test(r.category)).sort((a, b) => dt(b.date) - dt(a.date)).slice(0, 20);
   // Daily net flow per day, FII and DII side by side; the last 30 trading days, oldest first.
   const byDay = new Map();
@@ -7093,7 +7112,7 @@ async function renderMarkets() {
 const xt = { p: null };
 const loadExtra = () => xt.p ||= api("feed_records?select=key,data,loaded_at&dataset=eq.extra&limit=50").then((rows) => Object.fromEntries(rows.map((r) => [r.key, r]))).catch(() => { xt.p = null; return {}; });
 const xtT = (v) => { const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})/.exec(String(v)); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : new Date(v).getTime() || 0; };
-const xtD = (ms) => ms ? toDMY(new Date(ms).toISOString().slice(0, 10)) : "–";
+const xtD = (ms) => ms ? toDMY(dayStr(new Date(ms))) : "–";
 const xtA = (url, text) => url ? { h: `<a href="${safeUrl(url)}" target="_blank" rel="noopener">${esc(text)}</a>` } : text;
 const xtSrc = (label, url, row) => `<p class="dsrc">Source: <a href="${safeUrl(url)}" target="_blank" rel="noopener">${esc(label)}</a>${row?.loaded_at ? ` · collected ${esc(istTime(row.loaded_at))} IST` : ""}</p>`;
 const SRC_NAME = { entrackr: "Entrackr", inc42: "Inc42", yourstory: "YourStory", economic_times_startups: "ET Startups", pr_newswire_apac: "PR Newswire" };
