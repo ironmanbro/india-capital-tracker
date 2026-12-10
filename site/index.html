@@ -8682,5 +8682,85 @@ function researchUi() {
 }
 (function () { var m = location.pathname.match(/^\/investors\/([^/]+)/); if (m) openTearSheet(decodeURIComponent(m[1]), { slug: true }); })();
 </script>
+<style>
+/* ---- Motion 2: expanding sections, card spotlight. Only when motion is welcome. ---- */
+@media (prefers-reduced-motion:no-preference){
+  :root{interpolate-size:allow-keywords}
+  details::details-content{block-size:0;overflow-y:clip;transition:block-size .3s cubic-bezier(.2,.8,.2,1),content-visibility .3s allow-discrete}
+  details[open]::details-content{block-size:auto}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6) :is(.fcard,.hc,.kpi,.card,.ovc,.ftile):hover{
+    background-image:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%)!important}
+}
+</style>
+<script>
+// Motion 2: sliding nav indicator, slide direction, sort reorder, growing copy buttons, theme icon turn, spotlight, magnetic buttons.
+(() => {
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const ease = "cubic-bezier(.2,.8,.2,1)", move = (el, frames, ms = 300) => { if (!still.matches) el.animate(frames, { duration: ms, easing: ease }); };
+
+  // Nav indicator: the menu is rebuilt on every tab change, so remember where the old highlight was and glide from there.
+  const mark = () => document.querySelector("#pillars .pl-btn.on")?.getBoundingClientRect();
+  const draw = drawPillars;
+  let line;
+  drawPillars = (cur) => {
+    const a = mark(); draw(cur); const b = mark();
+    if (!a || !b || a.left === b.left || still.matches) return;
+    line?.remove(); line = document.createElement("i"); line.setAttribute("aria-hidden", "true");
+    line.style.cssText = `position:fixed;z-index:999;height:2px;background:var(--accent);pointer-events:none;top:${b.bottom - 2}px;left:${b.left}px;width:${b.width}px`;
+    document.body.append(line);
+    const me = line;
+    me.animate([{ left: a.left + "px", width: a.width + "px" }, { left: b.left + "px", width: b.width + "px" }], { duration: 320, easing: ease }).onfinish = () => setTimeout(() => me.remove(), 150);
+  };
+
+  // Slide direction: a page further along the menu comes in from the right, an earlier one from the left.
+  const go = setTab;
+  setTab = (t) => {
+    const was = state.tab; go(t);
+    const order = GNAV.flatMap(gnavViews).map((v) => v[0]), a = order.indexOf(was), b = order.indexOf(state.tab);
+    const sec = document.getElementById(`tab-${state.tab === "gift" ? "directory" : state.tab}`);
+    if (sec && a >= 0 && b >= 0 && a !== b) move(sec, { translate: [b > a ? "32px 0" : "-32px 0", "0 0"] });
+  };
+
+  // Sorting: rows that stay glide to their new place, new rows fade in.
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest?.("th button[data-sort]"), box = btn?.closest("#dir-list, #tab-users");
+    if (!box || still.matches) return;
+    const rows = () => [...box.querySelectorAll("table.ftable tbody tr:not([hidden])")];
+    const key = (r) => r.cells[0].textContent;
+    const old = new Map(rows().map((r) => [key(r), r.getBoundingClientRect().top])), first = rows()[0];
+    const mo = new MutationObserver(() => {
+      const now = rows(); if (!now.length || now[0] === first) return;
+      mo.disconnect();
+      now.slice(0, 60).forEach((r) => { const y = old.get(key(r)); move(r, y === undefined ? { opacity: [0, 1] } : { transform: [`translateY(${y - r.getBoundingClientRect().top}px)`, "none"] }, 400); });
+    });
+    mo.observe(box, { childList: true, subtree: true });
+    setTimeout(() => mo.disconnect(), 5000);
+  }, true);
+
+  // Copy buttons grow and shrink to fit their new label instead of jumping.
+  const copy = copyLink;
+  copyLink = async (url, btn) => {
+    const grow = (from) => { const to = btn.offsetWidth; if (to !== from) move(btn, { width: [from + "px", to + "px"] }, 250); };
+    const w = btn.offsetWidth; await copy(url, btn); grow(w);
+    const w2 = btn.offsetWidth; setTimeout(() => grow(w2), 2010);
+  };
+
+  document.getElementById("theme")?.addEventListener("click", (e) => move(e.currentTarget.firstElementChild || e.currentTarget, { rotate: ["-180deg", "0deg"], scale: [.4, 1] }, 400));
+
+  // Spotlight position, and a few action buttons that lean towards the pointer.
+  if (!matchMedia("(hover:hover)").matches) return;
+  const MAG = "#theme, #cp-link, #cp-cite";
+  document.addEventListener("pointermove", (e) => {
+    const card = e.target.closest?.(".fcard,.hc,.kpi,.card,.ovc,.ftile");
+    if (card) { const r = card.getBoundingClientRect(); card.style.setProperty("--mx", e.clientX - r.left + "px"); card.style.setProperty("--my", e.clientY - r.top + "px"); }
+  }, { passive: true });
+  document.querySelectorAll(MAG).forEach((b) => {
+    b.addEventListener("pointermove", (e) => { if (still.matches) return; const r = b.getBoundingClientRect(); b.style.translate = `${(e.clientX - r.left - r.width / 2) * .25}px ${(e.clientY - r.top - r.height / 2) * .35}px`; });
+    b.addEventListener("pointerleave", () => { b.style.translate = ""; });
+  });
+})();
+</script>
 </body>
 </html>
