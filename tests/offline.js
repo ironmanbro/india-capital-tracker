@@ -224,6 +224,44 @@ const T = {
     check(!out.includes("<img") && !out.includes("javascript:"), "hostile text escaped and bad link dropped");
     check(out.includes("None found in sources searched") && out.includes("Not found") && out.includes("Suggested by Claude"), "empty states and label");
     await ctx.close();
+
+    // wiring: signed out sees nothing and asks for nothing; the owner sees the brief and can queue a name
+    const private_ = /investor_briefs|research_requests/;
+    const BRIEF = (name) => ({ name, researched_at: day(0), brief: { basics: { hq: { value: "Test City", url: "https://example.test/a", as_of: day(1) } }, talking_points: [{ text: "Ask about the test", based_on: "https://example.test/a" }] } });
+    let r = await open(browser, base, "/investors/acme-capital-test"); const asked = []; r.p.on("request", (q) => { if (private_.test(q.url())) asked.push(q.url()); });
+    await inject(r.p); await r.p.waitForSelector("#ts-sheet h1", { timeout: 20000 }); await r.p.waitForTimeout(800);
+    check(await r.p.evaluate(() => !document.querySelector(".ts-brief") && document.getElementById("rq").hidden && (!document.getElementById("ts-research") || document.getElementById("ts-research").hidden)), "signed out: no brief, no research box, no research button");
+    await r.p.evaluate(() => ictInvestor.open("no such firm at all", {})); await r.p.waitForTimeout(800);
+    check(/No investor found/.test(await r.p.$eval("#tear h1", (e) => e.textContent)), "signed out: unknown investor still says not found");
+    check(asked.length === 0, "signed out: no request to the private tables");
+    await r.ctx.close();
+
+    r = await open(browser, base, "/"); const posts = []; let dup = false;
+    await r.ctx.route(private_, (q) => {
+      const u = q.request().url(), m = q.request().method(), json = (b, status = 200) => q.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" }, body: JSON.stringify(b) });
+      if (m === "OPTIONS") return json({});
+      if (m === "POST") { posts.push(q.request().postDataJSON()); return dup ? json({ message: "duplicate key value violates unique constraint" }, 409) : json(null, 201); }
+      if (/investor_briefs/.test(u)) return json(/acme/.test(decodeURIComponent(u)) ? [BRIEF("Acme Capital Test")] : /brand-new-fund/.test(u) ? [BRIEF("Brand New Fund")] : []);
+      return json([{ name: "Brand New Fund", slug: "brand-new-fund", status: "done", note: null }]);
+    });
+    await inject(r.p);
+    await r.p.evaluate(() => { auth.session = { access_token: "t", expires_at: 4e9, user: {} }; auth.admin = true; adminUi(); setTab("investors"); });
+    await r.p.waitForSelector("#rq:not([hidden]) #rq-name", { timeout: 10000 });
+    check(await r.p.waitForSelector('#rq a[href="/investors/brand-new-fund"]', { timeout: 5000 }).then(() => true, () => false), "finished request links to its page");
+    await r.p.fill("#rq-name", "Brand New Fund"); await r.p.click("#rq button"); await r.p.waitForTimeout(600);
+    check(posts[0] && posts[0].name === "Brand New Fund" && posts[0].holder_key && posts[0].slug === "brand-new-fund", "queuing posts name, key and slug");
+    check(/Queued/.test(await r.p.$eval("#rq-msg", (e) => e.textContent)), "says it is queued and what to do next");
+    dup = true; await r.p.fill("#rq-name", "Brand New Fund"); await r.p.click("#rq button"); await r.p.waitForTimeout(600);
+    check(/Already in the queue/.test(await r.p.$eval("#rq-msg", (e) => e.textContent)), "a duplicate says already in the queue");
+    let v = await axeRun(r.p, "#rq"); check(!v.length, "accessibility on the research box: " + (v.join(" | ") || "clean"));
+    await r.p.evaluate(() => openTearSheet(invKey("Acme Capital Test"), {}));
+    check(await r.p.waitForSelector("#ts-sheet .ts-brief", { timeout: 10000 }).then(() => true, () => false), "owner sees the brief on a known investor");
+    check(await r.p.$eval("#ts-research", (e) => !e.hidden && /Research again/.test(e.textContent)), "owner can research again");
+    v = await axeRun(r.p, "#tear"); check(!v.length, "accessibility on the sheet with a brief: " + (v.join(" | ") || "clean"));
+    await r.p.evaluate(() => openTearSheet("brand-new-fund", { slug: true }));
+    check(await r.p.waitForFunction(() => /Brand New Fund/.test(document.querySelector("#ts-sheet h1")?.textContent || "") && document.querySelector("#ts-sheet .ts-brief"), null, { timeout: 10000 }).then(() => true, () => false), "a new name opens a page with just the brief");
+    check(!r.errs.length, "no script errors (research brief)" + (r.errs[0] ? ": " + r.errs[0] : ""));
+    await r.ctx.close();
   },
 };
 (async () => {

@@ -2373,6 +2373,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
   </section>
 
   <section id="tab-investors" hidden>
+    <div id="rq" hidden></div>
     <div class="seg" id="iview" role="group" aria-label="Investors from" style="margin-bottom:10px">
       <button type="button" data-v="all" aria-pressed="true">All</button>
       <button type="button" data-v="news" aria-pressed="false">In the news</button>
@@ -6671,6 +6672,7 @@ function adminUi() {
   const b = document.querySelector('nav.tabs button[data-tab="users"]');
   if (b) b.hidden = !auth.admin;
   sourcesUi();
+  researchUi();
   try { drawGnav(); } catch {}
   if (!auth.admin && state.tab === "users") setTab("overview");
 }
@@ -8664,9 +8666,17 @@ function drawWht() {
 </script>
 <script>
 /* Investor tear sheet: /investors/<slug>. The Worker serves this same page for that path; the dossier code loads only when one is opened. */
+function loadScript(src) { return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
 function openTearSheet(key, opts) {
-  return (window.ictInvestor ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "/investor-profile.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }))
+  return (window.ictInvestor ? Promise.resolve() : loadScript("/investor-profile.js"))
     .then(function () { return ictInvestor.open(key, opts || { push: true }); });
+}
+// Research box (Investors tab) and button (tear sheet): owner only. The database enforces it; this only shows or hides.
+function researchUi() {
+  var box = document.getElementById("rq"), btn = document.getElementById("ts-research");
+  if (btn) btn.hidden = !auth.admin;
+  if (!box) return; box.hidden = !auth.admin;
+  if (auth.admin) Promise.all([window.ictInvestor || loadScript("/investor-profile.js"), window.ictBrief || loadScript("/research-brief.js")]).then(function () { ictBrief.panel(box); });
 }
 (function () { var m = location.pathname.match(/^\/investors\/([^/]+)/); if (m) openTearSheet(decodeURIComponent(m[1]), { slug: true }); })();
 </script>
