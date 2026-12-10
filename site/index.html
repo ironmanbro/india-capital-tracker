@@ -2375,6 +2375,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
 
   <section id="tab-investors" hidden>
     <div id="rq" hidden></div>
+    <div id="leads" hidden></div>
     <div class="seg" id="iview" role="group" aria-label="Investors from" style="margin-bottom:10px">
       <button type="button" data-v="all" aria-pressed="true">All</button>
       <button type="button" data-v="news" aria-pressed="false">In the news</button>
@@ -8686,6 +8687,8 @@ function openTearSheet(key, opts) {
 try { if (localStorage.getItem("ict-owner-signin")) loadScript("/owner-auth.js"); } catch (e) {}
 // Research box (Investors tab) and button (tear sheet): owner only. The database enforces it; this only shows or hides.
 function researchUi() {
+  var leads = document.getElementById("leads");
+  if (leads) { leads.hidden = !auth.admin; if (!auth.admin) leads.innerHTML = ""; else loadScript("/leads.js").then(function () { ictLeads.panel(leads); }); }
   var box = document.getElementById("rq"), btn = document.getElementById("ts-research");
   if (btn) btn.hidden = !auth.admin;
   if (!box) return; box.hidden = !auth.admin;
