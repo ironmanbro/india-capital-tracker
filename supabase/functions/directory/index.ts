@@ -36,25 +36,34 @@ async function upsertAll(table: string, rows: Record<string, unknown>[], onConfl
 
 // ---------- NSDL: the FPI register ----------
 
+async function fetchNsdlRegister() {
+  // The register's search runs a background request from its page; open the page first for its cookies.
+  const page = await fetch(NSDL_PAGE, { headers: { "user-agent": UA, "accept-language": "en-IN,en;q=0.9" }, signal: AbortSignal.timeout(60_000) });
+  await page.arrayBuffer();
+  const cookie = (page.headers.getSetCookie?.() ?? []).map((c) => c.split(";")[0]).join("; ");
+  const body = new URLSearchParams({ type: "0", Search: "%", RegNo: "", CategoryId: "", SubCategoryId: "", CountryId: "", StatusId: "", RegTypeId: "" });
+  const res = await fetch(`${NSDL_PAGE}?action=getregdata`, {
+    method: "POST", body,
+    headers: {
+      "user-agent": UA, cookie, "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+      accept: "application/json, text/javascript, */*; q=0.01", "x-requested-with": "XMLHttpRequest",
+      origin: "https://www.fpi.nsdl.co.in", referer: NSDL_PAGE,
+    },
+    signal: AbortSignal.timeout(120_000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} from NSDL`);
+  return ((await res.json()).Table ?? []) as Record<string, string | number>[];
+}
+
 async function runNsdl() {
   const started = new Date();
   try {
-    // The register's search runs a background request from its page; open the page first for its cookies.
-    const page = await fetch(NSDL_PAGE, { headers: { "user-agent": UA, "accept-language": "en-IN,en;q=0.9" }, signal: AbortSignal.timeout(60_000) });
-    await page.arrayBuffer();
-    const cookie = (page.headers.getSetCookie?.() ?? []).map((c) => c.split(";")[0]).join("; ");
-    const body = new URLSearchParams({ type: "0", Search: "%", RegNo: "", CategoryId: "", SubCategoryId: "", CountryId: "", StatusId: "", RegTypeId: "" });
-    const res = await fetch(`${NSDL_PAGE}?action=getregdata`, {
-      method: "POST", body,
-      headers: {
-        "user-agent": UA, cookie, "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
-        accept: "application/json, text/javascript, */*; q=0.01", "x-requested-with": "XMLHttpRequest",
-        origin: "https://www.fpi.nsdl.co.in", referer: NSDL_PAGE,
-      },
-      signal: AbortSignal.timeout(120_000),
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status} from NSDL`);
-    const list = ((await res.json()).Table ?? []) as Record<string, string | number>[];
+    // NSDL resets connections now and then and sometimes answers with an HTML error page; retry before failing the run.
+    let list: Record<string, string | number>[] = [];
+    for (let attempt = 1; ; attempt++) {
+      try { list = await fetchNsdlRegister(); break; }
+      catch (e) { if (attempt >= 3) throw e; await new Promise((r) => setTimeout(r, 3000 * attempt)); }
+    }
     // A short answer means NSDL cut the response off; keep yesterday's directory rather than a partial one.
     if (list.length < 5000) throw new Error(`NSDL returned only ${list.length} FPIs`);
     const now = new Date().toISOString();

@@ -19,13 +19,24 @@ const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "
 const monthIndex = (s: string) => MONTHS.indexOf(s.slice(0, 3).toLowerCase());
 const iso = (y: number, m: number, d = 1) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
+// NSDL and RBI drop connections now and then; retry transient failures before failing the run.
+async function retry<T>(fn: () => Promise<T>, tries = 3): Promise<T> {
+  let last: unknown;
+  for (let i = 0; i < tries; i++) {
+    try { return await fn(); } catch (e) { last = e; if (i < tries - 1) await new Promise((r) => setTimeout(r, 2000 * (i + 1))); }
+  }
+  throw last;
+}
+
 async function get(url: string) {
-  const res = await fetch(url, {
-    headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml,*/*", "accept-language": "en-IN,en;q=0.9" },
-    signal: AbortSignal.timeout(45_000),
+  return retry(async () => {
+    const res = await fetch(url, {
+      headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml,*/*", "accept-language": "en-IN,en;q=0.9" },
+      signal: AbortSignal.timeout(45_000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+    return res;
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-  return res;
 }
 
 async function logRun(source: string, started: Date, ok: boolean, found: number, added: number, error?: string) {
