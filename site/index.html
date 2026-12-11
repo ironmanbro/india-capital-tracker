@@ -2576,7 +2576,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
     <div id="dpiit-pubs"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div>
     </div></details>
     </div></details>
-    <details class="acc" id="acc-big"><summary><span class="acc-t">Large deals and index changes</span><span class="acc-s">Deals of USD 250 million or more that move dollars, and index decisions that move foreign money</span></summary><div class="acc-body">
+    <details class="acc" id="acc-big"><summary><span class="acc-t">Large deals and index changes</span><span class="acc-s">Agreed or completed deals of USD 250 million or more that move dollars, and index decisions that move foreign money</span></summary><div class="acc-body">
     <section class="fxd" id="fxbig" aria-label="Large deals that will move dollars"></section>
     <section class="watch" id="idxev" aria-label="Index changes"></section>
     </div></details>
@@ -3680,7 +3680,7 @@ function renderFlowTiles() {
     t.push(tile(`FPI net, ${toDMY(last.day)}`, crore(last.Total), `Equity ${crore(last.Equity)} · Debt ${crore(last.Debt)}`, Math.sign(last.Total)));
     // Daily figures where we have them; before daily history starts, whole months from the monthly report.
     const start = all[0].day, sum = (k) => d.reduce((a, x) => a + x[k], 0);
-    const early = flows.monthly.filter((m) => !m.partial && m.month < start.slice(0, 8) + "01" && m.month >= r.from && m.month <= r.to);
+    const early = flows.monthly.filter((m) => !m.partial && m.month < start.slice(0, 8) + "01" && inMonths(m.month, r));
     const ps = sum("Total") + early.reduce((a, m) => a + m.net, 0);
     const parts = [];
     if (d.length || !early.length) parts.push(`${d.length} trading day${d.length === 1 ? "" : "s"}`);
@@ -3865,9 +3865,9 @@ function renderDpiit() {
   const ed = flows.dpiit[0].edition;
   $("dpiit-sub").textContent = `Long-term stakes in Indian companies. From DPIIT's quarterly FDI fact sheet, by financial year; data up to ${ed}.`;
   const c = hbars($("dcountry"), $("dlegend1"), "country") || {};
-  $("dcountry-sub").textContent = `FDI equity inflow by source country · chosen currency · FY ${c.cur}${c.prev ? ` vs FY ${c.prev}` : ""}`;
+  $("dcountry-sub").textContent = `FDI equity inflow by source country · chosen currency · FY ${c.cur}${c.prev ? ` vs FY ${c.prev}` : ""}${/\(/.test(c.cur || "") ? ". Part of a year against a full year, so not like for like" : ""}`;
   const w = hbars($("dwhere"), $("dlegend2"), flows.dseg) || {};
-  $("dwhere-sub").textContent = `FDI equity inflow by ${flows.dseg === "state" ? "state" : "sector"} · chosen currency · FY ${w.cur}${w.prev ? ` vs FY ${w.prev}` : ""}`;
+  $("dwhere-sub").textContent = `FDI equity inflow by ${flows.dseg === "state" ? "state" : "sector"} · chosen currency · FY ${w.cur}${w.prev ? ` vs FY ${w.prev}` : ""}${/\(/.test(w.cur || "") ? ". Part of a year against a full year, so not like for like" : ""}`;
   $("dwhere-note").textContent = flows.dseg === "state"
     ? "Ten states with the most FDI equity since October 2019, when state data began, by latest year."
     : "Ten sectors with the most FDI equity since 2000, by latest year. Services covers banking, insurance, outsourcing, R&D and similar.";
@@ -8363,7 +8363,7 @@ function drawFxDesk() {
       <div class="hc" style="cursor:default"><h3>USD/INR forward premia</h3><table><thead><tr><th>Tenor</th><th class="num">Annualised</th><th class="num">₹ premium</th></tr></thead><tbody>${fwdRows.map((r) => `<tr><td>${esc(r.tenor)}</td><td class="num">${(+r.premia_pct).toFixed(2)}%</td><td class="num">${(+r.premia_rs).toFixed(4)}</td></tr>`).join("") || '<tr><td colspan="3">Not available.</td></tr>'}</tbody></table>
       <div class="s">FBIL, ${fxd.fwdDay ? toDMY(fxd.fwdDay) : "–"}. The annualised premium is the cost of hedging dollars into rupees.</div></div></div>`;
   if ($("fxres")) $("fxres").innerHTML = reservesCard();
-  if ($("fxbig")) $("fxbig").innerHTML = `<div class="hc" style="cursor:default;margin-top:16px"><h3>Large deals that will move dollars</h3><div class="s" style="margin-top:-4px">USD 250 million or more, agreed, completed or planned, last 120 days. "In" brings dollars into India; "Out" takes them out.</div>
+  if ($("fxbig")) $("fxbig").innerHTML = `<div class="hc" style="cursor:default;margin-top:16px"><h3>Large deals that will move dollars</h3><div class="s" style="margin-top:-4px">USD 250 million or more, agreed or completed, last 120 days. Pledges and plans are left out; a deal reported by the news and the exchange shows once. "In" brings dollars into India; "Out" takes them out.</div>
       <div class="watch-w" style="max-height:360px"><table><thead><tr><th>Date</th><th>Direction</th><th>Investor</th><th>Company</th><th>Stage</th><th class="num">Amount</th></tr></thead><tbody>${bigFlows().map(({ e, dir, usd }) => `<tr><td>${toDMY(dayStr(when(e)))}</td><td class="${dir === "In" ? "dn" : "up"}" style="font-weight:700">${dir}</td><td>${esc(e.investor || "")}</td><td>${esc(e.target || "")}</td><td>${esc(STAGES[e.deal_stage]?.[0] || "")}</td><td class="num">${fmtUsd(usd)}</td></tr>`).join("") || `<tr><td colspan="6">${state.events.length ? "No deals of USD 250 million or more in the last 120 days." : "Loading deals…"}</td></tr>`}</tbody></table></div></div>`;
 }
 
@@ -8465,7 +8465,7 @@ function drawCompCal() {
 // ---------- FX desk: large deals likely to move FX ----------
 function bigFlows() {
   const since = Date.now() - 120 * 864e5;
-  return state.events.filter((e) => when(e) >= since && e.event_type !== "regulation" && (e.flow_kind || "capital") === "capital" && ["agreed", "completed", "plan"].includes(e.deal_stage) && (amountCr(e)?.usd || 0) >= 250)
+  return uniqueDeals(state.events.filter((e) => when(e) >= since && e.event_type !== "regulation" && (e.flow_kind || "capital") === "capital" && ["agreed", "completed"].includes(e.deal_stage) && (amountCr(e)?.usd || 0) >= 250))
     .map((e) => ({ e, dir: e.event_types.includes("outbound") || (e.event_types.includes("exit") && !e.event_types.includes("entry")) ? "Out" : "In", usd: amountCr(e).usd }))
     .sort((a, b) => when(b.e) - when(a.e)).slice(0, 25);
 }
