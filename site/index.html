@@ -2081,7 +2081,6 @@ R{
 :root:not(#r1):not(#r2):not(#r3) .tc{container-type:inline-size}
 :root:not(#r1):not(#r2):not(#r3) .tc:nth-child(2) .v{font-size:clamp(30px,12cqw,38px)!important;color:var(--ink)!important}
 :root:not(#r1):not(#r2):not(#r3) .tc:nth-child(2) .v .amt-tag{white-space:normal!important;overflow-wrap:anywhere}
-:root:not(#r1):not(#r2):not(#r3) .tc:nth-child(2) .v .amt-tag{color:var(--accent)!important}
 :root:not(#r1):not(#r2):not(#r3) .tc:nth-child(2) .v .amt-tag{display:flex!important;flex-direction:column;align-items:flex-start}
 :root:not(#r1):not(#r2):not(#r3) .tc:nth-child(2) .v .amt-tag span{margin:2px 0 0!important}
 :root:not(#r1):not(#r2):not(#r3) .k4 .n{font-size:28px!important}
@@ -3219,6 +3218,23 @@ const SRC_ICON = {
 // Source grades. A = official: an exchange, depository, regulator, central bank or government department. C = reported in the news.
 const GRADE = { A: ["Grade A, official", "Grade A: published by an official source (exchange, depository, regulator, central bank or government department)"], C: ["Grade C, media", "Grade C: reported in the news, not independently verified"] };
 const gradePill = (g, tip) => !GRADE[g] ? "" : `<span class="grade grade-${g.toLowerCase()}" title="${esc(tip || GRADE[g][1])}">${GRADE[g][0]}</span>`;
+// One deal often arrives twice: a news report and the exchange's own bulk/block row. Sums and rankings keep the larger figure
+// (a news total can cover several fund-level rows); on a tie the official row stays.
+// shortcut: holding companies are matched only if listed here; add a line when another pair shows up twice.
+const DEAL_PARENT = [[/\bbcp topco\b/, "blackstone"]];
+function uniqueDeals(list) {
+  const words = (v) => ` ${DEAL_PARENT.reduce((n, [re, to]) => n.replace(re, to), String(v || "").toLowerCase()).replace(/[^a-z0-9]+/g, " ").trim()} `;
+  const firm = (v) => words(v).replace(/ (limited|ltd)(?= )/g, "").trim();
+  const when = (e) => new Date(e.published_at || e.fetched_at).getTime();
+  const exch = list.filter((e) => srcOf(e)[1] === "exch" && e.investor && firm(e.target) && amountCr(e)), drop = new Set();
+  list.forEach((n) => {
+    if (srcOf(n)[1] !== "news" || words(n.investor).length < 5 || !firm(n.target) || !amountCr(n)) return;
+    const same = exch.filter((x) => typeOf(x) === typeOf(n) && firm(x.target) === firm(n.target) && Math.abs(when(x) - when(n)) <= 3 * 864e5 && words(x.investor).includes(words(n.investor)));
+    if (!same.length) return;
+    if (amountCr(n).usd > Math.max(...same.map((x) => amountCr(x).usd))) same.forEach((x) => drop.add(x)); else drop.add(n);
+  });
+  return list.filter((e) => !drop.has(e));
+}
 const srcOf = (e) => {
   const s = String(e.source || "").toLowerCase();
   if (s.startsWith("nse")) return ["NSE", "exch"];
@@ -3226,6 +3242,7 @@ const srcOf = (e) => {
   if (s.includes("nsdl")) return ["NSDL", "reg"];
   if (s.includes("sebi")) return ["SEBI filing", "doc"];
   if (s.includes("rbi")) return ["RBI", "reg"];
+  if (s.includes("ifsca")) return ["IFSCA", "reg"];
   return ["News", "news"];
 };
 const srcTag = (e) => { const [l, k] = srcOf(e); const lab = k === "exch" ? `Exchange · ${l}` : l; return `<span class="src-tag ${k === "news" ? "s-news" : ""}" title="${esc(k === "news" ? "Reported in the news: " + (e.source_name || l) : (e.source_name || l) + " filing")}"><svg viewBox="0 0 24 24" aria-hidden="true">${SRC_ICON[k]}</svg>${lab}${gradePill(k === "news" ? "C" : "A")}</span>`; };
@@ -4402,7 +4419,7 @@ function dealsLine() {
   const span = (a, b) => cap.filter((e) => { const t = when(e); return t >= a && t <= b; });
   const cnt = (rows, t) => rows.filter((e) => e.event_types.includes(t)).length;
   // Same rule as "The last 30 days": agreed or completed investments with an amount, leaving out outsized pledges.
-  const val = (rows) => rows.filter((e) => e.event_types.includes("entry") && FIRM.has(e.deal_stage))
+  const val = (rows) => uniqueDeals(rows.filter((e) => e.event_types.includes("entry") && FIRM.has(e.deal_stage) && isNamedDeal(e)))
     .reduce((a, e) => { const x = amountCr(e); return a + (x && x.usd <= 10000 ? x.cr : 0); }, 0);
   const cur = early ? span(new Date(y, m, 1), new Date(y, m, lastDay(y, m), 23, 59, 59)) : span(new Date(y, m, 1), now);
   const prev = span(new Date(y, m - 1, 1), new Date(y, m - 1, early ? lastDay(y, m - 1) : Math.min(day, lastDay(y, m - 1)), 23, 59, 59));
@@ -4482,13 +4499,14 @@ function renderBreakdown() {
   const tally = (f) => {
     const m = new Map();
     rows.forEach((e) => { const k = f(e); if (k) m.set(k, (m.get(k) || 0) + 1); });
-    return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+    return [...m.entries()].filter(([k]) => k !== "Other").sort((a, b) => b[1] - a[1]).slice(0, 8);
   };
+  const noSector = rows.filter((e) => sectorOf(e) === "Other").length;
   const col = (title, list, kind) => {
     const mx = list[0]?.[1] || 1;
     return `<div><h4 class="bkh">${title}</h4>${list.map(([k, n]) => `<button class="bkrow" type="button" data-${kind}="${esc(k)}"><span>${esc(k)}</span><span class="bkbar"><i style="width:${n / mx * 100}%"></i></span><b>${n}</b></button>`).join("") || `<div class="sub">No deals yet.</div>`}</div>`;
   };
-  $("ov-break").innerHTML = `<div class="bkcols">${col("Foreign investor's home country", tally(foreignCountryOf), "country")}${col("Sector, read from the headline", tally(sectorOf), "sector")}</div>`;
+  $("ov-break").innerHTML = `<div class="bkcols">${col("Foreign investor's home country", tally(foreignCountryOf), "country")}${col("Sector, read from the headline", tally(sectorOf), "sector")}</div>${noSector ? `<p class="note">${nfmt(noSector)} deals have no clear sector in the headline and are not shown.</p>` : ""}`;
 }
 $("ov-break").addEventListener("click", (ev) => {
   const b = ev.target.closest(".bkrow");
@@ -5561,7 +5579,7 @@ function renderKpi4() {
   const card = (l, n, s, tone, g, tip) => `<div class="k4"><div class="l">${l}</div><div class="n ${tone || ""}">${n}</div><div class="s2">${s}</div>${g ? `<div class="kg">${gradePill(g, tip)}</div>` : ""}</div>`, out = [];
   const nf = ovRegs?.st?.fpi_new_30d;
   out.push(card("New FPIs · 30D", nf != null ? nfmt(nf) : "–", "Added to the NSDL register", "", nf != null ? "A" : "", "Grade A: NSDL FPI register"));
-  const dd = state.events.filter((e) => now - new Date(e.published_at || e.fetched_at) < 30 * 864e5 && (e.flow_kind || "capital") === "capital" && amountCr(e) && FIRM.has(e.deal_stage) && isNamedDeal(e));
+  const dd = uniqueDeals(state.events.filter((e) => now - new Date(e.published_at || e.fetched_at) < 30 * 864e5 && (e.flow_kind || "capital") === "capital" && amountCr(e) && FIRM.has(e.deal_stage) && isNamedDeal(e)));
   const val = dd.filter((e) => e.event_types.includes("entry")).reduce((a, e) => { const x = amountCr(e); return a + (x && x.usd <= 10000 ? x.cr : 0); }, 0);
   out.push(card("Disclosed deals · 30D", nfmt(dd.length), val ? `${bothT(val)} into India, agreed or completed` : "Agreed or completed, with an amount", "", dd.some((e) => srcOf(e)[1] === "news") ? "C" : "A", "A figure takes the lowest grade of its sources: this count includes deals reported in the news."));
   const m = odi.ovMonth, pm = odi.ovPrev;
@@ -5728,7 +5746,7 @@ function renderOverviewCore() {
     }
   } else $("ov-flow").innerHTML = `<div class="sub">No FPI figures yet.</div>`;
   // Biggest deals of the week by reported amount.
-  const deals = state.events.filter((e) => t7(e) && amountCr(e) && FIRM.has(e.deal_stage) && e.flow_kind !== "presence" && isNamedDeal(e)).sort((a, b) => amountCr(b).usd - amountCr(a).usd);
+  const deals = uniqueDeals(state.events.filter((e) => t7(e) && amountCr(e) && FIRM.has(e.deal_stage) && e.flow_kind !== "presence" && isNamedDeal(e))).sort((a, b) => amountCr(b).usd - amountCr(a).usd);
   asofStamps(deals);
   const pk = personaGet(), pdeals = (pk === "pe" ? deals.filter((e) => typeOf(e) === "entry") : deals).slice(0, 10);
   $("ov-deals").innerHTML = pdeals.length ? pdeals.map((e, i) => `<div class="ovrow dl${i >= 5 ? " pv-row" : ""}"><span class="rk">${i + 1}</span><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.investor && e.target ? `${e.investor} → ${e.target}` : e.title)}</a></div><div class="sub">${newPill(e)}<span class="dir dir-${typeOf(e)}">${TYPES[typeOf(e)]}</span> · ${ago(e.published_at || e.fetched_at)} ${srcTag(e)}</div></div>${amtTag(e)}</div>`).join("") +
@@ -5743,9 +5761,9 @@ function renderOverviewCore() {
   // The last 30 days: reported amounts by category, and investors with the most stories.
   const m30 = state.events.filter((e) => now - new Date(e.published_at || e.fetched_at) < 30 * 864e5);
   const groups = KPI_GROUPS.filter((g) => g.types.length).map((g) => {
-    const list = m30.filter((e) => e.event_types.some((t) => g.types.includes(t)) && e.flow_kind !== "presence");
+    const list = m30.filter((e) => e.event_types.some((t) => g.types.includes(t)) && (e.flow_kind || "capital") === "capital");
     // Headline pledges (e.g. "$100bn over 10 years") would swamp the sums, so amounts over $10bn are left out.
-    const withAmt = list.filter((e) => amountCr(e) && amountCr(e).usd <= 10000 && FIRM.has(e.deal_stage));
+    const withAmt = uniqueDeals(list.filter((e) => amountCr(e) && amountCr(e).usd <= 10000 && FIRM.has(e.deal_stage) && isNamedDeal(e)));
     return { g, n: list.length, k: withAmt.length, cr: withAmt.reduce((a, e) => a + amountCr(e).cr, 0) };
   });
   const top = Math.max(...groups.map((x) => x.cr), 1);
@@ -5825,7 +5843,7 @@ const countryName = (c) => { const t = String(c ?? "").trim(); return t ? COUNTR
 const SHORT_COUNTRY = COUNTRY_CANON;
 // Exchange files write client names in capitals (NORWEST VENTURE PARTNERS X MAURITIUS). Shown in normal case; words that really are
 // capitals (LLC, ICAV, HDFC, UBS…) stay as they are. Mixed-case text is left alone.
-const NAME_CAPS = new Set("LLC LLP LP PLC ICAV SICAV UCITS ETF FPI ODI NPS HDFC ICICI SBI LIC UBS BNP HSBC JP DSP IIFL KKR TPG CVC GIC ADIA USA UK UAE IFSC GIFT IT AI AG SA NV BV SE AB AS AIF VCC FII DII PCC ESG EM NSE BSE SEBI RBI FDI II III IV VI VII VIII IX XI XII HK FZE DMCC SPC FCP SCA SAS SRL BHD PJSC OPC REIT INVIT AMC MF PMS CPPIB CPP ADQ PIF QIA KIA CDPQ OMERS GSAM JPMORGAN MSCI FTSE ICICI IDFC IDBI AU SIDBI NABARD".split(" "));
+const NAME_CAPS = new Set("AIIB LLC LLP LP PLC ICAV SICAV UCITS ETF FPI ODI NPS HDFC ICICI SBI LIC UBS BNP HSBC JP DSP IIFL KKR TPG CVC GIC ADIA USA UK UAE IFSC GIFT IT AI AG SA NV BV SE AB AS AIF VCC FII DII PCC ESG EM NSE BSE SEBI RBI FDI II III IV VI VII VIII IX XI XII HK FZE DMCC SPC FCP SCA SAS SRL BHD PJSC OPC REIT INVIT AMC MF PMS CPPIB CPP ADQ PIF QIA KIA CDPQ OMERS GSAM JPMORGAN MSCI FTSE ICICI IDFC IDBI AU SIDBI NABARD".split(" "));
 const NAME_SUFFIX = { GMBH: "GmbH", PTE: "Pte", LTD: "Ltd", INC: "Inc", CORP: "Corp", CO: "Co" }, NAME_SMALL = new Set(["AND", "OF", "THE", "FOR", "ON", "IN"]);
 const NC_MEMO = new Map();
 function nameCase(v) {
