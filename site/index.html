@@ -2878,6 +2878,7 @@ async function refresh() {
     // Older stories carry one category; newer ones can carry several.
     state.events = events.map((e) => ({ ...e, title: e.source && e.source.startsWith("nse") ? nseTitle(e.title) : e.title, investor: nameCase(e.investor), target: nameCase(e.target), investor_country: e.investor_country ? countryName(e.investor_country) : e.investor_country,
       event_types: e.event_types?.length ? e.event_types : [e.event_type], parties: (e.parties || []).map(nameCaseParty) }));
+    fillCountries(state.events);
     state.eventsLoaded = true;
     mergeFirms();
     state.runs = runs;
@@ -3023,7 +3024,7 @@ function base() {
   const from = v !== "all" && $("from").value ? new Date(`${$("from").value}T00:00:00`) : null;
   const to = v !== "all" && $("to").value ? new Date(`${$("to").value}T23:59:59.999`) : null;
   const sinceHours = v === "1" ? new Date(Date.now() - 864e5) : null;
-  return state.events.filter((e) => {
+  return uniqueDeals(state.events.filter((e) => {
     if (e.event_type === "regulation") return false;
     const t = when(e);
     return (!sinceHours || t >= sinceHours) && (sinceHours || ((!from || t >= from) && (!to || t <= to))) &&
@@ -3033,14 +3034,14 @@ function base() {
       (!state.itypes || state.itypes.has(e.investor_type) || e.parties.some((p) => state.itypes.has(p.type))) &&
       (!state.country || countryOf(e) === state.country) && (!state.sector || sectorOf(e) === state.sector) &&
       (!q || [e.title, e.investor, e.target, e.summary, e.source_name, ...e.parties.map((p) => p.name)].some((x) => x && x.toLowerCase().includes(q)));
-  });
+  }));
 }
 
 function filtered() {
   const r = base().filter((e) => !state.types.size || e.event_types.some((t) => state.types.has(t)));
   if (state.sort !== "big") return r;
   const a = (e) => amountCr(e)?.usd || 0;
-  return r.slice().sort((x, y) => a(y) - a(x));
+  return r.filter(isOneDeal).sort((x, y) => a(y) - a(x));
 }
 
 function periodLabel() {
@@ -3058,7 +3059,7 @@ function periodLabel() {
 
 // The month of the oldest story, so the note follows the history as it grows.
 function firstMonth() {
-  const t = state.events.reduce((m, e) => { const x = e.published_at || e.fetched_at; return x && (!m || x < m) ? x : m; }, null);
+  const t = state.events.reduce((m, e) => { const x = e.event_type !== "regulation" && (e.published_at || e.fetched_at); return x && (!m || x < m) ? x : m; }, null);
   return t ? new Date(t).toLocaleString("en-GB", { month: "long", year: "numeric" }) : "the start";
 }
 
@@ -3082,7 +3083,7 @@ function renderKpis() {
   $("updated").textContent = `News ${state.lastReview ? ago(state.lastReview) : "not yet"}`; $("updated").title = state.lastReview ? `News reviewed ${istTime(state.lastReview)} IST` : "";
   const shown = filtered().length;
   const pool = state.events.filter((e) => e.event_type !== "regulation").length;   // deal stories only: rule documents have their own tab
-  $("kpi-note").textContent = `${shown === pool ? `${fmt(shown)} deal stories` : `Showing ${fmt(shown)} of ${fmt(pool)} deal stories (the rest are outside the filters above: period, deal type, country, and "capital deals only" by default)`}. Tap a box to filter. Counts follow the filters above; a deal reported by several outlets counts once. Data from ${firstMonth()} to date.`;
+  $("kpi-note").textContent = `${shown === pool ? `${fmt(shown)} deal stories` : `Showing ${fmt(shown)} of ${fmt(pool)} deal stories (the rest are outside the filters above: period, deal type, country, and "capital deals only" by default)`}. Tap a box to filter. Counts follow the filters above; a deal reported by several outlets, or by the news and the exchange, counts once. Data from ${firstMonth()} to date.`;
   // On phones the filters fold away behind one button that shows how many are in use.
   const active = [$("preset").value !== "all", !!$("source").value, !!$("region").value, !!$("stage").value, $("flow").value !== "capital"].filter(Boolean).length;
   $("ftoggle").textContent = active ? `Filters (${active})` : "Filters";
@@ -3226,10 +3227,11 @@ function uniqueDeals(list) {
   const words = (v) => ` ${DEAL_PARENT.reduce((n, [re, to]) => n.replace(re, to), String(v || "").toLowerCase()).replace(/[^a-z0-9]+/g, " ").trim()} `;
   const firm = (v) => words(v).replace(/ (limited|ltd)(?= )/g, "").trim();
   const when = (e) => new Date(e.published_at || e.fetched_at).getTime();
-  const exch = list.filter((e) => srcOf(e)[1] === "exch" && e.investor && firm(e.target) && amountCr(e)), drop = new Set();
+  const exch = new Map(), drop = new Set();
+  list.forEach((e) => { if (srcOf(e)[1] === "exch" && e.investor && firm(e.target) && amountCr(e)) { const k = firm(e.target); exch.set(k, [...(exch.get(k) || []), e]); } });
   list.forEach((n) => {
     if (srcOf(n)[1] !== "news" || words(n.investor).length < 5 || !firm(n.target) || !amountCr(n)) return;
-    const same = exch.filter((x) => typeOf(x) === typeOf(n) && firm(x.target) === firm(n.target) && Math.abs(when(x) - when(n)) <= 3 * 864e5 && words(x.investor).includes(words(n.investor)));
+    const same = (exch.get(firm(n.target)) || []).filter((x) => typeOf(x) === typeOf(n) && Math.abs(when(x) - when(n)) <= 3 * 864e5 && words(x.investor).includes(words(n.investor)));
     if (!same.length) return;
     if (amountCr(n).usd > Math.max(...same.map((x) => amountCr(x).usd))) same.forEach((x) => drop.add(x)); else drop.add(n);
   });
@@ -3351,6 +3353,12 @@ function mergeFirms() {
 const dmy = (iso) => toDMY(dayStr(new Date(iso)));
 let invShown = 60;
 
+// Exchange rows and many headlines name no country. A firm gets one only when every story that does name it agrees.
+function fillCountries(events) {
+  const known = new Map();
+  events.forEach((e) => { if (!e.investor || !e.investor_country) return; const k = invKey(e.investor); known.set(k, known.has(k) && known.get(k) !== e.investor_country ? null : e.investor_country); });
+  events.forEach((e) => { if (e.investor && !e.investor_country) e.investor_country = known.get(invKey(e.investor)) || e.investor_country; });
+}
 // The first time each firm appears anywhere in the data, regardless of the filters.
 function firstSeen() {
   const m = new Map();
@@ -5514,6 +5522,9 @@ function renderHome() {
 // A deal needs a named investor and a named target. Totals ("Overseas AIFs USD 14.8 billion", "Outward remittances rise 6.1%") are statistics, not deals.
 const GENERIC_PARTY = /^(indian|overseas|foreign|resident|non-resident|domestic|global|total|all)\b|\b(entities|investors|residents|aifs|remittances|companies)$/i;
 const isNamedDeal = (e) => !!(e.investor && e.target && !GENERIC_PARTY.test(e.investor.trim()) && !GENERIC_PARTY.test(e.target.trim()) && !/\b(rises?|falls?|jumps?|surges?|declines?)\b.{0,40}\d(\.\d+)?\s?%/i.test(e.title || ""));
+// Rankings by size leave out totals ("Indian firms invest $20.5bn", remittances) and IPO demand figures, which are bids, not money invested.
+const isOneDeal = (e) => !/\b(residents|aifs|remittances)\b|^(indian|overseas|foreign) (companies|firms|investors|funds|entities)\b/i.test((e.investor || "").trim())
+  && !/\b(anchor demand|demand for|bids worth|oversubscri\w+|remittances|net fdi|fdi (in|out)flows?|(indian|india's) (firms|companies) invest)\b/i.test(e.title || "");
 // "As of" on the Today panels that had no date: the newest item each one is built from.
 function asofStamps(deals) {
   const newest = (list) => { const m = Math.max(0, ...list.map((e) => +new Date(e.published_at || e.fetched_at) || 0)); return m ? toDMY(dayStr(new Date(m))) : ""; };

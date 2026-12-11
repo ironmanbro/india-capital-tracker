@@ -6,7 +6,7 @@
 
 const ORIGIN = "https://urpphqybqmxlwhjghsmf.supabase.co";
 const FRESH = 120;            // seconds an answer is served without asking the database
-const STALE = 86400;          // seconds an older answer may still be served while it refreshes
+const STALE = 7 * 86400;         // seconds an older answer may still be served while it refreshes
 // RPC functions that return the same public summary for everyone. Nothing else is cached over POST.
 const PUBLIC_RPC = new Set(["home_summary", "data_coverage", "fpi_watch", "country_brief"]);
 

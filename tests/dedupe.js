@@ -20,3 +20,20 @@ assert.equal(ids(x, d(9, "news", "BNP Paribas", "Mphasis", 40, 1)), "5,9");
 // two exchange rows are never merged here (the database already handles those)
 assert.equal(ids(x, d(10, "nse", "BNP Paribas", "Mphasis Limited", 50)), "5,10");
 console.log("dedupe ok");
+
+const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
+const isOneDeal = new Function(`${cut("const isOneDeal", '// "As of" on the Today panels')}; return isOneDeal;`)();
+const one = (investor, title) => isOneDeal({ investor, title });
+assert(!one("BlackRock", "Jio's mega IPO breaks all records with Rs 2.5 lakh crore anchor demand"));
+assert(!one("Indian companies", "Indian Firms Invest Record $20.5B in US"));
+assert(!one("Indian residents (LRS)", "Outward remittances under LRS rise 6.1%"));
+assert(!one("Overseas AIFs", "31 overseas AIFs shift to GIFT City"));
+assert(!one("Foreign direct investment", "India's net FDI turns negative in September, records $4.9 billion outflow"));
+assert(one("Eqt", "EQT collects record $15.6 bn for new Asia PE fund"));
+assert(one("Global Infrastructure Partners", "GIP buys stake in road platform"));
+
+const fill = new Function("invKey", `${cut("function fillCountries", "// The first time each firm appears")}; return fillCountries;`)((n) => n.toLowerCase());
+const ev = [["A", "Japan"], ["A", null], ["B", "Japan"], ["B", "UAE"], ["B", null], ["C", null]].map(([investor, investor_country]) => ({ investor, investor_country }));
+fill(ev);
+assert.deepEqual(ev.map((e) => e.investor_country), ["Japan", "Japan", "Japan", "UAE", null, null]);
+console.log("feed rules ok");
