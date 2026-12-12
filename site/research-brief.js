@@ -27,13 +27,21 @@
     var points = (b.talking_points || []).map(function (t) { return "<li>" + esc(t.text) + ' <span class="ts-src">' + link(t.based_on) + "</span></li>"; });
     return '<section class="ts-brief" aria-label="Research brief"><p class="ts-none">Researched ' + esc(dmy(row.researched_at)) + " by Claude. Check the source before quoting a figure.</p>" +
       '<section><h2>FPI health check</h2><p class="ts-health" data-h="' + esc(health) + '"><b>' + esc(health) + "</b>" + (detail ? " · " + esc(detail) : "") + "</p></section>" +
-      block("Talking points <small>Suggested by Claude</small>", points) +
+      (auth.admin ? block("Talking points <small>Suggested by Claude</small>", points) : "") +
       block("Red flags", list("red_flags"), "None found in sources searched") +
       block("Company basics", basics) + block("Global leadership", list("leadership")) + block("India presence", list("india_offices")) +
       block("India team", list("india_team")) + block("India investments and deals", list("india_deals")) + block("Latest news", list("news")) + "</section>";
   }
+  // Signed-in users who are not the owner reach the database only through two functions, with their Clerk token.
+  var member = function () { return !auth.admin && !!(window.Clerk && Clerk.session); };
+  function rpc(fn, body) {
+    return Clerk.session.getToken().then(function (t) {
+      return fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+    }).then(function (res) { return res.json().then(function (j) { if (!res.ok) throw new Error(j.message || res.statusText); return j; }); });
+  }
   // The saved brief for an investor, or null. Signed-out visitors never ask.
   function load(key, slug) {
+    if (member()) return rpc("my_research").then(function (rows) { return rows.find(function (r) { return r.brief && (key ? r.holder_key === key : r.slug === slug); }) || null; }).catch(function () { return null; });
     if (!auth.session) return Promise.resolve(null);
     return authRest("investor_briefs?select=*&limit=1&" + (key ? "holder_key=eq." + encodeURIComponent(key) : "slug=eq." + encodeURIComponent(slug))).then(function (r) { return (r && r[0]) || null; }).catch(function () { return null; });
   }
@@ -50,12 +58,20 @@
   function request(name, key, slug) {
     name = String(name || "").trim(); key = key || (name.length > 1 ? invKey(name) : "");
     if (!key) return Promise.resolve("Type the investor's name.");
+    if (member()) {
+      var mail = Clerk.user && Clerk.user.primaryEmailAddress && Clerk.user.primaryEmailAddress.emailAddress;
+      return rpc("request_research", { p_name: name, p_key: key, p_slug: slug || ictInvestor.slugOf(key), p_email: mail || null }).catch(function (e) { return e.message; });
+    }
     return authRest("research_requests", { method: "POST", headers: { Prefer: "return=minimal" }, body: { name: name.slice(0, 200), holder_key: key, slug: slug || ictInvestor.slugOf(key) } })
       .then(function () { return "Queued. Open Claude and press Run now on the research task."; })
       .catch(function (e) { return /duplicate key/i.test(e.message) ? "Already in the queue." : "Could not queue it: " + e.message; });
   }
   function list(box) {
-    authRest("research_requests?select=name,slug,status,note&order=created_at.desc&limit=10").then(function (rows) {
+    var rows = member() ? rpc("my_research") : Promise.all([authRest("research_requests?select=name,slug,holder_key,status,note&order=created_at.desc&limit=10"),
+      authRest("research_interest?select=holder_key,email,clerk_id&order=created_at.desc&limit=200").catch(function () { return []; })]).then(function (r) {
+        return (r[0] || []).map(function (q) { q.note = [q.note].concat((r[1] || []).filter(function (i) { return i.holder_key === q.holder_key; }).map(function (i) { return "asked by " + (i.email || i.clerk_id); })).filter(Boolean).join(" · "); return q; });
+      });
+    rows.then(function (rows) {
       box.querySelector("ul").innerHTML = (rows || []).map(function (r) {
         var n = r.status === "done" ? '<a class="link" href="/investors/' + esc(r.slug) + '" data-slug="' + esc(r.slug) + '">' + esc(r.name) + "</a>" : esc(r.name);
         return "<li>" + n + " · " + esc(r.status) + (r.note ? " · " + esc(r.note) : "") + "</li>";
@@ -67,7 +83,7 @@
       box.innerHTML = '<form class="filters"><button type="submit" class="link">Deep research the name typed above</button></form><p class="sub" id="rq-msg" role="status"></p><ul class="sub"></ul>';
       box.querySelector("form").onsubmit = function (e) {
         e.preventDefault(); var input = document.getElementById("op-q");   // the one search box on this page
-        request(input.value).then(function (m) { box.querySelector("#rq-msg").textContent = m; if (/^(Queued|Already)/.test(m)) { input.value = ""; drawPagers(); } list(box); });
+        request(input.value).then(function (m) { box.querySelector("#rq-msg").textContent = m; if (/^(Queued|Already|Ready)/.test(m)) { input.value = ""; drawPagers(); } list(box); });
       };
       box.addEventListener("click", function (e) { var a = e.target.closest("a[data-slug]"); if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); openTearSheet(a.dataset.slug, { slug: true }).then(function () { history.pushState(null, "", "/investors/" + a.dataset.slug); }); } });
     }

@@ -240,7 +240,7 @@ const T = {
     r = await run("/?owner", { id: "user_abc", primaryEmailAddress: { emailAddress: "someone@example.com" } }, false);
     check(/someone@example.com/.test(await r.p.textContent("#signin-box")) && /Sign out/.test(await r.p.textContent("#signin-box")), "another signed-in user sees their email and Sign out");
     check(!(await r.p.$("#owner-box")) && await r.p.evaluate(() => !auth.session), "with no pop-up and no account features that need the old sign-in");
-    check(await r.p.$eval("#rq", (e) => e.hidden), "and gets no research box"); await r.ctx.close();
+    check(await r.p.$eval("#rq", (e) => !e.hidden), "and can ask for research"); await r.ctx.close();
   },
 
   async brief(browser, base) {
@@ -253,7 +253,9 @@ const T = {
     check(await f("2026-12-10") === "Expires soon", "today");
     check(await f("2027-06-08") === "Expires soon", "180 days");
     check(await f("2027-06-09") === "Valid", "181 days");
-    const out = await p.evaluate(() => ictBrief.html({ name: "X", researched_at: "2026-12-10T00:00:00Z", brief: { basics: { hq: { value: "<img src=x onerror=1>", url: "javascript:alert(1)", as_of: "2026-12-01" } }, red_flags: [], talking_points: [{ text: "Ask about GIFT City", based_on: "https://a.test" }] } }, null));
+    const others = await p.evaluate(() => ictBrief.html({ name: "X", researched_at: "2026-12-10T00:00:00Z", brief: { talking_points: [{ text: "secret" }] } }, null));
+    check(!others.includes("secret"), "talking points are for the owner only");
+    const out = await p.evaluate(() => (auth.admin = true) && ictBrief.html({ name: "X", researched_at: "2026-12-10T00:00:00Z", brief: { basics: { hq: { value: "<img src=x onerror=1>", url: "javascript:alert(1)", as_of: "2026-12-01" } }, red_flags: [], talking_points: [{ text: "Ask about GIFT City", based_on: "https://a.test" }] } }, null));
     check(!out.includes("<img") && !out.includes("javascript:"), "hostile text escaped and bad link dropped");
     check(out.includes("None found in sources searched") && out.includes("Not found") && out.includes("Suggested by Claude"), "empty states and label");
     await ctx.close();

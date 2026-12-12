@@ -12,5 +12,23 @@ const { serve, routeDb } = require("./lib");
     check(r.gate === locked && !r.sheet && (!locked || r.tab === "overview"), `${url} ${member ? "signed in" : "visitor"}: ${locked ? "locked" : "open"}`);
     await ctx.close();
   }
+  // A signed-in user who is not the owner: asks through request_research, sees their own list, never the owner's tables.
+  const ctx = await browser.newContext(), asked = [];
+  await ctx.addInitScript(() => localStorage.setItem("ict-member", "1"));
+  await ctx.route(/rest\/v1\/.*(research|investor_briefs)/, (r) => {
+    const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+    if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+    asked.push({ url: r.request().url(), body: r.request().postData(), auth: r.request().headers().authorization });
+    r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: /request_research/.test(r.request().url()) ? '"Queued. It appears here when ready."' : '[{"name":"Member Fund","slug":"member-fund","holder_key":"member fund","status":"queued"}]' });
+  });
+  const p = await ctx.newPage(); await p.goto(base + "/?tab=onepager"); await p.waitForTimeout(6000);
+  await p.evaluate(() => { window.Clerk = { session: { getToken: async () => "member-token" }, user: { primaryEmailAddress: { emailAddress: "m@x.test" } } }; researchUi(); });
+  await p.waitForSelector("#rq:not([hidden]) button");
+  await p.fill("#op-q", "Member Fund"); await p.click("#rq button"); await p.waitForTimeout(1500);
+  const sent = asked.find((a) => /request_research/.test(a.url));
+  check(sent && JSON.parse(sent.body).p_name === "Member Fund" && JSON.parse(sent.body).p_email === "m@x.test" && sent.auth === "Bearer member-token", "member request goes to request_research with their token");
+  check(/Queued/.test(await p.textContent("#rq-msg")) && /Member Fund · queued/.test(await p.textContent("#rq ul")), "member sees the message and their own list");
+  check(asked.every((a) => /\/rpc\//.test(a.url)), "member never reads the owner tables");
+  await ctx.close();
   await browser.close(); srv.close(); console.log(bad ? `${bad} problem(s)` : "gate test passed"); process.exit(bad ? 1 : 0);
 })();

@@ -133,7 +133,7 @@
     el.querySelector("#ts-back").onclick = function () { close(true); };
     el.querySelector("#ts-print").onclick = function () { window.print(); };
     el.querySelector("#ts-png").onclick = copyPng;
-    el.querySelector("#ts-research").hidden = !auth.admin;
+    el.querySelector("#ts-research").hidden = !(auth.admin || (window.Clerk && Clerk.session));
     el.querySelector("#ts-research").onclick = function () { var c = current; if (c) briefJs().then(function () { return ictBrief.request(c.name, c.key, c.slug); }).then(say); };
     el.addEventListener("click", function (e) { var a = e.target.closest("a[data-ts]"); if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); open(a.dataset.ts, { push: true }); } });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !el.hidden && !document.querySelector(".cmdk:not([hidden])")) close(true); });
@@ -154,7 +154,7 @@
   var seq = 0;
   // The saved research brief, if the signed-in owner has one for this investor. Resolves to null on any failure: the sheet still works.
   function brief(key, slug) {
-    if (!auth.session) return Promise.resolve(null);
+    if (!auth.session && !(window.Clerk && Clerk.session)) return Promise.resolve(null);
     return briefJs().then(function () { return ictBrief.load(key, slug); }).catch(function () { return null; });
   }
   function ready() { return new Promise(function (ok) { (function t(n) { if (state.events && state.events.length && state.holdReady) return ok(true); if (n > 240) return ok(false); setTimeout(function () { t(n + 1); }, 250); })(0); }); }

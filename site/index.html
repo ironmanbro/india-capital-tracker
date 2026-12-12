@@ -8842,14 +8842,14 @@ function openTearSheet(key, opts) {
   if (OWNER_LINK) open();
   else try { if (localStorage.getItem("ict-owner-signin")) loadScript("/owner-auth.js"); } catch (e) {}
 })();
-// Deep research (My one-pager) and button (tear sheet): owner only. The database enforces it; this only shows or hides.
+// Deep research (My one-pager) and button (tear sheet): signed-in users. The database enforces who may do what; this only shows or hides.
 function researchUi() {
   var leads = document.getElementById("leads");
   if (leads) { leads.hidden = !auth.admin; if (!auth.admin) leads.innerHTML = ""; else loadScript("/leads.js").then(function () { ictLeads.panel(leads); }); }
-  var box = document.getElementById("rq"), btn = document.getElementById("ts-research");
-  if (btn) btn.hidden = !auth.admin;
-  if (!box) return; box.hidden = !auth.admin;
-  if (auth.admin) Promise.all([window.ictInvestor || loadScript("/investor-profile.js"), window.ictBrief || loadScript("/research-brief.js")]).then(function () { ictBrief.panel(box); });
+  var box = document.getElementById("rq"), btn = document.getElementById("ts-research"), may = auth.admin || !!(window.Clerk && Clerk.session);
+  if (btn) btn.hidden = !may;
+  if (!box) return; box.hidden = !may;
+  if (may) Promise.all([window.ictInvestor || loadScript("/investor-profile.js"), window.ictBrief || loadScript("/research-brief.js")]).then(function () { ictBrief.panel(box); });
 }
 (function () { var m = location.pathname.match(/^\/investors\/([^/]+)/); if (m) openTearSheet(decodeURIComponent(m[1]), { slug: true }); })();
 </script>
