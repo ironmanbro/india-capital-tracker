@@ -31,6 +31,7 @@
     .then(function () { return Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } }); });
   window.ictSignIn = function () {
     ready.then(function () {
+      if (!Clerk.user) sessionStorage.setItem("ict-just-signed-in", "1");
       if (!Clerk.user) Clerk.mountSignIn(box("Sign in"), { forceRedirectUrl: location.origin + "/", signUpForceRedirectUrl: location.origin + "/" });
     }).catch(function (e) { box("Sign in problem").textContent = "Sign-in did not load: " + e.message; });
   };
@@ -39,6 +40,8 @@
     showSignedIn();
     auth.session = { clerk: true, access_token: "", expires_at: 4e12, user: { id: Clerk.user.id, user_metadata: {} } };
     // Only the owner keeps a session in the app: notes and activity are still keyed to the old accounts.
-    return authAdmin().then(function () { if (auth.admin) setTab("investors"); else auth.session = null; });
+    // Jump to Investors only straight after signing in, not on every later visit (it moved the owner mid-click).
+    var fresh = sessionStorage.getItem("ict-just-signed-in"); sessionStorage.removeItem("ict-just-signed-in");
+    return authAdmin().then(function () { if (!auth.admin) auth.session = null; else if (fresh) setTab("investors"); });
   }).catch(function (e) { console.warn("Sign-in did not load:", e.message); });
 })();
