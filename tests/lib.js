@@ -2,7 +2,7 @@
 const http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, "..", "site");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
-const TABS = ["overview", "feed", "investors", "network", "directory", "gift", "flows", "markets", "odi", "regulation"];
+const TABS = ["overview", "feed", "investors", "network", "directory", "gift", "flows", "markets", "filings", "odi", "regulation"];
 // Static pages that must open and carry the shared legal/about content.
 const STATIC_PAGES = ["about.html", "rules.html", "privacy.html", "terms.html", "disclaimer.html"];
 

@@ -1081,7 +1081,7 @@ body.home-more #d-more{display:none}
 .asof{color:var(--muted);white-space:nowrap}
 .pg-tools{margin-top:2px}.pg-tools,.pg-tools .link{font-size:0.75rem;color:var(--muted)}.pg-tools .link:hover{color:var(--accent)}
 @media print{.pg-tools{display:none!important}}
-body[data-dirview="ifsca"] #acc-fpilim,body[data-dirview="ifsca"] #acc-aum{display:none}
+
 .irow .ic.nil b{color:var(--muted);font-weight:400}
 .alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:0 0 14px}
 .alert{display:block;text-align:left;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-sm,8px);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
@@ -2158,6 +2158,8 @@ html:root[data-theme="light"]:not(#a):not(#b)[data-tab="directory"]{--tab-accent
 html:root:not(#a):not(#b)[data-tab="flows"]{--tab-accent:#34d399}
 html:root[data-theme="light"]:not(#a):not(#b)[data-tab="flows"]{--tab-accent:#047857}
 html:root:not(#a):not(#b)[data-tab="markets"]{--tab-accent:#fbbf24}
+html:root:not(#a):not(#b)[data-tab="filings"]{--tab-accent:#22d3ee}
+html:root[data-theme="light"]:not(#a):not(#b)[data-tab="filings"]{--tab-accent:#0e7490}
 html:root[data-theme="light"]:not(#a):not(#b)[data-tab="markets"]{--tab-accent:#b45309}
 html:root:not(#a):not(#b)[data-tab="odi"]{--tab-accent:#fb923c}
 html:root[data-theme="light"]:not(#a):not(#b)[data-tab="odi"]{--tab-accent:#c2410c}
@@ -2313,6 +2315,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
     <button role="tab" aria-selected="false" data-tab="directory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6"/></svg>FPIs</button>
     <button role="tab" aria-selected="false" data-tab="flows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Flows</button>
     <button role="tab" aria-selected="false" data-tab="markets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg>Markets</button>
+    <button role="tab" aria-selected="false" data-tab="filings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg>Markets</button>
     <button role="tab" aria-selected="false" data-tab="odi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9M12 3c-2.5 2.7-3.8 5.7-3.8 9s1.3 6.3 3.8 9"/><path d="M15 6l4-3m0 0v3.5m0-3.5h-3.5"/></svg>Outbound</button>
     <button role="tab" aria-selected="false" data-tab="gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6M4 21h16"/></svg>GIFT City</button>
     <button role="tab" aria-selected="false" data-tab="regulation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></svg>Regulation</button>
@@ -2331,7 +2334,9 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
       <div class="pp" role="group" aria-label="Tailor Home to your role"><span class="pp-l">View for</span>
         <button type="button" class="pp-b" data-persona="fm" aria-pressed="false">Global Fund Manager</button>
         <button type="button" class="pp-b" data-persona="pe" aria-pressed="false">PE/VC &amp; Founders</button>
-        <button type="button" class="pp-b" data-persona="lc" aria-pressed="false">Legal &amp; Compliance</button></div>
+        <button type="button" class="pp-b" data-persona="lc" aria-pressed="false">Legal &amp; Compliance</button>
+        <button type="button" class="pp-b" data-persona="cd" aria-pressed="false">Custodian &amp; DDP</button></div>
+      <button type="button" class="reset" id="ov-search" style="width:100%;text-align:left;min-height:48px;margin:8px 0">Search firms, FPIs, deals and rules…</button>
       <div class="pp-go" id="pp-go" aria-live="polite"></div>
     </div>
     <div class="kpi4" id="ov-kpi4" role="region" aria-label="Key figures"><div class="k4 skl-k"></div><div class="k4 skl-k"></div><div class="k4 skl-k"></div><div class="k4 skl-k"></div></div>
@@ -2602,10 +2607,15 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
   </section>
 
   <section id="tab-markets" hidden>
-    <details class="acc" id="acc-mk"><summary><span class="acc-t">Exchange data</span><span class="acc-s">Daily FII and DII flows, bulk and block deals, FPI holdings, derivatives, SEBI filings and more</span></summary><div class="acc-body">
-    <p class="sub" style="margin:0 0 12px"><span class="lg">Daily exchange and NSDL data: FII/FPI activity, bulk and block deals with foreign investors, FPI debt holdings and sector allocations.</span><span class="sm">Daily FII/FPI activity, foreign bulk and block deals, FPI debt and sector holdings.</span></p>
-    <div id="mk-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div>
+    <details class="acc" id="acc-mk"><summary><span class="acc-t">Exchange data</span><span class="acc-s">Daily FII and DII flows, FPI holdings and derivatives</span></summary><div class="acc-body">
+        <div id="mk-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div>
     </div></details>
+    <details class="acc" id="acc-fpilim"><summary><span class="acc-t">Foreign investment limits</span><span class="acc-s">Sectoral caps and how much room is left</span></summary><div class="acc-body"><section class="watch" id="fpilim" aria-label="Foreign investment limits"></section></div></details>
+    <details class="acc" id="acc-aum"><summary><span class="acc-t">Assets held by country and sector</span><span class="acc-s">What FPIs hold in India, from NSDL custody data</span></summary><div class="acc-body"><div id="dir-aum"></div></div></details>
+  </section>
+
+  <section id="tab-filings" hidden>
+    <div id="filings-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div>
   </section>
 
   <section id="tab-users" hidden><div id="us-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div></section>
@@ -2640,8 +2650,6 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
     <div class="dsum" id="dir-sum"></div>
     <div class="dlist" id="dir-list"></div>
     <button class="reset" id="dir-more" type="button" hidden style="margin-top:10px">Show more</button>
-    <details class="acc" id="acc-fpilim"><summary><span class="acc-t">Foreign investment limits</span><span class="acc-s">Sectoral caps and how much room is left</span></summary><div class="acc-body"><section class="watch" id="fpilim" aria-label="Foreign investment limits"></section></div></details>
-    <details class="acc" id="acc-aum"><summary><span class="acc-t">Assets held by country and sector</span><span class="acc-s">What FPIs hold in India, from NSDL custody data</span></summary><div class="acc-body"><div id="dir-aum"></div></div></details>
     <p class="dsrc" id="dir-src" data-src="nsdl_fpi_list" data-what="NSDL register of SEBI-registered FPIs"></p>
     <details class="more" style="margin-top:12px"><summary>About this data</summary><p class="note" id="dir-note"></p></details>
   </section>
@@ -5015,10 +5023,11 @@ function watchGroups(id, o) {
 }
 watchGroups("odi-body", { mode: "tabs", labels: { "Each month": "By month", "Top destinations": "Top destinations", "Every investment": "All investments" } });
 watchGroups("mk-body", { mode: "acc", open: ["New this week", "Daily FII and DII net flows"], drop: ["India's foreign exchange reserves", "Who invested in whom", "Most-pledged promoter holdings", "FPI debt limits"], panes: [
-  ["New this week", ["New this week"]],
   ["Flows", ["Daily FII and DII net flows", "Did domestic buying cushion foreign selling?", "FII / FPI activity", "Derivatives positions"]],
+  ["New this week", ["New this week"]],
+  ["Holdings", ["Largest FPI government-bond holdings", "FPI equity by sector", "Sector rotation: where FPI weight moved"]]] });
+watchGroups("filings-body", { mode: "acc", open: ["Bulk and block deals"], panes: [
   ["Deals", ["Bulk and block deals", "Competition Commission approvals", "Exchange announcements"]],
-  ["Holdings", ["Largest FPI government-bond holdings", "FPI equity by sector", "Sector rotation: where FPI weight moved"]],
   ["Filings", ["SEBI takeover filings", "SEBI public issue filings", "SEBI enforcement orders"]],
   ["News", ["Funding and deal news"]]] });
 // The Flows navigator: one tile per section; a tile opens the section and scrolls to it.
@@ -5091,10 +5100,11 @@ function setTab(t) {
   if (t === "flows") setTimeout(() => { try { drawDebtLimits(); drawIndexEvents(); } catch {} }, 400);
   if (t === "regulation") setTimeout(() => { try { drawCompCal(); } catch {} }, 400);
   if (t === "flows") setTimeout(() => { try { drawFxDesk(); drawMctx(); } catch {} }, 300);
-  if (t === "directory") setTimeout(() => { try { drawFpiWatch(); drawFpiLimits(); } catch {} }, 300);
+  if (t === "directory") setTimeout(() => { try { drawFpiWatch(); } catch {} }, 300);
+  if (t === "markets") setTimeout(() => { try { drawFpiLimits(); renderAum(); } catch {} }, 300);
   if (t === "regulation") [300, 1800].forEach((ms) => setTimeout(() => { try { drawWht(); drawRegLib(); } catch {} }, ms));
-  // The FPI watch lists, investment limits and FPI asset tables belong to the FPI register only; GIFT City keeps its own totals.
-  ["fpiwatch", "acc-fpilim", "acc-aum"].forEach((id) => { const e = $(id); if (e) e.hidden = t === "gift"; });
+  // The FPI watch lists belong to the FPI register only; GIFT City keeps its own totals.
+  ["fpiwatch"].forEach((id) => { const e = $(id); if (e) e.hidden = t === "gift"; });
   setTimeout(() => { try { drawSideViews(); } catch {} }, 0);
   [0, 600, 1500].forEach((ms) => setTimeout(() => { try { drawTabSums(); } catch {} }, ms));
   // Going to Home drops the country, sector and story filters, so the address goes back to plain "/".
@@ -5109,7 +5119,7 @@ function setTab(t) {
   state.tab = t;
   document.querySelectorAll("nav.tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === t));
   const secId = t === "gift" ? "directory" : t;
-  ["overview", "feed", "investors", "network", "firm", "flows", "odi", "regulation", "markets", "directory", "entity", "users", "health"].forEach((x) => $(`tab-${x}`).hidden = x !== secId);
+  ["overview", "feed", "investors", "network", "firm", "flows", "odi", "regulation", "markets", "filings", "directory", "entity", "users", "health"].forEach((x) => $(`tab-${x}`).hidden = x !== secId);
   // Each view is its own page now (Going abroad and Stock-market detail have their own menu entries), so nothing is stacked under Flows.
   document.body.classList.remove("flows-stack");
   if (t === "odi" && $("acc-odi")) $("acc-odi").open = true;
@@ -5128,7 +5138,7 @@ function setTab(t) {
   if (typeof syncSearch === "function") syncSearch();
   if (t === "flows") { renderFlows(); renderFpiHistory(); }
   if (t === "users") renderUsers();
-  if (t === "markets") openMarkets();
+  if (t === "markets" || t === "filings") openMarkets();
   if (t === "odi") openOdi();
   if (t === "regulation") renderRegs();
   if (t === "health") { mbQueue(); renderOps(); }
@@ -5160,7 +5170,8 @@ const TITLES = {
   entity: ["Profile", "Everything the site holds on one name"],
   users: ["Users", "Who signs in and what they open (owner only)"],
   flows: ["FPI flows", "Foreign funds' purchases and sales of Indian shares and bonds, day by day"],
-  markets: ["Market data", "Big trades by foreign funds, and daily buying and selling on the exchange"],
+  markets: ["Daily flows and limits", "Daily buying and selling on the exchange, FPI limits and what FPIs hold"],
+  filings: ["Bulk deals and filings", "Big trades, merger approvals, company announcements and SEBI filings"],
   odi: ["Outbound investment", "Money Indian companies sent overseas each month, and where it went (RBI data)"],
   regulation: ["Rules and circulars", "The rules for foreign money in India, in plain English, and what changed recently"],
   directory: ["FPI register", "Every foreign fund SEBI allows to invest in Indian markets (FPIs), and what they hold"],
@@ -5574,6 +5585,7 @@ const PERSONAS = {
   fm: { label: "Global Fund Manager", chart: "fpi", about: "FPI flows, debt limits and the register.", go: [["FPI flows", { tab: "flows" }], ["Debt limits and FAR bonds", { tab: "flows", open: "acc-debt" }], ["FPI register", { tab: "directory" }]] },
   pe: { label: "PE/VC & Founders", chart: "fdi", about: "Deals into India, who is investing, who invests together.", go: [["Investments into India", { tab: "feed", set: { ftype: "1" } }], ["Private equity investors", { tab: "investors", set: { icat: "", itype: "pe_vc", isort: "active" } }], ["Connections", { tab: "network" }]] },
   lc: { label: "Legal & Compliance", chart: "fpi", about: "New rules, effective dates and the FPI register.", go: [["Rules and circulars", { tab: "regulation" }], ["FPI register", { tab: "directory" }], ["Rulebook", { href: "/rules" }]] },
+  cd: { label: "Custodian & DDP", chart: "fpi", about: "New and expiring FPIs, investment limits and rule changes.", go: [["FPI register and renewals", { tab: "directory" }], ["Investment limits", { tab: "markets", open: "acc-fpilim" }], ["Rules and circulars", { tab: "regulation" }]] },
 };
 const personaGet = () => { try { return localStorage.getItem("ict-persona") || ""; } catch { return ""; } };
 const personaSet = (k) => { try { k ? localStorage.setItem("ict-persona", k) : localStorage.removeItem("ict-persona"); } catch {} };
@@ -5586,6 +5598,7 @@ function goSpec(sp) {
     if (sp.open && $(sp.open)) { $(sp.open).open = true; $(sp.open).scrollIntoView({ block: "start" }); }
   }, 150);
 }
+$("ov-search").onclick = () => document.querySelector(".cmdk-btn")?.click();
 document.querySelectorAll(".pp-b").forEach((b) => b.onclick = () => {
   const k = b.dataset.persona === personaGet() ? "" : b.dataset.persona;
   personaSet(k); ovc.tab = (PERSONAS[k] || {}).chart || "fpi"; renderOverview();
@@ -5934,6 +5947,7 @@ async function countryAum() {
   try {
     if (dir.country === undefined) dir.country = (await api("feed_records?select=data&dataset=eq.nsdl&key=eq.fpi_auc_country_top10&limit=1"))[0]?.data || null;
   } catch { dir.country = null; }
+  if (!dir.countryN) try { dir.countryN = new Map((await api("fpi_country_counts?select=country,n")).map((c) => [String(c.country || "").toUpperCase(), c.n])); } catch {}
   const t = (dir.country || []).find((x) => x.rows && x.rows.length);
   if (!t) return "";
   const n = (v) => typeof v === "number" ? v : 0;
@@ -5954,13 +5968,10 @@ $("dir-aum").addEventListener("click", (ev) => {
 
 async function renderAum() {
   const w = $("dir-aum");
-  if (dir.view !== "fpi") { w.innerHTML = ""; return; }
   const country = await countryAum();
-  if (dir.view !== "fpi") return;
   try {
     if (!dir.aum) dir.aum = (await api("feed_records?select=data&dataset=eq.fpi_sector&limit=200")).map((r) => r.data);
   } catch { dir.aum = null; }
-  if (dir.view !== "fpi") { w.innerHTML = ""; return; }
   const rows = dir.aum || [];
   const cols = rows[0] ? Object.keys(rows[0]) : [];
   const dates = [...new Set(cols.map((c) => /^AUC as on (.+?)_IN INR Cr\./.exec(c)?.[1]).filter(Boolean))];
@@ -6002,7 +6013,7 @@ async function openDirectory() {
     ["dcountry-f", "dcat-f", "dyear-f", "icat2"].forEach((id) => pe[id] != null && selSet(id, pe[id]));
     fillIfscaTypes(); if (pe.itype2 != null) selSet("itype2", pe.itype2);
   }
-  renderDirTiles(); renderAum(); runDirSearch(true); try { drawGiftViews(); } catch {}
+  renderDirTiles(); runDirSearch(true); try { drawGiftViews(); } catch {}
 }
 
 
@@ -6237,7 +6248,7 @@ async function runDirSearch(reset) {
 document.querySelectorAll("#dirseg button").forEach((b) => b.onclick = () => {
   dir.view = b.dataset.v;
   document.querySelectorAll("#dirseg button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-  syncSearch(); renderDirTiles(); renderAum(); runDirSearch(true);
+  syncSearch(); renderDirTiles(); runDirSearch(true);
 });
 let dirTimer;
 ["dq", "iq2"].forEach((id) => ["input", "search"].forEach((ev) => $(id).addEventListener(ev, () => { clearTimeout(dirTimer); dirTimer = setTimeout(() => runDirSearch(true), 300); })));
@@ -6518,8 +6529,9 @@ const A_PERKS = [
   ["investors", "Investor profiles", "One page per firm: its deals, holdings and sources."],
   ["network", "Network map", "See which firms invest together and how any two are linked."],
   ["flows", "FPI and FDI flows", "Daily, monthly and yearly since 1992-93, in the currency you chose, with a second in brackets."],
-  ["markets", "Markets", "FII/FPI activity, bulk and block deals, debt holdings and sector assets."],
-  ["directory", "FPI register", "Every SEBI-registered FPI, with assets held by country and sector."],
+  ["markets", "Daily flows and limits", "FII/FPI activity, FPI limits, and assets held by country and sector."],
+  ["filings", "Bulk deals and filings", "Bulk and block deals, CCI approvals, announcements and SEBI filings."],
+  ["directory", "FPI register", "Every SEBI-registered FPI, with renewal watch lists."],
   ["gift", "GIFT City directory", "Every entity IFSCA regulates there, with contact details."],
 ];
 const aIcon = (t) => (document.querySelector(`nav.tabs button[data-tab="${t}"] svg`) || { outerHTML: "" }).outerHTML;
@@ -7084,7 +7096,7 @@ async function openMarkets() {
     for (const r of rows) (mk.data[r.dataset] ||= []).push(r);
     mk.loaded = true;
     await renderMarkets();
-  } catch (e) { body.innerHTML = `<p class="note">Could not load market data: ${esc(e.message)}</p>`; }
+  } catch (e) { body.innerHTML = $("filings-body").innerHTML = `<p class="note">Could not load market data: ${esc(e.message)}</p>`; }
 }
 
 async function renderMarkets() {
@@ -7148,7 +7160,9 @@ async function renderMarkets() {
   out.push(mkSec("FPI equity by sector", "FPI equity assets under custody by sector, in the currency you chose, with a second currency in brackets (NSDL).", mkTable(["Sector", "Assets"], sec.map((r) => [r[0], mkUsd(r[1])]))));
   try { out.push(mkRotation(d("fpi_sector_hist"))); } catch (e) { console.error(e); }
   try { out.push(...xtMarkets(await loadExtra())); } catch {}
-  $("mk-body").innerHTML = out.join("");
+  const isDeal = (h) => /<h2 class="fsec">(Bulk and block|Competition Commission|Exchange announcements|SEBI |Funding and deal|Government releases)/.test(h);
+  $("mk-body").innerHTML = out.filter((h) => !isDeal(h)).join("");
+  $("filings-body").innerHTML = out.filter(isDeal).join("");
   const sg = (v) => `${v < 0 ? "−" : "+"}`, usdP = flowPts.map((p) => ({ ...p, cr: p.v, diicr: p.dii, v: usdMOf(p.v), dii: usdMOf(p.dii) }));
   barChart($("mk-fii-chart"), usdP, { height: 200, label: (p) => p.day.slice(0, 6), axis: (v) => usdAxis(v), line: { kind: "cum", name: `${flowPts.length}-day running total`, full: (v) => `${v < 0 ? "−" : ""}${fmtUsd(Math.abs(v))}` }, tip: (p) => `<b>${esc(p.day)}</b><div class="row"><span>FII/FPI net</span><span>${sg(p.v)}${fmtUsd(Math.abs(p.v))} <small>(${sg(p.cr)}${fmtAlt(Math.abs(p.cr))})</small></span></div><div class="row"><span>DII net</span><span>${sg(p.dii)}${fmtUsd(Math.abs(p.dii))} <small>(${sg(p.diicr)}${fmtAlt(Math.abs(p.diicr))})</small></span></div>` });
   const more = $("mk-more"); if (more) more.onclick = () => { mk.dealsN = (mk.dealsN || 100) + 200; renderMarkets(); };
@@ -7673,12 +7687,16 @@ var gnav = { open: null };
 // Six sections, each answering one question a reader brings. "also" lists pages a section owns (they highlight it) without
 // showing them as sub-tabs. Tab ids are unchanged, so old links (#feed, #network, ...) still open the right view.
 const GNAV = [
-  { id: "home", label: "Overview", icon: "overview", views: [["overview", "Overview", "What happened today, in a few lines"]] },
-  { id: "money", label: "Capital Flows", icon: "flows", views: [["flows", "FPI and FDI flows", "Are foreign funds buying or selling?"], ["feed", "Deals", "Every investment, sale and new fund"], ["odi", "Outbound investment", "Indian companies investing overseas"], ["markets", "Market data", "Big trades and daily buying and selling"]] },
-  { id: "who", label: "Entities & Network", icon: "investors", views: [["investors", "Investors", "One page per foreign investor"], ["network", "Connections", "Who invests alongside whom"], ["directory", "FPI register", "Foreign funds allowed to invest in Indian markets"]], also: ["firm", "entity"] },
-  { id: "policy", label: "Policy & GIFT City", icon: "regulation", views: [["regulation", "Rules and circulars", "The rules for foreign money, in plain English"], ["gift", "GIFT City register", "Fund managers, banks and insurers in GIFT City"]] },
-  { id: "tools", label: "Data & Tools", icon: "health", views: [] },
+  { id: "home", label: "Today", icon: "overview", views: [["overview", "Today", "What happened today, in a few lines"], ["a:brief", "Weekly brief", "One page you can copy or print", { act: "brief" }]] },
+  { id: "money", label: "Flows", icon: "flows", views: [["flows", "Into India", "Are foreign funds buying or selling?"], ["markets", "Daily flows and limits", "Exchange flows, FPI limits and holdings"], ["odi", "Going abroad", "Indian companies investing overseas"]] },
+  { id: "deals", label: "Deals", icon: "feed", views: [["feed", "All deals", "Every investment, sale and new fund"], ["filings", "Bulk deals and filings", "Big trades, approvals and SEBI filings"]] },
+  { id: "who", label: "Investors", icon: "investors", views: [["investors", "Profiles", "One page per foreign investor"], ["network", "Connections", "Who invests alongside whom"], ["directory", "FPI register", "Foreign funds allowed to invest in Indian markets"]], also: ["firm", "entity"] },
+  { id: "policy", label: "Rules", icon: "regulation", views: [["regulation", "Rule changes", "The rules for foreign money, in plain English"], ["a:rules", "Rulebook", "FPI, FDI and FVCI rules in plain English", { href: "/rules" }]] },
+  { id: "gift", label: "GIFT City", icon: "gift", views: [["gift", "GIFT City", "Fund managers, banks and insurers in GIFT City"]] },
+  { id: "tools", label: "Owner", icon: "health", views: [] },
 ];
+// The owner menu has no public pages (About and Disclaimer are in the footer), so it is hidden from everyone else.
+const gnavShown = () => GNAV.filter((g) => gnavViews(g).length);
 const gnavOwner = (t) => GNAV.find((g) => gnavViews(g).some((v) => v[0] === t) || (g.also || []).includes(t));
 function gnavViews(g) {
   const v = g.views.slice();
@@ -7686,8 +7704,6 @@ function gnavViews(g) {
     // Owner pages (source runs, shareholding uploader, users) show only to the owner or an admin; the rest are public.
     if (auth.admin || load("ict-owner")) v.push(["health", "Sources and uploads", "When each source last ran, and add a shareholding pattern"]);
     if (auth.admin) v.push(["users", "Users", "Who signs in and what they open"]);
-    v.push(["a:brief", "Weekly brief", "One page you can copy or print", { act: "brief" }], ["a:rules", "Rulebook", "FPI, FDI and FVCI rules in plain English", { href: "/rules" }],
-      ["a:about", "About and methods", "Where the data comes from and how it is graded", { href: "/about" }], ["a:disc", "Disclaimer", "Not investment advice", { href: "/disclaimer" }]);
   }
   return v;
 }
@@ -7700,7 +7716,7 @@ function drawGnav() {
   }
   const cur = gnavOwner(state.tab)?.id;
   try { drawPillars(cur); } catch (e) { console.error(e); }
-  bar.innerHTML = GNAV.map((g) => {
+  bar.innerHTML = gnavShown().map((g) => {
     const svg = document.querySelector(`nav.tabs button[data-tab="${g.icon}"] svg`)?.outerHTML || "";
     const multi = gnavViews(g).length > 1;
     return `<button type="button" role="tab" data-g="${g.id}" aria-selected="${g.id === cur}" class="${g.id === cur ? "on" : ""}"${multi ? ' aria-haspopup="menu"' : ""}>${svg}${g.label}${multi ? '<span class="gd"></span>' : ""}</button>`;
@@ -7751,7 +7767,7 @@ function plOpen(id) {
 }
 function drawPillars(cur) {
   const nav = $("pillars"); if (!nav) return;
-  nav.innerHTML = `<a class="pl-brand" href="/" title="Home"><span class="pl-mark">ICT</span> <span class="pl-name">Capital Tracker</span></a><ul class="pl-list">` + GNAV.map((g) => {
+  nav.innerHTML = `<a class="pl-brand" href="/" title="Home"><span class="pl-mark">ICT</span> <span class="pl-name">Capital Tracker</span></a><ul class="pl-list">` + gnavShown().map((g) => {
     const v = gnavViews(g), on = g.id === cur, multi = v.length > 1;
     if (!multi) return `<li data-p="${g.id}"><button type="button" class="pl-btn${on ? " on" : ""}" data-t="${v[0][0]}"${on ? ' aria-current="page"' : ""}>${g.label}</button></li>`;
     return `<li data-p="${g.id}"><button type="button" class="pl-btn${on ? " on" : ""}" aria-haspopup="menu" aria-expanded="false"${on ? ' aria-current="page"' : ""}>${g.label}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg></button>
@@ -7842,7 +7858,11 @@ class CommandPalette {
       ...circ.map((e) => ({ group: "Rules and circulars", html: `${newPill(e)}<b>${hl(e.title, q)}</b><small>${esc([e.regulator, DOC_TYPES[e.doc_type] || e.doc_type, e.issued_on && toDMY(e.issued_on), regStatusLabel(e)].filter(Boolean).join(" · "))}</small>`, run: () => window.open(safeUrl(e.reg_doc_url || e.url), "_blank", "noopener") })),
       ...terms.map((t) => ({ group: "Jargon", keep: true, html: `<span style="display:block;min-width:0;flex:1"><b style="display:block">${hl(t.term, q)}</b><small style="display:block;max-width:none;margin-top:2px;white-space:${this.term === t.term ? "normal" : "nowrap"}">${esc(this.term === t.term ? t.def : t.def.slice(0, 90) + (t.def.length > 90 ? "…" : ""))}</small></span>`, run: () => { this.term = this.term === t.term ? null : t.term; this.search(this.i); } })),
       ...secs.map((x) => ({ group: "Sections", html: `<b>${hl(x.name, q)}</b><small>${esc(x.sub)}</small>`, run: () => { setTab(x.tab); toTop(); } })),
+      // Registered FPIs and GIFT City firms, from the database; they arrive a moment after the local matches.
+      ...(this.remoteQ === q ? this.remote : []).map((x) => ({ group: x.g, html: `<b>${hl(x.t, q)}</b><small>${esc(x.sub)}</small>`, run: x.go })),
     ];
+    clearTimeout(this.timer);
+    if (q.length >= 3 && this.remoteQ !== q) this.timer = setTimeout(async () => { const r = await gRemote(q); if (this.q.value.trim().toLowerCase() !== q) return; this.remoteQ = q; this.remote = r; this.search(this.i); }, 250);
     let last = "";
     this.list.innerHTML = this.items.map((it, i) => `${it.group !== last ? `<div class="cmdk-g">${(last = it.group)}</div>` : ""}<div class="cmdk-it" role="option" data-i="${i}" id="cmdk-${i}">${it.html}</div>`).join("")
       || `<div class="cmdk-none">No matches. Try an investor, a company, a regulator or a term like FPI. The header search also looks through every registered FPI.</div>`;
@@ -8490,7 +8510,7 @@ function bigFlows() {
 // ---------- Foreign investment limits (NSDL Red Flag and Breach lists) ----------
 const fl = { view: "red_flag" };
 async function drawFpiLimits() {
-  const box = $("fpilim"); if (!box || state.tab !== "directory") return;
+  const box = $("fpilim"); if (!box || state.tab !== "markets") return;
   if (!fl.data) { if (fl.loading) return; fl.loading = true; try { const got = await api("fpi_limits?select=list,as_of,raw&order=id.asc"); fl.data = Array.isArray(got) ? got : []; } catch { fl.data = []; } fl.loading = false; }
   const list = fl.data.filter((r) => r.list === fl.view), asOf = fl.data[0]?.as_of;
   const g = (r, re) => { const k = Object.keys(r.raw || {}).find((x) => re.test(x)); return k ? r.raw[k] : ""; };
