@@ -64,11 +64,13 @@ async function loadMonth(rel: { month: string; url: string; released: string | n
   // Columns move between files (some months carry an empty column), so find each one by its header.
   const col = (row: unknown[], re: RegExp) => row.findIndex((c) => re.test(String(c ?? "")));
   const h1 = rows[head], h2 = rows[head + 1] || [];
+  // Older files put Equity, Loan, Guarantee and Total on a second header row; from Oct 2026 they sit on the first.
+  const one = col(h1, /^equity/i) >= 0, hm = one ? h1 : h2, skip = one ? 1 : 2;
   const c = { party: col(h1, /indian party/i), jv: col(h1, /jv\/wos/i), kind: col(h1, /whether/i), country: col(h1, /country/i), activity: col(h1, /activity/i),
-    equity: col(h2, /^equity/i), loan: col(h2, /^loan/i), guarantee: col(h2, /^guarantee/i), total: col(h2, /^total/i) };
+    equity: col(hm, /^equity/i), loan: col(hm, /^loan/i), guarantee: col(hm, /^guarantee/i), total: col(hm, /^total/i) };
   if (Object.values(c).some((i) => i < 0)) throw new Error(`unexpected columns in ${xlsx}: ${JSON.stringify(c)}`);
   const deals = [];
-  for (const r of rows.slice(head + 2)) {
+  for (const r of rows.slice(head + skip)) {
     const sr = Number(r[0]);
     if (!Number.isInteger(sr) || sr <= 0 || !r[c.party]) continue;
     const party = clean(r[c.party])!;
