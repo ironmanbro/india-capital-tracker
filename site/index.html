@@ -7100,7 +7100,7 @@ async function renderMarkets() {
   const byDay = new Map();
   d("fii_dii").forEach((r) => { const e = byDay.get(r.date) || { day: r.date, v: 0, dii: 0 }; e[/^dii$/i.test(r.category) ? "dii" : "v"] = mkNum(r.netValue) || 0; byDay.set(r.date, e); });
   const flowPts = [...byDay.values()].sort((a, b) => dt(a.day) - dt(b.day)).slice(-30);
-  out.push(mkSec("Daily FII and DII net flows", "Net buying (above zero) or selling (below) in the NSE cash market each day, in the currency you chose, with the second currency in the hover. The line is the running total over the last 30 trading days.",
+  out.push(mkSec("Daily FII and DII net flows", "Net buying (above zero) or selling (below) in the NSE cash market each day, in the currency you chose, with the second currency in the hover. The line is the running total over the days shown (up to the last 30 collected; a day the exchange figure was not collected is left out).",
     `<div class="fchart" id="mk-fii-chart"></div>`));
   try { out.push(mkCushion(flowPts)); } catch (e) { console.error(e); }
   out.push(mkSec("FII / FPI activity", "Daily foreign investor buying and selling in the cash market, in the currency you chose, with a second currency in brackets (NSE).",
@@ -7151,7 +7151,7 @@ async function renderMarkets() {
   try { out.push(...xtMarkets(await loadExtra())); } catch {}
   $("mk-body").innerHTML = out.join("");
   const sg = (v) => `${v < 0 ? "−" : "+"}`, usdP = flowPts.map((p) => ({ ...p, cr: p.v, diicr: p.dii, v: usdMOf(p.v), dii: usdMOf(p.dii) }));
-  barChart($("mk-fii-chart"), usdP, { height: 200, label: (p) => p.day.slice(0, 6), axis: (v) => usdAxis(v), line: { kind: "cum", name: "30-day running total", full: (v) => `${v < 0 ? "−" : ""}${fmtUsd(Math.abs(v))}` }, tip: (p) => `<b>${esc(p.day)}</b><div class="row"><span>FII/FPI net</span><span>${sg(p.v)}${fmtUsd(Math.abs(p.v))} <small>(${sg(p.cr)}${fmtAlt(Math.abs(p.cr))})</small></span></div><div class="row"><span>DII net</span><span>${sg(p.dii)}${fmtUsd(Math.abs(p.dii))} <small>(${sg(p.diicr)}${fmtAlt(Math.abs(p.diicr))})</small></span></div>` });
+  barChart($("mk-fii-chart"), usdP, { height: 200, label: (p) => p.day.slice(0, 6), axis: (v) => usdAxis(v), line: { kind: "cum", name: `${flowPts.length}-day running total`, full: (v) => `${v < 0 ? "−" : ""}${fmtUsd(Math.abs(v))}` }, tip: (p) => `<b>${esc(p.day)}</b><div class="row"><span>FII/FPI net</span><span>${sg(p.v)}${fmtUsd(Math.abs(p.v))} <small>(${sg(p.cr)}${fmtAlt(Math.abs(p.cr))})</small></span></div><div class="row"><span>DII net</span><span>${sg(p.dii)}${fmtUsd(Math.abs(p.dii))} <small>(${sg(p.diicr)}${fmtAlt(Math.abs(p.diicr))})</small></span></div>` });
   const more = $("mk-more"); if (more) more.onclick = () => { mk.dealsN = (mk.dealsN || 100) + 200; renderMarkets(); };
 }
 

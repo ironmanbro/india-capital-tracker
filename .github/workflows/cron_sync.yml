@@ -44,3 +44,6 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python pipeline/enrich_profiles.py
+      - name: Fail the run if FII/DII was not fetched
+        # NSE only serves the latest day, so a silent miss is a day lost for good.
+        run: test -f pipeline/collectors/data/fii_dii_daily.json || { echo "::error::FII/DII figures were not fetched"; exit 1; }
