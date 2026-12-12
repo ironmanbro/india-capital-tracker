@@ -3336,6 +3336,9 @@ const ALIAS = {
   "citigroup global markets singapore": "citigroup", "citigroup global markets mauritius private": "citigroup",
   "norges bank on account of the government pension fund global": "norges bank", "norges bank investment management": "norges bank", "norges": "norges bank",
   "nomura singapore": "nomura",
+  "fairfax financial": "fairfax", "foxconn singapore": "foxconn", "bnp paribas financial markets-odi": "bnp paribas",
+  "eight roads investments mauritius ii": "eight roads", "everstone capital": "everstone", "chubu electric power": "chubu electric",
+  "cube mobility investments pteltd": "cube mobility investments",
 };
 // A holder named in a filing joins the news firm it matches once words like "Fund" are dropped (see mergeFirms).
 const EXTRA = new Map(), loose = (k) => k.replace(/\b(funds?|investments?|trust)\b/g, "").replace(/\s+/g, " ").trim();
@@ -3372,6 +3375,8 @@ function firstSeen() {
   return m;
 }
 
+// Totals reported in the news ("Indian companies", "Overseas AIFs") are statistics, not investors.
+const NOT_A_FIRM = /\b(residents|aifs|remittances)\b|^(indian|overseas|foreign) (companies|firms|investors|funds|entities)\b/i;
 function buildInvestors() {
   const by = new Map(), seenFirst = firstSeen();
   filtered().forEach((e) => {
@@ -3380,7 +3385,7 @@ function buildInvestors() {
     people.forEach((p) => {
       const name = (p.name || "").trim();
       const k = invKey(name);
-      if (!k || GENERIC.test(name) || seen.has(k)) return;
+      if (!k || GENERIC.test(name) || NOT_A_FIRM.test(name) || seen.has(k)) return;
       seen.add(k);
       const r = by.get(k) || { key: k, names: new Map(), stories: [], roles: new Set(), cats: {}, types: new Map(), country: null, first: null, last: null, biggest: null };
       r.names.set(name, (r.names.get(name) || 0) + 1);
@@ -3518,13 +3523,14 @@ function drawInvSummary(news) {
   const box = $("isumm"); if (!box) return;
   const yr = Date.now() - 365 * 864e5, act = news.filter((r) => r.last && new Date(r.last) >= yr);
   const cnt = (f) => { const m = new Map(); act.forEach((r) => { const v = f(r); if (v) m.set(v, (m.get(v) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1]); };
-  const ty = cnt((r) => INV_TYPES[r.type]), ct = cnt((r) => r.country && r.country !== "India" ? r.country : null);
+  const ty = cnt((r) => INV_TYPES[r.type]).filter(([c]) => c !== "FPI"), // FPI is a registration, not a kind of firm
+    ct = cnt((r) => r.country && r.country !== "India" ? r.country : null);
   const buyers = act.filter((r) => r.cats.entry).length, sellers = act.filter((r) => r.cats.exit).length;
   box.innerHTML = [
-    [nfmt(news.length), "investors on the tracker", `${nfmt(act.length)} active in the last 12 months`],
+    [nfmt(news.length), "investors in the news", `${nfmt(act.length)} active in the last 12 months`],
     [nfmt(buyers), "bought in the last 12 months", `${nfmt(sellers)} sold or exited`],
     [ct[0] ? esc(ct[0][0]) : "–", "most active home country", ct.slice(1, 4).map(([c, n]) => `${esc(c)} ${n}`).join(" · ")],
-    [ty[0] ? esc(ty[0][0]) : "–", "most active investor type", ty.slice(1, 4).map(([c, n]) => `${esc(c)} ${n}`).join(" · ")],
+    [ty[0] ? esc(ty[0][0]) : "–", "most active investor type, FPI aside", ty.slice(1, 4).map(([c, n]) => `${esc(c)} ${n}`).join(" · ")],
   ].map(([b, s1, s2]) => `<div><b>${b}</b><span>${s1}</span><small>${s2}</small></div>`).join("");
 }
 
@@ -3566,7 +3572,7 @@ function renderInvestors() {
       <div class="ic${n ? "" : " nil"}"><b>${n ? n.stories.length : "–"}</b><span>In the news</span></div>
       <div class="ic${h ? "" : " nil"}"><b>${h ? h.cos.length : "–"}</b><span>Companies held</span></div>
       <div class="ic${h ? "" : " nil"}"><b>${h ? (+h.top.pct).toFixed(2) + "%" : "–"}</b><span>${h ? esc(titleCase(h.top.company).slice(0, 22)) : "Largest stake"}</span></div>
-      <div class="ic"><b>${n?.biggest ? esc(money(n.biggest)) : "–"}</b><span>Largest deal</span></div>
+      <div class="ic"><b>${n?.biggest ? esc(money(n.biggest)) : "–"}</b><span>Biggest deal it was in</span></div>
       <span class="go">Profile →</span></a>`;
   }).join("");
   $("imore").hidden = rows.length <= invShown;
