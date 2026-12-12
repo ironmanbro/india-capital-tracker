@@ -2393,12 +2393,12 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
   <section id="tab-onepager" hidden>
     <p class="note">Type an investor's name. You get one page: what they bought and sold, filed stakes, and registrations, each with its source.</p>
     <input type="search" id="op-q" placeholder="Investor name, for example Blackstone" aria-label="Investor name" autocomplete="off" style="width:100%;min-height:48px;margin:0 0 16px">
+    <div id="rq" hidden></div>
     <h2 class="fsec" id="op-h">Your one-pagers</h2>
     <div id="op-list"></div>
   </section>
 
   <section id="tab-investors" hidden>
-    <div id="rq" hidden></div>
     <div id="leads" hidden></div>
     <div class="seg" id="iview" role="group" aria-label="Investors from" style="margin-bottom:10px">
       <button type="button" data-v="all" aria-pressed="true">All</button>
@@ -8842,7 +8842,7 @@ function openTearSheet(key, opts) {
   if (OWNER_LINK) open();
   else try { if (localStorage.getItem("ict-owner-signin")) loadScript("/owner-auth.js"); } catch (e) {}
 })();
-// Research box (Investors tab) and button (tear sheet): owner only. The database enforces it; this only shows or hides.
+// Deep research (My one-pager) and button (tear sheet): owner only. The database enforces it; this only shows or hides.
 function researchUi() {
   var leads = document.getElementById("leads");
   if (leads) { leads.hidden = !auth.admin; if (!auth.admin) leads.innerHTML = ""; else loadScript("/leads.js").then(function () { ictLeads.panel(leads); }); }

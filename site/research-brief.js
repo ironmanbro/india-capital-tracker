@@ -64,10 +64,10 @@
   }
   function panel(box) {
     if (!box.firstChild) {
-      box.innerHTML = '<form class="filters"><input type="text" id="rq-name" placeholder="Investor name…" aria-label="Research an investor" maxlength="200" autocomplete="off"><button type="submit" class="link">Research</button></form><p class="sub" id="rq-msg" role="status"></p><ul class="sub"></ul>';
+      box.innerHTML = '<form class="filters"><button type="submit" class="link">Deep research the name typed above</button></form><p class="sub" id="rq-msg" role="status"></p><ul class="sub"></ul>';
       box.querySelector("form").onsubmit = function (e) {
-        e.preventDefault(); var input = box.querySelector("#rq-name");
-        request(input.value).then(function (m) { box.querySelector("#rq-msg").textContent = m; if (/^(Queued|Already)/.test(m)) input.value = ""; list(box); });
+        e.preventDefault(); var input = document.getElementById("op-q");   // the one search box on this page
+        request(input.value).then(function (m) { box.querySelector("#rq-msg").textContent = m; if (/^(Queued|Already)/.test(m)) { input.value = ""; drawPagers(); } list(box); });
       };
       box.addEventListener("click", function (e) { var a = e.target.closest("a[data-slug]"); if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); openTearSheet(a.dataset.slug, { slug: true }).then(function () { history.pushState(null, "", "/investors/" + a.dataset.slug); }); } });
     }

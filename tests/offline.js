@@ -234,7 +234,7 @@ const T = {
     check(/FAKE SIGN IN/.test(await boxText(r.p)), "the old owner link still opens sign-in");
     check(!r.errs.length, "no script errors, and Clerk is allowed by the security policy" + (r.errs[0] ? ": " + r.errs[0] : "")); await r.ctx.close();
     r = await run("/?owner", { id: "user_abc" }, true);
-    check(await r.p.waitForSelector("#rq:not([hidden]) #rq-name", { timeout: 10000 }).then(() => true, () => false), "the signed-in owner gets the research box");
+    check(await r.p.waitForSelector("#rq:not([hidden]) button", { timeout: 10000 }).then(() => true, () => false), "the signed-in owner gets the research box");
     check(r.tokens.length > 0 && r.tokens.every((t) => t === "Bearer clerk-token"), "database requests carry the Clerk token");
     await r.ctx.close();
     r = await run("/?owner", { id: "user_abc", primaryEmailAddress: { emailAddress: "someone@example.com" } }, false);
@@ -278,13 +278,13 @@ const T = {
       return json([{ name: "Brand New Fund", slug: "brand-new-fund", status: "done", note: null }]);
     });
     await inject(r.p);
-    await r.p.evaluate(() => { auth.session = { access_token: "t", expires_at: 4e9, user: {} }; auth.admin = true; adminUi(); setTab("investors"); });
-    await r.p.waitForSelector("#rq:not([hidden]) #rq-name", { timeout: 10000 });
+    await r.p.evaluate(() => { auth.session = { access_token: "t", expires_at: 4e9, user: {} }; auth.admin = true; adminUi(); setTab("onepager"); });
+    await r.p.waitForSelector("#rq:not([hidden]) button", { timeout: 10000 });
     check(await r.p.waitForSelector('#rq a[href="/investors/brand-new-fund"]', { timeout: 5000 }).then(() => true, () => false), "finished request links to its page");
-    await r.p.fill("#rq-name", "Brand New Fund"); await r.p.click("#rq button"); await r.p.waitForTimeout(600);
+    await r.p.fill("#op-q", "Brand New Fund"); await r.p.click("#rq button"); await r.p.waitForTimeout(600);
     check(posts[0] && posts[0].name === "Brand New Fund" && posts[0].holder_key && posts[0].slug === "brand-new-fund", "queuing posts name, key and slug");
     check(/Queued/.test(await r.p.$eval("#rq-msg", (e) => e.textContent)), "says it is queued and what to do next");
-    dup = true; await r.p.fill("#rq-name", "Brand New Fund"); await r.p.click("#rq button"); await r.p.waitForTimeout(600);
+    dup = true; await r.p.fill("#op-q", "Brand New Fund"); await r.p.click("#rq button"); await r.p.waitForTimeout(600);
     check(/Already in the queue/.test(await r.p.$eval("#rq-msg", (e) => e.textContent)), "a duplicate says already in the queue");
     let v = await axeRun(r.p, "#rq"); check(!v.length, "accessibility on the research box: " + (v.join(" | ") || "clean"));
     await r.p.evaluate(() => openTearSheet(invKey("Acme Capital Test"), {}));

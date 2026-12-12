@@ -48,8 +48,8 @@
     else if (next) setTab(next);
     auth.session = { clerk: true, access_token: "", expires_at: 4e12, user: { id: Clerk.user.id, user_metadata: {} } };
     // Only the owner keeps a session in the app: notes and activity are still keyed to the old accounts.
-    // Jump to Investors only straight after signing in, not on every later visit (it moved the owner mid-click).
+    // Jump to My one-pager only straight after signing in, not on every later visit (it moved the owner mid-click).
     var fresh = sessionStorage.getItem("ict-just-signed-in"); sessionStorage.removeItem("ict-just-signed-in");
-    return authAdmin().then(function () { if (!auth.admin) auth.session = null; else if (fresh) setTab("investors"); });
+    return authAdmin().then(function () { if (!auth.admin) auth.session = null; else if (fresh) setTab("onepager"); });
   }).catch(function (e) { console.warn("Sign-in did not load:", e.message); });
 })();
