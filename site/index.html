@@ -3172,6 +3172,7 @@ function renderRegs(keepFocus) {
   if (q) chips.push([`“${regs.q.trim()}”`, "q"]);
   box.innerHTML = `<p class="sub" style="margin:0 0 8px">Not legal advice. Check the official document.</p><div class="qviews" role="group" aria-label="Quick views">${REG_VIEWS.map((v, i) => `<button type="button" data-rv="${i}" aria-pressed="${v[2]()}">${v[0]}</button>`).join("")}</div>` +
     `<div class="filters"><input type="search" id="reg-q" placeholder="Search rules: KYC, custodian, VRR…" aria-label="Search rules" value="${esc(regs.q)}" autocomplete="off">${sel("reg-r", "Regulator", regs.regulator, regulators.map((x) => [x, x]))}${sel("reg-i", "Applies to", regs.instrument, instruments.map((x) => [x, x]))}${sel("reg-t", "Topic", regs.topic, REG_TOPICS.map((x) => [x, x]))}${sel("reg-s", "Status", regs.status, REG_STATUS)}${sel("reg-d", "Document", regs.doc, Object.entries(DOC_TYPES))}${sel("reg-y", "Year", regs.year, years.map((y) => [y, y]))}</div>` +
+    (regs.topic ? `<p class="sub">Only ${nfmt(all.filter((e) => e.topics?.length).length)} of ${nfmt(all.length)} documents have a topic tag so far, so this list is incomplete.</p>` : "") +
     `<div class="fchips">${chips.length ? `<span><b>${list.length}</b> ${list.length === 1 ? "document" : "documents"}</span>` + chips.map((c) => `<button type="button" data-rc="${c[1]}" aria-label="Remove filter: ${esc(c[0])}">${esc(c[0])} ✕</button>`).join("") + `<button type="button" class="clr" data-rc="all">Clear all</button>` : ""}</div>` +
     (list.length ? list.slice(0, regs.n).map((e) => `<article class="card scard regcard"><div class="meta">${regMeta(e)}</div>
       <div style="margin:6px 0 4px"><a class="title" href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a></div>
@@ -5401,8 +5402,8 @@ function drawTabSums() {
     const today = dayStr(new Date());
     const soon = state.events.filter((e) => e.event_type === "regulation" && e.effective_on && String(e.effective_on) > today).sort((a, b) => String(a.effective_on).localeCompare(String(b.effective_on))).slice(0, 4);
     const recent = state.events.filter((e) => e.event_type === "regulation" && e.issued_on).sort((a, b) => String(b.issued_on).localeCompare(String(a.issued_on))).slice(0, 3);
-    const ry = H.rules_by_year || [];
-    $("reg-sum").innerHTML = card("Rule changes by year", "", vbars(ry.map((r) => ({ v: r.n, l: String(r.y), t: `${r.y}: ${r.n} documents. Shows that year`, dim: !!regs.year && regs.year !== String(r.y), a: () => { regs.year = regs.year === String(r.y) ? "" : String(r.y); regs.n = 50; renderRegs(); drawTabSums(); } })), { color: "var(--bar)" }), "SEBI and RBI documents on FPI, FDI, FVCI, ODI and GIFT City. 2021 covers October to December.") +
+    const ry = (H.rules_by_year || []).filter((r) => r.y >= 2021);
+    $("reg-sum").innerHTML = card("Rule changes by year", "", vbars(ry.map((r) => ({ v: r.n, l: String(r.y), t: `${r.y}: ${r.n} documents. Shows that year`, dim: !!regs.year && regs.year !== String(r.y), a: () => { regs.year = regs.year === String(r.y) ? "" : String(r.y); regs.n = 50; renderRegs(); drawTabSums(); } })), { color: "var(--bar)" }), "SEBI, RBI, IFSCA and government documents on FPI, FDI, FVCI, ODI and GIFT City, from 2021 (October to December only that year).") +
       card("Taking effect soon", "", soon.length ? `<div class="soon">${soon.map((e) => `<div><b>${toDMY(String(e.effective_on))}</b>${esc(e.title)} <span class="src-tag">${regStatusLabel(e)}</span></div>`).join("")}</div>` : (recent.length ? `<div class="s">Nothing scheduled. Most recent rules:</div><div class="soon">${recent.map((e) => `<div><b>${toDMY(String(e.issued_on))}</b>${esc(e.title)} <span class="src-tag">${regStatusLabel(e)}</span></div>`).join("")}</div>` : '<div class="s">Nothing scheduled.</div>'), "");
   }
   if (state.tab === "gift" && $("regx-sum")) {
@@ -6029,7 +6030,7 @@ async function drawGiftHub() {
   box.innerHTML = `<div class="ftiles">${[
     tile("Fund management entities (FMEs)", nfmt(n(isFme)), "Registered and authorised, as listed by IFSCA", 0),
     tile("Alternative investment funds (AIFs)", nfmt(rows.length - n(isFme)), "Category I, II and III", 0),
-    tile("Registered in the last 30 days", nfmt(n((r) => r.reg_date >= d30)), `${nfmt(n((r) => r.reg_date >= d30 && isFme(r)))} FMEs · ${nfmt(n((r) => r.reg_date >= d30 && !isFme(r)))} AIFs`, 0),
+    tile("New FMEs and AIFs, last 30 days", nfmt(n((r) => r.reg_date > d30)), `${nfmt(n((r) => r.reg_date > d30 && isFme(r)))} FMEs · ${nfmt(n((r) => r.reg_date > d30 && !isFme(r)))} AIFs`, 0),
     tile(`Registered in ${yr}`, nfmt(n((r) => String(r.reg_date).startsWith(yr))), `${nfmt(n((r) => String(r.reg_date).startsWith(yr) && isFme(r)))} FMEs · ${nfmt(n((r) => String(r.reg_date).startsWith(yr) && !isFme(r)))} AIFs`, 0)].join("")}</div>
     <div class="fcard"><div class="fhead"><div><h3>New fund managers and AIFs by month</h3><div class="sub">Registration date in IFSCA's directory of regulated entities · last 12 months</div></div></div><div class="fchart" id="gift-hub-chart"></div></div>
     <div class="fcard"><div class="fhead"><div><h3>Most recently registered</h3><div class="sub">Fund managers and AIFs, newest first</div></div></div>${mkTable(["Name", "Type", "Reg. no.", "Registered"], rows.slice(0, 15).map((r) => [r.name, typeRow(r), r.reg_no || "–", toDMY(r.reg_date)]), 2)}
@@ -6101,7 +6102,7 @@ function dirPath() {
   // The register is shown without jewellers, commodity traders and cancelled licences until "All entities" is chosen (a name search always looks at everything).
   else if (dir.fin && !q && !dir.new30) f.push(`category=not.in.(${encodeURIComponent(GIFT_NON_FIN.map((c) => `"${c}"`).join(","))})`);
   if ($("itype2").value) f.push(`sub_category=eq.${enc($("itype2").value)}`);
-  if (dir.new30) f.push(`reg_date=gte.${new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)}`);
+  if (dir.new30) f.push(`reg_date=gt.${new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)}`);
   const order = IFSC_SORT[dir.isort.col][0](dir.isort.desc);
   return `ifsca_entities?select=enc_id,name,category,sub_category,reg_no,reg_date,address,website,first_seen,ifsca_contacts(contact_name,phone,email,remarks)&${f.map((x) => x + "&").join("")}order=${order}${off}`;
 }
