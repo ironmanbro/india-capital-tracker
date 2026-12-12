@@ -18,7 +18,7 @@
     var body = document.createElement("div"); b.appendChild(body); b.appendChild(x); document.body.appendChild(b); return body;
   }
   function signOut() {
-    try { localStorage.removeItem("ict-owner-signin"); } catch (e) {}
+    try { localStorage.removeItem("ict-owner-signin"); localStorage.removeItem("ict-member"); } catch (e) {}
     Clerk.signOut().then(function () { location.href = "/"; });
   }
   function showSignedIn() {
@@ -32,12 +32,20 @@
   window.ictSignIn = function () {
     ready.then(function () {
       if (!Clerk.user) sessionStorage.setItem("ict-just-signed-in", "1");
-      if (!Clerk.user) Clerk.mountSignIn(box("Sign in"), { forceRedirectUrl: location.origin + "/", signUpForceRedirectUrl: location.origin + "/" });
+      if (!Clerk.user) Clerk.mountSignIn(box("Sign in"), { appearance: { options: { socialButtonsPlacement: "bottom" }, layout: { socialButtonsPlacement: "bottom" } }, forceRedirectUrl: location.origin + "/", signUpForceRedirectUrl: location.origin + "/" });
     }).catch(function (e) { box("Sign in problem").textContent = "Sign-in did not load: " + e.message; });
   };
   ready.then(function () {
-    if (!Clerk.user) return;
+    if (!Clerk.user) {   // signed out or expired: lock again
+      try { localStorage.removeItem("ict-member"); } catch (e) {}
+      if (!authAllowed(state.tab)) setTab(state.tab);
+      return;
+    }
     showSignedIn();
+    var next = null; var gate = document.getElementById("gate"); if (gate) gate.remove();
+    try { localStorage.setItem("ict-member", "1"); next = localStorage.getItem("ict-next"); localStorage.removeItem("ict-next"); } catch (e) {}
+    if (next && next.charAt(0) === "/") openTearSheet(decodeURIComponent(next.split("/").pop()), { slug: true, push: true });
+    else if (next) setTab(next);
     auth.session = { clerk: true, access_token: "", expires_at: 4e12, user: { id: Clerk.user.id, user_metadata: {} } };
     // Only the owner keeps a session in the app: notes and activity are still keyed to the old accounts.
     // Jump to Investors only straight after signing in, not on every later visit (it moved the owner mid-click).

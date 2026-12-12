@@ -338,6 +338,17 @@ header .eyebrow{color:var(--muted);font-size:0.75rem;font-weight:600;letter-spac
 .sm{display:none}
 @media (max-width:700px){.lg{display:none}.sm{display:inline}}
 .lockbox,.ovbanner{display:none}
+#gate{position:fixed;inset:0;z-index:999;overflow:auto;padding:16px;background:#05080D;color:#E2E8F0;display:flex}
+.gate-card{margin:auto;width:min(460px,100%);text-align:center}
+.gate-card h2{margin:4px 0;color:#F8FAFC}.gate-card h3{margin:0 0 4px;font-size:0.875rem;color:#F8FAFC}
+.gate-art{width:100%;max-height:170px}.gate-art path{fill:none;stroke:#1E3A5F;stroke-width:2}.gate-art .run{stroke:#34D399;stroke-width:3;stroke-linecap:round;stroke-dasharray:18 220}.gate-art circle{fill:#34D399}.gate-art .ring{fill:none;stroke:#34D399;stroke-width:2}
+@media (prefers-reduced-motion:no-preference){.gate-art .run{animation:gate-run 2.8s linear infinite}@keyframes gate-run{from{stroke-dashoffset:238}to{stroke-dashoffset:0}}}
+.gate-way{border:2px solid #34D399;border-radius:12px;padding:10px;display:grid}.gate-way b{font-size:1.125rem}
+.gate-or,.gate-fine{color:#94A3B8;font-size:0.8125rem}
+#gate .gate-go{width:100%;min-height:48px;border:0;border-radius:10px;background:#34D399;color:#04121F;font-weight:700;cursor:pointer}
+.gate-pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;text-align:left;margin-top:16px;font-size:0.8125rem}.gate-pc ul{margin:0;padding-left:18px}
+#gate .gate-fine a,#gate .gate-x{color:#93C5FD}#gate .gate-x{min-height:44px}
+.op-row{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin:0 0 8px;text-align:left}
 body.anon .ovc.gated>:not(.ovh):not(.lockbox),body.anon .ovc.gated .ovh .link,body.anon #ov-cross{display:none}
 body.anon .ovc.gated .lockbox{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 0 6px}
 .lockbox span{color:var(--muted);font-size:0.8125rem}
@@ -2311,6 +2322,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
     <button role="tab" aria-selected="true" data-tab="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
     <button role="tab" aria-selected="false" data-tab="feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h10M7 17h6"/></svg>Feed</button>
     <button role="tab" aria-selected="false" data-tab="investors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20c-.5-2.5-2-4.2-4-5"/></svg>Investors</button>
+    <button role="tab" aria-selected="false" data-tab="onepager"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20c-.5-2.5-2-4.2-4-5"/></svg>Investors</button>
     <button role="tab" aria-selected="false" data-tab="network"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6.5 6.5l3.7 3.7M17.3 7.3l-3.5 3.3M16.6 17.5l-2.8-3.6"/></svg>Network</button>
     <button role="tab" aria-selected="false" data-tab="directory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6"/></svg>FPIs</button>
     <button role="tab" aria-selected="false" data-tab="flows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Flows</button>
@@ -2337,6 +2349,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
         <button type="button" class="pp-b" data-persona="lc" aria-pressed="false">Legal &amp; Compliance</button>
         <button type="button" class="pp-b" data-persona="cd" aria-pressed="false">Custodian &amp; DDP</button></div>
       <button type="button" class="reset" id="ov-search" style="width:100%;text-align:left;min-height:48px;margin:8px 0">Search firms, FPIs, deals and rules…</button>
+      <button type="button" class="reset" id="ov-pager" style="width:100%;min-height:48px;margin:0 0 8px;border:1px solid var(--accent)!important;font-weight:700">Get an investor one-pager →</button>
       <div class="pp-go" id="pp-go" aria-live="polite"></div>
     </div>
     <div class="kpi4" id="ov-kpi4" role="region" aria-label="Key figures"><div class="k4 skl-k"></div><div class="k4 skl-k"></div><div class="k4 skl-k"></div><div class="k4 skl-k"></div></div>
@@ -2375,6 +2388,13 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
     <div id="fnote-slot"></div>
     <div class="board" id="board"><!--skel--></div>
     <div class="list" id="feed"><!--skel--></div>
+  </section>
+
+  <section id="tab-onepager" hidden>
+    <p class="note">Type an investor's name. You get one page: what they bought and sold, filed stakes, and registrations, each with its source.</p>
+    <input type="search" id="op-q" placeholder="Investor name, for example Blackstone" aria-label="Investor name" autocomplete="off" style="width:100%;min-height:48px;margin:0 0 16px">
+    <h2 class="fsec" id="op-h">Your one-pagers</h2>
+    <div id="op-list"></div>
   </section>
 
   <section id="tab-investors" hidden>
@@ -5111,15 +5131,13 @@ function setTab(t) {
   if (t === "overview" && state.urlReady && authAllowed(t) && (state.country || state.sector || state.story)) { state.country = state.sector = state.story = null; setTimeout(() => { try { render(); } catch {} syncUrl(); }, 0); }
   if (!authAllowed(t)) {
     auth.next = t;
-    const lbl = (document.querySelector(`nav.tabs button[data-tab="${t}"]`)?.innerText || "").trim();
-    if (!auth.session) auth.notice = lbl ? `Sign in to open ${lbl}.` : "Sign in to open this section.";
-    t = "overview"; if (!auth.session) setTimeout(() => openAuth("choose"), 0);
+    const want = t; t = "overview"; setTimeout(() => ictGate(want), 0);
   }
   const was = state.tab;
   state.tab = t;
   document.querySelectorAll("nav.tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === t));
   const secId = t === "gift" ? "directory" : t;
-  ["overview", "feed", "investors", "network", "firm", "flows", "odi", "regulation", "markets", "filings", "directory", "entity", "users", "health"].forEach((x) => $(`tab-${x}`).hidden = x !== secId);
+  ["overview", "feed", "investors", "onepager", "network", "firm", "flows", "odi", "regulation", "markets", "filings", "directory", "entity", "users", "health"].forEach((x) => $(`tab-${x}`).hidden = x !== secId);
   // Each view is its own page now (Going abroad and Stock-market detail have their own menu entries), so nothing is stacked under Flows.
   document.body.classList.remove("flows-stack");
   if (t === "odi" && $("acc-odi")) $("acc-odi").open = true;
@@ -5139,6 +5157,7 @@ function setTab(t) {
   if (t === "flows") { renderFlows(); renderFpiHistory(); }
   if (t === "users") renderUsers();
   if (t === "markets" || t === "filings") openMarkets();
+  if (t === "onepager") drawPagers();
   if (t === "odi") openOdi();
   if (t === "regulation") renderRegs();
   if (t === "health") { mbQueue(); renderOps(); }
@@ -5170,6 +5189,7 @@ const TITLES = {
   entity: ["Profile", "Everything the site holds on one name"],
   users: ["Users", "Who signs in and what they open (owner only)"],
   flows: ["FPI flows", "Foreign funds' purchases and sales of Indian shares and bonds, day by day"],
+  onepager: ["My one-pager", "One page on any investor in our data, and the ones you opened before"],
   markets: ["Daily flows and limits", "Daily buying and selling on the exchange, FPI limits and what FPIs hold"],
   filings: ["Bulk deals and filings", "Big trades, merger approvals, company announcements and SEBI filings"],
   odi: ["Outbound investment", "Money Indian companies sent overseas each month, and where it went (RBI data)"],
@@ -5598,6 +5618,8 @@ function goSpec(sp) {
     if (sp.open && $(sp.open)) { $(sp.open).open = true; $(sp.open).scrollIntoView({ block: "start" }); }
   }, 150);
 }
+$("ov-pager").onclick = () => { setTab("onepager"); toTop(); };
+$("op-q").oninput = () => drawPagers();
 $("ov-search").onclick = () => document.querySelector(".cmdk-btn")?.click();
 document.querySelectorAll(".pp-b").forEach((b) => b.onclick = () => {
   const k = b.dataset.persona === personaGet() ? "" : b.dataset.persona;
@@ -6337,12 +6359,56 @@ async function countVisit() {
 
 // ---------- Sign-in (Supabase Auth). Only Home is open to everyone; every other tab asks you to sign in. ----------
 var auth = { session: null, next: null, timer: null, notice: "", recovery: false };
-// Login is optional for now. Set LOGIN_REQUIRED to true to lock every tab but Home again.
-const LOGIN_REQUIRED = false;
+// Set LOGIN_REQUIRED to false to open every tab again. "ict-member" is set once Clerk confirms a sign-in, and cleared when it does not.
+const LOGIN_REQUIRED = true;
 // Sign-in is switched off for now: no button, banner or unlock prompt, and the dialog never opens. Set true to bring it back.
 const SIGNIN_ENABLED = false;
 const OPEN_TABS = ["overview"];
-function authAllowed(t) { if (t === "users") return !!auth.admin; if (t === "health") return !!auth.admin || !!load("ict-owner"); return !LOGIN_REQUIRED || OPEN_TABS.includes(t) || !!auth.session; }
+function authAllowed(t) { if (t === "users") return !!auth.admin; if (t === "health") return !!auth.admin || !!load("ict-owner"); return !LOGIN_REQUIRED || OPEN_TABS.includes(t) || !!auth.session || !!load("ict-member"); }
+// ---------- Login screen (Clerk). Only Today is open; everything else asks you to sign in. ----------
+// shortcut: this locks screens only, the data behind them is public; move the reads behind a signed-in check before charging for them.
+function ictGate(next) {
+  if ($("gate") || $("owner-box")) return;
+  if (next) try { localStorage.setItem("ict-next", next); } catch {}
+  const back = document.activeElement, d = document.createElement("div");
+  d.id = "gate"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "gate-t");
+  const flows = [24, 62, 100, 138].map((y, i) => `<path d="M8 ${y} C 90 ${y}, 120 80, 196 80"/><path class="run" style="animation-delay:-${i * 0.7}s" d="M8 ${y} C 90 ${y}, 120 80, 196 80"/>`).join("");
+  d.innerHTML = `<div class="gate-card"><svg class="gate-art" viewBox="0 0 240 160" aria-hidden="true">${flows}<circle class="ring" cx="208" cy="80" r="14"/><circle cx="208" cy="80" r="7"/></svg>
+    <h2 id="gate-t">Sign in to see everything</h2><p>Get a one-pager on any investor in our data. Free.</p>
+    <div class="gate-way"><b>Email code</b><span>We email you a 6-digit code. No password.</span></div>
+    <p class="gate-or">or use Google, Apple or LinkedIn</p>
+    <button type="button" class="gate-go">Sign in or create an account</button>
+    <div class="gate-pc"><div><h3>What you get</h3><ul><li>Every page, not only Today</li><li>Investor one-pagers</li><li>Your one-pagers listed in one place</li></ul></div>
+    <div><h3>The catch</h3><ul><li>We need your email address</li><li>Your one-pager list stays in this browser only</li><li>Sign-in is run by Clerk, a separate company</li></ul></div></div>
+    <p class="gate-fine"><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
+    <button type="button" class="link gate-x">Not now, stay on Today</button></div>`;
+  const close = () => { d.remove(); back?.focus?.(); };
+  d.querySelector(".gate-x").onclick = () => { try { localStorage.removeItem("ict-next"); } catch {} close(); };
+  d.querySelector(".gate-go").onclick = () => { close(); $("signin").click(); };
+  d.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") d.querySelector(".gate-x").click();
+    if (e.key !== "Tab") return;
+    const f = [...d.querySelectorAll("a,button")], i = f.indexOf(document.activeElement);
+    e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+  });
+  document.body.append(d); d.querySelector(".gate-go").focus();
+}
+// ---------- My one-pager: find an investor, and the ones opened before (kept in this browser). ----------
+const myPagers = () => { try { return JSON.parse(localStorage.getItem("ict-onepagers") || "[]"); } catch { return []; } };
+function savePager(key, name) {
+  try { localStorage.setItem("ict-onepagers", JSON.stringify([{ key, name, at: new Date().toISOString().slice(0, 10) }, ...myPagers().filter((x) => x.key !== key)].slice(0, 100))); } catch {}
+  drawPagers();
+}
+function drawPagers() {
+  const box = $("op-list"); if (!box) return;
+  const q = $("op-q").value.trim().toLowerCase();
+  let rows = myPagers();
+  if (q.length >= 2) { try { rows = cmdk.index().firms.filter((f) => f.kind === "Investor" && f.name.toLowerCase().includes(q)).slice(0, 12).map((f) => ({ key: invKey(f.name), name: f.name })); } catch { rows = []; } }
+  $("op-h").textContent = q.length >= 2 ? "Matches" : "Your one-pagers";
+  box.innerHTML = rows.map((r) => `<button type="button" class="reset op-row" data-k="${esc(r.key)}"><b>${esc(r.name)}</b><span>${r.at ? `Opened ${toDMY(r.at)}` : "Open one-pager"} →</span></button>`).join("")
+    || `<p class="note">${q.length >= 2 ? "No investor by that name in our data." : "None yet. Type a name above to make your first one."}</p>`;
+  box.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => openTearSheet(b.dataset.k));
+}
 const AUTH_KEY = "ict-auth";
 function authMsg(j) {
   const c = j.error_code || j.code || "", m = j.msg || j.message || j.error_description || j.error || "";
@@ -6431,7 +6497,6 @@ function authBoot() {
 })();
 function authUi() {
   const u = auth.session && auth.session.user, who = u && ((u.user_metadata && u.user_metadata.name) || u.email);
-  document.body.classList.toggle("anon", LOGIN_REQUIRED && !auth.session);
   document.body.classList.toggle("preview", SIGNIN_ENABLED && !auth.session);
   const a = $("acct");
   if (a) {
@@ -7690,7 +7755,7 @@ const GNAV = [
   { id: "home", label: "Today", icon: "overview", views: [["overview", "Today", "What happened today, in a few lines"], ["a:brief", "Weekly brief", "One page you can copy or print", { act: "brief" }]] },
   { id: "money", label: "Flows", icon: "flows", views: [["flows", "Into India", "Are foreign funds buying or selling?"], ["markets", "Daily flows and limits", "Exchange flows, FPI limits and holdings"], ["odi", "Going abroad", "Indian companies investing overseas"]] },
   { id: "deals", label: "Deals", icon: "feed", views: [["feed", "All deals", "Every investment, sale and new fund"], ["filings", "Bulk deals and filings", "Big trades, approvals and SEBI filings"]] },
-  { id: "who", label: "Investors", icon: "investors", views: [["investors", "Profiles", "One page per foreign investor"], ["network", "Connections", "Who invests alongside whom"], ["directory", "FPI register", "Foreign funds allowed to invest in Indian markets"]], also: ["firm", "entity"] },
+  { id: "who", label: "Investors", icon: "investors", views: [["onepager", "My one-pager", "One page on any investor"], ["investors", "Profiles", "One page per foreign investor"], ["network", "Connections", "Who invests alongside whom"], ["directory", "FPI register", "Foreign funds allowed to invest in Indian markets"]], also: ["firm", "entity"] },
   { id: "policy", label: "Rules", icon: "regulation", views: [["regulation", "Rule changes", "The rules for foreign money, in plain English"], ["a:rules", "Rulebook", "FPI, FDI and FVCI rules in plain English", { href: "/rules" }]] },
   { id: "gift", label: "GIFT City", icon: "gift", views: [["gift", "GIFT City", "Fund managers, banks and insurers in GIFT City"]] },
   { id: "tools", label: "Owner", icon: "health", views: [] },
@@ -8766,10 +8831,11 @@ function drawWht() {
 var scriptLoads = {};
 function loadScript(src) { return scriptLoads[src] || (scriptLoads[src] = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function (e) { delete scriptLoads[src]; s.remove(); no(e); }; document.head.appendChild(s); })); }
 function openTearSheet(key, opts) {
+  if (!authAllowed("investors")) { ictGate(opts && opts.slug ? "/investors/" + encodeURIComponent(key) : "onepager"); return Promise.resolve(); }
   return (window.ictInvestor ? Promise.resolve() : loadScript("/investor-profile.js"))
     .then(function () { return ictInvestor.open(key, opts || { push: true }); });
 }
-// Owner sign-in: hidden from visitors. Opening /?owner once switches it on for this browser.
+// Sign-in loads only after someone asks for it (or has signed in here before). /?owner opens it directly.
 (function () {
   const open = () => loadScript("/owner-auth.js").then(() => window.ictSignIn());
   $("signin").onclick = () => { try { localStorage.setItem("ict-owner-signin", "1"); } catch (e) {} open(); };   // remembered, so the return from Google finds the account

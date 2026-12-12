@@ -34,6 +34,7 @@ const LEI = { version: 1, generated: day(0), source: "TEST FIXTURE", entries: [{
 async function open(browser, base, path, stubs = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1300, height: 1000 }, acceptDownloads: true }); await ctx.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
   await ctx.addInitScript(() => localStorage.setItem("ict-opener-last", String(Date.now())));
+  await ctx.addInitScript(() => localStorage.setItem("ict-member", "1"));
   await ctx.route(/\/sb\//, (r) => {
     const u = r.request().url(), json = (b) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(b) });
     if (r.request().method() === "POST" && /bundle/.test(u)) return json({});

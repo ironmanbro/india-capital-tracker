@@ -178,7 +178,7 @@
         });
       });
       function notFound() { document.title = "Investor not found · Indian Capital Tracker"; body.innerHTML = '<div class="ts"><h1 tabindex="-1">No investor found for “' + esc(String(target)) + '”</h1><p class="ts-none">It may be spelled differently, or no story or filing names it yet. <a href="/" data-home>Go to the tracker</a>.</p></div>'; }
-      current = p; var lei = leiMap.get(key) || null, found = null, extra = "";
+      current = p; if (window.savePager) savePager(p.key, p.name); var lei = leiMap.get(key) || null, found = null, extra = "";
       // Redrawn when late data arrives, so the brief is put back each time.
       var draw = function () { body.innerHTML = html(p, lei, found); if (extra) body.querySelector(".ts-f").insertAdjacentHTML("beforebegin", extra); };
       draw();
