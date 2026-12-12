@@ -3334,7 +3334,9 @@ const ALIAS = {
   "bnp paribas financial markets": "bnp paribas", "bnp paribas arbitrage": "bnp paribas", "bnp paribas financial markets - odi": "bnp paribas",
   "societe generale - odi": "societe generale", "societe generale odi": "societe generale",
   "citigroup global markets singapore": "citigroup", "citigroup global markets mauritius private": "citigroup",
-  "norges bank on account of the government pension fund global": "norges bank", "norges bank investment management": "norges bank", "norges": "norges bank",
+  "norges bank on account of the government pension fund global": "norges bank", "norges bank investment management": "norges bank", "norges": "norges bank", "government pension fund global": "norges bank",
+  "abu dhabi investment authority": "adia", "abu dhabi investment authority - monsoon": "adia", "abu dhabi investment authority - stable": "adia", "abu dhabi investment authority - way": "adia",
+  "goldman sachs funds - goldman sachs india equity p": "goldman sachs funds - goldman sachs india equity portfolio",
   "nomura singapore": "nomura",
   "fairfax financial": "fairfax", "foxconn singapore": "foxconn", "bnp paribas financial markets-odi": "bnp paribas",
   "eight roads investments mauritius ii": "eight roads", "everstone capital": "everstone", "chubu electric power": "chubu electric",
@@ -3997,7 +3999,7 @@ function buildNetwork() {
     byCo.set(coKey(co.key), co);
     link(holder, co, null, h);
   });
-  nodes.forEach((n) => n.name = [...n.names.entries()].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0][0]);
+  nodes.forEach((n) => n.name = [...n.names.entries()].sort((a, b) => (baseKey(b[0]) === n.key) - (baseKey(a[0]) === n.key) || b[1] - a[1] || a[0].length - b[0].length)[0][0]);
   return { nodes, edges, adj };
 }
 
@@ -4031,8 +4033,8 @@ function ensureNet() {
     const ranked = [...net.g.nodes.values()].filter((n) => deg(n.key)).sort((a, b) => deg(b.key) - deg(a.key));
     $("nq-list").innerHTML = ranked.map((n) => `<option value="${esc(n.name)}">`).join("");
     // Every linked firm, most-linked first, with its count.
-    $("nsel").innerHTML = `<option value="">Choose a firm…</option>` + ranked.map((n) =>
-      `<option value="${esc(n.key)}">${esc(n.name)} · ${deg(n.key)} linked firm${deg(n.key) === 1 ? "" : "s"}</option>`).join("");
+    $("nsel").innerHTML = `<option value="">Choose a firm (2 or more links)…</option>` + ranked.filter((n) => deg(n.key) > 1).map((n) =>
+      `<option value="${esc(n.key)}">${esc(n.name)} · ${deg(n.key)} linked firms</option>`).join("");
     const opts = (v) => `<option value="">Choose…</option>` + ranked.map((n) => `<option value="${esc(n.key)}"${n.key === v ? " selected" : ""}>${esc(n.name)}</option>`).join("");
     $("pa").innerHTML = opts(net.pa); $("pb").innerHTML = opts(net.pb);
     if (!net.g.nodes.has(net.center)) net.center = ranked[0]?.key || null;
