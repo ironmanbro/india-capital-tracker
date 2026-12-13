@@ -1,7 +1,7 @@
 # Investor research prompt
 
 Paste everything below the line into a claude.ai scheduled task (Sonnet, with web search on and the Supabase connector
-attached). Queue names on the site's Investors tab, then press "Run now".
+attached). Queued names come from the site. Run it by hand, or let pipeline/check_queue.ps1 start it only when something is waiting.
 
 ---
 
