@@ -30,5 +30,13 @@ const { serve, routeDb } = require("./lib");
   check(/Queued/.test(await p.textContent("#rq-msg")) && /Member Fund · queued/.test(await p.textContent("#rq ul")), "member sees the message and their own list");
   check(asked.every((a) => /\/rpc\//.test(a.url)), "member never reads the owner tables");
   await ctx.close();
+  // A direct link or refresh: sign-in finishes after the data, and the saved brief must still appear.
+  const late = await browser.newContext(); await routeDb(late);
+  await late.addInitScript(() => { localStorage.setItem("ict-member", "1"); localStorage.setItem("ict-owner-signin", "1"); });
+  await late.route("**/owner-auth.js", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.ictSignIn=function(){};window.ictSession=new Promise(function(ok){setTimeout(function(){window.Clerk={session:{getToken:async function(){return "t"}}};ok()},8000)});' }));
+  await late.route(/rest\/v1\/rpc\/my_research/, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: '[{"name":"Member Fund","slug":"member-fund","holder_key":"member fund","status":"done","researched_at":"2026-12-13","brief":{}}]' }));
+  const q = await late.newPage(); await q.goto(base + "/investors/member-fund");
+  check(await q.waitForSelector(".ts-brief", { timeout: 20000 }).then(() => true, () => false), "direct link shows the brief once sign-in finishes");
+  await late.close();
   await browser.close(); srv.close(); console.log(bad ? `${bad} problem(s)` : "gate test passed"); process.exit(bad ? 1 : 0);
 })();

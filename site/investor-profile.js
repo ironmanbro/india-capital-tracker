@@ -153,9 +153,16 @@
   var briefJs = function () { return window.ictBrief ? Promise.resolve() : loadScript("/research-brief.js"); };
   var seq = 0;
   // The saved research brief, if the signed-in owner has one for this investor. Resolves to null on any failure: the sheet still works.
+  // On a direct link or refresh, sign-in is still loading: wait for it, or the answer is wrongly "nothing".
+  function signedIn() {
+    var before = false; try { before = !!localStorage.getItem("ict-owner-signin"); } catch (e) {}
+    return window.ictSession || (before ? loadScript("/owner-auth.js").then(function () { return window.ictSession; }) : Promise.resolve());
+  }
   function brief(key, slug) {
-    if (!auth.session && !(window.Clerk && Clerk.session)) return Promise.resolve(null);
-    return briefJs().then(function () { return ictBrief.load(key, slug); }).catch(function () { return null; });
+    return signedIn().then(function () {
+      if (!auth.session && !(window.Clerk && Clerk.session)) return null;
+      return briefJs().then(function () { return ictBrief.load(key, slug); });
+    }).catch(function () { return null; });
   }
   function ready() { return new Promise(function (ok) { (function t(n) { if (state.events && state.events.length && state.holdReady) return ok(true); if (n > 240) return ok(false); setTimeout(function () { t(n + 1); }, 250); })(0); }); }
   function open(target, o) {

@@ -35,7 +35,8 @@
       if (!Clerk.user) Clerk.mountSignIn(box("Sign in"), { appearance: { options: { socialButtonsPlacement: "bottom" }, layout: { socialButtonsPlacement: "bottom" } }, forceRedirectUrl: location.origin + "/", signUpForceRedirectUrl: location.origin + "/" });
     }).catch(function (e) { box("Sign in problem").textContent = "Sign-in did not load: " + e.message; });
   };
-  ready.then(function () {
+  // Settled once we know who is here; the tear sheet waits for this before asking for a saved brief.
+  window.ictSession = ready.then(function () {
     if (!Clerk.user) {   // signed out or expired: lock again
       try { localStorage.removeItem("ict-member"); } catch (e) {}
       if (!authAllowed(state.tab)) setTab(state.tab);
