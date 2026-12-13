@@ -22,6 +22,8 @@ $config = Join-Path $PSScriptRoot "mcp.json"
 [IO.File]::WriteAllText($config, (@{ mcpServers = @{ supabase = @{ type = "http"; url = $mcpUrl } } } | ConvertTo-Json -Depth 4))
 Write-Log "$n waiting, starting Claude"
 Set-Location $PSScriptRoot
+# Always your own Claude sign-in: never a local proxy or a paid API key left in Windows settings.
+Remove-Item Env:ANTHROPIC_BASE_URL, Env:ANTHROPIC_API_KEY, Env:ANTHROPIC_AUTH_TOKEN -ErrorAction SilentlyContinue
 # Only web search, web reading and the one database tool: names come from strangers.
 $out = $prompt | claude -p --model sonnet --tools "WebSearch,WebFetch" --strict-mcp-config --mcp-config $config --allowedTools "WebSearch,WebFetch,mcp__supabase__execute_sql"
 Write-Log ($out -join " | ")
