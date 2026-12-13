@@ -16,7 +16,7 @@ begin
 
   f := '{"value":"Singapore","url":"https://a.test/x","as_of":"2026-12-01"}';
   good := jsonb_build_object('basics', jsonb_build_object('hq', f), 'leadership', jsonb_build_array(f || '{"name":"A Person"}'),
-    'red_flags', '[]'::jsonb, 'talking_points', jsonb_build_array(jsonb_build_object('text', 'Ask', 'based_on', 'https://a.test/x')));
+    'red_flags', '[]'::jsonb, 'related', jsonb_build_array(f || '{"name":"A Fund","grade":"possible"}'), 'talking_points', jsonb_build_array(jsonb_build_object('text', 'Ask', 'based_on', 'https://a.test/x')));
 
   foreach bad in array array[
     '{}'::jsonb,
@@ -28,6 +28,9 @@ begin
     jsonb_build_object('news', jsonb_build_array(f || '{"value":" "}')),
     jsonb_build_object('basics', jsonb_build_object('phone', f)),
     jsonb_build_object('gossip', jsonb_build_array(f)),
+    jsonb_build_object('related', jsonb_build_array(f || '{"name":"A Fund"}')),
+    jsonb_build_object('related', jsonb_build_array(f || '{"name":"A Fund","grade":"sure"}')),
+    jsonb_build_object('related', jsonb_build_array(f || '{"grade":"possible"}')),
     good || jsonb_build_object('talking_points', (select jsonb_agg(good->'talking_points'->0) from generate_series(1, 4))),
     good || '{"talking_points":[{"text":"Ask","based_on":"https://elsewhere.test"}]}',
     jsonb_build_object('news', jsonb_build_array(f || jsonb_build_object('value', repeat('x', 110000))))

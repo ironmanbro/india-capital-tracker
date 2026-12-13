@@ -258,6 +258,9 @@ const T = {
     const out = await p.evaluate(() => (auth.admin = true) && ictBrief.html({ name: "X", researched_at: "2026-12-10T00:00:00Z", brief: { basics: { hq: { value: "<img src=x onerror=1>", url: "javascript:alert(1)", as_of: "2026-12-01" } }, red_flags: [], talking_points: [{ text: "Ask about GIFT City", based_on: "https://a.test" }] } }, null));
     check(!out.includes("<img") && !out.includes("javascript:"), "hostile text escaped and bad link dropped");
     check(out.includes("None found in sources searched") && out.includes("Not found") && out.includes("Suggested by Claude"), "empty states and label");
+    check(out.includes("Not checked yet"), "an old brief does not claim there are no related entities");
+    const rel = await p.evaluate(() => ictBrief.html({ name: "X", researched_at: "2026-12-10T00:00:00Z", brief: { related: [{ name: "A Fund", grade: "possible", value: "Same name", url: "https://a.test", as_of: "2026-12-01" }] } }, null));
+    check(rel.includes("A Fund (possible)") && rel.includes("Same name"), "a related entity shows its grade");
     await ctx.close();
 
     // wiring: signed out sees nothing and asks for nothing; the owner sees the brief and can queue a name

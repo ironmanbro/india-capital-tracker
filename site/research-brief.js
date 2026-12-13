@@ -29,6 +29,7 @@
       '<section><h2>FPI health check</h2><p class="ts-health" data-h="' + esc(health) + '"><b>' + esc(health) + "</b>" + (detail ? " · " + esc(detail) : "") + "</p></section>" +
       (auth.admin ? block("Talking points <small>Suggested by Claude</small>", points) : "") +
       block("Red flags", list("red_flags"), "None found in sources searched") +
+      block("Related entities", (b.related || []).map(function (f) { return item(f, f.name + " (" + f.grade + ")"); }), b.related ? "None found in sources searched" : "Not checked yet") +
       block("Company basics", basics) + block("Global leadership", list("leadership")) + block("India presence", list("india_offices")) +
       block("India team", list("india_team")) + block("India investments and deals", list("india_deals")) + block("Latest news", list("news")) + "</section>";
   }
