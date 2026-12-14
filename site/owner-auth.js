@@ -29,10 +29,24 @@
   var ready = js(HOST + "/npm/@clerk/ui@1/dist/ui.browser.js")
     .then(function () { return js(HOST + "/npm/@clerk/clerk-js@6/dist/clerk.browser.js", PUBLISHABLE); })
     .then(function () { return Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } }); });
+  // Clerk's form in the site's own colours, so it can sit on the dark sign-in screen.
+  var OPTIONS = {
+    appearance: { options: { socialButtonsPlacement: "bottom" }, layout: { socialButtonsPlacement: "bottom" },
+      variables: { colorPrimary: "#34D399", colorPrimaryForeground: "#04121F", colorBackground: "#0B111B", colorForeground: "#F1F5F9", colorMutedForeground: "#A8B3C4", colorInput: "#121B2A", colorInputForeground: "#F8FAFC", colorNeutral: "#E2E8F0", borderRadius: "10px" } },
+    withSignUp: true, forceRedirectUrl: location.origin + "/", signUpForceRedirectUrl: location.origin + "/"
+  };
+  // Puts the form straight into the sign-in screen. Returns false when the visitor is already signed in.
+  window.ictMountSignIn = function (node) {
+    return ready.then(function () {
+      if (Clerk.user || !node.isConnected) return false;
+      sessionStorage.setItem("ict-just-signed-in", "1");
+      Clerk.mountSignIn(node, OPTIONS); return true;
+    });
+  };
   window.ictSignIn = function () {
     ready.then(function () {
       if (!Clerk.user) sessionStorage.setItem("ict-just-signed-in", "1");
-      if (!Clerk.user) Clerk.mountSignIn(box("Sign in"), { appearance: { options: { socialButtonsPlacement: "bottom" }, layout: { socialButtonsPlacement: "bottom" } }, forceRedirectUrl: location.origin + "/", signUpForceRedirectUrl: location.origin + "/" });
+      if (!Clerk.user) Clerk.mountSignIn(box("Sign in"), OPTIONS);
     }).catch(function (e) { box("Sign in problem").textContent = "Sign-in did not load: " + e.message; });
   };
   // Settled once we know who is here; the tear sheet waits for this before asking for a saved brief.

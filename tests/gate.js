@@ -37,7 +37,7 @@ const { serve, routeDb } = require("./lib");
     const dim = await gp.evaluate((t) => {
       document.documentElement.dataset.theme = t;
       const lum = (c) => c.match(/[\d.]+/g).slice(0, 3).map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
-      return [...document.querySelectorAll("#gate *:not(.gate-go)")].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+      return [...document.querySelectorAll("#gate *:not(.gate-go)")].filter((e) => !e.closest(".gate-clerk") && e.getAttribute("aria-pressed") !== "true").filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
         .filter((e) => (lum(getComputedStyle(e).color) + 0.05) / (lum("rgb(5,8,13)") + 0.05) < 4.5).map((e) => e.textContent.trim().slice(0, 30));
     }, theme);
     check(!dim.length, "sign-in screen is readable in the " + theme + " theme " + JSON.stringify(dim.slice(0, 8)));

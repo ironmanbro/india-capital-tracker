@@ -339,7 +339,14 @@ header .eyebrow{color:var(--muted);font-size:0.75rem;font-weight:600;letter-spac
 @media (max-width:700px){.lg{display:none}.sm{display:inline}}
 .lockbox,.ovbanner{display:none}
 #gate{position:fixed;inset:0;z-index:999;overflow:auto;padding:16px;background:#05080D;color:#E2E8F0;display:flex}
-.gate-card{margin:auto;width:min(420px,100%);text-align:center}
+.gate-card{margin:auto;width:min(880px,100%);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:32px;align-items:center;text-align:center}
+@media (max-width:760px){#gate .gate-art,#gate .gate-peek{display:none}}   /* phones: keep the form in view */
+.gate-act{display:grid;gap:10px;justify-items:center}.gate-clerk{max-width:100%}#gate.has-form :is(.gate-go,.gate-or){display:none}
+.gate-peek{border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;margin-top:8px}.gate-peek div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.gate-peek p{min-height:3.2em;margin:10px 0 0;font-size:0.875rem}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #gate .gate-peek button{min-height:32px;padding:4px 12px;border-radius:999px;cursor:pointer;font-size:0.8125rem;background:none!important;color:#CBD5E1!important;border:1px solid rgba(255,255,255,.2)!important}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #gate .gate-peek button[aria-pressed="true"]{color:#04121F!important;background:#34D399!important;border-color:#34D399!important}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #gate .gate-peek b{color:#34D399!important;margin-right:4px}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #gate .gate-clerk :is(h1,label){color:#F8FAFC!important}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #gate .gate-clerk .cl-headerTitle{font-size:1.25rem!important;line-height:1.3!important}
 .gate-card h2{margin:4px 0;font-size:1.5rem}
 /* The screen is dark in both page themes, so it sets its own colours over the app's global text rules. */
 :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #gate h2{color:#F8FAFC!important}
@@ -6392,23 +6399,36 @@ function ictGate(next) {
   const back = document.activeElement, d = document.createElement("div");
   d.id = "gate"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "gate-t");
   const flows = [24, 62, 100, 138].map((y, i) => `<path d="M8 ${y} C 90 ${y}, 120 80, 196 80"/><path class="run" style="animation-delay:-${i * 0.7}s" d="M8 ${y} C 90 ${y}, 120 80, 196 80"/>`).join("");
-  d.innerHTML = `<div class="gate-card"><svg class="gate-art" viewBox="0 0 240 160" aria-hidden="true">${flows}<circle class="ring" cx="208" cy="80" r="14"/><circle cx="208" cy="80" r="7"/></svg>
+  const peeks = [["Why call now", "Deal announced this week: Example Fund buys into a logistics company."], ["India family", "Example Fund → India AIF → holding company, each with its source."], ["Checked facts", "Open a source, tick the fact, and see what is still unproven."]];
+  d.innerHTML = `<div class="gate-card"><div class="gate-pitch"><svg class="gate-art" viewBox="0 0 240 160" aria-hidden="true">${flows}<circle class="ring" cx="208" cy="80" r="14"/><circle cx="208" cy="80" r="7"/></svg>
     <h2 id="gate-t">Sign in to see everything</h2><p>Free. No password to remember.</p>
     <ul class="gate-get"><li>One page on any investor in our data</li><li>Every page, not only Today</li><li>Your one-pagers kept in one list</li></ul>
+    <div class="gate-peek"><div role="group" aria-label="See an example">${peeks.map((x, i) => `<button type="button" aria-pressed="${!i}" data-i="${i}">${x[0]}</button>`).join("")}</div>
+    <p aria-live="polite"><b>Example</b> <span>${peeks[0][1]}</span></p></div></div>
+    <div class="gate-act"><div class="gate-clerk"><div></div></div>
     <button type="button" class="gate-go">Sign in or create an account</button>
-    <p class="gate-or">Email code, Google, Apple or LinkedIn</p>
+    <p class="gate-or">Email code or a social account</p>
     <p class="gate-fine">We need your email address. Sign-in is run by Clerk, a separate company. Your one-pager list stays in this browser only.<br><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
-    <button type="button" class="link gate-x">Not now, stay on Today</button></div>`;
-  const close = () => { d.remove(); back?.focus?.(); };
+    <button type="button" class="link gate-x">Not now, stay on Today</button></div></div>`;
+  const slot = d.querySelector(".gate-clerk").firstElementChild, close = () => { if (slot.childElementCount) window.Clerk?.unmountSignIn(slot); d.remove(); back?.focus?.(); };
+  d.querySelectorAll(".gate-peek button").forEach((b) => b.onclick = () => {
+    d.querySelectorAll(".gate-peek button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    d.querySelector(".gate-peek span").textContent = peeks[b.dataset.i][1];
+  });
   d.querySelector(".gate-x").onclick = () => { try { localStorage.removeItem("ict-next"); } catch {} close(); };
   d.querySelector(".gate-go").onclick = () => { close(); $("signin").click(); };
   d.addEventListener("keydown", (e) => {
     if (e.key === "Escape") d.querySelector(".gate-x").click();
     if (e.key !== "Tab") return;
-    const f = [...d.querySelectorAll("a,button")], i = f.indexOf(document.activeElement);
+    const f = [...d.querySelectorAll("a[href],button,input")].filter((x) => !x.disabled && x.tabIndex >= 0 && x.getClientRects().length), i = f.indexOf(document.activeElement);
     e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
   });
   document.body.append(d); d.querySelector(".gate-go").focus();
+  // The form itself replaces the button once it loads; if it cannot load, the button stays.
+  const mount = () => loadScript("/owner-auth.js").then(() => window.ictMountSignIn(slot)).then((ok) => { if (ok) d.classList.add("has-form"); }).catch(() => {});
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", mount); else mount();   // loadScript is defined further down the page
+  // Remember that sign-in was started, so the return from Google finds the account.
+  ["pointerdown", "keydown"].forEach((t) => slot.addEventListener(t, () => { try { localStorage.setItem("ict-owner-signin", "1"); } catch {} }, true));
 }
 // ---------- My one-pager: find an investor, and the ones opened before (kept in this browser). ----------
 const myPagers = () => { try { return JSON.parse(localStorage.getItem("ict-onepagers") || "[]"); } catch { return []; } };
