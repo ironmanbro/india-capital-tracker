@@ -339,15 +339,19 @@ header .eyebrow{color:var(--muted);font-size:0.75rem;font-weight:600;letter-spac
 @media (max-width:700px){.lg{display:none}.sm{display:inline}}
 .lockbox,.ovbanner{display:none}
 #gate{position:fixed;inset:0;z-index:999;overflow:auto;padding:16px;background:#05080D;color:#E2E8F0;display:flex}
-.gate-card{margin:auto;width:min(460px,100%);text-align:center}
-.gate-card h2{margin:4px 0;color:#F8FAFC}.gate-card h3{margin:0 0 4px;font-size:0.875rem;color:#F8FAFC}
-.gate-art{width:100%;max-height:170px}.gate-art path{fill:none;stroke:#1E3A5F;stroke-width:2}.gate-art .run{stroke:#34D399;stroke-width:3;stroke-linecap:round;stroke-dasharray:18 220}.gate-art circle{fill:#34D399}.gate-art .ring{fill:none;stroke:#34D399;stroke-width:2}
+.gate-card{margin:auto;width:min(420px,100%);text-align:center}
+.gate-card h2{margin:4px 0;font-size:1.5rem}
+/* The screen is dark in both page themes, so it sets its own colours over the app's global text rules. */
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #gate h2{color:#F8FAFC!important}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #gate :is(p,li){color:#CBD5E1!important}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #gate :is(.gate-or,.gate-fine){color:#94A3B8!important}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #gate :is(a,.gate-x){color:#93C5FD!important}
+.gate-art{width:100%;max-height:120px}.gate-art path{fill:none;stroke:#1E3A5F;stroke-width:2}.gate-art .run{stroke:#34D399;stroke-width:3;stroke-linecap:round;stroke-dasharray:18 220}.gate-art circle{fill:#34D399}.gate-art .ring{fill:none;stroke:#34D399;stroke-width:2}
 @media (prefers-reduced-motion:no-preference){.gate-art .run{animation:gate-run 2.8s linear infinite}@keyframes gate-run{from{stroke-dashoffset:238}to{stroke-dashoffset:0}}}
-.gate-way{border:2px solid #34D399;border-radius:12px;padding:10px;display:grid}.gate-way b{font-size:1.125rem}
+.gate-get{list-style:none;margin:16px auto;padding:0;display:grid;gap:8px;text-align:left;width:max-content;max-width:100%}.gate-get li::before{content:"✓";color:#34D399;font-weight:700;margin-right:10px}
 .gate-or,.gate-fine{color:#94A3B8;font-size:0.8125rem}
 #gate .gate-go{width:100%;min-height:48px;border:0;border-radius:10px;background:#34D399;color:#04121F;font-weight:700;cursor:pointer}
-.gate-pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;text-align:left;margin-top:16px;font-size:0.8125rem}.gate-pc ul{margin:0;padding-left:18px}
-#gate .gate-fine a,#gate .gate-x{color:#93C5FD}#gate .gate-x{min-height:44px}
+#gate .gate-x{min-height:44px}
 #op-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 #op-list>.note{grid-column:1/-1}
 .op-try{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
@@ -6389,13 +6393,11 @@ function ictGate(next) {
   d.id = "gate"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "gate-t");
   const flows = [24, 62, 100, 138].map((y, i) => `<path d="M8 ${y} C 90 ${y}, 120 80, 196 80"/><path class="run" style="animation-delay:-${i * 0.7}s" d="M8 ${y} C 90 ${y}, 120 80, 196 80"/>`).join("");
   d.innerHTML = `<div class="gate-card"><svg class="gate-art" viewBox="0 0 240 160" aria-hidden="true">${flows}<circle class="ring" cx="208" cy="80" r="14"/><circle cx="208" cy="80" r="7"/></svg>
-    <h2 id="gate-t">Sign in to see everything</h2><p>Get a one-pager on any investor in our data. Free.</p>
-    <div class="gate-way"><b>Email code</b><span>We email you a 6-digit code. No password.</span></div>
-    <p class="gate-or">or use Google, Apple or LinkedIn</p>
+    <h2 id="gate-t">Sign in to see everything</h2><p>Free. No password to remember.</p>
+    <ul class="gate-get"><li>One page on any investor in our data</li><li>Every page, not only Today</li><li>Your one-pagers kept in one list</li></ul>
     <button type="button" class="gate-go">Sign in or create an account</button>
-    <div class="gate-pc"><div><h3>What you get</h3><ul><li>Every page, not only Today</li><li>Investor one-pagers</li><li>Your one-pagers listed in one place</li></ul></div>
-    <div><h3>The catch</h3><ul><li>We need your email address</li><li>Your one-pager list stays in this browser only</li><li>Sign-in is run by Clerk, a separate company</li></ul></div></div>
-    <p class="gate-fine"><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
+    <p class="gate-or">Email code, Google, Apple or LinkedIn</p>
+    <p class="gate-fine">We need your email address. Sign-in is run by Clerk, a separate company. Your one-pager list stays in this browser only.<br><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
     <button type="button" class="link gate-x">Not now, stay on Today</button></div>`;
   const close = () => { d.remove(); back?.focus?.(); };
   d.querySelector(".gate-x").onclick = () => { try { localStorage.removeItem("ict-next"); } catch {} close(); };

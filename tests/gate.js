@@ -31,6 +31,18 @@ const { serve, routeDb } = require("./lib");
   check(asked.every((a) => /\/rpc\//.test(a.url)), "member never reads the owner tables");
   await ctx.close();
   // A direct link or refresh: sign-in finishes after the data, and the saved brief must still appear.
+  // The sign-in screen is always dark: every word on it must be readable in both page themes.
+  const g = await browser.newContext(); await routeDb(g); const gp = await g.newPage(); await gp.goto(base + "/?tab=flows"); await gp.waitForSelector("#gate");
+  for (const theme of ["light", "dark"]) {
+    const dim = await gp.evaluate((t) => {
+      document.documentElement.dataset.theme = t;
+      const lum = (c) => c.match(/[\d.]+/g).slice(0, 3).map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+      return [...document.querySelectorAll("#gate *:not(.gate-go)")].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+        .filter((e) => (lum(getComputedStyle(e).color) + 0.05) / (lum("rgb(5,8,13)") + 0.05) < 4.5).map((e) => e.textContent.trim().slice(0, 30));
+    }, theme);
+    check(!dim.length, "sign-in screen is readable in the " + theme + " theme " + JSON.stringify(dim.slice(0, 8)));
+  }
+  await g.close();
   const late = await browser.newContext(); await routeDb(late);
   await late.addInitScript(() => { localStorage.setItem("ict-member", "1"); localStorage.setItem("ict-owner-signin", "1"); });
   await late.route("**/owner-auth.js", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.ictSignIn=function(){};window.ictSession=new Promise(function(ok){setTimeout(function(){window.Clerk={session:{getToken:async function(){return "t"}}};ok()},8000)});' }));
