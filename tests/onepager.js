@@ -65,6 +65,30 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
   await p.evaluate(() => { state.registry.set(invKey("Test Fund"), { reg_no: "TEST1", category: "I", status: "Registered" }); return ictInvestor.open(invKey("Test Fund")); }); await p.waitForTimeout(1500);
   const idHead = await p.locator("#ts-sheet h2", { hasText: "Identity" }).textContent();
   check(idHead.includes(await p.evaluate((d) => dmy(d), day(3))), "identity heading shows when the FPI register was last seen: " + idHead);
+  // Researched investors: listed on My one-pager, badged on cards and profile rows, asked for once.
+  let indexCalls = 0;
+  await ctx.route(/rest\/v1\/rpc\/(my_research|brief_index)/, (r) => {
+    if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+    const index = /brief_index/.test(r.request().url()); if (index) indexCalls++;
+    r.fulfill({ headers: cors, contentType: "application/json", body: JSON.stringify(index ? [{ holder_key: "test fund", slug: "test-fund", name: "Test Fund", researched_at: day(1) }, { holder_key: "zz unseen capital", slug: "zz-unseen", name: "ZZ Unseen Capital", researched_at: day(2) }] : []) });
+  });
+  status = 200;
+  await p.evaluate(() => {
+    ictInvestor.close(); localStorage.setItem("ict-onepagers", JSON.stringify([{ key: invKey("Test Fund"), name: "Test Fund", at: "2026-01-01" }]));
+    setTab("onepager"); ictBrief.panel(document.getElementById("rq"));
+  });
+  await p.waitForTimeout(1500);
+  const d1 = await p.evaluate((d) => dmy(d), day(1)), text = (sel) => p.evaluate((q) => (document.querySelector(q) || {}).textContent || "", sel);
+  check((await text("#op-list")).includes("Researched " + d1), "the investor's card shows the research date");
+  check((await text("#op-res")).includes("ZZ Unseen Capital"), "a researched firm not in the site data is listed under Researched");
+  await p.evaluate(() => { document.getElementById("iq").value = "Test Fund"; setTab("investors"); renderInvestors(); ictBrief.panel(document.getElementById("rq")); });
+  await p.waitForTimeout(800);
+  check((await text("#investors .irow")).includes("Researched " + d1), "the profile row shows the research date: " + (await text("#investors .irow")).slice(0, 80));
+  check(indexCalls === 1, "the research list is asked for once: " + indexCalls);
+  await p.evaluate(() => { setTab("onepager"); const b = document.querySelector('#op-res [data-k="zz unseen capital"]'); if (b) b.click(); }); await p.waitForTimeout(2000);
+  check(await p.evaluate(() => location.pathname === "/investors/test-fund" || location.pathname === "/investors/zz-unseen"), "opening it goes to its page: " + await p.evaluate(() => location.pathname));
+  const dossier = await p.evaluate(() => { ictInvestor.close(true); net.src = null; ensureNet(); net.firm = invKey("Test Fund"); setTab("firm"); renderFirm(); return !!document.getElementById("firm-tear"); });
+  check(dossier, "the profile page has a Tear sheet button");
   if (shots) for (const w of [1200, 390]) { await p.setViewportSize({ width: w, height: 900 }); await p.screenshot({ path: shots + "/family-" + w + ".png" }); }
   check(!errors.length, "no page errors " + errors.join(" "));
   await browser.close(); srv.close(); console.log(bad ? bad + " problem(s)" : "one-pager test passed"); process.exit(bad ? 1 : 0);

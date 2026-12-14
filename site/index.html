@@ -359,7 +359,8 @@ header .eyebrow{color:var(--muted);font-size:0.75rem;font-weight:600;letter-spac
 .gate-or,.gate-fine{color:#94A3B8;font-size:0.8125rem}
 #gate .gate-go{width:100%;min-height:48px;border:0;border-radius:10px;background:#34D399;color:#04121F;font-weight:700;cursor:pointer}
 #gate .gate-x{min-height:44px}
-#op-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+#op-list,#op-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+#op-res>h2{grid-column:1/-1;margin-bottom:0}
 #op-list>.note{grid-column:1/-1}
 .op-try{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
 .op-row{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;margin:0;padding:14px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);font:inherit}
@@ -2421,6 +2422,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
     <h2 class="fsec" id="op-h">Your one-pagers</h2>
     <div class="seg" id="op-f" role="group" aria-label="Show" style="margin-bottom:12px" hidden></div>
     <div id="op-list"></div>
+    <div id="op-res"></div>
   </section>
 
   <section id="tab-investors" hidden>
@@ -3623,7 +3625,7 @@ function renderInvestors() {
   $("investors").innerHTML = rows.slice(0, invShown).map((r) => {
     const n = r.news, h = r.hold, facts = n ? [n.country, INV_TYPES[n.type]].filter(Boolean).map(esc).join(" · ") : (() => { const g = state.registry.get(r.key); return g ? [countryName(g.country), g.sub_category].filter(Boolean).map(esc).join(" · ") : "Foreign holder named in filings"; })();
     return `<a class="irow" href="#firm/${encodeURIComponent(r.key)}" >
-      <div class="in"><b>${esc(r.name)}</b>${n && n.first >= monthAgo ? `<span class="new" title="First appeared on this tracker in the last 30 days">NEW</span>` : ""}<div class="sub">${facts}</div>
+      <div class="in"><b>${esc(r.name)}</b>${n && n.first >= monthAgo ? `<span class="new" title="First appeared on this tracker in the last 30 days">NEW</span>` : ""}${researched(r.key) ? `<span class="new">${researched(r.key)}</span>` : ""}<div class="sub">${facts}</div>
         ${n ? `<div class="cats">${Object.keys(TYPES).filter((t) => n.cats[t]).map((t) => `<span class="cat" style="--c:${color(t)};color:${color(t)}">${TYPES[t]}${n.cats[t] > 1 ? ` × ${n.cats[t]}` : ""}</span>`).join("")}</div>` : ""}</div>
       <div class="ic${n ? "" : " nil"}"><b>${n ? n.stories.length : "–"}</b><span>In the news</span></div>
       <div class="ic${h ? "" : " nil"}"><b>${h ? h.cos.length : "–"}</b><span>Companies held</span></div>
@@ -6436,6 +6438,7 @@ function savePager(key, name) {
   try { localStorage.setItem("ict-onepagers", JSON.stringify([{ key, name, at: new Date().toISOString().slice(0, 10) }, ...myPagers().filter((x) => x.key !== key)].slice(0, 100))); } catch {}
   drawPagers();
 }
+const researched = (key) => { const b = (window.ictIndex || []).find((x) => x.holder_key === key); return b ? `Researched ${dmy(b.researched_at)}` : ""; };
 // Cards for what you opened, overlaid with what you asked to have researched (filled in by research-brief.js).
 var opShow = "all";
 function drawPagers() {
@@ -6451,13 +6454,16 @@ function drawPagers() {
   bar.innerHTML = kinds.map(([k, label, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === opShow}">${label} ${n}</button>`).join("");
   bar.querySelectorAll("button").forEach((b) => b.onclick = () => { opShow = b.dataset.f; drawPagers(); $("op-f").querySelector('[aria-pressed="true"]').focus(); });
   if (!searching && opShow !== "all") rows = rows.filter((r) => r.s === opShow);
+  // Investors with a saved research brief (filled in by research-brief.js for signed-in users).
+  const done = window.ictIndex || [], res = done.filter((b) => !searching || b.name.toLowerCase().includes(q));
+  $("op-res").innerHTML = res.length ? `<h2 class="fsec">Researched</h2>` + res.map((b) => `<button type="button" data-k="${esc(b.holder_key)}" class="op-row"><span class="op-top"><span class="op-ini" aria-hidden="true">${esc(b.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase())}</span><span class="op-badge" data-s="ready">Researched ${dmy(b.researched_at)}</span></span><b>${esc(b.name)}</b><span class="op-go">Open one-pager →</span></button>`).join("") : "";
   $("op-h").textContent = searching ? "Matches" : "Your one-pagers";
   box.innerHTML = rows.map((r) => {
     const tag = r.s === "ready" ? "button" : "div";
-    const info = [r.at ? `Opened ${toDMY(r.at)}` : "", r.linked ? `${r.linked} linked ${r.linked === 1 ? "entity" : "entities"}` : "", r.s === "wait" ? "In the queue. This page updates itself." : "", r.note || ""].filter(Boolean);
+    const info = [r.at ? `Opened ${toDMY(r.at)}` : "", researched(r.key), r.linked ? `${r.linked} linked ${r.linked === 1 ? "entity" : "entities"}` : "", r.s === "wait" ? "In the queue. This page updates itself." : "", r.note || ""].filter(Boolean);
     return `<${tag} ${tag === "button" ? `type="button" data-k="${esc(r.key)}"` : ""} class="op-row"><span class="op-top"><span class="op-ini" aria-hidden="true">${esc(r.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase())}</span><span class="op-badge" data-s="${r.s}">${{ ready: "Ready", wait: "Researching", fail: "Not found" }[r.s]}</span></span><b>${esc(r.name)}</b>${info.map((t) => `<small>${esc(t)}</small>`).join("")}${r.s === "ready" ? '<span class="op-go">Open one-pager →</span>' : ""}</${tag}>`;
   }).join("") || `<p class="note">${searching ? "No investor by that name in our data." : "None yet. Type a name above to make your first one."}</p>`;
-  box.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => openTearSheet(b.dataset.k));
+  [box, $("op-res")].forEach((el) => el.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => openTearSheet(b.dataset.k)));
 }
 const AUTH_KEY = "ict-auth";
 function authMsg(j) {
@@ -8898,7 +8904,7 @@ function researchUi() {
   if (leads) { leads.hidden = !auth.admin; if (!auth.admin) leads.innerHTML = ""; else loadScript("/leads.js").then(function () { ictLeads.panel(leads); }); }
   var box = document.getElementById("rq"), btn = document.getElementById("ts-research"), may = auth.admin || !!(window.Clerk && Clerk.session);
   if (btn) btn.hidden = !may;
-  if (!may) window.ictReqs = null;
+  if (!may) window.ictReqs = window.ictIndex = null;
   if (!box) return; box.hidden = !may;
   if (may) Promise.all([window.ictInvestor || loadScript("/investor-profile.js"), window.ictBrief || loadScript("/research-brief.js")]).then(function () { ictBrief.panel(box); });
 }

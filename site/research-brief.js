@@ -100,6 +100,11 @@
       .then(function () { return "Queued. Open Claude and press Run now on the research task."; })
       .catch(function (e) { return /duplicate key/i.test(e.message) ? "Already in the queue." : "Could not queue it: " + e.message; });
   }
+  // Every investor with a brief, asked for once a session. A failed ask is tried again next time.
+  var indexP;
+  function index() {
+    return indexP || (indexP = (member() ? rpc("brief_index") : authRest("rpc/brief_index", { method: "POST", body: {} })).catch(function () { indexP = null; return []; }));
+  }
   // Hands the requests to the cards on My one-pager, and looks again each minute while something is being researched.
   var timer;
   function list(box) {
@@ -113,6 +118,7 @@
         });
       });
     clearTimeout(timer);
+    index().then(function (all) { window.ictIndex = all || []; drawPagers(); if (state.tab === "investors") renderInvestors(); });
     rows.then(function (rows) {
       var seen = {}; window.ictReqs = (rows || []).filter(function (q) { return !seen[q.holder_key] && (seen[q.holder_key] = true); });   // newest first: one card per name
       drawPagers();
