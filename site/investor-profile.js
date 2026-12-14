@@ -103,7 +103,7 @@
     var name = cleanName(n ? n.name : titleCase((holds[0] && holds[0].holder) || (reg && reg.holder) || key));
     // Each section is dated from its own source; null when the source carries no date.
     var day = function (d) { return d ? String(d).slice(0, 10) : null; };
-    var updated = { holdings: day(holds.map(function (h) { return h.period_end || ""; }).sort().pop()), deals: day(deals.length && deals[0].date), fpi: day(reg && reg.last_seen) };
+    var updated = { holdings: day(holds.map(function (h) { return h.period_end || ""; }).sort().pop()), deals: day(deals.map(function (d) { return d.e.published_at || ""; }).sort().pop()), fpi: day(reg && reg.last_seen) };
     return {
       updated: updated, changes: changes(key),
       key: key, slug: slugOf(key), name: name, aka: n ? Array.from(n.names.keys()).map(cleanName).filter(function (x, i, a) { return x && x !== name && a.indexOf(x) === i; }).slice(0, 6) : [],

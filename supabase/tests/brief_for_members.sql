@@ -14,6 +14,10 @@ begin
   if public.investor_brief('another-key', 'test-bm') is not null then raise exception 'slug used although a key was given'; end if;
   if not exists (select 1 from jsonb_array_elements(public.brief_index()) e where e->>'holder_key' = 'test-bm-key') then raise exception 'missing from brief_index'; end if;
 
+  insert into public.investor_briefs (holder_key, slug, name, brief) values ('test-bm-key 2', 'test-bm', 'Test Fund Two', '{}');
+  if public.investor_brief(null, 'test-bm') is not null then raise exception 'a shared slug returned one of two briefs'; end if;
+  delete from public.investor_briefs where holder_key = 'test-bm-key 2';
+
   update public.investor_briefs set hidden = true where holder_key = 'test-bm-key';
   if public.investor_brief('test-bm-key', null) is not null then raise exception 'hidden brief returned'; end if;
   if exists (select 1 from jsonb_array_elements(public.brief_index()) e where e->>'holder_key' = 'test-bm-key') then raise exception 'hidden brief listed'; end if;

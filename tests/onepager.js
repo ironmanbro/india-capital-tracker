@@ -89,6 +89,16 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
   check(await p.evaluate(() => location.pathname === "/investors/test-fund" || location.pathname === "/investors/zz-unseen"), "opening it goes to its page: " + await p.evaluate(() => location.pathname));
   const dossier = await p.evaluate(() => { ictInvestor.close(true); net.src = null; ensureNet(); net.firm = invKey("Test Fund"); setTab("firm"); renderFirm(); return !!document.getElementById("firm-tear"); });
   check(dossier, "the profile page has a Tear sheet button");
+  // Review fixes: a shared slug shows nothing, a fetch date is not a source date, signing out clears the list.
+  await ctx.route(/rest\/v1\/investor_briefs\?select=\*/, (r) => r.fulfill({ headers: cors, contentType: "application/json", body: JSON.stringify([{ holder_key: "a&b", slug: "a-b" }, { holder_key: "a b", slug: "a-b" }]) }));
+  check(await p.evaluate(async () => { auth.admin = true; auth.session = { access_token: "t", expires_at: 4e9, user: {} }; return (await ictBrief.load(null, "a-b")) === null; }), "a slug shared by two briefs shows neither");
+  const undatedDeal = await p.evaluate(() => {
+    state.events = state.events.concat([{ id: "t1", title: "TEST undated deal", url: "https://example.com/d", published_at: null, fetched_at: new Date().toISOString(), source: "x", source_name: "x", event_type: "entry", event_types: ["entry"], investor: "Test Fund", target: "Alpha Limited", parties: [{ name: "Test Fund", role: "investor" }, { name: "Alpha Limited", role: "target" }] }]);
+    net.src = null; ensureNet(); const x = ictInvestor.profile(invKey("Test Fund")); return { n: x.deals.length, at: x.updated.deals };
+  });
+  check(undatedDeal.n > 0 && undatedDeal.at === null, "a deal with no published date does not date the section: " + JSON.stringify(undatedDeal));
+  await p.evaluate(() => { auth.admin = false; auth.session = null; window.Clerk = null; window.ictIndex = null; ictBrief.panel(document.getElementById("rq")); }); await p.waitForTimeout(800);
+  check(await p.evaluate(() => !window.ictIndex), "a signed-out visitor gets no research list");
   if (shots) for (const w of [1200, 390]) { await p.setViewportSize({ width: w, height: 900 }); await p.screenshot({ path: shots + "/family-" + w + ".png" }); }
   check(!errors.length, "no page errors " + errors.join(" "));
   await browser.close(); srv.close(); console.log(bad ? bad + " problem(s)" : "one-pager test passed"); process.exit(bad ? 1 : 0);

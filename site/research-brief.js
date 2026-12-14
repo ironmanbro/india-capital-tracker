@@ -77,7 +77,8 @@
   function load(key, slug) {
     if (member()) return rpc("investor_brief", { p_key: key || null, p_slug: slug }).catch(function () { return null; });
     if (!auth.session) return Promise.resolve(null);
-    return authRest("investor_briefs?select=*&limit=1&" + (key ? "holder_key=eq." + encodeURIComponent(key) : "slug=eq." + encodeURIComponent(slug))).then(function (r) { return (r && r[0]) || null; }).catch(function () { return null; });
+    // two rows mean two firms share the slug: show neither
+    return authRest("investor_briefs?select=*&limit=2&" + (key ? "holder_key=eq." + encodeURIComponent(key) : "slug=eq." + encodeURIComponent(slug))).then(function (r) { return r && r.length === 1 ? r[0] : null; }).catch(function () { return null; });
   }
   // FPI register details for a name we hold no filing for: only an exact name match counts.
   function registry(name, key) {
@@ -108,6 +109,7 @@
   // Hands the requests to the cards on My one-pager, and looks again each minute while something is being researched.
   var timer;
   function list(box) {
+    if (!auth.admin && !member()) { clearTimeout(timer); indexP = null; window.ictReqs = window.ictIndex = null; drawPagers(); return; }   // signed out
     var rows = member() ? rpc("my_research").then(function (rows) { return (rows || []).map(function (q) { q.linked = q.brief && (q.brief.related || []).length; return q; }); })
       : Promise.all([authRest("research_requests?select=name,slug,holder_key,status,note&order=created_at.desc&limit=100"),
         authRest("research_interest?select=holder_key,email,clerk_id&order=created_at.desc&limit=200").catch(function () { return []; }),

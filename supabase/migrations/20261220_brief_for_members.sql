@@ -7,10 +7,10 @@ create or replace function public.investor_brief(p_key text, p_slug text) return
 language plpgsql stable security definer set search_path = public as $$
 begin
   if auth.jwt()->>'sub' is null then raise exception 'Sign in first.' using errcode = '22023'; end if;
-  -- the slug is only used when no key is known: two firms can give the same slug
+  -- the slug is only used when no key is known; two firms can give the same slug, and then neither is shown
   return (select jsonb_build_object('holder_key', holder_key, 'slug', slug, 'name', name, 'brief', brief - 'talking_points', 'checked', checked, 'researched_at', researched_at)
     from investor_briefs where not hidden and case when p_key is null then slug = p_slug else holder_key = p_key end
-    order by researched_at desc limit 1);
+      and (p_key is not null or (select count(*) from investor_briefs d where d.slug = p_slug and not d.hidden) = 1));
 end $$;
 
 create or replace function public.brief_index() returns jsonb

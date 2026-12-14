@@ -14,7 +14,7 @@ begin
   if public.research_worker(ask, 'enqueue', null, c || '{"key":"test-auto-other"}') <> 'false'::jsonb then raise exception 'queued twice over'; end if;
   update public.research_requests set status = 'done' where holder_key = 'test-auto-key';
 
-  insert into public.research_requests (name, holder_key, slug, status, auto) select 'T', 'test-auto-' || g, 't', 'done', true from generate_series(1, 4) g;
+  insert into public.research_requests (name, holder_key, slug, status, auto) select 'Test ' || g, 'test-auto-' || g, 't', 'done', true from generate_series(1, 4) g;
   if public.research_worker(ask, 'enqueue', null, c) <> 'false'::jsonb then raise exception 'daily limit ignored'; end if;
   update public.research_requests set auto = false where holder_key like 'test-auto%';
 
