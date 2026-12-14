@@ -64,7 +64,7 @@ a.ts-b.link:hover{color:#fff;border-color:rgba(255,255,255,.3)}
 .ts-dl{margin:0;display:grid;gap:8px}.ts-dl div{display:grid;grid-template-columns:42% 1fr;gap:10px;font-size:13px}
 .ts-dl dt{color:#94A3B8}.ts-dl dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .ts-none,.ts-more{color:#64748B;font-size:13px;margin:0}
-.ts-f{margin-top:26px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;line-height:1.6;color:#64748B}
+.ts-f{margin-top:26px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;line-height:1.6;color:#94A3B8}
 .ts-load{display:grid;gap:12px}.ts-load i{display:block;height:64px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.09),rgba(255,255,255,.04));background-size:200% 100%;animation:tsSk 1.4s linear infinite}
 @keyframes tsSk{to{background-position:-200% 0}}
 body.tear-on{overflow:hidden}
@@ -140,3 +140,12 @@ body.tear-on{overflow:hidden}
 .ts-brief a{color:inherit;text-decoration:underline}
 .ts-health[data-h="Expired"] b{color:#F87171}.ts-health[data-h="Expires soon"] b{color:#FBBF24}
 @media print{.ts-brief{gap:12px;margin-top:14px}.ts-src{color:#475569!important}.ts-health b{color:#0F172A!important}}
+/* Bold words and links follow the dossier, not the page theme: the light theme's dark ink vanished on it. */
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts b,:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts strong,:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts .ts-brief a{color:inherit!important}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts .ts-health[data-h="Expired"] b{color:#F87171!important}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts .ts-health[data-h="Expires soon"] b{color:#FBBF24!important}
+.ts-brief .ts-dl div{grid-template-columns:minmax(0,200px) minmax(0,1fr);font-size:13.5px}
+@media (max-width:600px){.ts-brief .ts-dl div{grid-template-columns:1fr;gap:0}}
+@media print{:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts .ts-health b{color:#0F172A!important}}
+/* Quiet and health lines: the page theme greys them below readable on the dark sheet. */
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-none{color:#94A3B8!important}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-health{color:#E2E8F0!important}.ts-brief .ts-src a{white-space:nowrap}
+@media print{:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-none{color:#475569!important}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-health{color:#0F172A!important}}

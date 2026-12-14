@@ -34,9 +34,19 @@ const { serve, routeDb } = require("./lib");
   const late = await browser.newContext(); await routeDb(late);
   await late.addInitScript(() => { localStorage.setItem("ict-member", "1"); localStorage.setItem("ict-owner-signin", "1"); });
   await late.route("**/owner-auth.js", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.ictSignIn=function(){};window.ictSession=new Promise(function(ok){setTimeout(function(){window.Clerk={session:{getToken:async function(){return "t"}}};ok()},8000)});' }));
-  await late.route(/rest\/v1\/rpc\/my_research/, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: '[{"name":"Member Fund","slug":"member-fund","holder_key":"member fund","status":"done","researched_at":"2026-12-13","brief":{}}]' }));
+  await late.route(/rest\/v1\/rpc\/my_research/, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: '[{"name":"Member Fund","slug":"member-fund","holder_key":"member fund","status":"done","researched_at":"2026-12-13","brief":{"basics":{"founded":{"value":"2011","as_of":"2026-02-28","url":"https://example.com"}},"leadership":[{"name":"A Person","value":"Partner","url":"https://example.com"}]}}]' }));
   const q = await late.newPage(); await q.goto(base + "/investors/member-fund");
   check(await q.waitForSelector(".ts-brief", { timeout: 20000 }).then(() => true, () => false), "direct link shows the brief once sign-in finishes");
+  // The tear sheet stays dark in both page themes: every word on it must stay readable.
+  for (const theme of ["light", "dark"]) {
+    const dim = await q.evaluate((t) => {
+      document.documentElement.dataset.theme = t;
+      const lum = (c) => c.match(/[\d.]+/g).slice(0, 3).map((v) => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+      return [...document.querySelectorAll("#tear .ts *")].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && e.getClientRects().length)
+        .filter((e) => (lum(getComputedStyle(e).color) + 0.05) / (lum("rgb(7,8,11)") + 0.05) < 4.5).map((e) => e.tagName + " " + e.textContent.trim().slice(0, 30));
+    }, theme);
+    check(!dim.length, "tear sheet text is readable in the " + theme + " theme " + JSON.stringify(dim.slice(0, 8)));
+  }
   await late.close();
   await browser.close(); srv.close(); console.log(bad ? `${bad} problem(s)` : "gate test passed"); process.exit(bad ? 1 : 0);
 })();

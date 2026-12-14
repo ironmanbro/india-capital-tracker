@@ -10,9 +10,10 @@
     return days < 0 ? "Expired" : days <= 180 ? "Expires soon" : "Valid";
   }
   var link = function (u) { return /^https:\/\//i.test(u || "") ? ' <a href="' + safeUrl(u) + '" target="_blank" rel="noopener">source ↗</a>' : ""; };
+  var cite = function (f) { return esc(f.value) + ' <span class="ts-src">' + (f.as_of ? "as of " + esc(dmy(f.as_of)) : "") + link(f.url) + "</span>"; };
   var item = function (f, label) {
     var head = label || f.name;
-    return "<li>" + (head ? "<b>" + esc(head) + "</b>: " : "") + esc(f.value) + ' <span class="ts-src">' + (f.as_of ? "as of " + esc(dmy(f.as_of)) : "") + link(f.url) + "</span></li>";
+    return "<li>" + (head ? "<b>" + esc(head) + "</b>: " : "") + cite(f) + "</li>";
   };
   var block = function (title, items, empty) {
     return "<section><h2>" + title + "</h2>" + (items.length ? "<ul>" + items.join("") + "</ul>" : '<p class="ts-none">' + (empty || "Not found") + "</p>") + "</section>";
@@ -22,7 +23,7 @@
     var health = fpiHealth(fpi, new Date().toISOString().slice(0, 10));
     var detail = fpi ? [fpi.category ? "Category " + fpi.category : "", fpi.country, fpi.status, fpi.validUpto ? "valid to " + dmy(fpi.validUpto) : ""].filter(Boolean).join(" · ") : "";
     var basics = [["founded", "Founded"], ["hq", "Headquarters"], ["business", "What they do"], ["aum", "Assets under management"], ["revenue", "Revenue"], ["valuation", "Valuation"]].map(function (k) {
-      var f = (b.basics || {})[k[0]]; return f ? item(f, k[1]) : "<li><b>" + k[1] + "</b>: Not found</li>";
+      var f = (b.basics || {})[k[0]]; return "<div><dt>" + k[1] + "</dt><dd>" + (f ? cite(f) : "Not found") + "</dd></div>";
     });
     var points = (b.talking_points || []).map(function (t) { return "<li>" + esc(t.text) + ' <span class="ts-src">' + link(t.based_on) + "</span></li>"; });
     return '<section class="ts-brief" aria-label="Research brief"><p class="ts-none">Researched ' + esc(dmy(row.researched_at)) + " by Claude. Check the source before quoting a figure.</p>" +
@@ -30,7 +31,7 @@
       (auth.admin ? block("Talking points <small>Suggested by Claude</small>", points) : "") +
       block("Red flags", list("red_flags"), "None found in sources searched") +
       block("Related entities", (b.related || []).map(function (f) { return item(f, f.name + " (" + f.grade + ")"); }), b.related ? "None found in sources searched" : "Not checked yet") +
-      block("Company basics", basics) + block("Global leadership", list("leadership")) + block("India presence", list("india_offices")) +
+      '<section><h2>Company basics</h2><dl class="ts-dl">' + basics.join("") + "</dl></section>" + block("Global leadership", list("leadership")) + block("India presence", list("india_offices")) +
       block("India team", list("india_team")) + block("India investments and deals", list("india_deals")) + block("Latest news", list("news")) + "</section>";
   }
   // Signed-in users who are not the owner reach the database only through two functions, with their Clerk token.
