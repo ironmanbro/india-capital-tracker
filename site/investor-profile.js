@@ -101,8 +101,11 @@
     });
     var co = Array.from(cm.values()).sort(function (a, b) { return b.stories - a.stories || a.name.localeCompare(b.name); }).slice(0, 8).map(function (c) { return { key: c.key, name: c.name, slug: slugOf(c.key), stories: c.stories }; });
     var name = cleanName(n ? n.name : titleCase((holds[0] && holds[0].holder) || (reg && reg.holder) || key));
+    // Each section is dated from its own source; null when the source carries no date.
+    var day = function (d) { return d ? String(d).slice(0, 10) : null; };
+    var updated = { holdings: day(holds.map(function (h) { return h.period_end || ""; }).sort().pop()), deals: day(deals.length && deals[0].date), fpi: day(reg && reg.last_seen) };
     return {
-      changes: changes(key),
+      updated: updated, changes: changes(key),
       key: key, slug: slugOf(key), name: name, aka: n ? Array.from(n.names.keys()).map(cleanName).filter(function (x, i, a) { return x && x !== name && a.indexOf(x) === i; }).slice(0, 6) : [],
       country: (w && w.country) || (reg && reg.country ? countryName(reg.country) : "") || (storyCountry ? countryName(storyCountry[0]) : ""),
       hq: (w && w.headquarters) || "", website: w && /^https?:\/\//.test(w.website || "") ? w.website : "", parent: (w && (w.owner || w.parent)) || "", founded: w && w.inception ? String(w.inception).slice(0, 4) : (w && w.site_founded) || "",
@@ -138,6 +141,7 @@
     var sec = p.sectors.length ? p.sectors.map(function (s) { var v = p.sectorBasis === "value" ? s.usd : s.n; return '<div class="ts-s"><span class="nm">' + esc(s.sector) + '</span><span class="bar"><i style="width:' + Math.max(3, v / max * 100) + '%"></i></span><span class="vl">' + (p.sectorBasis === "value" ? money(s.usd) : nfmt(s.n) + " deal" + (s.n === 1 ? "" : "s")) + "</span></div>"; }).join("") : '<p class="ts-none">No sector to show.</p>';
     var co = p.coinvestors.length ? '<ul class="ts-co">' + p.coinvestors.map(function (c) { return '<li><a href="/investors/' + esc(c.slug) + '" data-ts="' + esc(c.key) + '">' + esc(c.name) + "</a><span>" + c.stories + " shared stor" + (c.stories === 1 ? "y" : "ies") + "</span></li>"; }).join("") + "</ul>" : '<p class="ts-none">No co-investors named on the same stories.</p>';
     var why = whyNow(p, now);
+    var at = function (label, d) { return d ? label + " " + dmy(d) : "No date"; };
     var pc = function (v) { return v == null ? "not named" : v.toFixed(2) + "%"; };
     var changed = p.changes.length ? '<ul class="ts-co">' + p.changes.slice(0, 8).map(function (c) {
       var up = c.now != null && (c.was == null || c.now > c.was);
@@ -151,8 +155,8 @@
       '<header class="ts-h"><div class="ts-av" aria-hidden="true">' + esc(initials) + '</div><div class="ts-id"><h1 tabindex="-1">' + esc(legal) + '</h1><div class="ts-badges">' + badges + "</div>" + (p.aka.length ? '<div class="ts-aka">Also written as ' + p.aka.map(esc).join(" · ") + "</div>" : "") + (p.type ? '<div class="ts-aka">' + esc(p.type) + "</div>" : "") + '</div><div class="ts-brand"><b>Indian Capital Tracker</b><span>Investor tear sheet · ' + dmy(now) + "</span></div></header>" +
       (why.length ? '<p class="ts-why"><b>Why call now</b> ' + why.map(esc).join(" · ") + "</p>" : "") +
       '<section class="ts-kpis" aria-label="Key figures">' + kpis + "</section>" +
-      '<div class="ts-grid"><div class="ts-col"><section><h2>Listed Indian holdings <small>1%+ stakes</small></h2>' + hold + "</section><section><h2>What changed <small>between filings</small></h2>" + changed + "</section><section><h2>Recent deals <small>newest first</small></h2>" + deals + "</section></div>" +
-      '<div class="ts-col"><section><h2>Sector allocation</h2>' + sec + "</section><section><h2>Top co-investors</h2>" + co + "</section><section><h2>Identity &amp; registration</h2>" + fx + "</section></div></div>" +
+      '<div class="ts-grid"><div class="ts-col"><section><h2>Listed Indian holdings <small>1%+ stakes · ' + at("latest filing", p.updated.holdings) + '</small></h2>' + hold + "</section><section><h2>What changed <small>between filings</small></h2>" + changed + "</section><section><h2>Recent deals <small>newest first · " + at("latest", p.updated.deals) + "</small></h2>" + deals + "</section></div>" +
+      '<div class="ts-col"><section><h2>Sector allocation</h2>' + sec + "</section><section><h2>Top co-investors</h2>" + co + "</section><section><h2>Identity &amp; registration <small>" + at("FPI register seen", p.updated.fpi) + "</small></h2>" + fx + "</section></div></div>" +
       '<footer class="ts-f">Sources: ' + ["news and exchange stories", p.holdings.length ? "shareholding-pattern filings (NSE/BSE XBRL)" : "", f ? "SEBI/NSDL FPI register" : "", lei ? "GLEIF (lei " + esc(lei.checkedOn || "") + ")" : "", p.parent || p.hq ? "Wikidata" : ""].filter(Boolean).join(", ") + ". Grade A = filed or exchange record; Grade C = news report. Deals marked disclosed have an amount and an agreed or completed stage. Links between firms are not ownership records. Not investment advice. india-capital-tracker.ironmanbro.workers.dev/investors/" + esc(p.slug) + "</footer></article>";
   }
 
@@ -232,6 +236,8 @@
       }); document.title = (lei ? smartCase(lei.legalName) : p.name) + " · Investor tear sheet · Indian Capital Tracker";
       if (o.push) history.pushState({ tear: p.key }, "", "/investors/" + p.slug);
       el.scrollTop = 0; var h1 = body.querySelector("h1"); if (h1) h1.focus({ preventScroll: true });
+      if (p.fpi && p.fpi.regNo && !p.updated.fpi) api("fpi_registry?select=last_seen&limit=1&reg_no=eq." + encodeURIComponent(p.fpi.regNo))
+        .then(function (rows) { if (rows && rows[0] && rows[0].last_seen && current === p) { p.updated.fpi = String(rows[0].last_seen).slice(0, 10); draw(); } }).catch(function () {});
       var names = [p.name].concat(p.aka).slice(0, 3); if (typeof api === "function") Promise.all(names.map(function (nm) { return api("ifsca_entities?select=name,category,sub_category,reg_date&name=eq." + encodeURIComponent(typeof gClean === "function" ? gClean(nm) : nm) + "&limit=2").catch(function () { return []; }); }))
         .then(function (rs) { var rows = [].concat.apply([], rs); if (rows.length && current === p) { found = rows; draw(); } });
     });

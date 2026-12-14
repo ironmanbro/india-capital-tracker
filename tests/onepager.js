@@ -14,11 +14,14 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
     const h = (company, holder, period_end, pct) => ({ company, holder, period_end, pct, symbol: "", category: "FPI", source: "xbrl" });
     state.holdings = [h("Alpha Limited", "Test Fund", old, 2), h("Alpha Limited", "Test Fund", now, 3), h("Beta Limited", "Test Fund", old, 1.5), h("Beta Limited", "Other Holder", now, 5), h("Gamma Limited", "Test Fund", now, 4)];
     const x = ictInvestor.profile(invKey("Test Fund")), page = document.createElement("div"); page.innerHTML = ictInvestor.html(x, null, null);
-    return { changes: x.changes.map((c) => [c.company, c.was, c.now].join()).sort(), why: (page.querySelector(".ts-why") || {}).textContent || "", text: page.textContent };
+    return { changes: x.changes.map((c) => [c.company, c.was, c.now].join()).sort(), why: (page.querySelector(".ts-why") || {}).textContent || "", text: page.textContent, updated: x.updated || {}, heads: Array.from(page.querySelectorAll("h2"), (h) => h.textContent), newest: dmy(now), today: dmy(new Date().toISOString().slice(0, 10)) };
   }, [day(120), day(20)]);
   check(got.changes.join("|") === "Alpha,2,3|Beta,1.5," || got.changes.join("|") === "Alpha Limited,2,3|Beta Limited,1.5,", "a bigger stake and a dropped name are listed; a single filing is not " + got.changes.join("|"));
   check(/Stake up in Alpha/.test(got.why), "why call now names the bigger stake: " + got.why);
   check(/may only be under 1%/.test(got.text) && !/sold/i.test(got.text), "a dropped name is never called a sale");
+  const head = (t) => got.heads.find((h) => h.startsWith(t)) || "";
+  check(got.updated.holdings === day(20) && head("Listed Indian holdings").includes(got.newest), "holdings heading shows the newest filing date: " + head("Listed Indian holdings"));
+  check(got.updated.deals === null && /No date/.test(head("Recent deals")) && /No date/.test(head("Identity")) && !got.heads.some((h) => h.includes(got.today)), "a section with no dated source says No date, never today");
   const f = { value: "TEST fact", url: "https://example.com/a", as_of: day(5) };
   await p.evaluate(([f, day0]) => {
     auth.admin = true; auth.session = { access_token: "t", expires_at: 4e9, user: {} };
@@ -58,6 +61,10 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
   status = 401;
   await p.evaluate(() => ictInvestor.open(invKey("Test Fund"))); await p.waitForTimeout(1500);
   check((await p.locator("#ts-sheet .ts-kpis").count()) === 1 && (await p.locator("#ts-sheet .ts-brief").count()) === 0, "a rejected token leaves the sheet without the brief");
+  await ctx.route(/fpi_registry\?select=last_seen/, (r) => r.fulfill({ headers: cors, contentType: "application/json", body: JSON.stringify([{ last_seen: day(3) + "T10:00:00Z" }]) }));
+  await p.evaluate(() => { state.registry.set(invKey("Test Fund"), { reg_no: "TEST1", category: "I", status: "Registered" }); return ictInvestor.open(invKey("Test Fund")); }); await p.waitForTimeout(1500);
+  const idHead = await p.locator("#ts-sheet h2", { hasText: "Identity" }).textContent();
+  check(idHead.includes(await p.evaluate((d) => dmy(d), day(3))), "identity heading shows when the FPI register was last seen: " + idHead);
   if (shots) for (const w of [1200, 390]) { await p.setViewportSize({ width: w, height: 900 }); await p.screenshot({ path: shots + "/family-" + w + ".png" }); }
   check(!errors.length, "no page errors " + errors.join(" "));
   await browser.close(); srv.close(); console.log(bad ? bad + " problem(s)" : "one-pager test passed"); process.exit(bad ? 1 : 0);
