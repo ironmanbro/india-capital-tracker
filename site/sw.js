@@ -52,7 +52,9 @@ self.addEventListener("fetch", (e) => {
   // Public data reads (stories, flows): latest from the network, last copy when offline.
   // Requests carrying a sign-in token (a signed-in user's own lists) are never stored.
   if ((req.url.startsWith(DATA) || url.pathname.startsWith(EDGE)) && !req.headers.has("authorization")) { e.respondWith(dataFetch(req)); return; }
-  // Same-origin files (icons, scripts in /vendor): cached copy first, refreshed in the background.
+  // The site's own scripts and styles: network first, so an update shows on the first visit. Offline, the last copy.
+  if (url.origin === location.origin && /\.(js|css)$/.test(url.pathname) && !url.pathname.startsWith("/vendor/")) { e.respondWith(networkFirst(req)); return; }
+  // Other same-origin files (icons, scripts in /vendor): cached copy first, refreshed in the background.
   if (url.origin === location.origin) {
     e.respondWith(caches.open(CACHE).then(async (c) => {
       const hit = await c.match(req);
