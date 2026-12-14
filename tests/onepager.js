@@ -28,10 +28,36 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
   }, [f, day(0)]);
   check(await p.locator(".ts-why").textContent().then((t) => t.includes("TEST fact")), "a brief with recent news says why to call");
   check((await p.locator(".ts-tree li").count()) === 2, "related entities show as a family");
-  await p.locator("button.ts-chk").first().click(); await p.waitForTimeout(500);
-  check(patches.length === 1 && patches[0].checked.length === 1 && (await p.locator('button.ts-chk[aria-pressed="true"]').count()) > 0, "marking a fact saves it");
+  await p.locator("button[data-chk]").first().click(); await p.waitForTimeout(500);
+  check(patches.length === 1 && patches[0].checked.length === 1 && (await p.locator('button[data-chk][aria-pressed="true"]').count()) > 0, "marking a fact saves it");
   const member = await p.evaluate(() => { auth.admin = false; const d = document.createElement("div"); d.innerHTML = ictBrief.html(TEST, null); return { buttons: d.querySelectorAll("button").length, ok: d.querySelectorAll(".ts-ok").length }; });
   check(member.buttons === 0 && member.ok > 0, "members see the mark but cannot change it");
+
+  // Owner can take a brief away from members, and bring it back.
+  await p.evaluate(() => { auth.admin = true; document.querySelector("#tear .ts").innerHTML = ictBrief.html(TEST, null); });
+  check((await p.locator("button[data-hide]").count()) === 1, "owner has a Hide brief button");
+  if (await p.locator("button[data-hide]").count()) { await p.locator("button[data-hide]").click(); await p.waitForTimeout(500); }
+  check(patches.length === 2 && patches[1].hidden === true, "Hide brief saves hidden");
+
+  // A signed-in member reads a brief they never asked for; a rejected token leaves the sheet as it was.
+  const asked = []; let status = 200;
+  const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+  await ctx.route(/rest\/v1\/rpc\/investor_brief/, (r) => {
+    if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+    asked.push(r.request().postDataJSON());
+    r.fulfill({ status, headers: cors, contentType: "application/json", body: JSON.stringify(status === 200 ? { holder_key: "test fund", slug: "test-fund", name: "Test Fund", researched_at: day(0), checked: [], brief: { news: [f] } } : { message: "No suitable key or wrong key type" }) });
+  });
+  const read = await p.evaluate(async () => {
+    document.getElementById("tear").remove(); auth.admin = false; auth.session = null;
+    window.Clerk = { session: { getToken: () => Promise.resolve("t") } };
+    const row = await ictBrief.load(invKey("Test Fund"), "test-fund"), d = document.createElement("div"); d.innerHTML = row ? ictBrief.html(row, null) : "";
+    return { key: invKey("Test Fund"), name: row && row.name, text: d.textContent, hide: d.querySelectorAll("[data-hide]").length };
+  });
+  check(read.name === "Test Fund" && asked[0] && asked[0].p_key === read.key && asked[0].p_slug === "test-fund", "a member gets the brief by key: " + JSON.stringify(asked[0]));
+  check(/TEST fact/.test(read.text) && !/Talking points/.test(read.text) && !read.hide, "the member view has no talking points and no owner button");
+  status = 401;
+  await p.evaluate(() => ictInvestor.open(invKey("Test Fund"))); await p.waitForTimeout(1500);
+  check((await p.locator("#ts-sheet .ts-kpis").count()) === 1 && (await p.locator("#ts-sheet .ts-brief").count()) === 0, "a rejected token leaves the sheet without the brief");
   if (shots) for (const w of [1200, 390]) { await p.setViewportSize({ width: w, height: 900 }); await p.screenshot({ path: shots + "/family-" + w + ".png" }); }
   check(!errors.length, "no page errors " + errors.join(" "));
   await browser.close(); srv.close(); console.log(bad ? bad + " problem(s)" : "one-pager test passed"); process.exit(bad ? 1 : 0);

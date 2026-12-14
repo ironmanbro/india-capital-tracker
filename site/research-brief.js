@@ -19,12 +19,20 @@
     return ' <button type="button" class="ts-chk" data-chk="' + esc(id(f)) + '" aria-pressed="' + on + '">' + (on ? "✓ checked" : "mark checked") + "</button>";
   };
   var cite = function (f) { return esc(f.value) + ' <span class="ts-src">' + (f.as_of ? "as of " + esc(dmy(f.as_of)) : "") + link(f.url) + mark(f) + "</span>"; };
+  var save = function (row, body) { return authRest("investor_briefs?holder_key=eq." + encodeURIComponent(row.holder_key), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: body }); };
+  // The owner takes a wrong brief away from members (and can put it back).
+  var hideLabel = function (hidden) { return hidden ? "Hidden from members · show" : "Hide brief"; };
+  addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest("button[data-hide]"); if (!t || !shown) return;
+    var row = shown, on = !row.hidden;
+    save(row, { hidden: on }).then(function () { row.hidden = on; t.textContent = hideLabel(on); }).catch(function () { t.textContent = "not saved, try again"; });
+  });
   addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("button[data-chk]"); if (!t || !shown) return;
     var row = shown, key = t.getAttribute("data-chk"), before = row.checked || [], on = before.indexOf(key) < 0;
     var paint = function (v) { document.querySelectorAll("button[data-chk]").forEach(function (x) { if (x.getAttribute("data-chk") !== key) return; x.setAttribute("aria-pressed", v); x.textContent = v ? "✓ checked" : "mark checked"; }); };
     row.checked = on ? before.concat(key) : before.filter(function (k) { return k !== key; }); paint(on);
-    authRest("investor_briefs?holder_key=eq." + encodeURIComponent(row.holder_key), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: { checked: row.checked } })
+    save(row, { checked: row.checked })
       .catch(function () { row.checked = before; paint(!on); t.textContent = "not saved, try again"; });
   });
   var item = function (f, label) {
@@ -48,7 +56,7 @@
     var why = [fresh ? dmy(fresh.as_of) + ": " + fresh.value : "", health === "Expired" || health === "Expires soon" ? "FPI registration: " + health.toLowerCase() : ""].filter(Boolean);
     var family = (b.related || []).map(function (f) { return item(f, f.name + " (" + f.grade + ")"); });
     var points = (b.talking_points || []).map(function (t) { return "<li>" + esc(t.text) + ' <span class="ts-src">' + link(t.based_on) + "</span></li>"; });
-    return '<section class="ts-brief" aria-label="Research brief"><p class="ts-none">Researched ' + esc(dmy(row.researched_at)) + " by Claude. Check the source before quoting a figure.</p>" +
+    return '<section class="ts-brief" aria-label="Research brief"><p class="ts-none">Researched ' + esc(dmy(row.researched_at)) + " by Claude. Check the source before quoting a figure." + (auth.admin ? ' <button type="button" class="ts-chk" data-hide>' + hideLabel(row.hidden) + "</button>" : "") + "</p>" +
       (why.length ? '<p class="ts-why"><b>Why call now</b> ' + why.map(esc).join(" · ") + "</p>" : "") +
       '<section><h2>FPI health check</h2><p class="ts-health" data-h="' + esc(health) + '"><b>' + esc(health) + "</b>" + (detail ? " · " + esc(detail) : "") + "</p></section>" +
       (auth.admin ? block("Talking points <small>Suggested by Claude</small>", points) : "") +
@@ -67,7 +75,7 @@
   }
   // The saved brief for an investor, or null. Signed-out visitors never ask.
   function load(key, slug) {
-    if (member()) return rpc("my_research").then(function (rows) { return rows.find(function (r) { return r.brief && (key ? r.holder_key === key : r.slug === slug); }) || null; }).catch(function () { return null; });
+    if (member()) return rpc("investor_brief", { p_key: key || null, p_slug: slug }).catch(function () { return null; });
     if (!auth.session) return Promise.resolve(null);
     return authRest("investor_briefs?select=*&limit=1&" + (key ? "holder_key=eq." + encodeURIComponent(key) : "slug=eq." + encodeURIComponent(slug))).then(function (r) { return (r && r[0]) || null; }).catch(function () { return null; });
   }
