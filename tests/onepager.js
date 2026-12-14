@@ -20,12 +20,12 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
   check(/Stake up in Alpha/.test(got.why), "why call now names the bigger stake: " + got.why);
   check(/may only be under 1%/.test(got.text) && !/sold/i.test(got.text), "a dropped name is never called a sale");
   const f = { value: "TEST fact", url: "https://example.com/a", as_of: day(5) };
-  await p.evaluate((f) => {
+  await p.evaluate(([f, day0]) => {
     auth.admin = true; auth.session = { access_token: "t", expires_at: 4e9, user: {} };
-    window.TEST = { holder_key: "test fund", name: "Test Fund", researched_at: f.as_of, checked: [], brief: { basics: { founded: f }, news: [f], related: [{ name: "Test Holdco", grade: "reported", ...f }, { name: "Test AIF", grade: "confirmed", ...f }] } };
+    window.TEST = { holder_key: "test fund", name: "Test Fund", researched_at: day0, checked: [], brief: { basics: { founded: f }, news: [f], related: [{ name: "Test Holdco", grade: "reported", ...f }, { name: "Test AIF", grade: "confirmed", ...f }] } };
     const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/tearsheet.css"; document.head.appendChild(l);
     document.body.classList.add("tear-on"); document.body.insertAdjacentHTML("beforeend", '<div id="tear"><div class="ts-wrap"><article class="ts">' + ictBrief.html(TEST, null) + "</article></div></div>");
-  }, f);
+  }, [f, day(0)]);
   check(await p.locator(".ts-why").textContent().then((t) => t.includes("TEST fact")), "a brief with recent news says why to call");
   check((await p.locator(".ts-tree li").count()) === 2, "related entities show as a family");
   await p.locator("button.ts-chk").first().click(); await p.waitForTimeout(500);

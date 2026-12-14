@@ -43,7 +43,7 @@
       var f = (b.basics || {})[k[0]]; return "<div><dt>" + k[1] + "</dt><dd>" + (f ? cite(f) : "Not found") + "</dd></div>";
     });
     var today = new Date().toISOString().slice(0, 10);
-    var fresh = (b.india_deals || []).concat(b.news || []).filter(function (f) { var days = (Date.parse(today) - Date.parse(f.as_of)) / 864e5; return days >= 0 && days <= 90; })
+    var fresh = (b.india_deals || []).concat(b.news || []).filter(function (f) { var days = (Date.parse(today) - Date.parse(f.as_of)) / 864e5; return days >= 0 && days <= 90 && f.as_of !== String(row.researched_at).slice(0, 10); })   // undated facts carry the research day: not news
       .sort(function (x, y) { return x.as_of < y.as_of ? 1 : -1; })[0];
     var why = [fresh ? dmy(fresh.as_of) + ": " + fresh.value : "", health === "Expired" || health === "Expires soon" ? "FPI registration: " + health.toLowerCase() : ""].filter(Boolean);
     var family = (b.related || []).map(function (f) { return item(f, f.name + " (" + f.grade + ")"); });
