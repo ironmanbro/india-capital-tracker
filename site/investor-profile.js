@@ -40,6 +40,33 @@
     var side = function (x) { return x.role === "seller" ? "sell" : "buy"; };
     return { role: me.role === "seller" ? "Exit" : "Investment", alone: ps.filter(function (x) { return x.role !== "target" && side(x) === side(me); }).length === 1 };
   }
+  // Each company this investor was named in: its newest filing we hold against the one before. A name can drop out
+  // only because the stake fell under 1%, so that is never called a sale.
+  function changes(key) {
+    var byCo = new Map(), out = [];
+    state.holdings.forEach(function (h) { var c = invKey(h.company); if (!byCo.has(c)) byCo.set(c, []); byCo.get(c).push(h); });
+    byCo.forEach(function (rows) {
+      if (!rows.some(function (h) { return invKey(h.holder) === key; })) return;
+      var dates = Array.from(new Set(rows.map(function (h) { return h.period_end; }))).sort().reverse();
+      if (dates.length < 2) return;
+      var at = function (d) { return rows.find(function (h) { return h.period_end === d && invKey(h.holder) === key && +h.pct >= 1; }); };
+      var now = at(dates[0]), was = at(dates[1]); if (!now && !was) return;
+      var a = was ? +was.pct : null, b = now ? +now.pct : null; if (a === b) return;
+      out.push({ company: titleCase((now || was).company), was: a, now: b, from: dates[1], to: dates[0] });
+    });
+    return out.sort(function (x, y) { return x.to < y.to ? 1 : -1; });
+  }
+  // Reasons to get in touch, only from what we hold: a deal or bigger stake in the last 90 days, or a licence running out.
+  function whyNow(p, today) {
+    var recent = function (d) { var days = (Date.parse(today) - Date.parse(String(d).slice(0, 10))) / 864e5; return days >= 0 && days <= 90; };
+    var out = [], d = p.deals.find(function (x) { return recent(x.date); }), c = p.changes.find(function (x) { return recent(x.to) && x.now != null && (x.was == null || x.now > x.was); });
+    if (d) out.push("Deal on " + dmy(d.date) + ": " + d.title);
+    if (c) out.push("Stake " + (c.was == null ? "newly named" : "up") + " in " + c.company + " (" + c.now.toFixed(2) + "%)");
+    var left = p.fpi && p.fpi.validUpto ? Math.round((Date.parse(String(p.fpi.validUpto).slice(0, 10)) - Date.parse(today)) / 864e5) : NaN;
+    if (left < 0) out.push("FPI registration date has passed (" + dmy(p.fpi.validUpto) + ")");
+    else if (left <= 180) out.push("FPI registration ends " + dmy(p.fpi.validUpto));
+    return out;
+  }
   function profile(key) {
     ensureNet();
     var n = net.g.nodes.get(key), reg = state.registry.get(key), w = state.profiles.get(key);
@@ -75,6 +102,7 @@
     var co = Array.from(cm.values()).sort(function (a, b) { return b.stories - a.stories || a.name.localeCompare(b.name); }).slice(0, 8).map(function (c) { return { key: c.key, name: c.name, slug: slugOf(c.key), stories: c.stories }; });
     var name = cleanName(n ? n.name : titleCase((holds[0] && holds[0].holder) || (reg && reg.holder) || key));
     return {
+      changes: changes(key),
       key: key, slug: slugOf(key), name: name, aka: n ? Array.from(n.names.keys()).map(cleanName).filter(function (x, i, a) { return x && x !== name && a.indexOf(x) === i; }).slice(0, 6) : [],
       country: (w && w.country) || (reg && reg.country ? countryName(reg.country) : "") || (storyCountry ? countryName(storyCountry[0]) : ""),
       hq: (w && w.headquarters) || "", website: w && /^https?:\/\//.test(w.website || "") ? w.website : "", parent: (w && (w.owner || w.parent)) || "", founded: w && w.inception ? String(w.inception).slice(0, 4) : (w && w.site_founded) || "",
@@ -109,14 +137,21 @@
     var max = Math.max.apply(null, p.sectors.map(function (s) { return p.sectorBasis === "value" ? s.usd : s.n; }).concat([1]));
     var sec = p.sectors.length ? p.sectors.map(function (s) { var v = p.sectorBasis === "value" ? s.usd : s.n; return '<div class="ts-s"><span class="nm">' + esc(s.sector) + '</span><span class="bar"><i style="width:' + Math.max(3, v / max * 100) + '%"></i></span><span class="vl">' + (p.sectorBasis === "value" ? money(s.usd) : nfmt(s.n) + " deal" + (s.n === 1 ? "" : "s")) + "</span></div>"; }).join("") : '<p class="ts-none">No sector to show.</p>';
     var co = p.coinvestors.length ? '<ul class="ts-co">' + p.coinvestors.map(function (c) { return '<li><a href="/investors/' + esc(c.slug) + '" data-ts="' + esc(c.key) + '">' + esc(c.name) + "</a><span>" + c.stories + " shared stor" + (c.stories === 1 ? "y" : "ies") + "</span></li>"; }).join("") + "</ul>" : '<p class="ts-none">No co-investors named on the same stories.</p>';
+    var why = whyNow(p, now);
+    var pc = function (v) { return v == null ? "not named" : v.toFixed(2) + "%"; };
+    var changed = p.changes.length ? '<ul class="ts-co">' + p.changes.slice(0, 8).map(function (c) {
+      var up = c.now != null && (c.was == null || c.now > c.was);
+      return "<li>" + esc(c.company) + "<span>" + pc(c.was) + " → " + pc(c.now) + (up ? " ▲" : " ▼") + " · " + dmy(c.from) + " to " + dmy(c.to) + (c.now == null ? " · may only be under 1%" : "") + "</span></li>";
+    }).join("") + "</ul>" : '<p class="ts-none">No earlier filing to compare yet, or no change in the filings we hold.</p>';
     var facts = [["Legal name", lei ? esc(lei.legalName) : ""], ["Registered address", lei ? esc(addrLine(lei.legalAddress)) : ""], ["Headquarters", lei && lei.headquarters ? esc(addrLine(lei.headquarters)) : ""], ["Jurisdiction", lei ? esc(lei.jurisdiction || "") : ""],
       ["Parent (GLEIF)", lei && lei.directParent ? esc(smartCase(lei.directParent.legalName)) + " · " + esc(lei.directParent.lei) : ""], ["Ultimate parent (GLEIF)", lei && lei.ultimateParent ? esc(smartCase(lei.ultimateParent.legalName)) : ""], ["Owner or parent (Wikidata)", esc(p.parent)],
       ["NSDL registration", f && f.regNo ? esc(f.regNo) + (f.validUpto ? " · valid to " + dmy(f.validUpto) : "") : ""], ["Founded", esc(p.founded)]].filter(function (r) { return r[1]; });
     var fx = facts.length ? "<dl class=\"ts-dl\">" + facts.map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>"; }).join("") + "</dl>" : '<p class="ts-none">No registry facts found.</p>';
     return '<article class="ts" id="ts-sheet" aria-label="Investor tear sheet for ' + esc(legal) + '">' +
       '<header class="ts-h"><div class="ts-av" aria-hidden="true">' + esc(initials) + '</div><div class="ts-id"><h1 tabindex="-1">' + esc(legal) + '</h1><div class="ts-badges">' + badges + "</div>" + (p.aka.length ? '<div class="ts-aka">Also written as ' + p.aka.map(esc).join(" · ") + "</div>" : "") + (p.type ? '<div class="ts-aka">' + esc(p.type) + "</div>" : "") + '</div><div class="ts-brand"><b>Indian Capital Tracker</b><span>Investor tear sheet · ' + dmy(now) + "</span></div></header>" +
+      (why.length ? '<p class="ts-why"><b>Why call now</b> ' + why.map(esc).join(" · ") + "</p>" : "") +
       '<section class="ts-kpis" aria-label="Key figures">' + kpis + "</section>" +
-      '<div class="ts-grid"><div class="ts-col"><section><h2>Listed Indian holdings <small>1%+ stakes</small></h2>' + hold + "</section><section><h2>Recent deals <small>newest first</small></h2>" + deals + "</section></div>" +
+      '<div class="ts-grid"><div class="ts-col"><section><h2>Listed Indian holdings <small>1%+ stakes</small></h2>' + hold + "</section><section><h2>What changed <small>between filings</small></h2>" + changed + "</section><section><h2>Recent deals <small>newest first</small></h2>" + deals + "</section></div>" +
       '<div class="ts-col"><section><h2>Sector allocation</h2>' + sec + "</section><section><h2>Top co-investors</h2>" + co + "</section><section><h2>Identity &amp; registration</h2>" + fx + "</section></div></div>" +
       '<footer class="ts-f">Sources: ' + ["news and exchange stories", p.holdings.length ? "shareholding-pattern filings (NSE/BSE XBRL)" : "", f ? "SEBI/NSDL FPI register" : "", lei ? "GLEIF (lei " + esc(lei.checkedOn || "") + ")" : "", p.parent || p.hq ? "Wikidata" : ""].filter(Boolean).join(", ") + ". Grade A = filed or exchange record; Grade C = news report. Deals marked disclosed have an amount and an agreed or completed stage. Links between firms are not ownership records. Not investment advice. indiancapitaltracker.com/investors/" + esc(p.slug) + "</footer></article>";
   }
@@ -185,14 +220,14 @@
         });
       });
       function notFound() { document.title = "Investor not found · Indian Capital Tracker"; body.innerHTML = '<div class="ts"><h1 tabindex="-1">No investor found for “' + esc(String(target)) + '”</h1><p class="ts-none">It may be spelled differently, or no story or filing names it yet. <a href="/" data-home>Go to the tracker</a>.</p></div>'; }
-      current = p; if (window.savePager) savePager(p.key, p.name); var lei = leiMap.get(key) || null, found = null, extra = "";
+      current = p; if (window.savePager) savePager(p.key, p.name); var lei = leiMap.get(key) || null, found = null, extra = null;
       // Redrawn when late data arrives, so the brief is put back each time.
-      var draw = function () { body.innerHTML = html(p, lei, found); if (extra) body.querySelector(".ts-f").insertAdjacentHTML("beforebegin", extra); };
+      var draw = function () { body.innerHTML = html(p, lei, found); if (extra) body.querySelector(".ts-f").insertAdjacentHTML("beforebegin", extra()); };
       draw();
       brief(key, p.slug).then(function (row) {
         if (!row || current !== p) return;
         return (p.fpi ? Promise.resolve(Object.assign({ country: p.country }, p.fpi)) : ictBrief.registry(p.name, key)).then(function (fpi) {
-          if (current !== p) return; extra = ictBrief.html(row, fpi); draw(); el.querySelector("#ts-research").textContent = "Research again";
+          if (current !== p) return; extra = function () { return ictBrief.html(row, fpi); }; draw(); el.querySelector("#ts-research").textContent = "Research again";
         });
       }); document.title = (lei ? smartCase(lei.legalName) : p.name) + " · Investor tear sheet · Indian Capital Tracker";
       if (o.push) history.pushState({ tear: p.key }, "", "/investors/" + p.slug);

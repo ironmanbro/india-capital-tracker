@@ -149,3 +149,17 @@ body.tear-on{overflow:hidden}
 /* Quiet and health lines: the page theme greys them below readable on the dark sheet. */
 :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-none{color:#94A3B8!important}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-health{color:#E2E8F0!important}.ts-brief .ts-src a{white-space:nowrap}
 @media print{:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-none{color:#475569!important}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-health{color:#0F172A!important}}
+/* Why call now, the family picture and the checked mark. */
+.ts-why{margin:18px 0 0;padding:12px 16px;border-radius:12px;border:1px solid rgba(16,185,129,.45);background:rgba(16,185,129,.08);overflow-wrap:anywhere}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-why{color:#E2E8F0!important}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-why b{color:#34D399!important;margin-right:8px}
+.ts-root{display:inline-block;padding:7px 12px;border-radius:10px;border:1px solid rgba(56,189,248,.45);font-weight:600}
+.ts-brief ul.ts-tree{list-style:none;margin:0 0 0 14px;padding:0}
+.ts-tree li{position:relative;padding:8px 0 0 22px;margin:0}
+.ts-tree li::before{content:'';position:absolute;left:0;top:0;bottom:0;border-left:1px solid rgba(56,189,248,.45)}
+.ts-tree li::after{content:'';position:absolute;left:0;top:19px;width:14px;border-top:1px solid rgba(56,189,248,.45)}
+.ts-tree li:last-child::before{bottom:auto;height:19px}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts button.ts-chk{font:500 11px/1 var(--font-mono,monospace);min-height:24px;padding:4px 8px;border-radius:6px;cursor:pointer;background:none!important;color:#94A3B8!important;border:1px dashed rgba(255,255,255,.25)!important}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts button.ts-chk[aria-pressed="true"]{color:#34D399!important;border:1px solid rgba(16,185,129,.55)!important}
+.ts-ok{color:#34D399;white-space:nowrap}
+@media print{.ts-why,.ts-root{border-color:#CBD5E1;background:none}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-why,:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-why b{color:#0F172A!important}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts button.ts-chk[aria-pressed="false"]{display:none}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts button.ts-chk{color:#047857!important}}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-root{color:#E2E8F0!important}@media print{:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-root{color:#0F172A!important}}

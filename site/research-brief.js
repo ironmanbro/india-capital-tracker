@@ -10,7 +10,23 @@
     return days < 0 ? "Expired" : days <= 180 ? "Expires soon" : "Valid";
   }
   var link = function (u) { return /^https:\/\//i.test(u || "") ? ' <a href="' + safeUrl(u) + '" target="_blank" rel="noopener">source ↗</a>' : ""; };
-  var cite = function (f) { return esc(f.value) + ' <span class="ts-src">' + (f.as_of ? "as of " + esc(dmy(f.as_of)) : "") + link(f.url) + "</span>"; };
+  // A fact the owner opened and confirmed. Keyed by source and wording, so changed research loses the mark.
+  var shown = null, id = function (f) { return f.url + "|" + f.value; };
+  var mark = function (f) {
+    if (!/^https:\/\//i.test(f.url || "")) return "";   // no real source, nothing to check
+    var on = (shown.checked || []).indexOf(id(f)) >= 0;
+    if (!auth.admin) return on ? ' <span class="ts-ok">✓ checked</span>' : "";
+    return ' <button type="button" class="ts-chk" data-chk="' + esc(id(f)) + '" aria-pressed="' + on + '">' + (on ? "✓ checked" : "mark checked") + "</button>";
+  };
+  var cite = function (f) { return esc(f.value) + ' <span class="ts-src">' + (f.as_of ? "as of " + esc(dmy(f.as_of)) : "") + link(f.url) + mark(f) + "</span>"; };
+  addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest("button[data-chk]"); if (!t || !shown) return;
+    var row = shown, key = t.getAttribute("data-chk"), before = row.checked || [], on = before.indexOf(key) < 0;
+    var paint = function (v) { document.querySelectorAll("button[data-chk]").forEach(function (x) { if (x.getAttribute("data-chk") !== key) return; x.setAttribute("aria-pressed", v); x.textContent = v ? "✓ checked" : "mark checked"; }); };
+    row.checked = on ? before.concat(key) : before.filter(function (k) { return k !== key; }); paint(on);
+    authRest("investor_briefs?holder_key=eq." + encodeURIComponent(row.holder_key), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: { checked: row.checked } })
+      .catch(function () { row.checked = before; paint(!on); t.textContent = "not saved, try again"; });
+  });
   var item = function (f, label) {
     var head = label || f.name;
     return "<li>" + (head ? "<b>" + esc(head) + "</b>: " : "") + cite(f) + "</li>";
@@ -19,18 +35,26 @@
     return "<section><h2>" + title + "</h2>" + (items.length ? "<ul>" + items.join("") + "</ul>" : '<p class="ts-none">' + (empty || "Not found") + "</p>") + "</section>";
   };
   function html(row, fpi) {
+    shown = row;
     var b = row.brief || {}, list = function (k) { return (b[k] || []).map(function (f) { return item(f); }); };
     var health = fpiHealth(fpi, new Date().toISOString().slice(0, 10));
     var detail = fpi ? [fpi.category ? "Category " + fpi.category : "", fpi.country, fpi.status, fpi.validUpto ? "valid to " + dmy(fpi.validUpto) : ""].filter(Boolean).join(" · ") : "";
     var basics = [["founded", "Founded"], ["hq", "Headquarters"], ["business", "What they do"], ["aum", "Assets under management"], ["revenue", "Revenue"], ["valuation", "Valuation"]].map(function (k) {
       var f = (b.basics || {})[k[0]]; return "<div><dt>" + k[1] + "</dt><dd>" + (f ? cite(f) : "Not found") + "</dd></div>";
     });
+    var today = new Date().toISOString().slice(0, 10);
+    var fresh = (b.india_deals || []).concat(b.news || []).filter(function (f) { var days = (Date.parse(today) - Date.parse(f.as_of)) / 864e5; return days >= 0 && days <= 90; })
+      .sort(function (x, y) { return x.as_of < y.as_of ? 1 : -1; })[0];
+    var why = [fresh ? dmy(fresh.as_of) + ": " + fresh.value : "", health === "Expired" || health === "Expires soon" ? "FPI registration: " + health.toLowerCase() : ""].filter(Boolean);
+    var family = (b.related || []).map(function (f) { return item(f, f.name + " (" + f.grade + ")"); });
     var points = (b.talking_points || []).map(function (t) { return "<li>" + esc(t.text) + ' <span class="ts-src">' + link(t.based_on) + "</span></li>"; });
     return '<section class="ts-brief" aria-label="Research brief"><p class="ts-none">Researched ' + esc(dmy(row.researched_at)) + " by Claude. Check the source before quoting a figure.</p>" +
+      (why.length ? '<p class="ts-why"><b>Why call now</b> ' + why.map(esc).join(" · ") + "</p>" : "") +
       '<section><h2>FPI health check</h2><p class="ts-health" data-h="' + esc(health) + '"><b>' + esc(health) + "</b>" + (detail ? " · " + esc(detail) : "") + "</p></section>" +
       (auth.admin ? block("Talking points <small>Suggested by Claude</small>", points) : "") +
       block("Red flags", list("red_flags"), "None found in sources searched") +
-      block("Related entities", (b.related || []).map(function (f) { return item(f, f.name + " (" + f.grade + ")"); }), b.related ? "None found in sources searched" : "Not checked yet") +
+      (family.length ? '<section><h2>Related entities <small>India family</small></h2><p class="ts-root">' + esc(row.name || "This investor") + '</p><ul class="ts-tree">' + family.join("") + "</ul></section>"
+        : block("Related entities", [], b.related ? "None found in sources searched" : "Not checked yet")) +
       '<section><h2>Company basics</h2><dl class="ts-dl">' + basics.join("") + "</dl></section>" + block("Global leadership", list("leadership")) + block("India presence", list("india_offices")) +
       block("India team", list("india_team")) + block("India investments and deals", list("india_deals")) + block("Latest news", list("news")) + "</section>";
   }
