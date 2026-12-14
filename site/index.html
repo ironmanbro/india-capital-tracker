@@ -348,7 +348,19 @@ header .eyebrow{color:var(--muted);font-size:0.75rem;font-weight:600;letter-spac
 #gate .gate-go{width:100%;min-height:48px;border:0;border-radius:10px;background:#34D399;color:#04121F;font-weight:700;cursor:pointer}
 .gate-pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;text-align:left;margin-top:16px;font-size:0.8125rem}.gate-pc ul{margin:0;padding-left:18px}
 #gate .gate-fine a,#gate .gate-x{color:#93C5FD}#gate .gate-x{min-height:44px}
-.op-row{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin:0 0 8px;text-align:left}
+#op-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+#op-list>.note{grid-column:1/-1}
+.op-try{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+.op-row{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;margin:0;padding:14px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);font:inherit}
+button.op-row{cursor:pointer;transition:transform .12s ease-out,border-color .12s}
+button.op-row:hover,button.op-row:focus-visible{border-color:var(--accent);transform:translateY(-2px)}
+.op-top{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
+.op-ini{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--chip);font-weight:700}
+.op-badge{font-size:0.75rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
+.op-badge[data-s="wait"]{border-style:dashed}
+.op-row small{color:var(--muted);font-size:0.75rem;font-weight:400}
+.op-go{color:var(--accent);font-weight:600;margin-top:4px}
+@media (prefers-reduced-motion:reduce){button.op-row{transition:none}button.op-row:hover{transform:none}}
 body.anon .ovc.gated>:not(.ovh):not(.lockbox),body.anon .ovc.gated .ovh .link,body.anon #ov-cross{display:none}
 body.anon .ovc.gated .lockbox{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 0 6px}
 .lockbox span{color:var(--muted);font-size:0.8125rem}
@@ -2392,9 +2404,11 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
 
   <section id="tab-onepager" hidden>
     <p class="note">Type an investor's name. You get one page: what they bought and sold, filed stakes, and registrations, each with its source.</p>
-    <input type="search" id="op-q" placeholder="Investor name, for example Blackstone" aria-label="Investor name" autocomplete="off" style="width:100%;min-height:48px;margin:0 0 16px">
+    <input type="search" id="op-q" placeholder="Investor name, for example Blackstone" aria-label="Investor name" autocomplete="off" style="width:100%;min-height:52px;margin:0 0 8px">
+    <p class="sub op-try">Try: <button type="button" class="reset">Blackstone</button> <button type="button" class="reset">GIC</button> <button type="button" class="reset">CPPIB</button></p>
     <div id="rq" hidden></div>
     <h2 class="fsec" id="op-h">Your one-pagers</h2>
+    <div class="seg" id="op-f" role="group" aria-label="Show" style="margin-bottom:12px" hidden></div>
     <div id="op-list"></div>
   </section>
 
@@ -5620,6 +5634,7 @@ function goSpec(sp) {
 }
 $("ov-pager").onclick = () => { setTab("onepager"); toTop(); };
 $("op-q").oninput = () => drawPagers();
+document.querySelectorAll(".op-try button").forEach((b) => b.onclick = () => { $("op-q").value = b.textContent; drawPagers(); });
 $("ov-search").onclick = () => document.querySelector(".cmdk-btn")?.click();
 document.querySelectorAll(".pp-b").forEach((b) => b.onclick = () => {
   const k = b.dataset.persona === personaGet() ? "" : b.dataset.persona;
@@ -6399,14 +6414,27 @@ function savePager(key, name) {
   try { localStorage.setItem("ict-onepagers", JSON.stringify([{ key, name, at: new Date().toISOString().slice(0, 10) }, ...myPagers().filter((x) => x.key !== key)].slice(0, 100))); } catch {}
   drawPagers();
 }
+// Cards for what you opened, overlaid with what you asked to have researched (filled in by research-brief.js).
+var opShow = "all";
 function drawPagers() {
   const box = $("op-list"); if (!box) return;
-  const q = $("op-q").value.trim().toLowerCase();
-  let rows = myPagers();
-  if (q.length >= 2) { try { rows = cmdk.index().firms.filter((f) => f.kind === "Investor" && f.name.toLowerCase().includes(q)).slice(0, 12).map((f) => ({ key: invKey(f.name), name: f.name })); } catch { rows = []; } }
-  $("op-h").textContent = q.length >= 2 ? "Matches" : "Your one-pagers";
-  box.innerHTML = rows.map((r) => `<button type="button" class="reset op-row" data-k="${esc(r.key)}"><b>${esc(r.name)}</b><span>${r.at ? `Opened ${toDMY(r.at)}` : "Open one-pager"} →</span></button>`).join("")
-    || `<p class="note">${q.length >= 2 ? "No investor by that name in our data." : "None yet. Type a name above to make your first one."}</p>`;
+  const q = $("op-q").value.trim().toLowerCase(), searching = q.length >= 2;
+  const all = new Map((window.ictReqs || []).map((r) => [r.holder_key, { key: r.holder_key, name: r.name, s: r.status === "done" ? "ready" : r.status === "queued" ? "wait" : "fail", note: r.note, linked: r.linked }]));
+  myPagers().forEach((p) => all.set(p.key, Object.assign({ key: p.key, name: p.name, s: "ready" }, all.get(p.key), { at: p.at })));
+  let rows = [...all.values()];
+  if (searching) { try { rows = cmdk.index().firms.filter((f) => f.kind === "Investor" && f.name.toLowerCase().includes(q)).slice(0, 12).map((f) => all.get(invKey(f.name)) || { key: invKey(f.name), name: f.name, s: "ready" }); } catch { rows = []; } }
+  const kinds = [["all", "All"], ["ready", "Ready"], ["wait", "Researching"], ["fail", "Not found"]].map(([k, label]) => [k, label, rows.filter((r) => k === "all" || r.s === k).length]).filter((k) => k[0] === "all" || k[2]);
+  if (!kinds.some((k) => k[0] === opShow)) opShow = "all";
+  const bar = $("op-f"); bar.hidden = searching || kinds.length < 3;
+  bar.innerHTML = kinds.map(([k, label, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === opShow}">${label} ${n}</button>`).join("");
+  bar.querySelectorAll("button").forEach((b) => b.onclick = () => { opShow = b.dataset.f; drawPagers(); $("op-f").querySelector('[aria-pressed="true"]').focus(); });
+  if (!searching && opShow !== "all") rows = rows.filter((r) => r.s === opShow);
+  $("op-h").textContent = searching ? "Matches" : "Your one-pagers";
+  box.innerHTML = rows.map((r) => {
+    const tag = r.s === "ready" ? "button" : "div";
+    const info = [r.at ? `Opened ${toDMY(r.at)}` : "", r.linked ? `${r.linked} linked ${r.linked === 1 ? "entity" : "entities"}` : "", r.s === "wait" ? "In the queue. This page updates itself." : "", r.note || ""].filter(Boolean);
+    return `<${tag} ${tag === "button" ? `type="button" data-k="${esc(r.key)}"` : ""} class="op-row"><span class="op-top"><span class="op-ini" aria-hidden="true">${esc(r.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase())}</span><span class="op-badge" data-s="${r.s}">${{ ready: "Ready", wait: "Researching", fail: "Not found" }[r.s]}</span></span><b>${esc(r.name)}</b>${info.map((t) => `<small>${esc(t)}</small>`).join("")}${r.s === "ready" ? '<span class="op-go">Open one-pager →</span>' : ""}</${tag}>`;
+  }).join("") || `<p class="note">${searching ? "No investor by that name in our data." : "None yet. Type a name above to make your first one."}</p>`;
   box.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => openTearSheet(b.dataset.k));
 }
 const AUTH_KEY = "ict-auth";
@@ -8848,6 +8876,7 @@ function researchUi() {
   if (leads) { leads.hidden = !auth.admin; if (!auth.admin) leads.innerHTML = ""; else loadScript("/leads.js").then(function () { ictLeads.panel(leads); }); }
   var box = document.getElementById("rq"), btn = document.getElementById("ts-research"), may = auth.admin || !!(window.Clerk && Clerk.session);
   if (btn) btn.hidden = !may;
+  if (!may) window.ictReqs = null;
   if (!box) return; box.hidden = !may;
   if (may) Promise.all([window.ictInvestor || loadScript("/investor-profile.js"), window.ictBrief || loadScript("/research-brief.js")]).then(function () { ictBrief.panel(box); });
 }

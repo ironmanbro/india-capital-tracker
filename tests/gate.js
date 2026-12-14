@@ -27,7 +27,7 @@ const { serve, routeDb } = require("./lib");
   await p.fill("#op-q", "Member Fund"); await p.click("#rq button"); await p.waitForTimeout(1500);
   const sent = asked.find((a) => /request_research/.test(a.url));
   check(sent && JSON.parse(sent.body).p_name === "Member Fund" && JSON.parse(sent.body).p_email === "m@x.test" && sent.auth === "Bearer member-token", "member request goes to request_research with their token");
-  check(/Queued/.test(await p.textContent("#rq-msg")) && /Member Fund · queued/.test(await p.textContent("#rq ul")), "member sees the message and their own list");
+  check(/Queued/.test(await p.textContent("#rq-msg")) && /Member Fund/.test(await p.textContent("#op-list")) && /Researching/.test(await p.textContent("#op-list")), "member sees the message and their own list");
   check(asked.every((a) => /\/rpc\//.test(a.url)), "member never reads the owner tables");
   await ctx.close();
   // A direct link or refresh: sign-in finishes after the data, and the saved brief must still appear.

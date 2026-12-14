@@ -280,12 +280,12 @@ const T = {
       if (m === "OPTIONS") return json({});
       if (m === "POST") { posts.push(q.request().postDataJSON()); return dup ? json({ message: "duplicate key value violates unique constraint" }, 409) : json(null, 201); }
       if (/investor_briefs/.test(u)) return json(/acme/.test(decodeURIComponent(u)) ? [BRIEF("Acme Capital Test")] : /brand-new-fund/.test(u) ? [BRIEF("Brand New Fund")] : []);
-      return json([{ name: "Brand New Fund", slug: "brand-new-fund", status: "done", note: null }]);
+      return json([{ name: "Brand New Fund", slug: "brand-new-fund", holder_key: "brand new fund", status: "done", note: null }]);
     });
     await inject(r.p);
     await r.p.evaluate(() => { auth.session = { access_token: "t", expires_at: 4e9, user: {} }; auth.admin = true; adminUi(); setTab("onepager"); });
     await r.p.waitForSelector("#rq:not([hidden]) button", { timeout: 10000 });
-    check(await r.p.waitForSelector('#rq a[href="/investors/brand-new-fund"]', { timeout: 5000 }).then(() => true, () => false), "finished request links to its page");
+    check(await r.p.waitForSelector('#op-list button[data-k="brand new fund"]', { timeout: 5000 }).then(() => true, () => false), "finished request shows as a card that opens");
     await r.p.fill("#op-q", "Brand New Fund"); await r.p.click("#rq button"); await r.p.waitForTimeout(600);
     check(posts[0] && posts[0].name === "Brand New Fund" && posts[0].holder_key && posts[0].slug === "brand-new-fund", "queuing posts name, key and slug");
     check(/Queued/.test(await r.p.$eval("#rq-msg", (e) => e.textContent)), "says it is queued and what to do next");

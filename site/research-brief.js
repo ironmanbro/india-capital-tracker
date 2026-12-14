@@ -67,26 +67,32 @@
       .then(function () { return "Queued. Open Claude and press Run now on the research task."; })
       .catch(function (e) { return /duplicate key/i.test(e.message) ? "Already in the queue." : "Could not queue it: " + e.message; });
   }
+  // Hands the requests to the cards on My one-pager, and looks again each minute while something is being researched.
+  var timer;
   function list(box) {
-    var rows = member() ? rpc("my_research") : Promise.all([authRest("research_requests?select=name,slug,holder_key,status,note&order=created_at.desc&limit=10"),
-      authRest("research_interest?select=holder_key,email,clerk_id&order=created_at.desc&limit=200").catch(function () { return []; })]).then(function (r) {
-        return (r[0] || []).map(function (q) { q.note = [q.note].concat((r[1] || []).filter(function (i) { return i.holder_key === q.holder_key; }).map(function (i) { return "asked by " + (i.email || i.clerk_id); })).filter(Boolean).join(" · "); return q; });
+    var rows = member() ? rpc("my_research").then(function (rows) { return (rows || []).map(function (q) { q.linked = q.brief && (q.brief.related || []).length; return q; }); })
+      : Promise.all([authRest("research_requests?select=name,slug,holder_key,status,note&order=created_at.desc&limit=100"),
+        authRest("research_interest?select=holder_key,email,clerk_id&order=created_at.desc&limit=200").catch(function () { return []; }),
+        authRest("investor_briefs?select=holder_key,related:brief->related&limit=200").catch(function () { return []; })]).then(function (r) {
+        return (r[0] || []).map(function (q) {
+          q.note = [q.note].concat((r[1] || []).filter(function (i) { return i.holder_key === q.holder_key; }).map(function (i) { return "asked by " + (i.email || i.clerk_id); })).filter(Boolean).join(" · ");
+          var b = (r[2] || []).find(function (x) { return x.holder_key === q.holder_key; }); q.linked = b && (b.related || []).length; return q;
+        });
       });
+    clearTimeout(timer);
     rows.then(function (rows) {
-      box.querySelector("ul").innerHTML = (rows || []).map(function (r) {
-        var n = r.status === "done" ? '<a class="link" href="/investors/' + esc(r.slug) + '" data-slug="' + esc(r.slug) + '">' + esc(r.name) + "</a>" : esc(r.name);
-        return "<li>" + n + " · " + esc(r.status) + (r.note ? " · " + esc(r.note) : "") + "</li>";
-      }).join("");
+      var seen = {}; window.ictReqs = (rows || []).filter(function (q) { return !seen[q.holder_key] && (seen[q.holder_key] = true); });   // newest first: one card per name
+      drawPagers();
+      if (window.ictReqs.some(function (q) { return q.status === "queued"; })) timer = setTimeout(function () { if (state.tab === "onepager") list(box); }, 60000);
     }).catch(function (e) { box.querySelector("#rq-msg").textContent = "Could not load requests: " + e.message; });
   }
   function panel(box) {
     if (!box.firstChild) {
-      box.innerHTML = '<form class="filters"><button type="submit" class="link">Deep research the name typed above</button></form><p class="sub" id="rq-msg" role="status"></p><ul class="sub"></ul>';
+      box.innerHTML = '<form class="filters"><button type="submit" class="link">Deep research the name typed above</button></form><p class="sub" id="rq-msg" role="status"></p>';
       box.querySelector("form").onsubmit = function (e) {
         e.preventDefault(); var input = document.getElementById("op-q");   // the one search box on this page
         request(input.value).then(function (m) { box.querySelector("#rq-msg").textContent = m; if (/^(Queued|Already|Ready)/.test(m)) { input.value = ""; drawPagers(); } list(box); });
       };
-      box.addEventListener("click", function (e) { var a = e.target.closest("a[data-slug]"); if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); openTearSheet(a.dataset.slug, { slug: true }).then(function () { history.pushState(null, "", "/investors/" + a.dataset.slug); }); } });
     }
     list(box);
   }
