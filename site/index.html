@@ -1938,6 +1938,41 @@ body.anon .ovc.gated.pv-on .lockbox{display:none}
 :root[data-theme="light"] .topbar{background:rgba(255,255,255,.92)}
 html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
 :root[data-theme="light"] .grade-c{color:#92400e}
+/* Market Pulse on a laptop: one screen. Tape, role + search row, key figures, then chart | this week | top deals side by side.
+   Everything else (network shortcuts, "More on Home") stays below for a scroll. Phones and short windows keep the stacked page. */
+@media (min-width:1200px) and (min-height:680px){
+  html .wrap{max-width:1680px!important;margin:0 auto!important;padding:8px 24px 24px!important}
+  html body header{margin-bottom:8px!important}
+  html body header h1{font-size:1.375rem!important}
+  #tab-overview:not(#x1):not(#x2):not(#x3){display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch}
+  #tab-overview:not(#x1):not(#x2):not(#x3)>*{grid-column:1/-1;min-width:0}
+  #tab-overview:not(#x1):not(#x2):not(#x3) .split{display:contents}
+  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-chart-card{grid-column:1;grid-row:4}
+  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-week-card{grid-column:2;grid-row:4}
+  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-deals-card{grid-column:3;grid-row:4}
+  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-chart-card,#tab-overview:not(#x1):not(#x2):not(#x3) #ov-week-card,#tab-overview:not(#x1):not(#x2):not(#x3) #ov-deals-card{margin:0;height:calc(100vh - 330px);min-height:300px;overflow:auto}
+  #tab-overview:not(#x1):not(#x2):not(#x3) .tape{margin:0}
+  #tab-overview:not(#x1):not(#x2):not(#x3) .tape-cells{height:auto!important;min-height:0!important}
+  #tab-overview:not(#x1):not(#x2):not(#x3) .tape-cells .tc{padding:8px 12px!important;min-height:0!important}
+  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-hero{display:flex!important;flex-wrap:nowrap;align-items:center;gap:10px;margin:0!important;padding:0!important;min-height:0!important}
+  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-hero .pp{flex:0 1 auto;margin:0!important;flex-wrap:nowrap}
+  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-hero #ov-search{flex:1 1 220px;width:auto!important;margin:0!important;min-height:36px!important}
+  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-hero #ov-pager{flex:0 0 auto;width:auto!important;margin:0!important;min-height:36px!important;padding:0 14px}
+  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-hero .pp-go{display:none}
+  #tab-overview:not(#x1):not(#x2):not(#x3) .kpi4{margin:0}
+  #tab-overview:not(#x1):not(#x2):not(#x3) .k4{padding:10px 14px!important;min-height:0!important;height:auto!important}
+  html body header>div:first-child{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
+  html body header>div:first-child>*{margin:0!important}
+  #tab-overview:not(#x1):not(#x2):not(#x3) .tc .v,#tab-overview:not(#x1):not(#x2):not(#x3) .k4 .n{font-size:1.5rem!important;line-height:1.15!important}
+  #tab-overview:not(#x1):not(#x2):not(#x3) .tc .v small{font-size:.7rem!important}
+  #tab-overview:not(#x1):not(#x2):not(#x3) .tc .s2,#tab-overview:not(#x1):not(#x2):not(#x3) .k4 .s2{font-size:.75rem!important;line-height:1.3!important;margin-top:2px!important}
+  #tab-overview:not(#x1):not(#x2):not(#x3) .tc,#tab-overview:not(#x1):not(#x2):not(#x3) .k4{display:block}
+  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-tape .tape-h{padding:6px 14px!important;min-height:0!important}
+  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-chart-card,#tab-overview:not(#x1):not(#x2):not(#x3) #ov-week-card,#tab-overview:not(#x1):not(#x2):not(#x3) #ov-deals-card{height:calc(100vh - 560px);min-height:300px}
+  #tab-overview:not(#x1):not(#x2):not(#x3) .k4 .s2,#tab-overview:not(#x1):not(#x2):not(#x3) .k4 .kg{display:inline!important;margin-right:6px}
+  #tab-overview:not(#x1):not(#x2):not(#x3) .k4,#tab-overview:not(#x1):not(#x2):not(#x3) .tc{padding:6px 12px!important}
+  #tab-overview:not(#x1):not(#x2):not(#x3) .tc .s2{font-size:.7rem!important}
+}
 </style>
 <style id="redesign">
 /* =====================================================================================================
