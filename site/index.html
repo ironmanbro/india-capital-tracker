@@ -5209,20 +5209,20 @@ document.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => {
 // ---------- Page titles ----------
 // Page titles are the question each page answers; the line under it says what this view shows.
 const TITLES = {
-  feed: ["Deals", "Every investment, sale and new fund involving foreign money, newest first"],
-  investors: ["Investors", "One page per foreign investor, from the news and from company filings"],
-  network: ["Connections", "Which investors and companies show up on the same deals"],
+  feed: ["Deal Tracker", "Every investment, sale and new fund involving foreign money, newest first"],
+  investors: ["Entity Profiles", "One page per foreign investor, from the news and from company filings"],
+  network: ["Investor Network", "Which investors and companies show up on the same deals"],
   firm: ["Investor profile", "One investor's deals, connections and sources"],
   entity: ["Profile", "Everything the site holds on one name"],
   users: ["Users", "Who signs in and what they open (owner only)"],
-  flows: ["FPI flows", "Foreign funds' purchases and sales of Indian shares and bonds, day by day"],
-  onepager: ["My one-pager", "One page on any investor in our data, and the ones you opened before"],
-  markets: ["Daily flows and limits", "Daily buying and selling on the exchange, FPI limits and what FPIs hold"],
-  filings: ["Bulk deals and filings", "Big trades, merger approvals, company announcements and SEBI filings"],
-  odi: ["Outbound investment", "Money Indian companies sent overseas each month, and where it went (RBI data)"],
-  regulation: ["Rules and circulars", "The rules for foreign money in India, in plain English, and what changed recently"],
-  directory: ["FPI register", "Every foreign fund SEBI allows to invest in Indian markets (FPIs), and what they hold"],
-  gift: ["GIFT City", "India's international finance hub in Gujarat: every fund manager, fund and bank registered there"],
+  flows: ["Inbound Capital", "Foreign funds' purchases and sales of Indian shares and bonds, day by day"],
+  onepager: ["Investor One-Pager", "One page on any investor in our data, and the ones you opened before"],
+  markets: ["FPI Flows & Limits", "Daily buying and selling on the exchange, FPI limits and what FPIs hold"],
+  filings: ["Bulk Deals & Filings", "Big trades, merger approvals, company announcements and SEBI filings"],
+  odi: ["Outbound Investment", "Money Indian companies sent overseas each month, and where it went (RBI data)"],
+  regulation: ["Regulatory Updates", "The rules for foreign money in India, in plain English, and what changed recently"],
+  directory: ["FPI Register", "Every foreign fund SEBI allows to invest in Indian markets (FPIs), and what they hold"],
+  gift: ["GIFT City (IFSC)", "India's international finance hub in Gujarat: every fund manager, fund and bank registered there"],
   health: ["Data & Tools", "When each source last ran, and add a shareholding pattern (owner only)"],
 };
 function setTitle() {
@@ -6650,9 +6650,9 @@ const A_PERKS = [
   ["investors", "Investor profiles", "One page per firm: its deals, holdings and sources."],
   ["network", "Network map", "See which firms invest together and how any two are linked."],
   ["flows", "FPI and FDI flows", "Daily, monthly and yearly since 1992-93, in the currency you chose, with a second in brackets."],
-  ["markets", "Daily flows and limits", "FII/FPI activity, FPI limits, and assets held by country and sector."],
-  ["filings", "Bulk deals and filings", "Bulk and block deals, CCI approvals, announcements and SEBI filings."],
-  ["directory", "FPI register", "Every SEBI-registered FPI, with renewal watch lists."],
+  ["markets", "FPI Flows & Limits", "FII/FPI activity, FPI limits, and assets held by country and sector."],
+  ["filings", "Bulk Deals & Filings", "Bulk and block deals, CCI approvals, announcements and SEBI filings."],
+  ["directory", "FPI Register", "Every SEBI-registered FPI, with renewal watch lists."],
   ["gift", "GIFT City directory", "Every entity IFSCA regulates there, with contact details."],
 ];
 const aIcon = (t) => (document.querySelector(`nav.tabs button[data-tab="${t}"] svg`) || { outerHTML: "" }).outerHTML;
@@ -7808,12 +7808,12 @@ var gnav = { open: null };
 // Six sections, each answering one question a reader brings. "also" lists pages a section owns (they highlight it) without
 // showing them as sub-tabs. Tab ids are unchanged, so old links (#feed, #network, ...) still open the right view.
 const GNAV = [
-  { id: "home", label: "Today", icon: "overview", views: [["overview", "Today", "What happened today, in a few lines"], ["a:brief", "Weekly brief", "One page you can copy or print", { act: "brief" }]] },
-  { id: "money", label: "Flows", icon: "flows", views: [["flows", "Into India", "Are foreign funds buying or selling?"], ["markets", "Daily flows and limits", "Exchange flows, FPI limits and holdings"], ["odi", "Going abroad", "Indian companies investing overseas"]] },
-  { id: "deals", label: "Deals", icon: "feed", views: [["feed", "All deals", "Every investment, sale and new fund"], ["filings", "Bulk deals and filings", "Big trades, approvals and SEBI filings"]] },
-  { id: "who", label: "Investors", icon: "investors", views: [["onepager", "My one-pager", "One page on any investor"], ["investors", "Profiles", "One page per foreign investor"], ["network", "Connections", "Who invests alongside whom"], ["directory", "FPI register", "Foreign funds allowed to invest in Indian markets"]], also: ["firm", "entity"] },
-  { id: "policy", label: "Rules", icon: "regulation", views: [["regulation", "Rule changes", "The rules for foreign money, in plain English"], ["a:rules", "Rulebook", "FPI, FDI and FVCI rules in plain English", { href: "/rules" }]] },
-  { id: "gift", label: "GIFT City", icon: "gift", views: [["gift", "GIFT City", "Fund managers, banks and insurers in GIFT City"]] },
+  { id: "home", label: "Market Pulse", icon: "overview", views: [["overview", "Market Pulse", "What happened today, in a few lines"], ["a:brief", "Weekly Brief", "One page you can copy or print", { act: "brief" }]] },
+  { id: "money", label: "Capital Flows", icon: "flows", views: [["flows", "Inbound Capital", "Are foreign funds buying or selling?"], ["markets", "FPI Flows & Limits", "Exchange flows, FPI limits and holdings"], ["odi", "Outbound Investment", "Indian companies investing overseas"]] },
+  { id: "deals", label: "Deals", icon: "feed", views: [["feed", "Deal Tracker", "Every investment, sale and new fund"], ["filings", "Bulk Deals & Filings", "Big trades, approvals and SEBI filings"]] },
+  { id: "who", label: "Investors", icon: "investors", views: [["onepager", "Investor One-Pager", "One page on any investor"], ["investors", "Entity Profiles", "One page per foreign investor"], ["network", "Investor Network", "Who invests alongside whom"], ["directory", "FPI Register", "Foreign funds allowed to invest in Indian markets"]], also: ["firm", "entity"] },
+  { id: "policy", label: "Regulation", icon: "regulation", views: [["regulation", "Regulatory Updates", "The rules for foreign money, in plain English"], ["a:rules", "Rulebook", "FPI, FDI and FVCI rules in plain English", { href: "/rules" }]] },
+  { id: "gift", label: "GIFT City", icon: "gift", views: [["gift", "GIFT City (IFSC)", "Fund managers, banks and insurers in GIFT City"]] },
   { id: "tools", label: "Owner", icon: "health", views: [] },
 ];
 // The owner menu has no public pages (About and Disclaimer are in the footer), so it is hidden from everyone else.
