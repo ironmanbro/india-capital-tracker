@@ -2,7 +2,7 @@
    decided by the database (is_admin), not by this file. The key below is Clerk's publishable key, which is meant to be public. */
 (function () {
   "use strict";
-  var HOST = "https://driving-mule-9092.clerk.accounts.dev", PUBLISHABLE = "pk_test_ZHJpdmluZy1tdWxlLTkwOTIuY2xlcmsuYWNjb3VudHMuZGV2JA";
+  var HOST = "https://clerk.indiancapitaltracker.com", PUBLISHABLE = "pk_live_Y2xlcmsuaW5kaWFuY2FwaXRhbHRyYWNrZXIuY29tJA";
   var slot = document.getElementById("signin-box");
   function js(src, key) {
     return new Promise(function (ok, no) {

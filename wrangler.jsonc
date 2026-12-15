@@ -4,6 +4,7 @@
   "name": "india-capital-tracker",
   "main": "./worker.js",
   "compatibility_date": "2026-10-01",
+  "routes": [{ "pattern": "indiancapitaltracker.com", "custom_domain": true }],
   "assets": {
     "directory": "./site",
     "binding": "ASSETS",
