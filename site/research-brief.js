@@ -39,8 +39,9 @@
     var head = label || f.name;
     return "<li>" + (head ? "<b>" + esc(head) + "</b>: " : "") + cite(f) + "</li>";
   };
-  var block = function (title, items, empty) {
-    return "<section><h2>" + title + "</h2>" + (items.length ? "<ul>" + items.join("") + "</ul>" : '<p class="ts-none">' + (empty || "Not found") + "</p>") + "</section>";
+  // cls "ts-np" keeps a long section off the one-page print.
+  var block = function (title, items, empty, cls) {
+    return "<section" + (cls ? ' class="' + cls + '"' : "") + "><h2>" + title + "</h2>" + (items.length ? "<ul>" + items.join("") + "</ul>" : '<p class="ts-none">' + (empty || "Not found") + "</p>") + "</section>";
   };
   function html(row, fpi) {
     shown = row;
@@ -50,6 +51,14 @@
     var basics = [["founded", "Founded"], ["hq", "Headquarters"], ["business", "What they do"], ["aum", "Assets under management"], ["revenue", "Revenue"], ["valuation", "Valuation"]].map(function (k) {
       var f = (b.basics || {})[k[0]]; return "<div><dt>" + k[1] + "</dt><dd>" + (f ? cite(f) : "Not found") + "</dd></div>";
     });
+    // Briefs researched before these keys existed lack them altogether.
+    var funds = (b.funds || []).map(function (f) {
+      var bits = [f.fund, f.closed_year ? "closed " + f.closed_year : "", f.raised ? "raised " + f.raised : "", f.stage].filter(Boolean).join(" · ");
+      return "<li>" + cite({ value: bits, url: f.url, as_of: f.as_of }) + "</li>";
+    });
+    var strategy = b.strategy ? '<dl class="ts-dl">' + [["deal_size", "Deal size"], ["control", "Control"], ["style", "Style"], ["sectors", "Sectors"]].map(function (k) {
+      var f = b.strategy[k[0]]; return "<div><dt>" + k[1] + "</dt><dd>" + (f ? cite(f) : "Not found") + "</dd></div>";
+    }).join("") + "</dl>" : '<p class="ts-none">Not researched yet</p>';
     var today = new Date().toISOString().slice(0, 10);
     var fresh = (b.india_deals || []).concat(b.news || []).filter(function (f) { var days = (Date.parse(today) - Date.parse(f.as_of)) / 864e5; return days >= 0 && days <= 90 && f.as_of !== String(row.researched_at).slice(0, 10); })   // undated facts carry the research day: not news
       .sort(function (x, y) { return x.as_of < y.as_of ? 1 : -1; })[0];
@@ -59,12 +68,14 @@
     return '<section class="ts-brief" aria-label="Research brief"><p class="ts-none">Researched ' + esc(dmy(row.researched_at)) + " by Claude. Check the source before quoting a figure." + (auth.admin ? ' <button type="button" class="ts-chk" data-hide>' + hideLabel(row.hidden) + "</button>" : "") + "</p>" +
       (why.length ? '<p class="ts-why"><b>Why call now</b> ' + why.map(esc).join(" · ") + "</p>" : "") +
       '<section><h2>FPI health check</h2><p class="ts-health" data-h="' + esc(health) + '"><b>' + esc(health) + "</b>" + (detail ? " · " + esc(detail) : "") + "</p></section>" +
-      (auth.admin ? block("Talking points <small>Suggested by Claude</small>", points) : "") +
-      block("Red flags", list("red_flags"), "None found in sources searched") +
-      (family.length ? '<section><h2>Related entities <small>India family</small></h2><p class="ts-root">' + esc(row.name || "This investor") + '</p><ul class="ts-tree">' + family.join("") + "</ul></section>"
-        : block("Related entities", [], b.related ? "None found in sources searched" : "Not checked yet")) +
-      '<section><h2>Company basics</h2><dl class="ts-dl">' + basics.join("") + "</dl></section>" + block("Global leadership", list("leadership")) + block("India presence", list("india_offices")) +
-      block("India team", list("india_team")) + block("India investments and deals", list("india_deals")) + block("Latest news", list("news")) + "</section>";
+      (auth.admin ? block("Talking points <small>Suggested by Claude</small>", points, "", "ts-np") : "") +
+      "<section><h2>Strategy</h2>" + strategy + "</section>" + block("Funds", funds, b.funds ? "Not found" : "Not researched yet", "ts-funds") +
+      block("Red flags", list("red_flags"), "None found in sources searched", "ts-flags") +
+      (family.length ? '<section class="ts-np"><h2>Related entities <small>India family</small></h2><p class="ts-root">' + esc(row.name || "This investor") + '</p><ul class="ts-tree">' + family.join("") + "</ul></section>"
+        : block("Related entities", [], b.related ? "None found in sources searched" : "Not checked yet", "ts-np")) +
+      '<section class="ts-np"><h2>Company basics</h2><dl class="ts-dl">' + basics.join("") + "</dl></section>" + block("Global leadership", list("leadership"), "", "ts-np") + block("India presence", list("india_offices"), "", "ts-np") +
+      block("India team", list("india_team"), "", "ts-np") + block("India investments and deals", list("india_deals"), "", "ts-np") + block("Latest news", list("news"), "", "ts-np") +
+      '<p class="ts-none ts-ponly">The full research brief is on the site.</p></section>';
   }
   // Signed-in users who are not the owner reach the database only through two functions, with their Clerk token.
   var member = function () { return !auth.admin && !!(window.Clerk && Clerk.session); };

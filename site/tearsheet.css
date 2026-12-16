@@ -149,6 +149,18 @@ body.tear-on{overflow:hidden}
 /* Quiet and health lines: the page theme greys them below readable on the dark sheet. */
 :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-none{color:#94A3B8!important}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-health{color:#E2E8F0!important}.ts-brief .ts-src a{white-space:nowrap}
 @media print{:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-none{color:#475569!important}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-health{color:#0F172A!important}}
+/* One A4 page: the long research sections stay on screen only. */
+.ts-ponly{display:none}
+@media print{.ts-brief .ts-np,.ts .ts-more{display:none!important}.ts .ts-ponly{display:inline}.ts-brief{gap:8px;margin-top:10px;font-size:10px;line-height:1.35}
+  .ts-brief .ts-dl div{font-size:10px}.ts-brief .ts-funds li:nth-child(n+5),.ts-brief .ts-flags li:nth-child(n+4){display:none}
+  .ts-brief li{margin-bottom:1px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  #tear .ts{zoom:.8}
+  .ts .ts-t tbody tr:nth-child(n+6),.ts .ts-d li:nth-child(n+4),.ts .ts-co li:nth-child(n+4),.ts .ts-s:nth-of-type(n+4){display:none}
+  :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts .ts-t td{padding:2px 4px 2px 0!important}
+  .ts .ts-d li,.ts .ts-co li{padding:2px 0!important;margin:0!important}
+  .ts .ts-d a{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ts-col{gap:8px!important}.ts h2{margin-bottom:4px!important}.ts-kpis{margin:8px 0!important}.ts-why{margin-top:8px!important;padding:6px 10px!important}
+  .ts-brief .ts-dl div{padding:1px 0!important}.ts-f{margin-top:6px!important;padding-top:4px!important}}
 /* Why call now, the family picture and the checked mark. */
 .ts-why{margin:18px 0 0;padding:12px 16px;border-radius:12px;border:1px solid rgba(16,185,129,.45);background:rgba(16,185,129,.08);overflow-wrap:anywhere}
 :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-why{color:#E2E8F0!important}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-why b{color:#34D399!important;margin-right:8px}
