@@ -2010,6 +2010,16 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   html body .filterbar{padding:6px 10px!important}
   html body #kpi-note{margin:0 0 6px!important;font-size:.7rem!important;line-height:1.25!important}
 }
+/* Regulatory Updates on a laptop: the rule timeline on the left; the year chart, taking-effect-soon, before/after, calendar and library in a rail on the right. */
+@media (min-width:1200px) and (min-height:680px){
+  #tab-regulation:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 12px;height:calc(100vh - 150px);min-height:480px}
+  #tab-regulation:not([hidden]):not(#x1):not(#x2)>.rulebook{grid-column:1/-1;grid-row:1;margin:0!important;padding:8px 14px!important;min-height:0!important}
+  #tab-regulation:not([hidden]):not(#x1):not(#x2)>p.sub{display:none}
+  #tab-regulation:not([hidden]):not(#x1):not(#x2)>#reg-body{grid-column:1;grid-row:2;overflow:auto;min-height:0}
+  #tab-regulation:not([hidden]):not(#x1):not(#x2)>.rg-rail{grid-column:2;grid-row:2;overflow:auto;min-height:0;padding-right:2px}
+  #tab-regulation:not([hidden]):not(#x1):not(#x2)>.rg-rail>.acc,#tab-regulation:not([hidden]):not(#x1):not(#x2)>.rg-rail>.reglib{margin:0 0 8px}
+  #tab-regulation:not([hidden]):not(#x1):not(#x2) #reg-sum{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px;margin:0 0 8px!important}
+}
 </style>
 <style id="redesign">
 /* =====================================================================================================
@@ -2710,12 +2720,11 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
   <section id="tab-regulation" hidden>
     <a class="rulebook" href="/rules">Rulebook: FPI, FDI and FVCI &mdash; plain-English summaries, official documents and the latest changes</a>
     <p class="sub" style="margin:0 0 12px"><span class="lg">Official documents from SEBI, RBI, IFSCA and other regulators that change the rules for foreign investment and for GIFT City: FPI, FVCI, FDI, ODI and IFSC entities. IFSCA items are listed with the official title and a link; they are not summarised. Summaries state only what changed, for whom and from when; always read the official document.</span><span class="sm">SEBI and RBI rule changes for foreign investment. Read the official document.</span></p>
-    <div class="tsum" id="reg-sum"></div>
     <div id="reg-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div>
-    <details class="acc" id="acc-diff"><summary><span class="acc-t">Before vs after</span><span class="acc-s">Major rule changes side by side: the old rule, the new rule, and when it takes effect</span></summary><div class="acc-body"><div id="diff-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div></div></details>
+    <div class="rg-rail"><div class="tsum" id="reg-sum"></div><details class="acc" id="acc-diff"><summary><span class="acc-t">Before vs after</span><span class="acc-s">Major rule changes side by side: the old rule, the new rule, and when it takes effect</span></summary><div class="acc-body"><div id="diff-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div></div></details>
     <details class="acc" id="acc-cal"><summary><span class="acc-t">Compliance calendar</span><span class="acc-s">Rules by the date they take effect: what is coming up and what changed in the last 90 days</span></summary><div class="acc-body"><section class="watch" id="compcal" aria-label="Compliance calendar"></section></div></details>
     <details class="reglib" id="reglib"><summary><h3>Laws and regulations that apply to foreign investment (60)</h3><span>FEMA and RBI, FDI policy, SEBI, anti-money laundering, company law, tax, other laws, GIFT City</span></summary><div id="reglib-body"></div></details>
-    <details class="acc" id="acc-wht"><summary><span class="acc-t">Withholding tax on payments to non-residents</span><span class="acc-s">Domestic rates before treaty relief</span></summary><div class="acc-body"><section class="watch" id="whtref" aria-label="Withholding tax reference"></section></div></details>
+    <details class="acc" id="acc-wht"><summary><span class="acc-t">Withholding tax on payments to non-residents</span><span class="acc-s">Domestic rates before treaty relief</span></summary><div class="acc-body"><section class="watch" id="whtref" aria-label="Withholding tax reference"></section></div></details></div>
   </section>
 
   <section id="tab-odi" hidden>
