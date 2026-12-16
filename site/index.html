@@ -2113,6 +2113,18 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   main section[id^="tab-"]:not([hidden])>:nth-child(5){animation-delay:.2s}
   main section[id^="tab-"]:not([hidden])>:nth-child(n+6){animation-delay:.25s}
 }
+/* Market Pulse cards: the card title stays put while its content scrolls; the flows chart stacks rings + figures over the daily bars. */
+@media (min-width:1200px) and (min-height:680px){
+  #tab-overview:not(#x1):not(#x2):not(#x3) :is(#ov-chart-card,#ov-week-card,#ov-deals-card){padding-top:0!important}
+  #tab-overview:not(#x1):not(#x2):not(#x3) :is(#ov-chart-card,#ov-week-card,#ov-deals-card)>.ovh{position:sticky;top:0;z-index:3;background:var(--panel);margin:0 -4px 8px!important;padding:14px 4px 8px!important;border-bottom:1px solid var(--line);flex-wrap:nowrap;gap:8px}
+  #tab-overview:not(#x1):not(#x2):not(#x3) :is(#ov-week-card,#ov-deals-card)>.ovh button{white-space:nowrap;flex:none}
+  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-chart-card .flowwrap{grid-template-columns:minmax(0,1fr)!important;gap:8px}
+  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-flow .rings{display:flex;flex-wrap:nowrap;align-items:center;gap:12px}
+  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-flow .rings>svg{width:96px;height:96px;flex:none}
+  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-flow .rstats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1;min-width:0}
+  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-flow .rstats>div{padding:6px 8px!important;min-width:0}
+  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-flow .rstats b{font-size:.875rem!important;line-height:1.25!important}
+}
 </style>
 <style id="redesign">
 /* =====================================================================================================
