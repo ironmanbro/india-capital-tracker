@@ -2079,6 +2079,11 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body>.fpane[data-p="1"]{grid-column:2}
   #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body>.fpane[data-p="2"]{grid-column:3}
 }
+/* Investor One-Pager on a laptop: search and your saved one-pagers on the left, the one-pager itself on the right. */
+@media (min-width:1200px) and (min-height:680px){
+  #tab-onepager:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:400px minmax(0,1fr);gap:12px;height:calc(100vh - 150px);min-height:480px}
+  #tab-onepager:not([hidden]):not(#x1):not(#x2)>.op-side,#tab-onepager:not([hidden]):not(#x1):not(#x2)>#op-res{overflow:auto;min-height:0}
+}
 </style>
 <style id="redesign">
 /* =====================================================================================================
@@ -2556,13 +2561,14 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
   </section>
 
   <section id="tab-onepager" hidden>
-    <p class="note">Type an investor's name. You get one page: what they bought and sold, filed stakes, and registrations, each with its source.</p>
+    <div class="op-side"><p class="note">Type an investor's name. You get one page: what they bought and sold, filed stakes, and registrations, each with its source.</p>
     <input type="search" id="op-q" placeholder="Investor name, for example Blackstone" aria-label="Investor name" autocomplete="off" style="width:100%;min-height:52px;margin:0 0 8px">
     <p class="sub op-try">Try: <button type="button" class="reset">Blackstone</button> <button type="button" class="reset">GIC</button> <button type="button" class="reset">CPPIB</button></p>
     <div id="rq" hidden></div>
     <h2 class="fsec" id="op-h">Your one-pagers</h2>
     <div class="seg" id="op-f" role="group" aria-label="Show" style="margin-bottom:12px" hidden></div>
     <div id="op-list"></div>
+    </div>
     <div id="op-res"></div>
   </section>
 
