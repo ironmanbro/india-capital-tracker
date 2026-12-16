@@ -1944,7 +1944,7 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   html .wrap{max-width:1680px!important;margin:0 auto!important;padding:8px 24px 24px!important}
   html body header{margin-bottom:8px!important}
   html body header h1{font-size:1.375rem!important}
-  #tab-overview:not(#x1):not(#x2):not(#x3){display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch}
+  #tab-overview:not([hidden]):not(#x1):not(#x2):not(#x3){display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch}
   #tab-overview:not(#x1):not(#x2):not(#x3)>*{grid-column:1/-1;min-width:0}
   #tab-overview:not(#x1):not(#x2):not(#x3) .split{display:contents}
   #tab-overview:not(#x1):not(#x2):not(#x3) #ov-chart-card{grid-column:1;grid-row:4}
@@ -1972,6 +1972,43 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   #tab-overview:not(#x1):not(#x2):not(#x3) .k4 .s2,#tab-overview:not(#x1):not(#x2):not(#x3) .k4 .kg{display:inline!important;margin-right:6px}
   #tab-overview:not(#x1):not(#x2):not(#x3) .k4,#tab-overview:not(#x1):not(#x2):not(#x3) .tc{padding:6px 12px!important}
   #tab-overview:not(#x1):not(#x2):not(#x3) .tc .s2{font-size:.7rem!important}
+}
+/* Inbound Capital on a laptop: the FPI chart owns the left, the five secondary topics sit in a rail on the right; each scrolls by itself. */
+@media (min-width:1200px) and (min-height:680px){
+  #tab-flows:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1fr) 500px;grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:calc(100vh - 150px);min-height:480px}
+  #tab-flows:not([hidden]):not(#x1):not(#x2)>#fl-take{grid-column:1/-1;grid-row:1;margin:0}
+  #tab-flows:not([hidden]):not(#x1):not(#x2)>p.sub,#tab-flows:not([hidden]):not(#x1):not(#x2)>#fl-nav,#tab-flows:not([hidden]):not(#x1):not(#x2)>#fl-sum:empty{display:none}
+  #tab-flows:not([hidden]):not(#x1):not(#x2)>#sec-fpi{grid-column:1;grid-row:2;overflow:auto;min-height:0;margin:0}
+  #tab-flows:not([hidden]):not(#x1):not(#x2)>.fl-rail{grid-column:2;grid-row:2;overflow:auto;min-height:0;padding-right:2px}
+  #tab-flows:not([hidden]):not(#x1):not(#x2)>.fl-rail>.acc{margin:0 0 8px}
+  #tab-flows:not([hidden]):not(#x1):not(#x2) #sec-fpi>p.note:first-of-type{display:none}
+  #tab-flows:not([hidden]):not(#x1):not(#x2) .ftiles{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+  #tab-flows:not([hidden]):not(#x1):not(#x2) #sec-fpi{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;align-content:flex-start}
+  #tab-flows:not([hidden]):not(#x1):not(#x2) #sec-fpi>h2.fsec{margin:0;flex:1 1 auto}
+  #tab-flows:not([hidden]):not(#x1):not(#x2) #sec-fpi>#fpiview{margin:0}
+  #tab-flows:not([hidden]):not(#x1):not(#x2) #sec-fpi>#fpi-dailyctl,#tab-flows:not([hidden]):not(#x1):not(#x2) #sec-fpi>.fpane{flex:1 0 100%;min-width:0}
+  #tab-flows:not([hidden]):not(#x1):not(#x2) #fcover{display:none}
+  #tab-flows:not([hidden]):not(#x1):not(#x2) .ftile{padding:8px 12px!important;min-height:0!important}
+  #tab-flows:not([hidden]):not(#x1):not(#x2) .ftile .n{font-size:1.25rem!important;line-height:1.2!important}
+  #tab-flows:not([hidden]):not(#x1):not(#x2) .ftile .s{font-size:.7rem!important;line-height:1.25!important}
+  #tab-flows:not([hidden]):not(#x1):not(#x2) .fperiod{margin:0 0 8px!important}
+}
+/* Deal Tracker on a laptop: filters and counts stay compact on top; the board's four columns (or the list) fill the rest and scroll by themselves. */
+@media (min-width:1200px) and (min-height:680px){
+  #tab-feed:not([hidden]):not(#x1):not(#x2){display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+  #tab-feed:not([hidden]):not(#x1):not(#x2)>.dsrc{flex:1 1 0;margin:0!important;font-size:.72rem}
+  #tab-feed:not([hidden]):not(#x1):not(#x2)>.fbar{margin:0}
+  #tab-feed:not([hidden]):not(#x1):not(#x2)>#fnote-slot{flex:0 0 100%}
+  #tab-feed:not([hidden]):not(#x1):not(#x2)>#board,#tab-feed:not([hidden]):not(#x1):not(#x2)>#feed{flex:1 0 100%;height:calc(100vh - 510px);min-height:260px;overflow:auto;margin:0}
+  #tab-feed:not([hidden]):not(#x1):not(#x2)>#board{grid-template-rows:minmax(0,1fr)}
+  #tab-feed:not([hidden]):not(#x1):not(#x2)>#board>.bcol{overflow:auto;min-height:0}
+  html body #kpis{gap:8px!important;margin-bottom:6px!important}
+  html body #kpis .kpi{padding:8px 14px!important;min-height:0!important;height:auto!important}
+  html body #kpis .kpi{display:flex!important;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+  html body #kpis .kpi .n{font-size:1.4rem!important;line-height:1.15!important}
+  html body #kpis .kpi .s{display:none}
+  html body .filterbar{padding:6px 10px!important}
+  html body #kpi-note{margin:0 0 6px!important;font-size:.7rem!important;line-height:1.25!important}
 }
 </style>
 <style id="redesign">
@@ -2604,7 +2641,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
 
     </div>
     </section>
-    <details class="acc" id="acc-mctx" open><summary><span class="acc-t">Market context</span><span class="acc-s">What is happening around FPI money: hedging cost, US rates and dollar, India VIX and US-listed India ETFs</span></summary><div class="acc-body">
+    <div class="fl-rail"><details class="acc" id="acc-mctx" open><summary><span class="acc-t">Market context</span><span class="acc-s">What is happening around FPI money: hedging cost, US rates and dollar, India VIX and US-listed India ETFs</span></summary><div class="acc-body">
     <section class="fxd" id="mctx" aria-label="Market context"></section>
     </div></details>
     <details class="acc" id="acc-fx"><summary><span class="acc-t">Rupee, dollar and reserves</span><span class="acc-s">Exchange rates, USD/INR against FPI money, forward premia and India’s forex reserves</span></summary><div class="acc-body">
@@ -2667,7 +2704,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
     <section class="fxd" id="fxbig" aria-label="Large deals that will move dollars"></section>
     <section class="watch" id="idxev" aria-label="Index changes"></section>
     </div></details>
-    <div class="ftip" id="ftip" role="tooltip" hidden></div>
+    <div class="ftip" id="ftip" role="tooltip" hidden></div></div>
   </section>
 
   <section id="tab-regulation" hidden>
