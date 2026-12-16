@@ -2084,6 +2084,17 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   #tab-onepager:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:400px minmax(0,1fr);gap:12px;height:calc(100vh - 150px);min-height:480px}
   #tab-onepager:not([hidden]):not(#x1):not(#x2)>.op-side,#tab-onepager:not([hidden]):not(#x1):not(#x2)>#op-res{overflow:auto;min-height:0}
 }
+/* Investor Network on a laptop: the graph fills the screen, with the firm panel beside it. */
+@media (min-width:1200px) and (min-height:680px){
+  #tab-network:not([hidden]):not(#x1):not(#x2){display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:480px}
+  #tab-network:not([hidden]):not(#x1):not(#x2)>p.sub{display:none}
+  #tab-network:not([hidden]):not(#x1):not(#x2) .netmore{margin:0 0 6px}
+  #tab-network:not([hidden]):not(#x1):not(#x2) .netmore .netbar{margin:0 0 4px}
+  #tab-network:not([hidden]):not(#x1):not(#x2) .netwrap{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 380px;align-items:stretch}
+  #tab-network:not([hidden]):not(#x1):not(#x2) .netsvg{height:100%;min-height:0}
+  #tab-network:not([hidden]):not(#x1):not(#x2) .netsvg svg{height:100%}
+  #tab-network:not([hidden]):not(#x1):not(#x2) .netpanel{max-height:none;min-height:0}
+}
 </style>
 <style id="redesign">
 /* =====================================================================================================
