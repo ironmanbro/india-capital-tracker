@@ -2758,17 +2758,17 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
 
     </div>
     </section>
-    <div class="fl-rail"><details class="acc" id="acc-mctx" open><summary><span class="acc-t">Market context</span><span class="acc-s">What is happening around FPI money: hedging cost, US rates and dollar, India VIX and US-listed India ETFs</span></summary><div class="acc-body">
+    <div class="fl-rail"><details class="acc" id="acc-mctx" name="fl-rail" open><summary><span class="acc-t">Market context</span><span class="acc-s">What is happening around FPI money: hedging cost, US rates and dollar, India VIX and US-listed India ETFs</span></summary><div class="acc-body">
     <section class="fxd" id="mctx" aria-label="Market context"></section>
     </div></details>
-    <details class="acc" id="acc-fx"><summary><span class="acc-t">Rupee, dollar and reserves</span><span class="acc-s">Exchange rates, USD/INR against FPI money, forward premia and India’s forex reserves</span></summary><div class="acc-body">
+    <details class="acc" id="acc-fx" name="fl-rail"><summary><span class="acc-t">Rupee, dollar and reserves</span><span class="acc-s">Exchange rates, USD/INR against FPI money, forward premia and India’s forex reserves</span></summary><div class="acc-body">
     <section class="fxd" id="fxdesk" aria-label="FX desk"></section>
     <section class="fxd" id="fxres" aria-label="Forex reserves"></section>
     </div></details>
-    <details class="acc" id="acc-debt"><summary><span class="acc-t">FPI debt limits and FAR bonds</span><span class="acc-s">How much of the limits foreign investors have used, and who holds which government bonds</span></summary><div class="acc-body">
+    <details class="acc" id="acc-debt" name="fl-rail"><summary><span class="acc-t">FPI debt limits and FAR bonds</span><span class="acc-s">How much of the limits foreign investors have used, and who holds which government bonds</span></summary><div class="acc-body">
     <section class="watch" id="debtlim" aria-label="FPI debt limits"></section>
     </div></details>
-    <details class="acc" id="acc-fdi"><summary><span class="acc-t">FDI: foreign direct investment</span><span class="acc-s">Long-term stakes in Indian companies, by source country, sector and state</span></summary><div class="acc-body">
+    <details class="acc" id="acc-fdi" name="fl-rail"><summary><span class="acc-t">FDI: foreign direct investment</span><span class="acc-s">Long-term stakes in Indian companies, by source country, sector and state</span></summary><div class="acc-body">
     <p class="note" id="dpiit-sub">Long-term stakes in Indian companies. From DPIIT's quarterly FDI fact sheet, by financial year.</p>
     <div class="seg viewseg" role="group" aria-label="View" id="fdiview"><button type="button" data-v="1" aria-pressed="true">Where it comes from</button><button type="button" data-v="2" aria-pressed="false">Where it goes</button><button type="button" data-v="3" aria-pressed="false">Over 26 years</button><button type="button" data-v="4" aria-pressed="false">Cap &amp; route check</button></div>
     <div class="fpane" data-p="1">
@@ -2817,7 +2817,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
     <div id="dpiit-pubs"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div>
     </div></details>
     </div></details>
-    <details class="acc" id="acc-big"><summary><span class="acc-t">Large deals and index changes</span><span class="acc-s">Agreed or completed deals of USD 250 million or more that move dollars, and index decisions that move foreign money</span></summary><div class="acc-body">
+    <details class="acc" id="acc-big" name="fl-rail"><summary><span class="acc-t">Large deals and index changes</span><span class="acc-s">Agreed or completed deals of USD 250 million or more that move dollars, and index decisions that move foreign money</span></summary><div class="acc-body">
     <section class="fxd" id="fxbig" aria-label="Large deals that will move dollars"></section>
     <section class="watch" id="idxev" aria-label="Index changes"></section>
     </div></details>
@@ -5228,6 +5228,7 @@ function regroup(box, o) {
     const makeAcc = (g) => {
       const note = g.nodes.find((x) => x.matches && x.matches("p.note")), sub = note ? accSub(note.textContent) : "";
       const d = document.createElement("details"); d.className = "acc acc-in"; d.dataset.k = box.id + ":" + g.title;
+      if (box.closest(".fl-rail")) d.name = "in-" + box.id;   // one section open at a time, or the rail turns into a wall
       d.open = accState.has(d.dataset.k) ? accState.get(d.dataset.k) : (o.open || []).includes(g.title);
       d.innerHTML = `<summary><span class="acc-t">${esc(g.title)}</span><span class="acc-s">${esc(sub)}</span></summary><div class="acc-body"></div>`;
       const body = d.querySelector(".acc-body"); g.nodes.forEach((x) => body.append(x)); g.h.remove(); return d;
