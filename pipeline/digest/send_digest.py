@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 
 URL = os.environ.get("SUPABASE_URL", "https://urpphqybqmxlwhjghsmf.supabase.co")
 PUB = os.environ.get("SUPABASE_KEY", "sb_publishable_zSo8W_FfT_fZEcfMWoumOw_Yv9mmVWB")
-SITE = os.environ.get("SITE_URL", "https://india-capital-tracker.ironmanbro.workers.dev")
+SITE = os.environ.get("SITE_URL", "https://indiancapitaltracker.com")
 IST = timezone(timedelta(hours=5, minutes=30))
 
 def get(path, key=PUB):

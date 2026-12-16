@@ -7,7 +7,7 @@
 <meta name="description" content="Track foreign capital moving into and out of India: investments, exits, FPI and FDI flows, and offshore and GIFT City fund launches, in one place.">
 <meta name="author" content="Kishan Singhania">
 <meta name="theme-color" content="#0a0c11">
-<link rel="canonical" href="https://india-capital-tracker.ironmanbro.workers.dev/">
+<link rel="canonical" href="https://indiancapitaltracker.com/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -21,15 +21,15 @@
 <meta property="og:site_name" content="Indian Capital Tracker">
 <meta property="og:title" content="Indian Capital Tracker: foreign capital into and out of India">
 <meta property="og:description" content="Track foreign capital moving into and out of India: investments, exits, FPI and FDI flows, and offshore and GIFT City fund launches, in one place.">
-<meta property="og:url" content="https://india-capital-tracker.ironmanbro.workers.dev/">
-<meta property="og:image" content="https://india-capital-tracker.ironmanbro.workers.dev/og.png">
+<meta property="og:url" content="https://indiancapitaltracker.com/">
+<meta property="og:image" content="https://indiancapitaltracker.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Indian Capital Tracker: foreign capital moving into and out of India. Built by Kishan Singhania.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Indian Capital Tracker: foreign capital into and out of India">
 <meta name="twitter:description" content="Track foreign capital moving into and out of India: investments, exits, FPI and FDI flows, and offshore and GIFT City fund launches, in one place.">
-<meta name="twitter:image" content="https://india-capital-tracker.ironmanbro.workers.dev/og.png">
+<meta name="twitter:image" content="https://indiancapitaltracker.com/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js")</script>
@@ -1201,6 +1201,8 @@ body.home-more #d-more{display:none}
 .acc[open]>summary::after{transform:rotate(-135deg)}
 .acc-t{font-weight:700;font-size:1.0625rem}
 .acc-s{grid-column:1;color:var(--muted);font-size:0.8125rem}
+/* the open section repeats this line as its own note, so show it only while folded */
+.acc[open]>summary .acc-s{display:none}
 .acc-body{padding:2px 18px 18px}
 .acc-in{background:transparent;margin:14px 0 0}
 .acc-in>summary{padding:12px 14px}.acc-in .acc-t{font-size:0.9375rem}
@@ -2241,6 +2243,11 @@ R{
 @media (pointer:coarse){
   :root:not(#r1):not(#r2):not(#r3) :is(main a:not([class]),.src-tag,.cnt,.flink,.mx-i,a.title){position:relative}
   :root:not(#r1):not(#r2):not(#r3) :is(main a:not([class]),.src-tag,.cnt,.flink,.mx-i,a.title)::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
+}
+/* WCAG 2.5.8: the same invisible hit area at 24px for mouse pointers */
+@media (pointer:fine){
+  :root:not(#r1):not(#r2):not(#r3) :is(main a:not([class]),.src-tag,.cnt,.flink,.mx-i,a.title){position:relative}
+  :root:not(#r1):not(#r2):not(#r3) :is(main a:not([class]),.src-tag,.cnt,.flink,.mx-i,a.title)::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:24px;transform:translateY(-50%)}
 }
 /* ui-craft review: one lead figure on Home (the largest deal); the rest stay smaller. */
 :root:not(#r1):not(#r2):not(#r3) .tc{container-type:inline-size}

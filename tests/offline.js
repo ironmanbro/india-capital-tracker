@@ -215,7 +215,7 @@ const T = {
   async owner(browser, base) {
     const run = async (path, user, isAdmin) => {
       const r = await open(browser, base, "/"); const clerk = [], tokens = [];
-      await r.ctx.route(/clerk.accounts.dev/, (q) => { const u = q.request().url(); clerk.push(u); q.fulfill({ status: 200, contentType: "text/javascript", headers: { "access-control-allow-origin": "*" }, body: /ui.browser/.test(u) ? "window.__internal_ClerkUICtor = 1;" : "window.Clerk = { load: async () => {}, user: " + JSON.stringify(user) + ", session: { getToken: async () => 'clerk-token' }, mountSignIn: (el) => { el.textContent = 'FAKE SIGN IN'; }, signOut: async () => {} };" }); });
+      await r.ctx.route(/clerk\.accounts\.dev|clerk\.indiancapitaltracker\.com/, (q) => { const u = q.request().url(); clerk.push(u); q.fulfill({ status: 200, contentType: "text/javascript", headers: { "access-control-allow-origin": "*" }, body: /ui.browser/.test(u) ? "window.__internal_ClerkUICtor = 1;" : "window.Clerk = { load: async () => {}, user: " + JSON.stringify(user) + ", session: { getToken: async () => 'clerk-token' }, mountSignIn: (el) => { el.textContent = 'FAKE SIGN IN'; }, signOut: async () => {} };" }); });
       await r.ctx.route(/is_admin|research_requests/, (q) => { if (q.request().method() !== "OPTIONS") tokens.push(q.request().headers().authorization); q.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: /is_admin/.test(q.request().url()) ? String(isAdmin) : "[]" }); });
       await r.p.goto(base + path); await r.p.waitForFunction(() => state.urlReady); await r.p.waitForTimeout(1500);
       return { ...r, clerk, tokens };
