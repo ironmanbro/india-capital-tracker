@@ -1909,11 +1909,11 @@ html:root:not(#a):not(#b) .newtag{display:inline-flex!important;align-items:cent
 .tc{padding:12px 16px;border-right:1px solid var(--line);min-width:0;min-height:96px}.tc:last-child{border-right:0}
 .tc .l{font:500 11px var(--font-mono,"Geist Mono",monospace);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .tc .v{font:600 18px/1.3 var(--font-mono,"Geist Mono",monospace);margin:5px 0 4px;color:var(--hi);overflow-wrap:anywhere}.tc .v.in{color:var(--in)}.tc .v.out{color:var(--out)}
-.tc .s2{font:12px/1.55 var(--font-mono,"Geist Mono",monospace);color:var(--muted)}.tc .s2 a{color:var(--ink)}
+.tc .s2{font:12px/1.55 var(--font-mono,"Geist Mono",monospace);color:var(--muted)}.tc .s2 a{color:var(--ink)}.tc small{font-size:11px;font-weight:400;color:var(--muted)}
 /* WCAG 2.5.8: standalone controls are at least 24x24 CSS px on desktop too */
 .link,.pl-brand{min-height:24px;min-width:24px}.link{display:inline-flex;align-items:center}
 /* Reserve the filled height of the tape cells so the hero does not jump when data arrives (measured 108-170px) */
-@media (max-width:1000px){.tc{min-height:170px}}@media (max-width:520px){.tc{min-height:150px}}.tc small{font-size:11px;font-weight:400;color:var(--muted)}
+@media (max-width:1000px){.tc{min-height:170px}}@media (max-width:520px){.tc{min-height:150px}}
 @media (max-width:1000px){.tape-cells{grid-template-columns:repeat(2,1fr)}.tc:nth-child(2){border-right:0}.tc:nth-child(-n+2){border-bottom:1px solid var(--line)}}
 @media (max-width:520px){.tape-cells{grid-template-columns:1fr}.tc{border-right:0;border-bottom:1px solid var(--line)}.tc:last-child{border-bottom:0}.tape-h span:last-child{margin-left:0}}
 /* ----- Light theme: the new surfaces and titles follow the theme (they were hard-coded dark) ----- */
