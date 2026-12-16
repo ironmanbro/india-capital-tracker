@@ -1941,7 +1941,7 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
 /* Market Pulse on a laptop: one screen. Tape, role + search row, key figures, then chart | this week | top deals side by side.
    Everything else (network shortcuts, "More on Home") stays below for a scroll. Phones and short windows keep the stacked page. */
 @media (min-width:1200px) and (min-height:680px){
-  html .wrap{max-width:1680px!important;margin:0 auto!important;padding:8px 24px 24px!important}
+  html:root:not(#a):not(#b):not(#c):not(#d) .wrap{max-width:1680px!important;margin:0 auto!important;padding:8px 24px 24px!important}
   html body header{margin-bottom:8px!important}
   html body header h1{font-size:1.375rem!important}
   #tab-overview:not([hidden]):not(#x1):not(#x2):not(#x3){display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch}
@@ -2030,6 +2030,17 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   #tab-directory:not([hidden]):not(#x1):not(#x2)>.dr-main{grid-column:1;grid-row:3;overflow:auto;min-height:0}
   #tab-directory:not([hidden]):not(#x1):not(#x2)>.dr-rail{grid-column:2;grid-row:3;overflow:auto;min-height:0;padding-right:2px}
   #tab-directory:not([hidden]):not(#x1):not(#x2) #regx-sum{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px;margin:0 0 8px!important}
+}
+/* Entity Profiles on a laptop: filters and the investor list on the left; country briefing and the constellation chart in a rail on the right. */
+@media (min-width:1200px) and (min-height:680px){
+  #tab-investors:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:10px 12px;height:calc(100vh - 150px);min-height:480px}
+  #tab-investors:not([hidden]):not(#x1):not(#x2)>.iv-main{grid-column:1;overflow:auto;min-height:0}
+  #tab-investors:not([hidden]):not(#x1):not(#x2)>.iv-rail{grid-column:2;overflow:auto;min-height:0;padding-right:2px}
+  #tab-investors:not([hidden]):not(#x1):not(#x2)>.iv-rail>section{margin:0 0 8px}
+  #tab-investors:not([hidden]):not(#x1):not(#x2) #isumm{gap:8px!important;margin-bottom:8px!important}
+  #tab-investors:not([hidden]):not(#x1):not(#x2) #isumm>div{padding:8px 12px!important;min-height:0!important}
+  #tab-investors:not([hidden]):not(#x1):not(#x2) #isumm b{font-size:1.3rem!important;line-height:1.15!important}
+  #tab-investors:not([hidden]):not(#x1):not(#x2) #isumm small{display:none}
 }
 </style>
 <style id="redesign">
@@ -2520,7 +2531,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
 
   <section id="tab-investors" hidden>
     <div id="leads" hidden></div>
-    <div class="seg" id="iview" role="group" aria-label="Investors from" style="margin-bottom:10px">
+    <div class="iv-main"><div class="seg" id="iview" role="group" aria-label="Investors from" style="margin-bottom:10px">
       <button type="button" data-v="all" aria-pressed="true">All</button>
       <button type="button" data-v="news" aria-pressed="false">In the news</button>
       <button type="button" data-v="holders" aria-pressed="false">Filed holders</button>
@@ -2552,13 +2563,14 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
     <p class="sub" id="isum" style="margin:0 0 10px"></p>
     <div id="investors"></div>
     <div style="text-align:center;margin-top:12px"><button class="reset" id="imore" hidden>Show more investors</button></div>
-    <section class="watch" id="cbrief" aria-label="Country briefing"></section>
+    </div>
+    <div class="iv-rail"><section class="watch" id="cbrief" aria-label="Country briefing"></section>
     <section class="iconst" aria-label="Investor constellation">
       <div class="iconst-h"><div><h3>Constellation</h3><div class="sub">Who invested in what, and who else is in the same companies. Click any dot to open its profile. Hold Shift (or Ctrl) while clicking to move the chart to that dot, or pick a firm from the list.</div></div>
         <div class="iconst-ctl"><select id="cpick" aria-label="Centre the chart on"></select><select id="chops" aria-label="Hops"><option value="2">2 hops</option><option value="3">3 hops</option></select></div></div>
       <div class="iconst-w" id="iconst"></div>
       <div class="iconst-k"><span><i style="background:var(--accent)"></i>Investor</span><span><i style="background:#5cc6b0"></i>Indian company</span><span><i style="background:var(--exit);border-radius:2px"></i>Exit link</span><span>Numbers on the lines: largest agreed or completed deal, and the stake held where a shareholding filing shows one</span></div>
-    </section>
+    </section></div>
   </section>
 
   <section id="tab-network" hidden>
