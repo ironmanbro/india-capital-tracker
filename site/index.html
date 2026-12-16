@@ -1955,7 +1955,6 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   #tab-overview:not(#x1):not(#x2):not(#x3) #ov-chart-card{grid-column:1;grid-row:4}
   #tab-overview:not(#x1):not(#x2):not(#x3) #ov-week-card{grid-column:2;grid-row:4}
   #tab-overview:not(#x1):not(#x2):not(#x3) #ov-deals-card{grid-column:3;grid-row:4}
-  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-chart-card,#tab-overview:not(#x1):not(#x2):not(#x3) #ov-week-card,#tab-overview:not(#x1):not(#x2):not(#x3) #ov-deals-card{margin:0;height:calc(100vh - 330px);min-height:300px;overflow:auto}
   #tab-overview:not(#x1):not(#x2):not(#x3) .tape{margin:0}
   #tab-overview:not(#x1):not(#x2):not(#x3) .tape-cells{height:auto!important;min-height:0!important}
   #tab-overview:not(#x1):not(#x2):not(#x3) .tape-cells .tc{padding:8px 12px!important;min-height:0!important}
@@ -1973,40 +1972,18 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   #tab-overview:not(#x1):not(#x2):not(#x3) .tc .s2,#tab-overview:not(#x1):not(#x2):not(#x3) .k4 .s2{font-size:.75rem!important;line-height:1.3!important;margin-top:2px!important}
   #tab-overview:not(#x1):not(#x2):not(#x3) .tc,#tab-overview:not(#x1):not(#x2):not(#x3) .k4{display:block}
   #tab-overview:not(#x1):not(#x2):not(#x3) #ov-tape .tape-h{padding:6px 14px!important;min-height:0!important}
-  #tab-overview:not(#x1):not(#x2):not(#x3) #ov-chart-card,#tab-overview:not(#x1):not(#x2):not(#x3) #ov-week-card,#tab-overview:not(#x1):not(#x2):not(#x3) #ov-deals-card{height:calc(100vh - 560px);min-height:300px}
   #tab-overview:not(#x1):not(#x2):not(#x3) .k4 .s2,#tab-overview:not(#x1):not(#x2):not(#x3) .k4 .kg{display:inline!important;margin-right:6px}
   #tab-overview:not(#x1):not(#x2):not(#x3) .k4,#tab-overview:not(#x1):not(#x2):not(#x3) .tc{padding:6px 12px!important}
   #tab-overview:not(#x1):not(#x2):not(#x3) .tc .s2{font-size:.7rem!important}
 }
 /* Inbound Capital on a laptop: the FPI chart owns the left, the five secondary topics sit in a rail on the right; each scrolls by itself. */
-@media (min-width:1200px) and (min-height:680px){
-  #tab-flows:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1fr) 500px;grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:calc(100vh - 205px);min-height:480px}
-  #tab-flows:not([hidden]):not(#x1):not(#x2)>#fl-take{grid-column:1/-1;grid-row:1;margin:0}
-  #tab-flows:not([hidden]):not(#x1):not(#x2)>p.sub,#tab-flows:not([hidden]):not(#x1):not(#x2)>#fl-nav,#tab-flows:not([hidden]):not(#x1):not(#x2)>#fl-sum:empty{display:none}
-  #tab-flows:not([hidden]):not(#x1):not(#x2)>#sec-fpi{grid-column:1;grid-row:2;overflow:auto;min-height:0;margin:0}
-  #tab-flows:not([hidden]):not(#x1):not(#x2)>.fl-rail{grid-column:2;grid-row:2;overflow:auto;min-height:0;padding-right:2px}
-  #tab-flows:not([hidden]):not(#x1):not(#x2)>.fl-rail>.acc{margin:0 0 8px}
-  #tab-flows:not([hidden]):not(#x1):not(#x2) #sec-fpi>p.note:first-of-type{display:none}
-  #tab-flows:not([hidden]):not(#x1):not(#x2) .ftiles{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
-  #tab-flows:not([hidden]):not(#x1):not(#x2) #sec-fpi{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;align-content:flex-start}
-  #tab-flows:not([hidden]):not(#x1):not(#x2) #sec-fpi>h2.fsec{margin:0;flex:1 1 auto}
-  #tab-flows:not([hidden]):not(#x1):not(#x2) #sec-fpi>#fpiview{margin:0}
-  #tab-flows:not([hidden]):not(#x1):not(#x2) #sec-fpi>#fpi-dailyctl,#tab-flows:not([hidden]):not(#x1):not(#x2) #sec-fpi>.fpane{flex:1 0 100%;min-width:0}
-  #tab-flows:not([hidden]):not(#x1):not(#x2) #fcover{display:none}
-  #tab-flows:not([hidden]):not(#x1):not(#x2) .ftile{padding:8px 12px!important;min-height:0!important}
-  #tab-flows:not([hidden]):not(#x1):not(#x2) .ftile .n{font-size:1.25rem!important;line-height:1.2!important}
-  #tab-flows:not([hidden]):not(#x1):not(#x2) .ftile .s{font-size:.7rem!important;line-height:1.25!important}
-  #tab-flows:not([hidden]):not(#x1):not(#x2) .fperiod{margin:0 0 8px!important}
-}
 /* Deal Tracker on a laptop: filters and counts stay compact on top; the board's four columns (or the list) fill the rest and scroll by themselves. */
 @media (min-width:1200px) and (min-height:680px){
   #tab-feed:not([hidden]):not(#x1):not(#x2){display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
   #tab-feed:not([hidden]):not(#x1):not(#x2)>.dsrc{flex:1 1 0;margin:0!important;font-size:.72rem}
   #tab-feed:not([hidden]):not(#x1):not(#x2)>.fbar{margin:0}
   #tab-feed:not([hidden]):not(#x1):not(#x2)>#fnote-slot{flex:0 0 100%}
-  #tab-feed:not([hidden]):not(#x1):not(#x2)>#board,#tab-feed:not([hidden]):not(#x1):not(#x2)>#feed{flex:1 0 100%;height:calc(100vh - 510px);min-height:260px;overflow:auto;margin:0}
-  #tab-feed:not([hidden]):not(#x1):not(#x2)>#board{grid-template-rows:minmax(0,1fr)}
-  #tab-feed:not([hidden]):not(#x1):not(#x2)>#board>.bcol{overflow:auto;min-height:0}
+  #tab-feed:not([hidden]):not(#x1):not(#x2)>#board,#tab-feed:not([hidden]):not(#x1):not(#x2)>#feed{flex:1 0 100%;margin:0}
   html body #kpis{gap:8px!important;margin-bottom:6px!important}
   html body #kpis .kpi{padding:8px 14px!important;min-height:0!important;height:auto!important}
   html body #kpis .kpi{display:flex!important;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
@@ -2017,30 +1994,30 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
 }
 /* Regulatory Updates on a laptop: the rule timeline on the left; the year chart, taking-effect-soon, before/after, calendar and library in a rail on the right. */
 @media (min-width:1200px) and (min-height:680px){
-  #tab-regulation:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 12px;height:calc(100vh - 205px);min-height:480px}
+  #tab-regulation:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px 12px;align-items:start}
   #tab-regulation:not([hidden]):not(#x1):not(#x2)>.rulebook{grid-column:1/-1;grid-row:1;margin:0!important;padding:8px 14px!important;min-height:0!important}
   #tab-regulation:not([hidden]):not(#x1):not(#x2)>p.sub{display:none}
-  #tab-regulation:not([hidden]):not(#x1):not(#x2)>#reg-body{grid-column:1;grid-row:2;overflow:auto;min-height:0}
-  #tab-regulation:not([hidden]):not(#x1):not(#x2)>.rg-rail{grid-column:2;grid-row:2;overflow:auto;min-height:0;padding-right:2px}
+  #tab-regulation:not([hidden]):not(#x1):not(#x2)>#reg-body{grid-column:1;grid-row:2;min-width:0}
+  #tab-regulation:not([hidden]):not(#x1):not(#x2)>.rg-rail{grid-column:2;grid-row:2;min-width:0;padding-right:2px}
   #tab-regulation:not([hidden]):not(#x1):not(#x2)>.rg-rail>.acc,#tab-regulation:not([hidden]):not(#x1):not(#x2)>.rg-rail>.reglib{margin:0 0 8px}
   #tab-regulation:not([hidden]):not(#x1):not(#x2) #reg-sum{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px;margin:0 0 8px!important}
 }
 /* FPI Register and GIFT City on a laptop: counts on top; the searchable register on the left; charts and watch lists in a rail on the right. Each scrolls by itself. */
 @media (min-width:1200px) and (min-height:680px){
-  #tab-directory:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1fr) 460px;grid-template-rows:auto auto minmax(0,1fr);gap:8px 12px;height:calc(100vh - 205px);min-height:480px}
+  #tab-directory:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:8px 12px;align-items:start}
   #tab-directory:not([hidden]):not(#x1):not(#x2)>.fhead{grid-column:1/-1;grid-row:1;margin:0!important}
   #tab-directory:not([hidden]):not(#x1):not(#x2)>#dir-tiles{grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:0}
   #tab-directory:not([hidden]):not(#x1):not(#x2)>#dir-tiles .ftile{padding:8px 14px!important;min-height:0!important}
   #tab-directory:not([hidden]):not(#x1):not(#x2)>#dir-tiles .ftile .n{font-size:1.4rem!important;line-height:1.15!important}
-  #tab-directory:not([hidden]):not(#x1):not(#x2)>.dr-main{grid-column:1;grid-row:3;overflow:auto;min-height:0}
-  #tab-directory:not([hidden]):not(#x1):not(#x2)>.dr-rail{grid-column:2;grid-row:3;overflow:auto;min-height:0;padding-right:2px}
+  #tab-directory:not([hidden]):not(#x1):not(#x2)>.dr-main{grid-column:1;grid-row:3;min-width:0}
+  #tab-directory:not([hidden]):not(#x1):not(#x2)>.dr-rail{grid-column:2;grid-row:3;min-width:0;padding-right:2px}
   #tab-directory:not([hidden]):not(#x1):not(#x2) #regx-sum{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px;margin:0 0 8px!important}
 }
 /* Entity Profiles on a laptop: filters and the investor list on the left; country briefing and the constellation chart in a rail on the right. */
 @media (min-width:1200px) and (min-height:680px){
-  #tab-investors:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:10px 12px;height:calc(100vh - 205px);min-height:480px}
-  #tab-investors:not([hidden]):not(#x1):not(#x2)>.iv-main{grid-column:1;overflow:auto;min-height:0}
-  #tab-investors:not([hidden]):not(#x1):not(#x2)>.iv-rail{grid-column:2;overflow:auto;min-height:0;padding-right:2px}
+  #tab-investors:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:10px 12px;align-items:start}
+  #tab-investors:not([hidden]):not(#x1):not(#x2)>.iv-main{grid-column:1;min-width:0}
+  #tab-investors:not([hidden]):not(#x1):not(#x2)>.iv-rail{grid-column:2;min-width:0;padding-right:2px}
   #tab-investors:not([hidden]):not(#x1):not(#x2)>.iv-rail>section{margin:0 0 8px}
   #tab-investors:not([hidden]):not(#x1):not(#x2) #isumm{gap:8px!important;margin-bottom:8px!important}
   #tab-investors:not([hidden]):not(#x1):not(#x2) #isumm>div{padding:8px 12px!important;min-height:0!important}
@@ -2048,46 +2025,12 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   #tab-investors:not([hidden]):not(#x1):not(#x2) #isumm small{display:none}
 }
 /* FPI Flows & Limits on a laptop: exchange flows, investment limits and holdings open side by side; each column scrolls by itself. */
-@media (min-width:1200px) and (min-height:680px){
-  #tab-markets:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;height:calc(100vh - 205px);min-height:480px}
-  #tab-markets:not([hidden]):not(#x1):not(#x2)>.acc{overflow:auto;min-height:0;margin:0}
-  #tab-markets:not([hidden]):not(#x1):not(#x2)>.acc>summary{position:sticky;top:0;z-index:1;background:var(--panel)}
-}
 /* Outbound Investment on a laptop: the month chart, the destinations and the full list of investments all show at once instead of behind three tabs. */
-@media (min-width:1200px) and (min-height:680px){
-  #tab-odi:not([hidden]):not(#x1):not(#x2){height:calc(100vh - 205px);min-height:480px;display:flex;flex-direction:column}
-  #tab-odi:not([hidden]):not(#x1):not(#x2)>#acc-odi{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}
-  #tab-odi:not([hidden]):not(#x1):not(#x2)>#acc-odi::details-content{flex:1;min-height:0;display:flex;flex-direction:column}
-  #tab-odi:not([hidden]):not(#x1):not(#x2)>#acc-odi>.acc-body{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:6px}
-  #tab-odi:not([hidden]):not(#x1):not(#x2)>#acc-odi>.acc-body>p.sub{display:none}
-  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 500px;grid-template-rows:auto auto 290px minmax(0,1fr);gap:8px 12px}
-  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>.fperiod{grid-column:1;grid-row:1;margin:0}
-  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>.takeaway{grid-column:1/-1;grid-row:2;margin:0}
-  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>.viewseg{display:none}
-  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>.fpane[hidden]{display:block!important}
-  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>.fpane{overflow:auto;min-height:0}
-  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>.fpane[data-p="0"]{grid-column:1;grid-row:3}
-  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>.fpane[data-p="1"]{grid-column:2;grid-row:1/4}
-  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>.fpane[data-p="2"]{grid-column:1/-1;grid-row:4}
-  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>p.dsrc{display:none}
-}
 /* Bulk Deals & Filings on a laptop: deals, regulatory filings and news side by side, each column scrolling by itself. */
-@media (min-width:1200px) and (min-height:680px){
-  #tab-filings:not([hidden]):not(#x1):not(#x2){height:calc(100vh - 205px);min-height:480px;display:flex;flex-direction:column}
-  #tab-filings:not([hidden]):not(#x1):not(#x2)>p.sub{display:none}
-  #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:8px 12px}
-  #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body>*{grid-column:1/-1}
-  #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body>.viewseg{display:none}
-  #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body>.fpane[hidden]{display:block!important}
-  #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body>.fpane{grid-row:2;overflow:auto;min-height:0}
-  #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body>.fpane[data-p="0"]{grid-column:1}
-  #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body>.fpane[data-p="1"]{grid-column:2}
-  #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body>.fpane[data-p="2"]{grid-column:3}
-}
 /* Investor One-Pager on a laptop: search and your saved one-pagers on the left, the one-pager itself on the right. */
 @media (min-width:1200px) and (min-height:680px){
-  #tab-onepager:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:400px minmax(0,1fr);gap:12px;height:calc(100vh - 205px);min-height:480px}
-  #tab-onepager:not([hidden]):not(#x1):not(#x2)>.op-side,#tab-onepager:not([hidden]):not(#x1):not(#x2)>#op-res{overflow:auto;min-height:0}
+  #tab-onepager:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:400px minmax(0,1fr);gap:12px;align-items:start}
+  #tab-onepager:not([hidden]):not(#x1):not(#x2)>.op-side,#tab-onepager:not([hidden]):not(#x1):not(#x2)>#op-res{min-width:0}
 }
 /* Investor Network on a laptop: the graph fills the screen, with the firm panel beside it. */
 @media (min-width:1200px) and (min-height:680px){
@@ -2428,6 +2371,14 @@ html:root[data-theme="light"] .pill.c1{color:#a51415}
 /* Weekly brief is always a white sheet, so it must not inherit the dark theme's near-white text */
 html:root:not(#a):not(#b) #wbrief .wb,html:root:not(#a):not(#b) #wbrief .wb :is(h1,h2,b,td,th,a,span,div,p,strong){color:#111!important}
 html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
+</style>
+<style id="secbar-css">
+.sw-off,#tab-flows #fl-nav,#tab-flows #fl-nav+*:empty{display:none!important}
+.secbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.secbar button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;cursor:pointer}
+.secbar button[aria-pressed="true"]{background:var(--ink,#e7eaf0);color:var(--bg,#0b0d12);font-weight:600}
+.secbar~details.acc>summary,.secbar~.fl-rail>details.acc>summary{display:none}
+.secbar~details.acc,.secbar~.fl-rail>details.acc{margin:0}
 </style>
 </head>
 <body class="noauth">
@@ -2970,25 +2921,6 @@ const color = (t) => `var(--${TYPES[t] ? t : "other"})`;
 
 function store(k, v) { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} }
 function load(k) { try { return localStorage.getItem(k); } catch { return null; } }
-// One round trip for the opening data: the page asks the edge (worker.js /sb/bundle) for every query it made on the last visit in
-// this browser (or the default list below on a first visit), then each api() call is answered from that bundle. Anything not in it
-// is fetched on its own as before, so a stale or empty bundle only costs the old speed, never wrong data: the bundle's answers
-// come from the same edge cache as single requests.
-// The default list is what a first visit asked for on 21-Nov-26; entries with a date in them simply stop matching and are fetched alone.
-const PRELOAD_KEY = "ict-preload-v1", PRELOAD_DEFAULT = ["rest/v1/fx_ref?select=day,ccy,rate&ccy=in.(USD,EUR,GBP,JPY,AED)&day=gte.2026-11-01&order=day.desc&limit=100", "rest/v1/fpi_flows?select=day,segment,route,net_cr,net_usd_m&route=in.(Sub-total,Total)&day=gte.2025-10-17&order=day.asc&limit=20000", "rest/v1/fpi_monthly?select=month,segment,net_cr&segment=eq.Total&order=month.asc", "rest/v1/dpiit_fdi?select=kind,name,fy,usd_m,edition&order=fy.asc", "rest/v1/stories?select=id,source,source_name,url,title,summary,published_at,fetched_at,event_type,investor,investor_type,investor_country,origin_jurisdiction,target,amount_usd_m,amount_text,priority,classifier,reports,event_types,parties,deal_stage,flow_kind,region,regulator,instruments,doc_type,issued_on,effective_on,reg_doc_url,reg_doc_title,reg_status,topics,verified_on,reg_number,supersedes_hint,change_before,change_after,change_quote,change_checked_on&order=published_at.desc.nullslast,id&limit=1000&offset=0", "rest/v1/runs?select=*&order=started_at.desc&limit=60", "rest/v1/runs_latest?select=source,finished_at", "rest/v1/runs?select=finished_at&source=eq.review&order=finished_at.desc&limit=1", "rest/v1/shareholdings?select=company,symbol,period_end,holder,category,pct,source&order=period_end.desc,company,holder&limit=1000&offset=0", "rest/v1/directory_stats?select=*", "rest/v1/fpi_registry?select=name,country,category,registered_on&registered_on=not.is.null&order=registered_on.desc,serial.desc&limit=4", "rest/v1/odi_monthly?select=*&order=month.desc&limit=2", "rest/v1/fpi_flows?select=day,net_cr&route=eq.Total&order=day.desc&limit=1", "rest/v1/stories?select=id,source,source_name,url,title,summary,published_at,fetched_at,event_type,investor,investor_type,investor_country,origin_jurisdiction,target,amount_usd_m,amount_text,priority,classifier,reports,event_types,parties,deal_stage,flow_kind,region,regulator,instruments,doc_type,issued_on,effective_on,reg_doc_url,reg_doc_title,reg_status,topics,verified_on,reg_number,supersedes_hint,change_before,change_after,change_quote,change_checked_on&order=published_at.desc.nullslast,id&limit=1000&offset=1000", "rest/v1/shareholdings?select=company,symbol,period_end,holder,category,pct,source&order=period_end.desc,company,holder&limit=1000&offset=1000", "rest/v1/odi_deals?select=indian_party,jv_name,country,total&month=eq.2026-09-01&is_individual=eq.false&order=total.desc&limit=4", "rest/v1/stories?select=id,source,source_name,url,title,summary,published_at,fetched_at,event_type,investor,investor_type,investor_country,origin_jurisdiction,target,amount_usd_m,amount_text,priority,classifier,reports,event_types,parties,deal_stage,flow_kind,region,regulator,instruments,doc_type,issued_on,effective_on,reg_doc_url,reg_doc_title,reg_status,topics,verified_on,reg_number,supersedes_hint,change_before,change_after,change_quote,change_checked_on&order=published_at.desc.nullslast,id&limit=1000&offset=2000", "rest/v1/shareholdings?select=company,symbol,period_end,holder,category,pct,source&order=period_end.desc,company,holder&limit=1000&offset=2000", "rest/v1/fpi_country_counts?select=country,n", "rest/v1/holder_registry?select=*&limit=1000", "rest/v1/investor_profiles?select=*&limit=1000"];
-const apiSeen = new Set();
-const preload = (() => {
-  let list = null;
-  try { list = JSON.parse(localStorage.getItem(PRELOAD_KEY) || "null"); } catch {}
-  if (!Array.isArray(list) || !list.length) list = PRELOAD_DEFAULT;
-  if (!list.length) return Promise.resolve({});
-  const req = fetch("/sb/bundle", { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ paths: list.slice(0, 60) }) })
-    .then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  // Never let a slow bundle hold the page up: after 2.5 s every query goes out on its own.
-  return Promise.race([req, new Promise((r) => setTimeout(() => r({}), 2500))]);
-})();
-addEventListener("load", () => setTimeout(() => { try { localStorage.setItem(PRELOAD_KEY, JSON.stringify([...apiSeen].slice(0, 60))); } catch {} }, 8000));
-
 // A thin bar at the top of the page shows while any data request is in flight.
 const busy = { n: 0, set(d) { this.n = Math.max(0, this.n + d); document.documentElement.classList.toggle("busy", this.n > 0); $("busybar")?.setAttribute("aria-hidden", this.n ? "false" : "true"); } };
 async function api(path, opts = {}) {
@@ -3000,11 +2932,6 @@ let edgeOk = true;
 async function apiRaw(path, opts = {}) {
   const init = { ...opts, headers: { apikey: KEY, "Content-Type": "application/json", ...(opts.headers || {}) } };
   let res;
-  if (!opts.method && !init.headers.Authorization) {
-    apiSeen.add(`rest/v1/${path}`);
-    const b = await preload, hit = b[`rest/v1/${path}`];
-    if (hit !== undefined) { try { return JSON.parse(hit); } catch {} }
-  }
   if (edgeOk && !init.headers.Authorization) {
     try { res = await fetch(`/sb/rest/v1/${path}`, init); if (res.status === 404 || res.status >= 500) { res = null; edgeOk = res !== null; } } catch { res = null; edgeOk = false; }
   }
@@ -6577,7 +6504,7 @@ async function countVisit() {
 // ---------- Sign-in (Supabase Auth). Only Home is open to everyone; every other tab asks you to sign in. ----------
 var auth = { session: null, next: null, timer: null, notice: "", recovery: false };
 // Set LOGIN_REQUIRED to false to open every tab again. "ict-member" is set once Clerk confirms a sign-in, and cleared when it does not.
-const LOGIN_REQUIRED = true;
+const LOGIN_REQUIRED = false;   // off while the tabs are being reworked
 // Sign-in is switched off for now: no button, banner or unlock prompt, and the dialog never opens. Set true to bring it back.
 const SIGNIN_ENABLED = false;
 const OPEN_TABS = ["overview"];
@@ -9172,6 +9099,25 @@ function researchUi() {
     b.addEventListener("pointerleave", () => { b.style.translate = ""; });
   });
 })();
+</script>
+<script>
+// One section at a time, picked from a row of buttons, instead of a stack of dropdowns.
+function sectionBar(tab, list) {
+  const box = document.getElementById(tab), items = list.map(([id, label]) => [document.getElementById(id), label]).filter(([el]) => el);
+  const bar = document.createElement("div"); bar.className = "secbar";
+  const show = (el) => items.forEach(([other], i) => {
+    const on = other === el; other.classList.toggle("sw-off", !on); bar.children[i].setAttribute("aria-pressed", on);
+    if (other.tagName === "DETAILS" && other.open !== on) other.open = on;
+  });
+  items.forEach(([el, label]) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.onclick = () => show(el); bar.append(b);
+    el.addEventListener("toggle", () => { if (el.open && el.classList.contains("sw-off")) show(el); });   // links that open a section
+  });
+  box.insertBefore(bar, box.querySelector(":scope > #sec-fpi, :scope > details.acc"));
+  show(items[0][0]);
+}
+sectionBar("tab-flows", [["sec-fpi", "FPI flows"], ["acc-mctx", "Market context"], ["acc-fx", "Rupee and reserves"], ["acc-debt", "Debt limits"], ["acc-fdi", "FDI"], ["acc-big", "Large deals"]]);
+sectionBar("tab-markets", [["acc-mk", "Exchange data"], ["acc-fpilim", "Investment limits"], ["acc-aum", "Holdings by country and sector"]]);
 </script>
 </body>
 </html>
