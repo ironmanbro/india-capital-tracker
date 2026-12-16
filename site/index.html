@@ -2042,6 +2042,12 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   #tab-investors:not([hidden]):not(#x1):not(#x2) #isumm b{font-size:1.3rem!important;line-height:1.15!important}
   #tab-investors:not([hidden]):not(#x1):not(#x2) #isumm small{display:none}
 }
+/* FPI Flows & Limits on a laptop: exchange flows, investment limits and holdings open side by side; each column scrolls by itself. */
+@media (min-width:1200px) and (min-height:680px){
+  #tab-markets:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;height:calc(100vh - 150px);min-height:480px}
+  #tab-markets:not([hidden]):not(#x1):not(#x2)>.acc{overflow:auto;min-height:0;margin:0}
+  #tab-markets:not([hidden]):not(#x1):not(#x2)>.acc>summary{position:sticky;top:0;z-index:1;background:var(--panel)}
+}
 </style>
 <style id="redesign">
 /* =====================================================================================================
@@ -2761,8 +2767,8 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
     <details class="acc" id="acc-mk"><summary><span class="acc-t">Exchange data</span><span class="acc-s">Daily FII and DII flows, FPI holdings and derivatives</span></summary><div class="acc-body">
         <div id="mk-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div>
     </div></details>
-    <details class="acc" id="acc-fpilim"><summary><span class="acc-t">Foreign investment limits</span><span class="acc-s">Sectoral caps and how much room is left</span></summary><div class="acc-body"><section class="watch" id="fpilim" aria-label="Foreign investment limits"></section></div></details>
-    <details class="acc" id="acc-aum"><summary><span class="acc-t">Assets held by country and sector</span><span class="acc-s">What FPIs hold in India, from NSDL custody data</span></summary><div class="acc-body"><div id="dir-aum"></div></div></details>
+    <details class="acc" id="acc-fpilim" open><summary><span class="acc-t">Foreign investment limits</span><span class="acc-s">Sectoral caps and how much room is left</span></summary><div class="acc-body"><section class="watch" id="fpilim" aria-label="Foreign investment limits"></section></div></details>
+    <details class="acc" id="acc-aum" open><summary><span class="acc-t">Assets held by country and sector</span><span class="acc-s">What FPIs hold in India, from NSDL custody data</span></summary><div class="acc-body"><div id="dir-aum"></div></div></details>
   </section>
 
   <section id="tab-filings" hidden>
