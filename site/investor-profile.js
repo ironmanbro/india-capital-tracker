@@ -209,14 +209,18 @@
       return briefJs().then(function () { return ictBrief.load(key, slug); });
     }).catch(function () { return null; });
   }
-  function ready() { return new Promise(function (ok) { (function t(n) { if (state.events && state.events.length && state.holdReady) return ok(true); if (n > 240) return ok(false); setTimeout(function () { t(n + 1); }, 250); })(0); }); }
+  // The newest stories are enough to draw with; all = true also waits for the older ones.
+  function ready(all) { return new Promise(function (ok) { (function t(n) { if (state.events && state.events.length && state.holdReady && (!all || state.eventsAll)) return ok(true); if (n > 960) return ok(false); setTimeout(function () { t(n + 1); }, 250); })(0); }); }
   function open(target, o) {
     o = o || {}; var isSlug = !!o.slug; shell(); el.hidden = false; document.body.classList.add("tear-on"); lastFocus = lastFocus || document.activeElement;
     var mine = ++seq; current = null; el.querySelector("#ts-research").textContent = "Research";
     var body = el.querySelector("#ts-body"); body.innerHTML = '<div class="ts"><div class="ts-load" aria-busy="true"><i></i><i></i><i></i></div></div>';
-    return Promise.all([css(), ready(), loadLei()]).then(function (r) {
+    var wait = document.getElementById("tear-wait"); if (wait) wait.remove();
+    return Promise.all([css(), ready(), loadLei()]).then(function go(r) {
       if (!r[1]) { body.innerHTML = '<div class="ts"><p class="ts-none">The data did not load. Reload to try again.</p></div>'; return; }
       var key = isSlug ? keyOfSlug(target) : target, p = key && profile(key);
+      // Named only in older stories? Do not say "not found" before they are in.
+      if (!p && !state.eventsAll) return ready(true).then(function (ok) { if (mine === seq) return go([r[0], ok]); });
       if (!p) return brief(isSlug ? null : key, String(target)).then(function (row) {
         if (mine !== seq) return;
         if (!row) return notFound();
@@ -232,8 +236,18 @@
       function notFound() { document.title = "Investor not found · Indian Capital Tracker"; body.innerHTML = '<div class="ts"><h1 tabindex="-1">No investor found for “' + esc(String(target)) + '”</h1><p class="ts-none">It may be spelled differently, or no story or filing names it yet. <a href="/" data-home>Go to the tracker</a>.</p></div>'; }
       current = p; if (window.savePager) savePager(p.key, p.name); var lei = leiMap.get(key) || null, found = null, extra = null;
       // Redrawn when late data arrives, so the brief is put back each time.
-      var draw = function () { body.innerHTML = html(p, lei, found); if (extra) body.querySelector(".ts-f").insertAdjacentHTML("beforebegin", extra()); };
+      var draw = function () {
+        var note = function (t) { body.querySelector("#ts-sheet").insertAdjacentHTML("afterbegin", '<p class="ts-none" role="status">' + t + "</p>"); };
+        body.innerHTML = html(p, lei, found); if (extra) body.querySelector(".ts-f").insertAdjacentHTML("beforebegin", extra());
+        if (!state.eventsAll) note('<span class="ts-partial">Older stories are still loading. Deal counts may go up.</span>');
+        if (state.holdFailed) note("Holdings did not load, so stakes shown here are not complete. Reload to try again.");
+      };
       draw();
+      if (!state.eventsAll) ready(true).then(function (ok) {
+        if (!ok || current !== p) return;
+        var q = profile(p.key); if (q) { q.gift = p.gift; q.updated.fpi = q.updated.fpi || p.updated.fpi; p = current = q; }
+        draw();
+      });
       brief(key, p.slug).then(function (row) {
         if (!row || current !== p) return;
         return (p.fpi ? Promise.resolve(Object.assign({ country: p.country }, p.fpi)) : ictBrief.registry(p.name, key)).then(function (fpi) {

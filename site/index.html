@@ -2382,6 +2382,9 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
 </style>
 </head>
 <body class="noauth">
+<div id="tear-wait" role="status" hidden><p>Loading the investor page…</p><a href="/">Go to the tracker</a></div>
+<style>#tear-wait:not([hidden]){position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg,#0b0d12);color:var(--ink,#e7eaf0)}#tear-wait a{color:inherit}</style>
+<script>if (/^\/investors\//.test(location.pathname)) document.getElementById("tear-wait").hidden = false;   /* shown before any script or data has to arrive */</script>
 <script>/* Read before the app tidies the address. */ var OWNER_LINK = new URLSearchParams(location.search).has("owner"); if (OWNER_LINK) try { localStorage.setItem("ict-owner-signin", "1"); } catch (e) {}</script>
 <div class="opener" id="opener" role="dialog" aria-label="Introduction">
   <canvas id="op-canvas" aria-hidden="true"></canvas>
@@ -3062,6 +3065,7 @@ async function refresh() {
     }
     complete = true;
     useStories(events);
+    state.eventsAll = true;                            // the investor tear sheet redraws once older stories are in
     state.runs = runs;
     state.latest = Object.fromEntries(latest.map((r) => [r.source, r.finished_at]));
     // Show the newest collection run, not the (rarely run) review pass.
@@ -4443,23 +4447,19 @@ function renderFirm() {
 state.holdings = []; state.registry = new Map(); state.profiles = new Map();
 async function loadHoldings() {
   try {
-    const all = [];
-    for (let off = 0; ; off += 1000) {
-      const part = await api(`shareholdings?select=company,symbol,period_end,holder,category,pct,source&order=period_end.desc,company,holder&limit=1000&offset=${off}`);
-      all.push(...part);
-      if (part.length < 1000) break;
-    }
-    state.holdings = all; try { renderPresets(); } catch {}
+    // Pages and the two fact tables are asked for together: one after another took over 40 seconds on a slow line.
+    const facts = Promise.all([api("holder_registry?select=*&limit=1000").catch(() => []), api("investor_profiles?select=*&limit=1000").catch(() => [])]);
+    state.holdings = await apiAll("shareholdings?select=company,symbol,period_end,holder,category,pct,source", "period_end.desc,company,holder"); try { renderPresets(); } catch {}
     mergeFirms();
     // Facts about each holder: the SEBI register (matched by name) and Wikidata/Wikipedia for the best known.
-    const [reg, prof] = await Promise.all([api("holder_registry?select=*&limit=1000").catch(() => []), api("investor_profiles?select=*&limit=1000").catch(() => [])]);
+    const [reg, prof] = await facts;
     state.registry = new Map(reg.map((r) => [invKey(r.holder), r]));
     state.profiles = new Map(prof.filter((r) => r.label).map((r) => [invKey(r.holder), r]));
     net.src = null; // rebuild the graph with the stakes
     if (state.tab === "firm") renderFirm();
     if (state.tab === "network") renderNetwork();
     if (state.tab === "investors") renderInvestors();
-  } catch {}
+  } catch { if (!state.holdings.length) state.holdFailed = true; }
   state.holdReady = true;                              // the investor tear sheet waits for this
 }
 // The latest filing for each company, as rows where this firm is the holder or the company.
@@ -9012,7 +9012,8 @@ function loadScript(src) { return scriptLoads[src] || (scriptLoads[src] = new Pr
 function openTearSheet(key, opts) {
   if (!authAllowed("investors")) { ictGate(opts && opts.slug ? "/investors/" + encodeURIComponent(key) : "onepager"); return Promise.resolve(); }
   return (window.ictInvestor ? Promise.resolve() : loadScript("/investor-profile.js"))
-    .then(function () { return ictInvestor.open(key, opts || { push: true }); });
+    .then(function () { return ictInvestor.open(key, opts || { push: true }); })
+    .catch(function (e) { var w = $("tear-wait"); if (w) w.querySelector("p").textContent = "The page did not load. Reload to try again."; throw e; });
 }
 // Sign-in loads only after someone asks for it (or has signed in here before). /?owner opens it directly.
 (function () {
