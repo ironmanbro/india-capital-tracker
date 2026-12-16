@@ -2,7 +2,7 @@
 // Data comes from the deployed Worker (the local static server has no /sb/* route).
 const { chromium } = require("playwright");
 const { serve } = require("./lib");
-const WORKER = "https://india-capital-tracker.ironmanbro.workers.dev/sb/";
+const WORKER = "https://indiancapitaltracker.com/sb/";
 const fails = []; const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL ") + msg); if (!ok) fails.push(msg); };
 async function open(browser, base, path) {
   const ctx = await browser.newContext({ viewport: { width: 1300, height: 900 } });

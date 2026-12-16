@@ -4,7 +4,7 @@
 const { chromium } = require("playwright");
 const { serve, routeDb } = require("./lib");
 const fails = []; const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL ") + msg); if (!ok) fails.push(msg); };
-const WORKER = "https://india-capital-tracker.ironmanbro.workers.dev/sb/";
+const WORKER = "https://indiancapitaltracker.com/sb/";
 const CCYS = ["USD", "INR", "EUR", "GBP", "JPY", "AED"];
 const SEL = "#tape-cells .tc:nth-child(1) .v, #tape-cells .tc:nth-child(2) .v, #tape-cells .tc:nth-child(4) .v, #ov-kpi4 .k4 .n";
 const ready = (p) => p.waitForFunction(() => typeof state !== "undefined" && state.events.length > 0 && document.querySelectorAll("#ov-kpi4 .k4 .n").length === 4, null, { timeout: 60000 });
