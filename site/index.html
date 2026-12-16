@@ -1980,7 +1980,7 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
 }
 /* Inbound Capital on a laptop: the FPI chart owns the left, the five secondary topics sit in a rail on the right; each scrolls by itself. */
 @media (min-width:1200px) and (min-height:680px){
-  #tab-flows:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1fr) 500px;grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:calc(100vh - 150px);min-height:480px}
+  #tab-flows:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1fr) 500px;grid-template-rows:auto minmax(0,1fr);gap:10px 12px;height:calc(100vh - 205px);min-height:480px}
   #tab-flows:not([hidden]):not(#x1):not(#x2)>#fl-take{grid-column:1/-1;grid-row:1;margin:0}
   #tab-flows:not([hidden]):not(#x1):not(#x2)>p.sub,#tab-flows:not([hidden]):not(#x1):not(#x2)>#fl-nav,#tab-flows:not([hidden]):not(#x1):not(#x2)>#fl-sum:empty{display:none}
   #tab-flows:not([hidden]):not(#x1):not(#x2)>#sec-fpi{grid-column:1;grid-row:2;overflow:auto;min-height:0;margin:0}
@@ -2017,7 +2017,7 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
 }
 /* Regulatory Updates on a laptop: the rule timeline on the left; the year chart, taking-effect-soon, before/after, calendar and library in a rail on the right. */
 @media (min-width:1200px) and (min-height:680px){
-  #tab-regulation:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 12px;height:calc(100vh - 150px);min-height:480px}
+  #tab-regulation:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 12px;height:calc(100vh - 205px);min-height:480px}
   #tab-regulation:not([hidden]):not(#x1):not(#x2)>.rulebook{grid-column:1/-1;grid-row:1;margin:0!important;padding:8px 14px!important;min-height:0!important}
   #tab-regulation:not([hidden]):not(#x1):not(#x2)>p.sub{display:none}
   #tab-regulation:not([hidden]):not(#x1):not(#x2)>#reg-body{grid-column:1;grid-row:2;overflow:auto;min-height:0}
@@ -2027,7 +2027,7 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
 }
 /* FPI Register and GIFT City on a laptop: counts on top; the searchable register on the left; charts and watch lists in a rail on the right. Each scrolls by itself. */
 @media (min-width:1200px) and (min-height:680px){
-  #tab-directory:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1fr) 460px;grid-template-rows:auto auto minmax(0,1fr);gap:8px 12px;height:calc(100vh - 150px);min-height:480px}
+  #tab-directory:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1fr) 460px;grid-template-rows:auto auto minmax(0,1fr);gap:8px 12px;height:calc(100vh - 205px);min-height:480px}
   #tab-directory:not([hidden]):not(#x1):not(#x2)>.fhead{grid-column:1/-1;grid-row:1;margin:0!important}
   #tab-directory:not([hidden]):not(#x1):not(#x2)>#dir-tiles{grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:0}
   #tab-directory:not([hidden]):not(#x1):not(#x2)>#dir-tiles .ftile{padding:8px 14px!important;min-height:0!important}
@@ -2038,7 +2038,7 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
 }
 /* Entity Profiles on a laptop: filters and the investor list on the left; country briefing and the constellation chart in a rail on the right. */
 @media (min-width:1200px) and (min-height:680px){
-  #tab-investors:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:10px 12px;height:calc(100vh - 150px);min-height:480px}
+  #tab-investors:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:10px 12px;height:calc(100vh - 205px);min-height:480px}
   #tab-investors:not([hidden]):not(#x1):not(#x2)>.iv-main{grid-column:1;overflow:auto;min-height:0}
   #tab-investors:not([hidden]):not(#x1):not(#x2)>.iv-rail{grid-column:2;overflow:auto;min-height:0;padding-right:2px}
   #tab-investors:not([hidden]):not(#x1):not(#x2)>.iv-rail>section{margin:0 0 8px}
@@ -2049,13 +2049,13 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
 }
 /* FPI Flows & Limits on a laptop: exchange flows, investment limits and holdings open side by side; each column scrolls by itself. */
 @media (min-width:1200px) and (min-height:680px){
-  #tab-markets:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;height:calc(100vh - 150px);min-height:480px}
+  #tab-markets:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;height:calc(100vh - 205px);min-height:480px}
   #tab-markets:not([hidden]):not(#x1):not(#x2)>.acc{overflow:auto;min-height:0;margin:0}
   #tab-markets:not([hidden]):not(#x1):not(#x2)>.acc>summary{position:sticky;top:0;z-index:1;background:var(--panel)}
 }
 /* Outbound Investment on a laptop: the month chart, the destinations and the full list of investments all show at once instead of behind three tabs. */
 @media (min-width:1200px) and (min-height:680px){
-  #tab-odi:not([hidden]):not(#x1):not(#x2){height:calc(100vh - 150px);min-height:480px;display:flex;flex-direction:column}
+  #tab-odi:not([hidden]):not(#x1):not(#x2){height:calc(100vh - 205px);min-height:480px;display:flex;flex-direction:column}
   #tab-odi:not([hidden]):not(#x1):not(#x2)>#acc-odi{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}
   #tab-odi:not([hidden]):not(#x1):not(#x2)>#acc-odi::details-content{flex:1;min-height:0;display:flex;flex-direction:column}
   #tab-odi:not([hidden]):not(#x1):not(#x2)>#acc-odi>.acc-body{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:6px}
@@ -2073,7 +2073,7 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
 }
 /* Bulk Deals & Filings on a laptop: deals, regulatory filings and news side by side, each column scrolling by itself. */
 @media (min-width:1200px) and (min-height:680px){
-  #tab-filings:not([hidden]):not(#x1):not(#x2){height:calc(100vh - 150px);min-height:480px;display:flex;flex-direction:column}
+  #tab-filings:not([hidden]):not(#x1):not(#x2){height:calc(100vh - 205px);min-height:480px;display:flex;flex-direction:column}
   #tab-filings:not([hidden]):not(#x1):not(#x2)>p.sub{display:none}
   #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:8px 12px}
   #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body>*{grid-column:1/-1}
@@ -2086,12 +2086,12 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
 }
 /* Investor One-Pager on a laptop: search and your saved one-pagers on the left, the one-pager itself on the right. */
 @media (min-width:1200px) and (min-height:680px){
-  #tab-onepager:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:400px minmax(0,1fr);gap:12px;height:calc(100vh - 150px);min-height:480px}
+  #tab-onepager:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:400px minmax(0,1fr);gap:12px;height:calc(100vh - 205px);min-height:480px}
   #tab-onepager:not([hidden]):not(#x1):not(#x2)>.op-side,#tab-onepager:not([hidden]):not(#x1):not(#x2)>#op-res{overflow:auto;min-height:0}
 }
 /* Investor Network on a laptop: the graph fills the screen, with the firm panel beside it. */
 @media (min-width:1200px) and (min-height:680px){
-  #tab-network:not([hidden]):not(#x1):not(#x2){display:flex;flex-direction:column;height:calc(100vh - 150px);min-height:480px}
+  #tab-network:not([hidden]):not(#x1):not(#x2){display:flex;flex-direction:column;height:calc(100vh - 205px);min-height:480px}
   #tab-network:not([hidden]):not(#x1):not(#x2)>p.sub{display:none}
   #tab-network:not([hidden]):not(#x1):not(#x2) .netmore{margin:0 0 6px}
   #tab-network:not([hidden]):not(#x1):not(#x2) .netmore .netbar{margin:0 0 4px}
@@ -5236,7 +5236,7 @@ watchGroups("mk-body", { mode: "acc", open: ["New this week", "Daily FII and DII
   ["Flows", ["Daily FII and DII net flows", "Did domestic buying cushion foreign selling?", "FII / FPI activity", "Derivatives positions"]],
   ["New this week", ["New this week"]],
   ["Holdings", ["Largest FPI government-bond holdings", "FPI equity by sector", "Sector rotation: where FPI weight moved"]]] });
-watchGroups("filings-body", { mode: "acc", open: ["Bulk and block deals", "Competition Commission approvals", "SEBI takeover filings", "Funding and deal news"], panes: [
+watchGroups("filings-body", { mode: "acc", open: matchMedia("(min-width:1200px)").matches ? ["Bulk and block deals", "Competition Commission approvals", "SEBI takeover filings", "Funding and deal news"] : ["Bulk and block deals"], panes: [
   ["Deals", ["Bulk and block deals", "Competition Commission approvals", "Exchange announcements"]],
   ["Filings", ["SEBI takeover filings", "SEBI public issue filings", "SEBI enforcement orders"]],
   ["News", ["Funding and deal news"]]] });
