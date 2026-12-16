@@ -3028,12 +3028,27 @@ async function refresh() {
   try {
     // A cold database can answer the first request slowly or time out; try again twice before giving up.
     let events, runs, latest, reviewed;
+    const useStories = (rows) => {
+      // Older stories carry one category; newer ones can carry several.
+      state.events = rows.map((e) => ({ ...e, title: e.source && e.source.startsWith("nse") ? nseTitle(e.title) : e.title, investor: nameCase(e.investor), target: nameCase(e.target), investor_country: e.investor_country ? countryName(e.investor_country) : e.investor_country,
+        event_types: e.event_types?.length ? e.event_types : [e.event_type], parties: (e.parties || []).map(nameCaseParty) }));
+      fillCountries(state.events);
+      state.eventsLoaded = true;
+      mergeFirms();
+    };
     // The flows charts load alongside the stories instead of after them.
     const flowsReady = loadFlows();
+    let complete = false;
+    const preview = state.eventsLoaded ? null : async (rows) => {
+      await flowsReady;
+      if (complete || rows.length < 1000) return;
+      useStories(rows); render();
+      $("updated").textContent = "Loading older stories…";
+    };
     for (let attempt = 0; ; attempt++) {
       try {
         [events, runs, latest, reviewed] = await Promise.all([
-          apiAll(`stories?select=${cols}`, "published_at.desc.nullslast,id").catch((err) => { if (cols === cols0 || err?.status !== 400) throw err; cols = cols0; return apiAll(`stories?select=${cols}`, "published_at.desc.nullslast,id"); }),
+          apiAll(`stories?select=${cols}`, "published_at.desc.nullslast,id", preview).catch((err) => { if (cols === cols0 || err?.status !== 400) throw err; cols = cols0; return apiAll(`stories?select=${cols}`, "published_at.desc.nullslast,id"); }),
           api(`runs?select=*&order=started_at.desc&limit=60`),
           api(`runs_latest?select=source,finished_at`).catch(() => []),
           api(`runs?select=finished_at&source=eq.review&order=finished_at.desc&limit=1`),
@@ -3045,12 +3060,8 @@ async function refresh() {
         await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
       }
     }
-    // Older stories carry one category; newer ones can carry several.
-    state.events = events.map((e) => ({ ...e, title: e.source && e.source.startsWith("nse") ? nseTitle(e.title) : e.title, investor: nameCase(e.investor), target: nameCase(e.target), investor_country: e.investor_country ? countryName(e.investor_country) : e.investor_country,
-      event_types: e.event_types?.length ? e.event_types : [e.event_type], parties: (e.parties || []).map(nameCaseParty) }));
-    fillCountries(state.events);
-    state.eventsLoaded = true;
-    mergeFirms();
+    complete = true;
+    useStories(events);
     state.runs = runs;
     state.latest = Object.fromEntries(latest.map((r) => [r.source, r.finished_at]));
     // Show the newest collection run, not the (rarely run) review pass.
@@ -6087,10 +6098,12 @@ const term = (s) => s.trim().replace(/[,()"*\\:]/g, " ").replace(/\s+/g, " ");
 // All rows of a large table, a page at a time (the API caps one response); stable order so pages do not overlap.
 // Every row of a large table, 1,000 at a time. Pages are fetched four at a time (was one after another, which kept
 // Market data blank for about 10 seconds while the exchange-deal history paged in).
-async function apiAll(path, order = "key") {
+async function apiAll(path, order = "key", first) {
   const out = [], page = (o) => api(`${path}${path.includes("?") ? "&" : "?"}order=${order}&limit=1000&offset=${o}`);
   for (let o = 0; o < 100000; o += 4000) {
-    const pages = await Promise.all([0, 1000, 2000, 3000].map((d) => page(o + d)));
+    const reqs = [0, 1000, 2000, 3000].map((d) => page(o + d));
+    if (!o && first) reqs[0].then(first, () => {});
+    const pages = await Promise.all(reqs);
     let short = false;
     for (const rows of pages) { if (short) break; out.push(...rows); if (rows.length < 1000) short = true; }
     if (short) break;
