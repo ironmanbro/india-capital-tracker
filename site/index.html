@@ -1838,7 +1838,8 @@ html:root:not(#a):not(#b) .subtabs{scroll-margin-top:var(--topbar-h)}
   html:root:not(#a):not(#b):not(#c) .ub-tools #cmdk-open{width:32px!important;min-width:32px!important;flex:none!important;padding:0!important;justify-content:center;background:var(--chip) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238A94A6' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") center/14px no-repeat!important}
   html:root:not(#a):not(#b):not(#c) .wrap{padding:14px 14px 96px!important}
   html:root:not(#a):not(#b) .filterbar{top:36px}
-  .gnav{grid-template-columns:repeat(5,1fr)!important}
+  .gnav{grid-template-columns:repeat(6,1fr)!important}
+  .gnav button{font-size:0.6875rem!important;white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){.pl-btn svg{transition:none}}
 /* ----- Home: role pills, key-figure row, split, tabbed chart, network cards, collapsed extras ----- */
@@ -7969,6 +7970,8 @@ async function openEntity(kind, ref) {
 var gnav = { open: null };
 // Six sections, each answering one question a reader brings. "also" lists pages a section owns (they highlight it) without
 // showing them as sub-tabs. Tab ids are unchanged, so old links (#feed, #network, ...) still open the right view.
+// The phone bar has six slots about 60px wide, so it uses one-word labels; the top bar on a laptop keeps the full names.
+const GSHORT = { home: "Pulse", money: "Flows", policy: "Rules" };
 const GNAV = [
   { id: "home", label: "Market Pulse", icon: "overview", views: [["overview", "Market Pulse", "What happened today, in a few lines"], ["a:brief", "Weekly Brief", "One page you can copy or print", { act: "brief" }]] },
   { id: "money", label: "Capital Flows", icon: "flows", views: [["flows", "Inbound Capital", "Are foreign funds buying or selling?"], ["markets", "FPI Flows & Limits", "Exchange flows, FPI limits and holdings"], ["odi", "Outbound Investment", "Indian companies investing overseas"]] },
@@ -8002,7 +8005,7 @@ function drawGnav() {
   bar.innerHTML = gnavShown().map((g) => {
     const svg = document.querySelector(`nav.tabs button[data-tab="${g.icon}"] svg`)?.outerHTML || "";
     const multi = gnavViews(g).length > 1;
-    return `<button type="button" role="tab" data-g="${g.id}" aria-selected="${g.id === cur}" class="${g.id === cur ? "on" : ""}"${multi ? ' aria-haspopup="menu"' : ""}>${svg}${g.label}${multi ? '<span class="gd"></span>' : ""}</button>`;
+    return `<button type="button" role="tab" data-g="${g.id}" aria-selected="${g.id === cur}" class="${g.id === cur ? "on" : ""}"${multi ? ' aria-haspopup="menu"' : ""}>${svg}${GSHORT[g.id] || g.label}${multi ? '<span class="gd"></span>' : ""}</button>`;
   }).join("");
   bar.querySelectorAll("button").forEach((b) => b.onclick = () => {
     const g = GNAV.find((x) => x.id === b.dataset.g), v = gnavViews(g);
