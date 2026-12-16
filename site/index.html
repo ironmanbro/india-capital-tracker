@@ -2020,6 +2020,17 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   #tab-regulation:not([hidden]):not(#x1):not(#x2)>.rg-rail>.acc,#tab-regulation:not([hidden]):not(#x1):not(#x2)>.rg-rail>.reglib{margin:0 0 8px}
   #tab-regulation:not([hidden]):not(#x1):not(#x2) #reg-sum{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px;margin:0 0 8px!important}
 }
+/* FPI Register and GIFT City on a laptop: counts on top; the searchable register on the left; charts and watch lists in a rail on the right. Each scrolls by itself. */
+@media (min-width:1200px) and (min-height:680px){
+  #tab-directory:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1fr) 460px;grid-template-rows:auto auto minmax(0,1fr);gap:8px 12px;height:calc(100vh - 150px);min-height:480px}
+  #tab-directory:not([hidden]):not(#x1):not(#x2)>.fhead{grid-column:1/-1;grid-row:1;margin:0!important}
+  #tab-directory:not([hidden]):not(#x1):not(#x2)>#dir-tiles{grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:0}
+  #tab-directory:not([hidden]):not(#x1):not(#x2)>#dir-tiles .ftile{padding:8px 14px!important;min-height:0!important}
+  #tab-directory:not([hidden]):not(#x1):not(#x2)>#dir-tiles .ftile .n{font-size:1.4rem!important;line-height:1.15!important}
+  #tab-directory:not([hidden]):not(#x1):not(#x2)>.dr-main{grid-column:1;grid-row:3;overflow:auto;min-height:0}
+  #tab-directory:not([hidden]):not(#x1):not(#x2)>.dr-rail{grid-column:2;grid-row:3;overflow:auto;min-height:0;padding-right:2px}
+  #tab-directory:not([hidden]):not(#x1):not(#x2) #regx-sum{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px;margin:0 0 8px!important}
+}
 </style>
 <style id="redesign">
 /* =====================================================================================================
@@ -2751,7 +2762,6 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
   <section id="tab-entity" hidden><div id="entity-body"></div></section>
 
   <section id="tab-directory" hidden>
-    <div class="tsum" id="regx-sum"></div>
     <div class="fhead" style="margin-bottom:10px">
       <p class="sub" style="margin:0;max-width:640px" id="dir-intro"></p>
       <div class="seg" role="group" aria-label="Directory" id="dirseg" hidden>
@@ -2759,8 +2769,8 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
       </div>
     </div>
     <div class="ftiles" id="dir-tiles"></div>
-    <section class="gift-hub" id="gift-hub" aria-label="GIFT City fund tracker" hidden></section>
-    <section class="watch" id="fpiwatch" aria-label="FPI watch lists"></section>
+    <div class="dr-rail"><div class="tsum" id="regx-sum"></div><section class="gift-hub" id="gift-hub" aria-label="GIFT City fund tracker" hidden></section><section class="watch" id="fpiwatch" aria-label="FPI watch lists"></section></div>
+    <div class="dr-main">
     <div class="qviews" id="dqviews" role="group" aria-label="Quick views"></div>
     <div class="qviews" id="gqviews" role="group" aria-label="Quick views" hidden></div>
     <div class="filters" id="dir-fpi-filters">
@@ -2780,6 +2790,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
     <button class="reset" id="dir-more" type="button" hidden style="margin-top:10px">Show more</button>
     <p class="dsrc" id="dir-src" data-src="nsdl_fpi_list" data-what="NSDL register of SEBI-registered FPIs"></p>
     <details class="more" style="margin-top:12px"><summary>About this data</summary><p class="note" id="dir-note"></p></details>
+    </div>
   </section>
 
   <section id="tab-health" hidden>
