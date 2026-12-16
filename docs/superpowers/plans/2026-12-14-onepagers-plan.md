@@ -86,3 +86,14 @@ Note: `apply_brief` and `fail_brief` overwrite `note`, so add `research_requests
 - [ ] Build script; check 20 random entries are firms, not people. Owner looks at the list before first use.
 - [ ] Worker: when `research_waiting` is 0, offer candidates in order until one returns `true` or all refuse, then research as usual. A user request therefore waits behind at most one auto item.
 - [ ] Test with fake `claude` and `Invoke-Rpc` as before: user request present → no enqueue; empty → one enqueue. Commit.
+
+---
+
+### Task 6: Funds, strategy, GIFT City, one-page print
+**Files:** Create `supabase/migrations/20261223_brief_funds_strategy.sql` (+ rollback, smoke test). Modify `site/research-brief.js`, `site/investor-profile.js`, `site/tearsheet.css`, `tests/onepager.js`, `pipeline/BRIEF_PROMPT.md` (copy to `research-queue/` only after the migration is live).
+
+**Interfaces (produces):** brief keys `funds: [{fund, closed_year, raised, stage, url, as_of}]` and `strategy: {deal_size, control, style, sectors}` (each `{value, url, as_of}`).
+
+- [ ] Test, fail, implement: missing key → "Not researched yet"; empty → "Not found"; GIFT City "Yes" / "No match in IFSCA list" with list date, "Not checked" on a failed lookup; print is one A4 page on a full sheet.
+- [ ] Nothing about bank balances, customers or salary data. No photos.
+- [ ] Ask the owner, apply the migration, run its smoke test, then push.
