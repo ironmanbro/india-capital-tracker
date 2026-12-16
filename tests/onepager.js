@@ -3,7 +3,7 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
 (async () => {
   const { srv, base } = await serve(), browser = await chromium.launch(), shots = process.argv[2]; let bad = 0;
   const check = (ok, m) => { console.log((ok ? "ok   " : "FAIL ") + m); if (!ok) bad++; };
-  const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 } }); await routeDb(ctx);
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: "block" }); await routeDb(ctx);
   await ctx.addInitScript(() => localStorage.setItem("ict-member", "1"));
   const p = await ctx.newPage(), errors = [], patches = []; p.on("pageerror", (e) => errors.push(e.message));
   await ctx.route(/rest\/v1\/investor_briefs/, (r) => { if (r.request().method() === "PATCH") patches.push(r.request().postDataJSON()); r.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" } }); });
@@ -99,6 +99,44 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
   check(undatedDeal.n > 0 && undatedDeal.at === null, "a deal with no published date does not date the section: " + JSON.stringify(undatedDeal));
   await p.evaluate(() => { auth.admin = false; auth.session = null; window.Clerk = null; window.ictIndex = null; ictBrief.panel(document.getElementById("rq")); }); await p.waitForTimeout(800);
   check(await p.evaluate(() => !window.ictIndex), "a signed-out visitor gets no research list");
+  // Funds and strategy come from research, each with its source.
+  const sec = await p.evaluate(([f]) => {
+    const of = (brief) => { const d = document.createElement("div"); d.innerHTML = ictBrief.html({ holder_key: "test fund", name: "Test Fund", researched_at: f.as_of, checked: [], brief }, null); const h = (t) => { const x = Array.from(d.querySelectorAll("h2")).find((e) => e.textContent.startsWith(t)); return x ? x.parentNode.textContent : ""; }; return { funds: h("Funds"), strategy: h("Strategy") }; };
+    return { old: of({ news: [f] }), empty: of({ funds: [], strategy: {} }), full: of({ funds: [{ fund: "TEST Fund III", closed_year: 2021, raised: "USD 1 billion", stage: "investing", url: f.url, as_of: f.as_of }], strategy: { deal_size: { ...f, value: "USD 50-200 million" } } }) };
+  }, [f]);
+  check(/Not researched yet/.test(sec.old.funds) && /Not researched yet/.test(sec.old.strategy), "an older brief says funds and strategy are not researched yet");
+  check(/Not found/.test(sec.empty.funds) && /Not found/.test(sec.empty.strategy), "researched and empty says Not found");
+  check(/TEST Fund III/.test(sec.full.funds) && /closed 2021/.test(sec.full.funds) && /raised USD 1 billion/.test(sec.full.funds) && /investing/.test(sec.full.funds) && /as of/.test(sec.full.funds) && /source/.test(sec.full.funds), "a fund row shows its figures, date and source: " + sec.full.funds);
+  check(/USD 50-200 million/.test(sec.full.strategy) && /Not found/.test(sec.full.strategy), "strategy shows the sourced fact and Not found for the rest");
+
+  // GIFT City: from our copy of the IFSCA list, never a bare "No", and nothing claimed when the lookup fails.
+  let ifsca = [{ name: "Test Fund", category: "Fund", sub_category: "FME", reg_date: null }], ifscaStatus = 200;
+  await ctx.route(/ifsca_entities\?select=name/, (r) => r.fulfill({ status: ifscaStatus, headers: cors, contentType: "application/json", body: JSON.stringify(ifscaStatus === 200 ? ifsca : { message: "down" }) }));
+  await ctx.route(/runs_latest\?select=finished_at&source=eq\.ifsca_directory/, (r) => r.fulfill({ headers: cors, contentType: "application/json", body: JSON.stringify([{ finished_at: day(2) + "T05:00:00Z" }]) }));
+  const gift = async () => { await p.evaluate(() => { ictInvestor.close(); return ictInvestor.open(invKey("Test Fund")); }); await p.waitForTimeout(2500); return p.evaluate(() => { const dt = Array.from(document.querySelectorAll("#ts-sheet dt")).find((e) => /GIFT City/.test(e.textContent)); return dt ? dt.nextElementSibling.textContent : ""; }); };
+  const listed = await p.evaluate((d) => dmy(d), day(2));
+  let g = await gift(); check(/^Yes/.test(g) && g.includes(listed), "GIFT City says Yes with the list date: " + g);
+  ifsca = []; g = await gift(); check(/^No match in IFSCA list/.test(g) && g.includes(listed), "no row says No match, with the list date: " + g);
+  ifscaStatus = 500; g = await gift(); check(g === "Not checked", "a failed lookup says Not checked: " + g);
+
+  // Print / Save PDF gives one A4 page, even with a full sheet and a long brief on it.
+  await p.evaluate(([old, now]) => {
+    const h = (company, period_end, pct) => ({ company, holder: "Test Fund", period_end, pct, symbol: "TESTSYM", category: "FPI", source: "xbrl" });
+    state.holdings = Array.from({ length: 15 }, (_, i) => "Very Long Named Test Company Number " + i + " Limited").flatMap((c, i) => [h(c, old, 2 + i / 10), h(c, now, 3 + i / 10)]);
+    state.events = state.events.concat(Array.from({ length: 10 }, (_, i) => ({ id: "p" + i, title: "TEST deal number " + i + " with a long headline that wraps onto a second line when it is printed on paper", url: "https://example.com/p" + i, published_at: now + "T00:00:00Z", fetched_at: now + "T00:00:00Z", source: "x", source_name: "x", event_type: "entry", event_types: ["entry"], investor: "Test Fund", target: "Target " + i, parties: [{ name: "Test Fund", role: "investor" }, { name: "Co Investor " + i + " Capital", role: "investor" }, { name: "Target " + i, role: "target" }] })));
+    net.src = null; ensureNet(); ictInvestor.close(); return ictInvestor.open(invKey("Test Fund"));
+  }, [day(120), day(20)]);
+  await p.waitForTimeout(2500);
+  await p.evaluate(([f]) => {
+    const many = (n) => Array.from({ length: n }, (_, i) => ({ ...f, value: "TEST long fact number " + i + " with enough words to fill a printed line or two on paper", name: "Name " + i, grade: "reported", fund: "Fund " + i }));
+    document.querySelector("#ts-sheet .ts-f").insertAdjacentHTML("beforebegin", ictBrief.html({ holder_key: "test fund", name: "Test Fund", researched_at: f.as_of, checked: [], brief: { news: many(12), leadership: many(8), india_deals: many(12), india_team: many(10), related: many(12), red_flags: many(4), funds: many(6), strategy: { sectors: f } } }, null));
+  }, [f]);
+  await p.emulateMedia({ media: "print" });
+  const pages = ((await p.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length;
+  const shown = await p.evaluate(() => ["Funds", "Strategy", "FPI health", "Identity"].filter((t) => { const h = Array.from(document.querySelectorAll("#ts-sheet h2")).find((e) => e.textContent.startsWith(t)); return h && h.offsetParent; }));
+  await p.emulateMedia({ media: "screen" });
+  check(pages === 1, "print is one A4 page: " + pages);
+  check(shown.length === 4, "the printed page keeps funds, strategy, FPI health and identity: " + shown.join());
   if (shots) for (const w of [1200, 390]) { await p.setViewportSize({ width: w, height: 900 }); await p.screenshot({ path: shots + "/family-" + w + ".png" }); }
   check(!errors.length, "no page errors " + errors.join(" "));
   await browser.close(); srv.close(); console.log(bad ? bad + " problem(s)" : "one-pager test passed"); process.exit(bad ? 1 : 0);

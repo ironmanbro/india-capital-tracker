@@ -122,6 +122,12 @@
   var money = function (usd) { return usd == null ? "–" : fmtUsd(usd); };
   var addrLine = function (a) { return a ? [].concat(a.lines || [], [a.city, a.region, a.postalCode, a.country]).filter(Boolean).join(", ") : ""; };
   var grade = function (g) { return '<span class="ts-g ' + g.toLowerCase() + '" title="' + (g === "A" ? "Grade A: exchange, regulator or filed document" : "Grade C: reported in the news, not confirmed by a filing") + '">' + g + "</span>"; };
+  // From our copy of the IFSCA list, by exact name. A missing row is not proof of absence, so it is never a bare "No".
+  function giftText(g) {
+    if (!g) return "Not checked";
+    var r = g.rows[0];
+    return (r ? "Yes" + (r.sub_category || r.category ? " · " + esc(r.sub_category || r.category) : "") : "No match in IFSCA list") + " · " + (g.at ? "list read " + dmy(g.at) : "list date unknown");
+  }
   function html(p, lei, ifsca) {
     var legal = lei ? smartCase(lei.legalName) : p.name, f = p.fpi, now = new Date().toISOString().slice(0, 10);
     var initials = legal.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase() || "?";
@@ -149,7 +155,7 @@
     }).join("") + "</ul>" : '<p class="ts-none">No earlier filing to compare yet, or no change in the filings we hold.</p>';
     var facts = [["Legal name", lei ? esc(lei.legalName) : ""], ["Registered address", lei ? esc(addrLine(lei.legalAddress)) : ""], ["Headquarters", lei && lei.headquarters ? esc(addrLine(lei.headquarters)) : ""], ["Jurisdiction", lei ? esc(lei.jurisdiction || "") : ""],
       ["Parent (GLEIF)", lei && lei.directParent ? esc(smartCase(lei.directParent.legalName)) + " · " + esc(lei.directParent.lei) : ""], ["Ultimate parent (GLEIF)", lei && lei.ultimateParent ? esc(smartCase(lei.ultimateParent.legalName)) : ""], ["Owner or parent (Wikidata)", esc(p.parent)],
-      ["NSDL registration", f && f.regNo ? esc(f.regNo) + (f.validUpto ? " · valid to " + dmy(f.validUpto) : "") : ""], ["Founded", esc(p.founded)]].filter(function (r) { return r[1]; });
+      ["NSDL registration", f && f.regNo ? esc(f.regNo) + (f.validUpto ? " · valid to " + dmy(f.validUpto) : "") : ""], ["Founded", esc(p.founded)], ["GIFT City (IFSC)", giftText(p.gift)]].filter(function (r) { return r[1]; });
     var fx = facts.length ? "<dl class=\"ts-dl\">" + facts.map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>"; }).join("") + "</dl>" : '<p class="ts-none">No registry facts found.</p>';
     return '<article class="ts" id="ts-sheet" aria-label="Investor tear sheet for ' + esc(legal) + '">' +
       '<header class="ts-h"><div class="ts-av" aria-hidden="true">' + esc(initials) + '</div><div class="ts-id"><h1 tabindex="-1">' + esc(legal) + '</h1><div class="ts-badges">' + badges + "</div>" + (p.aka.length ? '<div class="ts-aka">Also written as ' + p.aka.map(esc).join(" · ") + "</div>" : "") + (p.type ? '<div class="ts-aka">' + esc(p.type) + "</div>" : "") + '</div><div class="ts-brand"><b>Indian Capital Tracker</b><span>Investor tear sheet · ' + dmy(now) + "</span></div></header>" +
@@ -157,7 +163,7 @@
       '<section class="ts-kpis" aria-label="Key figures">' + kpis + "</section>" +
       '<div class="ts-grid"><div class="ts-col"><section><h2>Listed Indian holdings <small>1%+ stakes · ' + at("latest filing", p.updated.holdings) + '</small></h2>' + hold + "</section><section><h2>What changed <small>between filings</small></h2>" + changed + "</section><section><h2>Recent deals <small>newest first · " + at("latest", p.updated.deals) + "</small></h2>" + deals + "</section></div>" +
       '<div class="ts-col"><section><h2>Sector allocation</h2>' + sec + "</section><section><h2>Top co-investors</h2>" + co + "</section><section><h2>Identity &amp; registration <small>" + at("FPI register seen", p.updated.fpi) + "</small></h2>" + fx + "</section></div></div>" +
-      '<footer class="ts-f">Sources: ' + ["news and exchange stories", p.holdings.length ? "shareholding-pattern filings (NSE/BSE XBRL)" : "", f ? "SEBI/NSDL FPI register" : "", lei ? "GLEIF (lei " + esc(lei.checkedOn || "") + ")" : "", p.parent || p.hq ? "Wikidata" : ""].filter(Boolean).join(", ") + ". Grade A = filed or exchange record; Grade C = news report. Deals marked disclosed have an amount and an agreed or completed stage. Links between firms are not ownership records. Not investment advice. india-capital-tracker.ironmanbro.workers.dev/investors/" + esc(p.slug) + "</footer></article>";
+      '<footer class="ts-f">Sources: ' + ["news and exchange stories", p.holdings.length ? "shareholding-pattern filings (NSE/BSE XBRL)" : "", f ? "SEBI/NSDL FPI register" : "", lei ? "GLEIF (lei " + esc(lei.checkedOn || "") + ")" : "", p.parent || p.hq ? "Wikidata" : ""].filter(Boolean).join(", ") + ". Grade A = filed or exchange record; Grade C = news report. Deals marked disclosed have an amount and an agreed or completed stage. Links between firms are not ownership records. Not investment advice. <span class="ts-ponly">Lists are cut to fit one page; the full page is on the site. </span>india-capital-tracker.ironmanbro.workers.dev/investors/" + esc(p.slug) + "</footer></article>";
   }
 
   // ---- the page overlay ----
@@ -238,8 +244,9 @@
       el.scrollTop = 0; var h1 = body.querySelector("h1"); if (h1) h1.focus({ preventScroll: true });
       if (p.fpi && p.fpi.regNo && !p.updated.fpi) api("fpi_registry?select=last_seen&limit=1&reg_no=eq." + encodeURIComponent(p.fpi.regNo))
         .then(function (rows) { if (rows && rows[0] && rows[0].last_seen && current === p) { p.updated.fpi = String(rows[0].last_seen).slice(0, 10); draw(); } }).catch(function () {});
-      var names = [p.name].concat(p.aka).slice(0, 3); if (typeof api === "function") Promise.all(names.map(function (nm) { return api("ifsca_entities?select=name,category,sub_category,reg_date&name=eq." + encodeURIComponent(typeof gClean === "function" ? gClean(nm) : nm) + "&limit=2").catch(function () { return []; }); }))
-        .then(function (rs) { var rows = [].concat.apply([], rs); if (rows.length && current === p) { found = rows; draw(); } });
+      var names = [p.name].concat(p.aka).slice(0, 3); if (typeof api === "function") Promise.all(names.map(function (nm) { return api("ifsca_entities?select=name,category,sub_category,reg_date&name=eq." + encodeURIComponent(typeof gClean === "function" ? gClean(nm) : nm) + "&limit=2"); }).concat([api("runs_latest?select=finished_at&source=eq.ifsca_directory").catch(function () { return []; })]))
+        .then(function (rs) { var at = rs.pop(), rows = [].concat.apply([], rs); if (current !== p) return; p.gift = { rows: rows, at: at && at[0] && at[0].finished_at ? String(at[0].finished_at).slice(0, 10) : null }; found = rows; draw(); })
+        .catch(function () {});   // lookup failed: the row stays "Not checked"
     });
   }
   function close(push) {
