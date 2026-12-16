@@ -2100,6 +2100,19 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   #tab-network:not([hidden]):not(#x1):not(#x2) .netsvg svg{height:100%}
   #tab-network:not([hidden]):not(#x1):not(#x2) .netpanel{max-height:none;min-height:0}
 }
+/* Sign-in: just the Clerk form on one centred card, fading in. */
+#gate .gate-card{grid-template-columns:1fr;width:min(440px,100%);gap:14px}
+@media (prefers-reduced-motion:no-preference){#gate .gate-card{animation:gateIn .5s cubic-bezier(.2,.8,.2,1) both}@keyframes gateIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}}
+/* Every tab: its blocks fade up one after another each time the tab opens. */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes tabIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  main section[id^="tab-"]:not([hidden])>*{animation:tabIn .5s cubic-bezier(.2,.8,.2,1) both}
+  main section[id^="tab-"]:not([hidden])>:nth-child(2){animation-delay:.05s}
+  main section[id^="tab-"]:not([hidden])>:nth-child(3){animation-delay:.1s}
+  main section[id^="tab-"]:not([hidden])>:nth-child(4){animation-delay:.15s}
+  main section[id^="tab-"]:not([hidden])>:nth-child(5){animation-delay:.2s}
+  main section[id^="tab-"]:not([hidden])>:nth-child(n+6){animation-delay:.25s}
+}
 </style>
 <style id="redesign">
 /* =====================================================================================================
@@ -6565,21 +6578,13 @@ function ictGate(next) {
   d.id = "gate"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "gate-t");
   const flows = [24, 62, 100, 138].map((y, i) => `<path d="M8 ${y} C 90 ${y}, 120 80, 196 80"/><path class="run" style="animation-delay:-${i * 0.7}s" d="M8 ${y} C 90 ${y}, 120 80, 196 80"/>`).join("");
   const peeks = [["Why call now", "Deal announced this week: Example Fund buys into a logistics company."], ["India family", "Example Fund → India AIF → holding company, each with its source."], ["Checked facts", "Open a source, tick the fact, and see what is still unproven."]];
-  d.innerHTML = `<div class="gate-card"><div class="gate-pitch"><svg class="gate-art" viewBox="0 0 240 160" aria-hidden="true">${flows}<circle class="ring" cx="208" cy="80" r="14"/><circle cx="208" cy="80" r="7"/></svg>
-    <h2 id="gate-t">Sign in to see everything</h2><p>Free. No password to remember.</p>
-    <ul class="gate-get"><li>One page on any investor in our data</li><li>Every page, not only Today</li><li>Your one-pagers kept in one list</li></ul>
-    <div class="gate-peek"><div role="group" aria-label="See an example">${peeks.map((x, i) => `<button type="button" aria-pressed="${!i}" data-i="${i}">${x[0]}</button>`).join("")}</div>
-    <p aria-live="polite"><b>Example</b> <span>${peeks[0][1]}</span></p></div></div>
+  d.innerHTML = `<div class="gate-card"><div class="gate-pitch"><h2 id="gate-t">Sign in to see everything</h2><p>Free. No password to remember.</p></div>
     <div class="gate-act"><div class="gate-clerk"><div></div></div>
     <button type="button" class="gate-go">Sign in or create an account</button>
     <p class="gate-or">Email code or a social account</p>
     <p class="gate-fine">We need your email address. Sign-in is run by Clerk, a separate company. Your one-pager list stays in this browser only.<br><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
     <button type="button" class="link gate-x">Not now, stay on Today</button></div></div>`;
   const slot = d.querySelector(".gate-clerk").firstElementChild, close = () => { if (slot.childElementCount) window.Clerk?.unmountSignIn(slot); d.remove(); back?.focus?.(); };
-  d.querySelectorAll(".gate-peek button").forEach((b) => b.onclick = () => {
-    d.querySelectorAll(".gate-peek button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-    d.querySelector(".gate-peek span").textContent = peeks[b.dataset.i][1];
-  });
   d.querySelector(".gate-x").onclick = () => { try { localStorage.removeItem("ict-next"); } catch {} close(); };
   d.querySelector(".gate-go").onclick = () => { close(); $("signin").click(); };
   d.addEventListener("keydown", (e) => {
