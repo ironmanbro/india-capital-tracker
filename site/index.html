@@ -2066,6 +2066,19 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>.fpane[data-p="2"]{grid-column:1/-1;grid-row:4}
   #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>p.dsrc{display:none}
 }
+/* Bulk Deals & Filings on a laptop: deals, regulatory filings and news side by side, each column scrolling by itself. */
+@media (min-width:1200px) and (min-height:680px){
+  #tab-filings:not([hidden]):not(#x1):not(#x2){height:calc(100vh - 150px);min-height:480px;display:flex;flex-direction:column}
+  #tab-filings:not([hidden]):not(#x1):not(#x2)>p.sub{display:none}
+  #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);gap:8px 12px}
+  #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body>*{grid-column:1/-1}
+  #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body>.viewseg{display:none}
+  #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body>.fpane[hidden]{display:block!important}
+  #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body>.fpane{grid-row:2;overflow:auto;min-height:0}
+  #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body>.fpane[data-p="0"]{grid-column:1}
+  #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body>.fpane[data-p="1"]{grid-column:2}
+  #tab-filings:not([hidden]):not(#x1):not(#x2) #filings-body>.fpane[data-p="2"]{grid-column:3}
+}
 </style>
 <style id="redesign">
 /* =====================================================================================================
@@ -5201,7 +5214,7 @@ watchGroups("mk-body", { mode: "acc", open: ["New this week", "Daily FII and DII
   ["Flows", ["Daily FII and DII net flows", "Did domestic buying cushion foreign selling?", "FII / FPI activity", "Derivatives positions"]],
   ["New this week", ["New this week"]],
   ["Holdings", ["Largest FPI government-bond holdings", "FPI equity by sector", "Sector rotation: where FPI weight moved"]]] });
-watchGroups("filings-body", { mode: "acc", open: ["Bulk and block deals"], panes: [
+watchGroups("filings-body", { mode: "acc", open: ["Bulk and block deals", "Competition Commission approvals", "SEBI takeover filings", "Funding and deal news"], panes: [
   ["Deals", ["Bulk and block deals", "Competition Commission approvals", "Exchange announcements"]],
   ["Filings", ["SEBI takeover filings", "SEBI public issue filings", "SEBI enforcement orders"]],
   ["News", ["Funding and deal news"]]] });
