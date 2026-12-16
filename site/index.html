@@ -2048,6 +2048,24 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   #tab-markets:not([hidden]):not(#x1):not(#x2)>.acc{overflow:auto;min-height:0;margin:0}
   #tab-markets:not([hidden]):not(#x1):not(#x2)>.acc>summary{position:sticky;top:0;z-index:1;background:var(--panel)}
 }
+/* Outbound Investment on a laptop: the month chart, the destinations and the full list of investments all show at once instead of behind three tabs. */
+@media (min-width:1200px) and (min-height:680px){
+  #tab-odi:not([hidden]):not(#x1):not(#x2){height:calc(100vh - 150px);min-height:480px;display:flex;flex-direction:column}
+  #tab-odi:not([hidden]):not(#x1):not(#x2)>#acc-odi{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}
+  #tab-odi:not([hidden]):not(#x1):not(#x2)>#acc-odi::details-content{flex:1;min-height:0;display:flex;flex-direction:column}
+  #tab-odi:not([hidden]):not(#x1):not(#x2)>#acc-odi>.acc-body{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:6px}
+  #tab-odi:not([hidden]):not(#x1):not(#x2)>#acc-odi>.acc-body>p.sub{display:none}
+  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 500px;grid-template-rows:auto auto 290px minmax(0,1fr);gap:8px 12px}
+  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>.fperiod{grid-column:1;grid-row:1;margin:0}
+  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>.takeaway{grid-column:1/-1;grid-row:2;margin:0}
+  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>.viewseg{display:none}
+  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>.fpane[hidden]{display:block!important}
+  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>.fpane{overflow:auto;min-height:0}
+  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>.fpane[data-p="0"]{grid-column:1;grid-row:3}
+  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>.fpane[data-p="1"]{grid-column:2;grid-row:1/4}
+  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>.fpane[data-p="2"]{grid-column:1/-1;grid-row:4}
+  #tab-odi:not([hidden]):not(#x1):not(#x2) #odi-body>p.dsrc{display:none}
+}
 </style>
 <style id="redesign">
 /* =====================================================================================================
