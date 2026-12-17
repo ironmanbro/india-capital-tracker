@@ -1,6 +1,6 @@
 // Daily-habit features, checked against the live public data: the "new since your last visit" bar and NEW pills (device-only memory),
 // the morning tape (every figure recomputed from the raw series), and bookmarkable filter + currency URLs.
-// Set ICT_VIA_WORKER=1 to send database calls through the deployed Worker (for machines that cannot reach the database directly).
+// Database calls go through the deployed Worker (see lib.js); ICT_DIRECT=1 asks the database itself.
 const { chromium } = require("playwright");
 const { serve, routeDb } = require("./lib");
 const fails = []; const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL ") + msg); if (!ok) fails.push(msg); };

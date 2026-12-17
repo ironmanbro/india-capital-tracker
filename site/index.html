@@ -2940,7 +2940,8 @@ async function apiRaw(path, opts = {}) {
   const init = { ...opts, headers: { apikey: KEY, "Content-Type": "application/json", ...(opts.headers || {}) } };
   let res;
   if (edgeOk && !init.headers.Authorization) {
-    try { res = await fetch(`/sb/rest/v1/${path}`, init); if (res.status === 404 || res.status >= 500) { res = null; edgeOk = res !== null; } } catch { res = null; edgeOk = false; }
+    // 404: no cache here. 502/503: the cache itself failed, so ask the database this once. Other errors are the database's own answer: asking again only adds load.
+    try { res = await fetch(`/sb/rest/v1/${path}`, init); if (res.status === 404) { res = null; edgeOk = false; } else if (res.status === 502 || res.status === 503) res = null; } catch { res = null; edgeOk = false; }
   }
   if (!res) res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, init);
   if (!res.ok) { const err = new Error((await res.json().catch(() => ({}))).message || res.statusText); err.status = res.status; throw err; }

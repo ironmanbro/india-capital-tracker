@@ -1,6 +1,6 @@
 // Motion checks: tickers settle to exactly the same text as a reduced-motion load (so no figure is ever changed), no ticker wrapper is left behind,
 // the morning-tape beam exists (and is off under reduced motion), and the FPI/FDI pill slides to the chosen tab.
-// Set ICT_VIA_WORKER=1 to send database calls through the deployed Worker (for machines that cannot reach the database directly).
+// Database calls go through the deployed Worker (see lib.js); ICT_DIRECT=1 asks the database itself.
 const { chromium } = require("playwright");
 const { serve, routeDb } = require("./lib");
 const fails = []; const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL ") + msg); if (!ok) fails.push(msg); };
