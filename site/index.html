@@ -2934,15 +2934,28 @@ async function api(path, opts = {}) {
   busy.set(1);
   try { return await apiRaw(path, opts); } finally { busy.set(-1); }
 }
+// A read that never answers would leave loading placeholders up for good, so give up and say so. Writes are not cut off.
+const READ_LIMIT_MS = 30000;
+async function timed(url, init) {
+  if (init.method && init.method !== "GET") return fetch(url, init);
+  const c = new AbortController(), t = setTimeout(() => c.abort(), READ_LIMIT_MS);
+  try {
+    const res = await fetch(url, { ...init, signal: c.signal }), body = await res.arrayBuffer();   // the limit covers the download too
+    return new Response(res.status === 204 || res.status === 205 || res.status === 304 ? null : body, res);
+  } catch (e) {
+    if (!c.signal.aborted) throw e;
+    throw Object.assign(new Error("the data service took too long to answer. Reload the page to try again."), { slow: true });
+  } finally { clearTimeout(t); }
+}
 // Public reads go through our own edge cache first (Cloudflare, same origin); if it is unavailable the database is asked directly.
 let edgeOk = true;
 async function apiRaw(path, opts = {}) {
   const init = { ...opts, headers: { apikey: KEY, "Content-Type": "application/json", ...(opts.headers || {}) } };
   let res;
   if (edgeOk && !init.headers.Authorization) {
-    try { res = await fetch(`/sb/rest/v1/${path}`, init); if (res.status === 404 || res.status >= 500) { res = null; edgeOk = res !== null; } } catch { res = null; edgeOk = false; }
+    try { res = await timed(`/sb/rest/v1/${path}`, init); if (res.status === 404 || res.status >= 500) { res = null; edgeOk = res !== null; } } catch (e) { if (e.slow) throw e; res = null; edgeOk = false; }
   }
-  if (!res) res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, init);
+  if (!res) res = await timed(`${SUPABASE_URL}/rest/v1/${path}`, init);
   if (!res.ok) { const err = new Error((await res.json().catch(() => ({}))).message || res.statusText); err.status = res.status; throw err; }
   return res.status === 204 ? null : res.json();
 }
@@ -6120,7 +6133,7 @@ async function apiAll(path, order = "key", first) {
 // The exchange bulk/block deal history is used by three views; it is downloaded once and shared.
 const dealRecords = () => dealRecords.p ||= apiAll("feed_records?select=dataset,key,as_of,data&dataset=in.(nse_deals,bse_deals)").catch((e) => { dealRecords.p = null; throw e; });
 async function apiPage(path) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: KEY, Prefer: "count=exact" } });
+  const res = await timed(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: KEY, Prefer: "count=exact" } });
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || res.statusText);
   const total = +(res.headers.get("content-range") || "").split("/")[1] || 0;
   return { rows: await res.json(), total };
