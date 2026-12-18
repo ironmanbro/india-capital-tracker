@@ -15,5 +15,12 @@ const fails = []; const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL
   check(!asked.length, "a POST to the route is not served as the home page");
   asked.length = 0; r = await w.fetch(new Request("https://example.test/sb/nope"), env, ctx);
   check(r.status === 404 && !asked.length, "other /sb/ paths behave as before (404 for a non-REST path)");
+  // Public data answers are gzipped for clients that accept it (Cloudflare skips 206 answers), and left plain for those that do not.
+  const body = JSON.stringify([{ k: "x".repeat(5000) }]), kv = { getWithMetadata: async () => ({ value: new TextEncoder().encode(body).buffer, metadata: { ct: "application/json", at: Date.now(), cr: "0-0/1" } }), put: async () => {} };
+  const get = (enc) => w.fetch(new Request("https://example.test/sb/rest/v1/stories?select=id", { headers: { apikey: "k", ...(enc ? { "accept-encoding": enc } : {}) } }), { ...env, CACHE: kv }, ctx);
+  r = await get("br, gzip"); const raw = new Uint8Array(await r.arrayBuffer());
+  const un = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  check(r.status === 206 && r.headers.get("content-encoding") === "gzip" && raw.length < body.length / 5 && un === body && /accept-encoding/i.test(r.headers.get("vary") || ""), "data answer is gzipped for gzip clients, still 206, same bytes after decoding");
+  r = await get(null); check(!r.headers.get("content-encoding") && (await r.text()) === body, "no gzip for a client that does not ask for it");
   console.log(fails.length ? `${fails.length} problem(s)` : "worker test passed"); process.exit(fails.length ? 1 : 0);
 })();
