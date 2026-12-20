@@ -2393,6 +2393,9 @@ html:root:not(#a):not(#b):not(#c) .scard:has(.tpill[style*="var(--regulation)"])
 :root:not(#a):not(#b):not(#c):not(#d) .grade-a::before{background:var(--sgn-pos)!important}
 :root:not(#a):not(#b):not(#c):not(#d) .grade-c::before{border-color:#f5a524!important}
 :root[data-theme="light"]:not(#a):not(#b):not(#c):not(#d) .grade-c::before{border-color:#b45309!important}
+/* Regulation: "Status not checked" reads as a caution (amber), like media-sourced grades */
+:root:not(#a):not(#b):not(#c):not(#d) .src-tag.st-unchecked{color:#f5a524!important}
+:root[data-theme="light"]:not(#a):not(#b):not(#c):not(#d) .src-tag.st-unchecked{color:#92400e!important}
 .tc[data-dir="pos"],.ftile[data-dir="pos"],.kpi[data-dir="pos"]{box-shadow:inset 0 3px 0 var(--sgn-pos)}
 .tc[data-dir="neg"],.ftile[data-dir="neg"],.kpi[data-dir="neg"]{box-shadow:inset 0 3px 0 var(--sgn-neg)}
 html:root:not(#a):not(#b):not(#c) svg text.sgn.pos{fill:var(--sgn-pos)!important}html:root:not(#a):not(#b):not(#c) svg text.sgn.neg{fill:var(--sgn-neg)!important}
@@ -3342,7 +3345,7 @@ function regStatusLabel(e) {
   if (s === "current" && v) return "In force";
   return "Status not checked";
 }
-const regBadge = (e) => `<span class="src-tag" title="${esc(e.verified_on ? "Checked against the official document." : REG_TIP)}">${e.verified_on ? "Verified " + esc(toDMY(e.verified_on)) : "Auto-reviewed"}</span><span class="src-tag" title="${esc(e.verified_on ? "Status confirmed by a person." : REG_TIP)}">${regStatusLabel(e)}</span>`;
+const regBadge = (e) => `<span class="src-tag" title="${esc(e.verified_on ? "Checked against the official document." : REG_TIP)}">${e.verified_on ? "Verified " + esc(toDMY(e.verified_on)) : "Auto-reviewed"}</span><span class="src-tag${regStatusLabel(e) === "Status not checked" ? " st-unchecked" : ""}" title="${esc(e.verified_on ? "Status confirmed by a person." : REG_TIP)}">${regStatusLabel(e)}</span>`;
 // Regulator, document type, instruments and dates for a regulation item.
 const regMeta = (e) => [
   newPill(e),
