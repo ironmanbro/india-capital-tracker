@@ -4122,7 +4122,9 @@ addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = inn
 
 function render() {
   ["from", "to"].forEach((id) => { if (document.activeElement !== $(`${id}-txt`)) $(`${id}-txt`).value = toDMY($(id).value); });
-  renderKpis(); renderFeed(); renderBoard(); renderInvestors(); renderRuns(); renderFlows(); renderOverview(); setTitle(); renderSources(); try { drawTabSums(); drawCompCal(); } catch {}
+  // Today shows none of the Deals and Investors lists, and drawing them cost about half its start-up time; they are drawn when their tab opens (setTab).
+  const lists = state.tab !== "overview"; state.listsStale = !lists;
+  if (lists) { renderKpis(); renderFeed(); renderBoard(); renderInvestors(); } renderRuns(); renderFlows(); renderOverview(); setTitle(); renderSources(); try { drawTabSums(); drawCompCal(); } catch {}
   if (state.tab === "network") renderNetwork();
   if (state.tab === "firm") renderFirm();
   if (state.tab === "regulation" && !document.querySelector("#reg-body .regcard, #reg-body .qviews")) renderRegs();
@@ -5315,6 +5317,7 @@ function setTab(t) {
   document.body.dataset.dirview = dir.view;
   setTitle();
   if (typeof syncSearch === "function") syncSearch();
+  if (state.listsStale && t !== "overview" && state.events?.length) render();
   if (t === "flows") { renderFlows(); renderFpiHistory(); }
   if (t === "users") renderUsers();
   if (t === "markets" || t === "filings") openMarkets();
