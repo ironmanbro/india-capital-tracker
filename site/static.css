@@ -32,3 +32,5 @@ section,.box{background:var(--card);border:1px solid var(--line);border-radius:1
 .src li,.chg{border-top-color:var(--line)}
 @media (max-width:700px){h1{font-size:30px}}
 section h2{margin-top:0}
+
+@media (max-width:700px){nav a{display:inline-flex;align-items:center;min-height:44px}}

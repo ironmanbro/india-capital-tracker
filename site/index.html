@@ -2070,6 +2070,19 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   #tab-overview:not(#x1):not(#x2):not(#x3) #ov-flow .rstats>div{padding:6px 8px!important;min-width:0}
   #tab-overview:not(#x1):not(#x2):not(#x3) #ov-flow .rstats b{font-size:.875rem!important;line-height:1.25!important}
 }
+
+/* Phone fixes (mobile audit, 20 Dec 2026): FPI/FDI switch no longer squeezed out, clipped cards wrap, scroll strips show there is more, bigger tap targets. */
+@media (max-width:700px){
+  :root:not(#m1) .seg{flex:none}
+  :root:not(#m1) .ovh{flex-wrap:wrap}
+  :root:not(#m1) table.mcard tr{min-width:0}
+  :root:not(#m1) table.mcard td{overflow-wrap:anywhere}
+  html:root:not(#a):not(#b):not(#m1) table.mcard td.num{white-space:normal}
+  :root:not(#m1) #isumm small{white-space:normal}
+  :root:not(#m1) .hc .row.act{min-height:40px}
+  :root:not(#m1) a.src-tag{min-height:32px}
+  :root:not(#m1) .strip.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+}
 </style>
 <style id="redesign">
 /* =====================================================================================================
@@ -9142,6 +9155,14 @@ function sectionBar(tab, list) {
 }
 sectionBar("tab-flows", [["sec-fpi", "FPI flows"], ["acc-mctx", "Market context"], ["acc-fx", "Rupee and reserves"], ["acc-debt", "Debt limits"], ["acc-fdi", "FDI"], ["acc-big", "Large deals"]]);
 sectionBar("tab-markets", [["acc-mk", "Exchange data"], ["acc-fpilim", "Investment limits"], ["acc-aum", "Holdings by country and sector"]]);
+// Sideways-scrolling strips (filters, counters, tiles): fade the right edge while there is more to see, and let the keyboard reach them.
+(function () {
+  const STRIPS = ".qviews,#kpis,#isumm,#ftiles,#iqviews,#gqviews,#dqviews,.watch-w,.ftable-wrap>.scroll";
+  const mark = (e) => { e.classList.add("strip"); if (e.scrollWidth > e.clientWidth + 4 && e.tabIndex < 0) e.tabIndex = 0; e.classList.toggle("more", e.scrollWidth - e.clientWidth - e.scrollLeft > 4); };
+  const all = () => document.querySelectorAll(STRIPS).forEach(mark);
+  document.addEventListener("scroll", (ev) => { if (ev.target.matches && ev.target.matches(STRIPS)) mark(ev.target); }, true);
+  addEventListener("resize", all); [500, 2000, 5000, 9000].forEach((ms) => setTimeout(all, ms)); document.addEventListener("click", () => setTimeout(all, 400));
+})();
 </script>
 </body>
 </html>
