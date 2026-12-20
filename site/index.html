@@ -2943,7 +2943,7 @@ async function apiRaw(path, opts = {}) {
   const init = { ...opts, headers: { apikey: KEY, "Content-Type": "application/json", ...(opts.headers || {}) } };
   let res;
   if (edgeOk && !init.headers.Authorization) {
-    try { res = await fetch(`/sb/rest/v1/${path}`, init); if (res.status === 404 || res.status >= 500) { res = null; edgeOk = res !== null; } } catch { res = null; edgeOk = false; }
+    try { res = await fetch(`/sbz/rest/v1/${path}`, init); if (res.status === 404 || res.status >= 500) { res = null; edgeOk = res !== null; } } catch { res = null; edgeOk = false; }
   }
   if (!res) res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, init);
   if (!res.ok) { const err = new Error((await res.json().catch(() => ({}))).message || res.statusText); err.status = res.status; throw err; }

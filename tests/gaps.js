@@ -7,7 +7,7 @@ const fails = []; const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL
 async function open(browser, base, path) {
   const ctx = await browser.newContext({ viewport: { width: 1300, height: 900 } });
   await ctx.addInitScript(() => localStorage.setItem("ict-opener-last", String(Date.now())));
-  await ctx.route(/\/sb\//, async (r) => { try { await r.fulfill({ response: await r.fetch({ url: WORKER + r.request().url().replace(/^https?:\/\/[^/]+\/sb\//, "") }) }); } catch { await r.abort(); } });
+  await ctx.route(/\/sbz?\//, async (r) => { try { await r.fulfill({ response: await r.fetch({ url: WORKER + r.request().url().replace(/^https?:\/\/[^/]+\/sbz?\//, "") }) }); } catch { await r.abort(); } });
   const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => { if (m.type() === "error" && /^Error|TypeError|ReferenceError/.test(m.text())) errs.push(m.text().slice(0, 120)); });
   await p.goto(base + path); await p.waitForFunction(() => typeof flows !== "undefined" && state.events.length > 0 && state.urlReady, null, { timeout: 90000 }); await p.waitForTimeout(1200);
   return { ctx, p, errs };

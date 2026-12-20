@@ -4,7 +4,7 @@ const CACHE = "ict-v5";   // v5 drops v4, whose data copies had been overwritten
 const STAMPS = "ict-stamps-v1";
 const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png"];
 const DATA = "https://urpphqybqmxlwhjghsmf.supabase.co/rest/v1/";
-const EDGE = "/sb/rest/v1/";
+const EDGE = "/sbz/rest/v1/";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

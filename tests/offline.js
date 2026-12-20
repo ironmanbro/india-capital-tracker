@@ -35,7 +35,7 @@ async function open(browser, base, path, stubs = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1300, height: 1000 }, acceptDownloads: true }); await ctx.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
   await ctx.addInitScript(() => localStorage.setItem("ict-opener-last", String(Date.now())));
   await ctx.addInitScript(() => localStorage.setItem("ict-member", "1"));
-  await ctx.route(/\/sb\//, (r) => {
+  await ctx.route(/\/sbz?\//, (r) => {
     const u = r.request().url(), json = (b) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(b) });
     if (r.request().method() === "POST" && /bundle/.test(u)) return json({});
     if (/ifsca_entities/.test(u) && /Fund/.test(u) && stubs.ent) return json(stubs.ent);
@@ -46,7 +46,7 @@ async function open(browser, base, path, stubs = {}) {
   });
   // Serve pages with the production Content-Security-Policy from site/_headers, so a violation in the new features fails here.
   const CSP = (fs.readFileSync(require("path").join(__dirname, "..", "site", "_headers"), "utf8").match(/Content-Security-Policy:\s*(.+)/) || [])[1], ORIGIN = new URL(base).origin;
-  await ctx.route((u) => u.origin === ORIGIN && !/\/(sb|data)\//.test(u.pathname), async (r) => { if (r.request().resourceType() !== "document") return r.fallback(); const res = await r.fetch(); await r.fulfill({ response: res, headers: { ...res.headers(), "content-security-policy": CSP } }); });
+  await ctx.route((u) => u.origin === ORIGIN && !/\/(sbz?|data)\//.test(u.pathname), async (r) => { if (r.request().resourceType() !== "document") return r.fallback(); const res = await r.fetch(); await r.fulfill({ response: res, headers: { ...res.headers(), "content-security-policy": CSP } }); });
   if (stubs.lei) await ctx.route("**/data/lei.json", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(stubs.lei) }));
   const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => { if (!/drawTabSums/.test(e.stack || "")) errs.push(e.message); });   // drawTabSums is existing code that needs real flow data; unrelated to what is tested here p.on("console", (m) => { if (m.type() === "error" && /^(Error|TypeError|ReferenceError)|Refused to|Content Security Policy/.test(m.text())) errs.push(m.text().slice(0, 140)); });
   await p.goto(base + path); await p.waitForFunction(() => typeof state !== "undefined" && state.urlReady, null, { timeout: 60000 }); await p.waitForTimeout(800);

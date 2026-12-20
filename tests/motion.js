@@ -12,7 +12,7 @@ async function load(browser, base, ccy, reduce) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: reduce ? "reduce" : "no-preference" });
   await routeDb(ctx);
   // The page reads data through same-origin /sb/*; the local static server has no Worker, so forward those reads to the deployed one.
-  await ctx.route(/\/sb\//, async (r) => { try { await r.fulfill({ response: await r.fetch({ url: WORKER + r.request().url().replace(/^https?:\/\/[^/]+\/sb\//, "") }) }); } catch { await r.abort(); } });
+  await ctx.route(/\/sbz?\//, async (r) => { try { await r.fulfill({ response: await r.fetch({ url: WORKER + r.request().url().replace(/^https?:\/\/[^/]+\/sbz?\//, "") }) }); } catch { await r.abort(); } });
   await ctx.addInitScript(() => { localStorage.setItem("ict-opener-last", String(Date.now())); window.__ticks = 0; new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.classList && n.classList.contains("tick")) window.__ticks++; }))).observe(document, { childList: true, subtree: true }); });
   const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   await p.goto(`${base}/?currency=${ccy}`); await ready(p); await p.waitForTimeout(1500);
