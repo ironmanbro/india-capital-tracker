@@ -75,7 +75,7 @@ async function handle(req, env, ctx) {
     }
 
     const body = req.method === "POST" ? await req.clone().text() : "";
-    const key = "v1:" + await sha(`${path}${url.search}#${rpc ? body : ""}|${req.headers.get("prefer") || ""}|${req.headers.get("range") || ""}`);
+    const key = "v2:" + await sha(`${path}${url.search}#${rpc ? body : ""}|${req.headers.get("prefer") || ""}|${req.headers.get("range") || ""}`);
     const kv = env.CACHE;
     const hit = await kv.getWithMetadata(key, { type: "arrayBuffer", cacheTtl: 60 });
     const now = Date.now();
