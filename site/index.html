@@ -2083,6 +2083,21 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   :root:not(#m1) a.src-tag{min-height:32px}
   :root:not(#m1) .strip.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
 }
+
+/* Phone fixes, round 2: wrapped labels, 44px targets, 12px minimum text, no empty header gaps. */
+@media (max-width:700px){
+  html:root:not(#a):not(#b):not(#m2) .hc .row span:first-child{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+  html:root:not(#a):not(#b):not(#m2) :is(.hc .row.act,a.src-tag,a.title,select.ccy,.cmdk-btn,.ib,.cx-btn,details>summary){min-height:44px!important}
+  html:root:not(#a):not(#b):not(#m2) :is(.cmdk-btn,.ib){min-width:44px!important}
+  html:root:not(#a):not(#b):not(#m2) table.mcard td a{display:inline-flex;align-items:center;min-height:44px}
+  html:root:not(#a):not(#b):not(#m2) :is(small,.gnav button){font-size:0.75rem!important}
+  html:root:not(#a):not(#b):not(#m2) .hstatus .sub:empty{display:none}
+  html:root:not(#a):not(#b):not(#m2) .hstatus{gap:0}
+  html:root:not(#a):not(#b):not(#m2) body[data-dirview="fpi"] #dir-tiles{min-height:214px}
+  html:root:not(#a):not(#b):not(#m2) #isumm{min-height:100px}
+  html:root:not(#a):not(#b):not(#m2) body[data-dirview="ifsca"] #fpiwatch{display:none}
+  html:root:not(#a):not(#b):not(#m2) body[data-dirview="ifsca"] #dir-tiles{min-height:435px}
+}
 </style>
 <style id="redesign">
 /* =====================================================================================================
@@ -9155,6 +9170,8 @@ function sectionBar(tab, list) {
 }
 sectionBar("tab-flows", [["sec-fpi", "FPI flows"], ["acc-mctx", "Market context"], ["acc-fx", "Rupee and reserves"], ["acc-debt", "Debt limits"], ["acc-fdi", "FDI"], ["acc-big", "Large deals"]]);
 sectionBar("tab-markets", [["acc-mk", "Exchange data"], ["acc-fpilim", "Investment limits"], ["acc-aum", "Holdings by country and sector"]]);
+// Open on the right layout from the first paint: ?tab=gift is the GIFT City view of the directory, so the FPI watch lists must not flash first.
+document.body.dataset.dirview = /[?&]tab=gift\b/.test(location.search) ? "ifsca" : "fpi";
 // Sideways-scrolling strips (filters, counters, tiles): fade the right edge while there is more to see, and let the keyboard reach them.
 (function () {
   const STRIPS = ".qviews,#kpis,#isumm,#ftiles,#iqviews,#gqviews,#dqviews,.watch-w,.ftable-wrap>.scroll";
