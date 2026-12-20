@@ -52,7 +52,8 @@ async function handle(req, env, ctx) {
       return new Response(r.body, { status: r.status, headers: h });
     }
     if (url.pathname === "/sb/bundle") return bundle(req, env, ctx);
-    const path = url.pathname.slice(3); // drop "/sb"
+    // /sbz/ is the same data answered as a plain 200 (no 206) with its own cache keys, so Cloudflare itself can compress it; /sb/ is unchanged.
+    const z = url.pathname.startsWith("/sbz/"), path = url.pathname.slice(z ? 4 : 3); // drop "/sb" or "/sbz"
     if (!path.startsWith("/rest/v1/")) return new Response("not found", { status: 404 });
 
     const rpc = path.startsWith("/rest/v1/rpc/") ? path.slice(13) : null;
@@ -75,7 +76,7 @@ async function handle(req, env, ctx) {
     }
 
     const body = req.method === "POST" ? await req.clone().text() : "";
-    const key = "v2:" + await sha(`${path}${url.search}#${rpc ? body : ""}|${req.headers.get("prefer") || ""}|${req.headers.get("range") || ""}`);
+    const key = (z ? "z1:" : "v2:") + await sha(`${path}${url.search}#${rpc ? body : ""}|${req.headers.get("prefer") || ""}|${req.headers.get("range") || ""}`);
     const kv = env.CACHE;
     const hit = await kv.getWithMetadata(key, { type: "arrayBuffer", cacheTtl: 60 });
     const now = Date.now();
@@ -92,7 +93,7 @@ async function handle(req, env, ctx) {
     };
 
     const send = (res, state) => {
-      const out = new Response(res.body, res);
+      const out = new Response(res.body, z ? { status: 200, headers: res.headers } : res);
       out.headers.set("Cache-Control", `public, max-age=${FRESH}`);
       out.headers.set("x-edge", state);
       return out;
