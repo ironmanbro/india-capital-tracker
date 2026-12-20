@@ -2379,6 +2379,9 @@ html:root:not(#a):not(#b):not(#c) .scard:has(.tpill[style*="var(--fund_launch)"]
 html:root:not(#a):not(#b):not(#c) .scard:has(.tpill[style*="var(--relocation)"]){border-left:3px solid var(--relocation)!important}
 html:root:not(#a):not(#b):not(#c) .scard:has(.tpill[style*="var(--outbound)"]){border-left:3px solid var(--outbound)!important}
 html:root:not(#a):not(#b):not(#c) .scard:has(.tpill[style*="var(--regulation)"]){border-left:3px solid var(--regulation)!important}
+/* Colour roles: blue = action/links/active, green = money in + official, red = money out only, amber = media/stale/not checked */
+:root:not(#a):not(#b):not(#c):not(#d):not([data-theme="light"]){--accent:#5b8def;--accent-ink:#06101f}
+:root[data-theme="light"]:not(#a):not(#b):not(#c):not(#d){--accent:#2f5fd0;--accent-ink:#ffffff}
 .tc[data-dir="pos"],.ftile[data-dir="pos"],.kpi[data-dir="pos"]{box-shadow:inset 0 3px 0 var(--sgn-pos)}
 .tc[data-dir="neg"],.ftile[data-dir="neg"],.kpi[data-dir="neg"]{box-shadow:inset 0 3px 0 var(--sgn-neg)}
 html:root:not(#a):not(#b):not(#c) svg text.sgn.pos{fill:var(--sgn-pos)!important}html:root:not(#a):not(#b):not(#c) svg text.sgn.neg{fill:var(--sgn-neg)!important}
