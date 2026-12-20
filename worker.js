@@ -91,12 +91,8 @@ async function handle(req, env, ctx) {
       return new Response(buf, { status: r.status, headers });
     };
 
-    // Cloudflare does not compress 206 (partial) answers, and the database always sends a row range, so gzip them here.
-    const gz = /\bgzip\b/.test(req.headers.get("accept-encoding") || "");
     const send = (res, state) => {
-      const out = new Response(gz && res.body ? res.body.pipeThrough(new CompressionStream("gzip")) : res.body, res);
-      if (gz) { out.headers.set("Content-Encoding", "gzip"); out.headers.delete("Content-Length"); }
-      out.headers.append("Vary", "Accept-Encoding");
+      const out = new Response(res.body, res);
       out.headers.set("Cache-Control", `public, max-age=${FRESH}`);
       out.headers.set("x-edge", state);
       return out;
