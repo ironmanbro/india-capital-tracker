@@ -2099,10 +2099,9 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   html:root:not(#a):not(#b):not(#m2) body[data-dirview="ifsca"] #fpiwatch{display:none}
   html:root:not(#a):not(#b):not(#m2) body[data-dirview="ifsca"] #dir-tiles{min-height:435px}
   /* Hold the space data will fill, so nothing on screen jumps when it arrives. */
-  html:root:not(#a):not(#b):not(#m2) :is(#investors,#tab-directory>.dr-rail,#reg-body){min-height:100vh}
+  html:root:not(#a):not(#b):not(#m2) :is(#investors,#dir-list,#reg-body){min-height:100vh}
   html:root:not(#a):not(#b):not(#m2) #net-graph{min-height:60vh}
   html:root:not(#a):not(#b):not(#m2) :is(#iqviews,#dqviews){min-height:44px}
-  html:root:not(#a):not(#b):not(#m2) body[data-dirview="ifsca"] #regx-sum{min-height:773px}
   html:root:not(#a):not(#b):not(#m2) #tab-flows:not(:has(>.secbar))>#sec-fpi{margin-top:148px!important}
   html:root:not(#a):not(#b):not(#m2) #fl-take[hidden]{display:block!important;visibility:hidden;min-height:67px}
 }
@@ -2879,7 +2878,6 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
       </div>
     </div>
     <div class="ftiles" id="dir-tiles"></div>
-    <div class="dr-rail"><div class="tsum" id="regx-sum"></div><section class="gift-hub" id="gift-hub" aria-label="GIFT City fund tracker" hidden></section><section class="watch" id="fpiwatch" aria-label="FPI watch lists"></section></div>
     <div class="dr-main">
     <div class="qviews" id="dqviews" role="group" aria-label="Quick views"></div>
     <div class="qviews" id="gqviews" role="group" aria-label="Quick views" hidden></div>
@@ -2901,6 +2899,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
     <p class="dsrc" id="dir-src" data-src="nsdl_fpi_list" data-what="NSDL register of SEBI-registered FPIs"></p>
     <details class="more" style="margin-top:12px"><summary>About this data</summary><p class="note" id="dir-note"></p></details>
     </div>
+    <div class="dr-rail"><div class="tsum" id="regx-sum"></div><section class="gift-hub" id="gift-hub" aria-label="GIFT City fund tracker" hidden></section><section class="watch" id="fpiwatch" aria-label="FPI watch lists"></section></div>
   </section>
 
   <section id="tab-health" hidden>
