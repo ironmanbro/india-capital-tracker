@@ -2098,6 +2098,13 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   html:root:not(#a):not(#b):not(#m2) #isumm{min-height:100px}
   html:root:not(#a):not(#b):not(#m2) body[data-dirview="ifsca"] #fpiwatch{display:none}
   html:root:not(#a):not(#b):not(#m2) body[data-dirview="ifsca"] #dir-tiles{min-height:435px}
+  /* Hold the space data will fill, so nothing on screen jumps when it arrives. */
+  html:root:not(#a):not(#b):not(#m2) :is(#investors,#tab-directory>.dr-rail,#reg-body){min-height:100vh}
+  html:root:not(#a):not(#b):not(#m2) #net-graph{min-height:60vh}
+  html:root:not(#a):not(#b):not(#m2) :is(#iqviews,#dqviews){min-height:44px}
+  html:root:not(#a):not(#b):not(#m2) body[data-dirview="ifsca"] #regx-sum{min-height:773px}
+  html:root:not(#a):not(#b):not(#m2) #tab-flows:not(:has(>.secbar))>#sec-fpi{margin-top:148px!important}
+  html:root:not(#a):not(#b):not(#m2) #fl-take[hidden]{display:block!important;visibility:hidden;min-height:67px}
 }
 </style>
 <style id="redesign">
@@ -2673,7 +2680,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
         <button type="button" data-v="one" aria-pressed="true">One firm</button>
         <button type="button" data-v="all" aria-pressed="false">Top firms</button>
       </div>
-      <div class="seg" id="nhops" role="group" aria-label="How far to look">
+      <div class="seg" id="nhops" hidden role="group" aria-label="How far to look">
         <button type="button" data-h="1" aria-pressed="false">1 hop</button>
         <button type="button" data-h="2" aria-pressed="false">2 hops</button>
       </div>
@@ -3434,6 +3441,7 @@ function renderRegs(keepFocus) {
       : noRows(all.length ? "No documents match these filters." : "No regulatory updates yet. Official documents from SEBI, RBI, IFSCA and other regulators on FPI, FVCI, FDI, ODI and GIFT City appear here after the daily review."));
   [["reg-r", "regulator"], ["reg-i", "instrument"], ["reg-d", "doc"], ["reg-y", "year"], ["reg-t", "topic"], ["reg-s", "status"]].forEach(([id, k]) => { $(id).onchange = (ev) => { regs[k] = ev.target.value; regs.n = 50; renderRegs(); }; });
   $("reg-q").oninput = (ev) => { regs.q = ev.target.value; regs.n = 50; renderRegs(true); };
+  window.msEnhance?.();
   if (keepFocus) { const i = $("reg-q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
   box.querySelectorAll("[data-rv]").forEach((b) => b.onclick = () => { regReset(); REG_VIEWS[b.dataset.rv][1](); renderRegs(); });
   box.querySelectorAll("[data-rc]").forEach((b) => b.onclick = () => { const k = b.dataset.rc; if (k === "all") regReset(); else regs[k] = k === "soon" || k === "week" ? false : ""; renderRegs(); });
@@ -8541,6 +8549,7 @@ function msEnhance() {
     fb.querySelector(".ms-done").onclick = msClose;
   }
 }
+msEnhance();   // fold the static filter rows before data arrives, not after
 $("ftoggle")?.addEventListener("click", () => { if (isPhone() && document.querySelector(".filterbar").classList.contains("open")) msScrim(); else $("ms-scrim")?.remove(); });
 document.addEventListener("change", (e) => { const f = e.target.closest?.(".filters.ms"); if (f) { const b = f.querySelector(".msheet-btn"), n = msCount(f); if (b) b.innerHTML = `Filters${n ? ` <b>${n}</b>` : ""}`; } });
 // 4. Tables: each cell carries its column name, so phones can show rows as cards.
