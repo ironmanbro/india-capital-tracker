@@ -2923,7 +2923,7 @@ const TYPES = {
 // How far a deal had got when it was last reported. Totals count only agreed or completed deals.
 const STAGES = { completed: ["Completed", "#10B981"], agreed: ["Agreed", "#3B82F6"], talks: ["In talks", "#F59E0B"], plan: ["Plan or pledge", "#9aa4b2"] };
 const FIRM = new Set(["agreed", "completed"]);
-const stageTag = (e) => e.deal_stage ? `<span class="stg" style="--sc:${STAGES[e.deal_stage][1]}" title="Deal stage as last reported">${STAGES[e.deal_stage][0]}</span>` : "";
+const stageTag = (e) => STAGES[e.deal_stage] ? `<span class="stg" style="--sc:${STAGES[e.deal_stage][1]}" title="Deal stage as last reported">${STAGES[e.deal_stage][0]}</span>` : "";
 // A sale by a company's own holding vehicle (same name as the company, or flagged as promoter) is a promoter selling down, not a foreign investor leaving.
 const GENERIC_WORD = /^(THE|INDIA|INDIAN|PRIVATE|LIMITED|LTD|PVT|HOLDINGS?|INVESTMENTS?|CAPITAL|FUND|GROUP|GLOBAL|ASIA|INTERNATIONAL)$/;
 const nameWords = (n) => String(n || "").toUpperCase().replace(/[^A-Z0-9 ]+/g, " ").split(/\s+/).filter((w) => w.length >= 3 && !GENERIC_WORD.test(w));

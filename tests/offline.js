@@ -234,6 +234,7 @@ const T = {
     check(/FAKE SIGN IN/.test(await boxText(r.p)), "the old owner link still opens sign-in");
     check(!r.errs.length, "no script errors, and Clerk is allowed by the security policy" + (r.errs[0] ? ": " + r.errs[0] : "")); await r.ctx.close();
     r = await run("/?owner", { id: "user_abc" }, true);
+    await r.p.evaluate(() => setTab("onepager"));   // already signed in: the app no longer jumps there by itself
     check(await r.p.waitForSelector("#rq:not([hidden]) button", { timeout: 10000 }).then(() => true, () => false), "the signed-in owner gets the research box");
     check(r.tokens.length > 0 && r.tokens.every((t) => t === "Bearer clerk-token"), "database requests carry the Clerk token");
     await r.ctx.close();
