@@ -3120,14 +3120,14 @@ async function refresh() {
   }
 }
 
-// Once the first page has settled, fetch the other tabs' data one at a time while the browser is idle, so a later visit doesn't wait.
+// Once the first page has settled, fetch the other tabs' data one at a time, in menu order, while the browser is idle, so a later visit doesn't wait.
 // Skipped on data-saver and 2G connections.
 async function preloadTabs() {
   const c = navigator.connection || {};
   if (preloadTabs.done || c.saveData || /2g/.test(c.effectiveType || "")) return;
   preloadTabs.done = true;
   await new Promise((r) => setTimeout(r, 3000));
-  for (const warm of [openDirectory, openMarkets, openOdi, renderFpiHistory, loadFxDesk, loadMacro]) {
+  for (const warm of [renderFpiHistory, loadFxDesk, loadMacro, openMarkets, openOdi, openDirectory]) {   // menu order: Flows, Deals, Investors, GIFT City
     await new Promise((r) => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 4000 }) : setTimeout(r, 800));
     try { await warm(); } catch (e) { console.warn("preload", e); }
   }
