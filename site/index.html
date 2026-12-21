@@ -3111,11 +3111,25 @@ async function refresh() {
     await flowsReady;
     render();
     try { if (state.tab === "flows") { drawFxDesk(); drawMctx(); } } catch {}
+    preloadTabs();
   } catch (e) {
     // Say so plainly instead of showing zeros that look like real data, and offer a retry.
     $("updated").innerHTML = `Couldn't load the latest data. <button class="link" type="button" id="retry-load">Try again</button>`;
     $("retry-load").onclick = () => { $("updated").textContent = "Loading…"; refresh(); };
     const k = $("kpis"); if (k && !state.events.length) k.innerHTML = "";
+  }
+}
+
+// Once the first page has settled, fetch the other tabs' data one at a time while the browser is idle, so a later visit doesn't wait.
+// Skipped on data-saver and 2G connections.
+async function preloadTabs() {
+  const c = navigator.connection || {};
+  if (preloadTabs.done || c.saveData || /2g/.test(c.effectiveType || "")) return;
+  preloadTabs.done = true;
+  await new Promise((r) => setTimeout(r, 3000));
+  for (const warm of [openDirectory, openMarkets, openOdi, renderFpiHistory, loadFxDesk, loadMacro]) {
+    await new Promise((r) => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 4000 }) : setTimeout(r, 800));
+    try { await warm(); } catch (e) { console.warn("preload", e); }
   }
 }
 
