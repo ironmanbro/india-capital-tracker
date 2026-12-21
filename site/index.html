@@ -2379,6 +2379,23 @@ html:root:not(#a):not(#b):not(#c) .scard:has(.tpill[style*="var(--fund_launch)"]
 html:root:not(#a):not(#b):not(#c) .scard:has(.tpill[style*="var(--relocation)"]){border-left:3px solid var(--relocation)!important}
 html:root:not(#a):not(#b):not(#c) .scard:has(.tpill[style*="var(--outbound)"]){border-left:3px solid var(--outbound)!important}
 html:root:not(#a):not(#b):not(#c) .scard:has(.tpill[style*="var(--regulation)"]){border-left:3px solid var(--regulation)!important}
+/* Colour roles: blue = action/links/active, green = money in + official, red = money out only, amber = media/stale/not checked */
+:root:not(#a):not(#b):not(#c):not(#d):not([data-theme="light"]){--accent:#5b8def;--accent-ink:#06101f}
+:root[data-theme="light"]:not(#a):not(#b):not(#c):not(#d){--accent:#2f5fd0;--accent-ink:#ffffff}
+/* Focal KPI: the first tape cell (net FPI flow) leads: wider, larger figure, tinted by the sign of the number */
+@media (min-width:1001px){:root:not(#a):not(#b):not(#c):not(#d) .tape-cells{grid-template-columns:1.5fr 1fr 1fr 1fr!important}}
+:root:not(#a):not(#b):not(#c):not(#d) .tc:first-child{padding-left:20px!important}
+:root:not(#a):not(#b):not(#c):not(#d) .tc:first-child .v{font-size:clamp(28px,2.7vw,36px)!important;font-weight:600!important}
+:root:not(#a):not(#b):not(#c):not(#d) .tc:first-child:has(.v.in){background:linear-gradient(90deg,color-mix(in srgb,var(--sgn-pos) 12%,transparent),transparent 70%)!important;box-shadow:inset 3px 0 0 var(--sgn-pos)}
+:root:not(#a):not(#b):not(#c):not(#d) .tc:first-child:has(.v.out){background:linear-gradient(90deg,color-mix(in srgb,var(--sgn-neg) 12%,transparent),transparent 70%)!important;box-shadow:inset 3px 0 0 var(--sgn-neg)}
+@media (max-width:1000px){:root:not(#a):not(#b):not(#c):not(#d) .tc:first-child .v{font-size:32px!important}}
+/* Source grade dots: shape stays (filled = A official, hollow = C media), colour added (green official, amber media) */
+:root:not(#a):not(#b):not(#c):not(#d) .grade-a::before{background:var(--sgn-pos)!important}
+:root:not(#a):not(#b):not(#c):not(#d) .grade-c::before{border-color:#f5a524!important}
+:root[data-theme="light"]:not(#a):not(#b):not(#c):not(#d) .grade-c::before{border-color:#b45309!important}
+/* Regulation: "Status not checked" reads as a caution (amber), like media-sourced grades */
+:root:not(#a):not(#b):not(#c):not(#d) .src-tag.st-unchecked{color:#f5a524!important}
+:root[data-theme="light"]:not(#a):not(#b):not(#c):not(#d) .src-tag.st-unchecked{color:#92400e!important}
 .tc[data-dir="pos"],.ftile[data-dir="pos"],.kpi[data-dir="pos"]{box-shadow:inset 0 3px 0 var(--sgn-pos)}
 .tc[data-dir="neg"],.ftile[data-dir="neg"],.kpi[data-dir="neg"]{box-shadow:inset 0 3px 0 var(--sgn-neg)}
 html:root:not(#a):not(#b):not(#c) svg text.sgn.pos{fill:var(--sgn-pos)!important}html:root:not(#a):not(#b):not(#c) svg text.sgn.neg{fill:var(--sgn-neg)!important}
@@ -3342,7 +3359,7 @@ function regStatusLabel(e) {
   if (s === "current" && v) return "In force";
   return "Status not checked";
 }
-const regBadge = (e) => `<span class="src-tag" title="${esc(e.verified_on ? "Checked against the official document." : REG_TIP)}">${e.verified_on ? "Verified " + esc(toDMY(e.verified_on)) : "Auto-reviewed"}</span><span class="src-tag" title="${esc(e.verified_on ? "Status confirmed by a person." : REG_TIP)}">${regStatusLabel(e)}</span>`;
+const regBadge = (e) => `<span class="src-tag" title="${esc(e.verified_on ? "Checked against the official document." : REG_TIP)}">${e.verified_on ? "Verified " + esc(toDMY(e.verified_on)) : "Auto-reviewed"}</span><span class="src-tag${regStatusLabel(e) === "Status not checked" ? " st-unchecked" : ""}" title="${esc(e.verified_on ? "Status confirmed by a person." : REG_TIP)}">${regStatusLabel(e)}</span>`;
 // Regulator, document type, instruments and dates for a regulation item.
 const regMeta = (e) => [
   newPill(e),
