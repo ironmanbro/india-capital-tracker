@@ -5,7 +5,7 @@ const { chromium } = require("playwright");
 const { serve, routeDb } = require("./lib");
 const fails = []; const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL ") + msg); if (!ok) fails.push(msg); };
 const WORKER = "https://indiancapitaltracker.com/sb/";
-const CCYS = ["USD", "INR", "EUR", "GBP", "JPY", "AED"];
+const CCYS = process.env.CCYS?.split(",") || ["USD", "INR", "EUR", "GBP", "JPY", "AED"];
 const SEL = "#tape-cells .tc:nth-child(1) .v, #tape-cells .tc:nth-child(2) .v, #tape-cells .tc:nth-child(4) .v, #ov-kpi4 .k4 .n";
 const ready = (p) => p.waitForFunction(() => typeof state !== "undefined" && state.events.length > 0 && document.querySelectorAll("#ov-kpi4 .k4 .n").length === 4, null, { timeout: 60000 });
 async function load(browser, base, ccy, reduce) {
@@ -24,7 +24,13 @@ async function load(browser, base, ccy, reduce) {
     const a = await load(browser, base, c, true), b = await load(browser, base, c, false);
     const mid = await b.p.evaluate(() => window.__ticks);   // tickers started during load
     await a.p.waitForTimeout(2500); await b.p.waitForTimeout(2500);
-    const ta = await a.p.$$eval(SEL, (e) => e.map((x) => x.textContent)), tb = await b.p.$$eval(SEL, (e) => e.map((x) => x.textContent));
+    // Rates and flows can arrive late on a slow day, so read again until both pages have settled (40 s at most).
+    let ta, tb;
+    for (const end = Date.now() + 40000; ;) {
+      ta = await a.p.$$eval(SEL, (e) => e.map((x) => x.textContent)); tb = await b.p.$$eval(SEL, (e) => e.map((x) => x.textContent));
+      if ((ta.length === 7 && JSON.stringify(ta) === JSON.stringify(tb) && await b.p.evaluate(() => !document.querySelector(".tick"))) || Date.now() > end) break;
+      await b.p.waitForTimeout(1000);
+    }
     check(JSON.stringify(ta) === JSON.stringify(tb), `${c}: settled figures equal the untouched figures (${ta.length} checked)`);
     check(mid > 0 && await b.p.evaluate(() => !document.querySelector(".tick")), `${c}: ${mid} tickers ran, none left behind`);
     check(await a.p.evaluate(() => window.__ticks === 0), `${c}: reduced motion never animates numbers`);
