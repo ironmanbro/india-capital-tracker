@@ -8894,7 +8894,7 @@ async function drawCountryBrief() {
   const sum = (a, st) => a.filter((e) => e.deal_stage === st).reduce((s, e) => s + (amountCr(e)?.usd || 0), 0);
   // Plans are counted, never added up: one ten-year pledge would be larger than every real deal together.
   const stages = (a) => { const early = a.filter((e) => e.deal_stage === "talks" || e.deal_stage === "plan").length; return `${fmtUsd(sum(a, "completed"))} completed · ${fmtUsd(sum(a, "agreed"))} agreed${early ? ` · ${nfmt(early)} more planned or in talks` : ""}`; };
-  const top = real.filter((e) => FIRM.has(e.deal_stage) && amountCr(e)).sort((a, b) => amountCr(b).usd - amountCr(a).usd).slice(0, 6);
+  const top = [...ins, ...outs].filter((e) => FIRM.has(e.deal_stage) && amountCr(e)).sort((a, b) => amountCr(b).usd - amountCr(a).usd).slice(0, 6);
   const invs = new Map(); deals.forEach((e) => e.investor && invs.set(e.investor, (invs.get(e.investor) || 0) + 1));
   const topC = [...n].sort((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x[0]), cn = esc(cbx.c);
   box.innerHTML = `<div class="watch-h"><div><h3>Country briefing: ${cn}</h3><div class="sub">Pick the investor country below. Everything in this briefing is about ${cn}: registered FPIs, deals in the last 12 months and Indian investment going there.</div></div></div>
