@@ -3116,9 +3116,11 @@ async function refresh() {
     };
     // The flows charts load alongside the stories instead of after them.
     const flowsReady = loadFlows();
+    // Drawing uses functions from scripts further down the page, so quick data waits until the whole page has been read.
+    const pageRead = document.readyState === "loading" && new Promise((r) => document.addEventListener("DOMContentLoaded", r, { once: true }));
     let complete = false;
     const preview = state.eventsLoaded ? null : async (rows) => {
-      await flowsReady;
+      await flowsReady; await pageRead;
       if (complete || rows.length < 1000) return;
       useStories(rows); render();
       $("updated").textContent = "Loading older stories…";
@@ -3139,6 +3141,7 @@ async function refresh() {
       }
     }
     complete = true;
+    await pageRead;
     useStories(events);
     state.eventsAll = true;                            // the investor tear sheet redraws once older stories are in
     state.runs = runs;

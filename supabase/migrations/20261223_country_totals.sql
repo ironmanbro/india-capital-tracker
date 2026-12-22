@@ -8,7 +8,7 @@ create or replace function public.fill_fund_jurisdiction() returns integer
 language plpgsql security definer set search_path = public as $$
 declare n integer;
 begin
-  update stories s set origin_jurisdiction = r.country
+  update events s set origin_jurisdiction = r.country
   from (select norm_name(name) k, min(country) country from fpi_registry where country is not null group by 1 having count(distinct country) = 1) r
   where s.source like 'nse%' and s.investor_country is null and s.origin_jurisdiction is null
     and r.k <> '' and r.k = norm_name(s.investor) and r.country not ilike 'india%';
