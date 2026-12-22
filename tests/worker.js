@@ -15,5 +15,15 @@ const fails = []; const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL
   check(!asked.length, "a POST to the route is not served as the home page");
   asked.length = 0; r = await w.fetch(new Request("https://example.test/sb/nope"), env, ctx);
   check(r.status === 404 && !asked.length, "other /sb/ paths behave as before (404 for a non-REST path)");
+  // The old workers.dev address forwards every page to the same page on the current address; the current address is never forwarded.
+  const old = "https://india-capital-tracker.ironmanbro.workers.dev";
+  for (const p of ["/", "/about", "/investors/temasek?tab=1", "/sb/rest/v1/stories"]) {
+    asked.length = 0; r = await w.fetch(new Request(old + p), env, ctx);
+    check(r.status === 301 && r.headers.get("location") === "https://indiancapitaltracker.com" + p && !asked.length, `the old address forwards ${p}`);
+  }
+  asked.length = 0; r = await w.fetch(new Request("https://indiancapitaltracker.com/about"), env, ctx);
+  check(r.status === 200 && asked[0] === "/about", "the current address serves its own pages");
+  const cfg = require("fs").readFileSync(path.resolve(__dirname, "..", "wrangler.jsonc"), "utf8");
+  check(/"workers_dev": true/.test(cfg) && /"\/", "\/\*\.html"/.test(cfg), "the old address stays switched on and pages reach the Worker");
   console.log(fails.length ? `${fails.length} problem(s)` : "worker test passed"); process.exit(fails.length ? 1 : 0);
 })();

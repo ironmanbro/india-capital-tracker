@@ -5,6 +5,7 @@
 // Anything with a sign-in token, any write, and any other path is NOT cached.
 
 const ORIGIN = "https://urpphqybqmxlwhjghsmf.supabase.co";
+const OLD_HOST = "india-capital-tracker.ironmanbro.workers.dev", HOME = "https://indiancapitaltracker.com";
 const FRESH = 120;            // seconds an answer is served without asking the database
 const STALE = 6 * 3600;          // seconds an older answer may still be served while it refreshes
 // RPC functions that return the same public summary for everyone. Nothing else is cached over POST.
@@ -45,12 +46,16 @@ async function bundle(req, env, ctx) {
 
 async function handle(req, env, ctx) {
     const url = new URL(req.url);
+    // The old address only forwards, to the same page on the current one.
+    if (url.hostname === OLD_HOST) return Response.redirect(HOME + url.pathname + url.search, 301);
     // /investors/<slug> is the same single-page app: serve the home page and let it open that investor's tear sheet.
     if (url.pathname.startsWith("/investors/") && (req.method === "GET" || req.method === "HEAD")) {
       const r = await env.ASSETS.fetch(new Request(new URL("/", url), { method: req.method, headers: req.headers }));
       const h = new Headers(r.headers); h.set("Cache-Control", "public, max-age=120");
       return new Response(r.body, { status: r.status, headers: h });
     }
+    // Pages reach the Worker only so the old address can be forwarded; on this address they are served as usual.
+    if ((req.method === "GET" || req.method === "HEAD") && !/^\/sbz?\//.test(url.pathname)) return env.ASSETS.fetch(req);
     if (url.pathname === "/sb/bundle") return bundle(req, env, ctx);
     // /sbz/ is the same data answered as a plain 200 (no 206) with its own cache keys, so Cloudflare itself can compress it; /sb/ is unchanged.
     const z = url.pathname.startsWith("/sbz/"), path = url.pathname.slice(z ? 4 : 3); // drop "/sb" or "/sbz"
