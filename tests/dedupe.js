@@ -19,6 +19,9 @@ assert.equal(ids(x, d(8, "news", "BNP Paribas", "Mphasis", 40, 8, "entry")), "5,
 assert.equal(ids(x, d(9, "news", "BNP Paribas", "Mphasis", 40, 1)), "5,9");
 // two exchange rows are never merged here (the database already handles those)
 assert.equal(ids(x, d(10, "nse", "BNP Paribas", "Mphasis Limited", 50)), "5,10");
+// one deal in two news reports (announced, then cleared) counts once and the newer report stays; a different amount is a different deal
+assert.equal(ids(d(11, "news", "Advent International", "Yatharth Hospital", 350, 1, "entry"), d(12, "news", "Advent International", "Yatharth Hospitals", 358, 9, "entry")), "12");
+assert.equal(ids(d(13, "news", "Advent International", "Yatharth Hospital", 350, 1, "entry"), d(14, "news", "Advent International", "Yatharth Hospitals", 500, 9, "entry")), "13,14");
 console.log("dedupe ok");
 
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
@@ -32,8 +35,21 @@ assert(!one("Foreign direct investment", "India's net FDI turns negative in Sept
 assert(one("Eqt", "EQT collects record $15.6 bn for new Asia PE fund"));
 assert(one("Global Infrastructure Partners", "GIP buys stake in road platform"));
 
-const fill = new Function("invKey", `${cut("function fillCountries", "// The first time each firm appears")}; return fillCountries;`)((n) => n.toLowerCase());
+const tidy = new Function(`${cut("const TENTATIVE", "const stageTag")}; return tidyStory;`)();
+const st = (title, deal_stage, role, types) => tidy({ title, deal_stage, investor: "KKR", event_type: "entry", event_types: types, parties: [{ name: "KKR", role }] });
+assert.equal(st("KKR eyes at least $1 billion stake in Medicover", "agreed", "buyer", ["entry"]).deal_stage, "talks");
+assert.equal(st("KKR to buy Baby Memorial Hospital", "agreed", "buyer", ["entry"]).deal_stage, "agreed");
+assert.equal(st("KKR eyes more deals after buying a hospital", "completed", "buyer", ["entry"]).deal_stage, "completed");
+assert.equal(st("DLF to invest Rs 3,750 crore in IREO JV with Everstone, eyes 40% economic interest", "agreed", "buyer", ["entry"]).deal_stage, "agreed");
+const sold = st("KKR and Singtel put STT GDC India up for sale", "agreed", "seller", ["entry", "exit"]);
+assert.deepEqual([sold.event_types, sold.event_type], [["exit"], "exit"]);
+assert.deepEqual(st("KKR buys Medicover India", "agreed", "buyer", ["entry", "exit"]).event_types, ["entry", "exit"]);
+
+const fill = new Function("invKey", "countryName", `${cut("function fillCountries", "// The first time each firm appears")}; return fillCountries;`)((n) => n.toLowerCase(), (c) => c);
 const ev = [["A", "Japan"], ["A", null], ["B", "Japan"], ["B", "UAE"], ["B", null], ["C", null]].map(([investor, investor_country]) => ({ investor, investor_country }));
 fill(ev);
 assert.deepEqual(ev.map((e) => e.investor_country), ["Japan", "Japan", "Japan", "UAE", null, null]);
+const reg = [{ investor: "D", source: "nse_block", origin_jurisdiction: "Mauritius" }, { investor: "D", source: "news", origin_jurisdiction: "Mauritius" }, { investor: "A", source: "nse_block", origin_jurisdiction: "Mauritius" }, { investor: "A", investor_country: "Japan" }];
+fill(reg);
+assert.deepEqual(reg.map((e) => e.investor_country), ["Mauritius", null, "Japan", "Japan"]);   // the home country wins; only exchange rows fall back
 console.log("feed rules ok");

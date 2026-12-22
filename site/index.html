@@ -2946,6 +2946,15 @@ const TYPES = {
 // How far a deal had got when it was last reported. Totals count only agreed or completed deals.
 const STAGES = { completed: ["Completed", "#10B981"], agreed: ["Agreed", "#3B82F6"], talks: ["In talks", "#F59E0B"], plan: ["Plan or pledge", "#9aa4b2"] };
 const FIRM = new Set(["agreed", "completed"]);
+// Two mistakes in how some headlines were read, put right once here so every total agrees: a firm still "eyeing" a deal has not agreed it,
+// and a firm named as the seller is not also an investor in that deal.
+const TENTATIVE = /\b(eyes|eyeing|mulls?|weighs?|explor(es|ing)|consider(s|ing)|in talks|final leg|up for sale|may (buy|sell|invest|acquire|change))\b/i;
+function tidyStory(e, same = (a, b) => a === b) {
+  if (e.deal_stage === "agreed" && TENTATIVE.test(e.title || "") && !/\bto (invest|buy|acquire)\b/i.test(e.title)) e.deal_stage = "talks";
+  const me = (e.parties || []).find((p) => e.investor && same(p.name || "", e.investor));
+  if (me?.role === "seller" && e.event_types.includes("exit") && e.event_types.includes("entry")) { e.event_types = e.event_types.filter((t) => t !== "entry"); if (e.event_type === "entry") e.event_type = "exit"; }
+  return e;
+}
 const stageTag = (e) => STAGES[e.deal_stage] ? `<span class="stg" style="--sc:${STAGES[e.deal_stage][1]}" title="Deal stage as last reported">${STAGES[e.deal_stage][0]}</span>` : "";
 // A sale by a company's own holding vehicle (same name as the company, or flagged as promoter) is a promoter selling down, not a foreign investor leaving.
 const GENERIC_WORD = /^(THE|INDIA|INDIAN|PRIVATE|LIMITED|LTD|PVT|HOLDINGS?|INVESTMENTS?|CAPITAL|FUND|GROUP|GLOBAL|ASIA|INTERNATIONAL)$/;
@@ -3094,6 +3103,7 @@ async function refresh() {
       // Older stories carry one category; newer ones can carry several.
       state.events = rows.map((e) => ({ ...e, title: e.source && e.source.startsWith("nse") ? nseTitle(e.title) : e.title, investor: nameCase(e.investor), target: nameCase(e.target), investor_country: e.investor_country ? countryName(e.investor_country) : e.investor_country,
         event_types: e.event_types?.length ? e.event_types : [e.event_type], parties: (e.parties || []).map(nameCaseParty) }));
+      state.events.forEach((e) => tidyStory(e, (a, b) => invKey(a) === invKey(b)));
       fillCountries(state.events);
       state.eventsLoaded = true;
       mergeFirms();
@@ -3495,6 +3505,13 @@ function uniqueDeals(list) {
     if (!same.length) return;
     if (amountCr(n).usd > Math.max(...same.map((x) => amountCr(x).usd))) same.forEach((x) => drop.add(x)); else drop.add(n);
   });
+  // The same deal in two news reports (announced, then cleared): same investor, same company, amounts within 3%, 90 days. The newer one stays.
+  const seen = new Map();
+  [...list].sort((a, b) => when(b) - when(a)).forEach((n) => {
+    if (drop.has(n) || srcOf(n)[1] !== "news" || !n.investor || !firm(n.target) || !amountCr(n)) return;
+    const k = `${firm(n.investor)}|${firm(n.target).split(" ")[0]}|${typeOf(n)}`, usd = amountCr(n).usd, prev = seen.get(k) || [];
+    if (prev.some((x) => when(x) - when(n) <= 90 * 864e5 && Math.abs(amountCr(x).usd - usd) <= 0.03 * usd)) drop.add(n); else seen.set(k, [...prev, n]);
+  });
   return list.filter((e) => !drop.has(e));
 }
 const srcOf = (e) => {
@@ -3615,14 +3632,20 @@ function mergeFirms() {
     if (hit && hit !== k) EXTRA.set(b, hit);
   });
 }
+// Names the owner has confirmed as the same investor, or its own holding vehicles. Funds an investor only manages stay separate.
+async function loadAliases() {
+  const rows = await api("entity_alias?select=alias,entity_group(canonical)&status=eq.confirmed&kind=eq.investor&relation=in.(same,vehicle_of)&limit=1000").catch(() => []);
+  rows.forEach((r) => { const a = baseKey(r.alias), k = baseKey(r.entity_group?.canonical || ""); if (a && k && a !== k) ALIAS[a] = ALIAS[k] || k; });
+}
 const dmy = (iso) => toDMY(dayStr(new Date(iso)));
 let invShown = 60;
 
-// Exchange rows and many headlines name no country. A firm gets one only when every story that does name it agrees.
+// Exchange rows and many headlines name no country. A firm gets one only when every story that does name it agrees;
+// failing that, an exchange row uses the country the fund is registered in (SEBI's FPI register).
 function fillCountries(events) {
   const known = new Map();
   events.forEach((e) => { if (!e.investor || !e.investor_country) return; const k = invKey(e.investor); known.set(k, known.has(k) && known.get(k) !== e.investor_country ? null : e.investor_country); });
-  events.forEach((e) => { if (e.investor && !e.investor_country) e.investor_country = known.get(invKey(e.investor)) || e.investor_country; });
+  events.forEach((e) => { if (e.investor && !e.investor_country) e.investor_country = known.get(invKey(e.investor)) || (/^(nse|bse)/.test(e.source || "") && e.origin_jurisdiction ? countryName(e.origin_jurisdiction) : null); });
 }
 // The first time each firm appears anywhere in the data, regardless of the filters.
 function firstSeen() {
@@ -4531,8 +4554,10 @@ state.holdings = []; state.registry = new Map(); state.profiles = new Map();
 async function loadHoldings() {
   try {
     // Pages and the two fact tables are asked for together: one after another took over 40 seconds on a slow line.
+    const aliases = loadAliases();
     const facts = Promise.all([api("holder_registry?select=*&limit=1000").catch(() => []), api("investor_profiles?select=*&limit=1000").catch(() => [])]);
     state.holdings = await apiAll("shareholdings?select=company,symbol,period_end,holder,category,pct,source", "period_end.desc,company,holder"); try { renderPresets(); } catch {}
+    await aliases;
     mergeFirms();
     // Facts about each holder: the SEBI register (matched by name) and Wikidata/Wikipedia for the best known.
     const [reg, prof] = await facts;
@@ -4760,7 +4785,8 @@ function renderFollowing() {
 
 // ---------- Where the money comes from and goes: investor country and sector ----------
 const COUNTRY = { usa: "United States", us: "United States", "u.s.": "United States", "united states of america": "United States", uk: "United Kingdom", "u.k.": "United Kingdom", "united arab emirates": "UAE", "the netherlands": "Netherlands", korea: "South Korea", "republic of korea": "South Korea" };
-const countryOf = (e) => { const c = (e.investor_country || "").trim(); return c ? COUNTRY[c.toLowerCase()] || c : null; };
+const MULTILATERAL = /^(world bank|ibrd|ifc|international finance corporation|asian development bank|adb|aiib|asian infrastructure investment bank|new development bank)\b/i;   // owned by many governments, so no home country
+const countryOf = (e) => { if (MULTILATERAL.test((e.investor || "").trim())) return null; const c = (e.investor_country || "").trim(); return c ? COUNTRY[c.toLowerCase()] || c : null; };
 // Indian investors are outbound capital, not a source of foreign money: left out of "home country" breakdowns (they are under Going abroad).
 const foreignCountryOf = (e) => { const c = countryOf(e); return c && c !== "India" ? c : null; };
 // The stories carry no sector, so it is read from the company and headline; checked in this order.
@@ -8873,9 +8899,12 @@ async function drawCountryBrief() {
   if (!cbx.cache[cbx.c]) { box.innerHTML = `<div class="watch-h"><h3>Country briefing</h3></div><div class="skl"><i></i><i></i></div>`; try { cbx.cache[cbx.c] = await api("rpc/country_brief", { method: "POST", body: JSON.stringify({ c: cbx.c }) }); } catch { cbx.cache[cbx.c] = {}; } }
   const B = cbx.cache[cbx.c], since = Date.now() - 365 * 864e5;
   const deals = state.events.filter((e) => countryOf(e) === cbx.c && when(e) >= since && e.event_type !== "regulation");
-  const ins = deals.filter((e) => e.event_types.includes("entry")), outs = deals.filter((e) => e.event_types.includes("exit"));
-  const sum = (a) => a.filter((e) => FIRM.has(e.deal_stage)).reduce((s, e) => s + (amountCr(e)?.usd || 0), 0);
-  const top = deals.filter((e) => amountCr(e)).sort((a, b) => amountCr(b).usd - amountCr(a).usd).slice(0, 6);
+  // Real, named deals only: no IPO demand figures, state-wide totals or companies expanding their own offices, and each deal once.
+  const real = uniqueDeals(deals.filter((e) => (e.flow_kind || "capital") === "capital" && isNamedDeal(e) && isOneDeal(e)));
+  const ins = real.filter((e) => e.event_types.includes("entry")), outs = real.filter((e) => e.event_types.includes("exit") && !e.event_types.includes("entry"));
+  const sum = (a, st) => a.filter((e) => e.deal_stage === st).reduce((s, e) => s + (amountCr(e)?.usd || 0), 0);
+  const stages = (a) => { const early = sum(a, "talks") + sum(a, "plan"); return `${fmtUsd(sum(a, "completed"))} completed · ${fmtUsd(sum(a, "agreed"))} agreed${early ? ` · ${fmtUsd(early)} still planned or in talks` : ""}`; };
+  const top = real.filter((e) => amountCr(e)).sort((a, b) => amountCr(b).usd - amountCr(a).usd).slice(0, 6);
   const invs = new Map(); deals.forEach((e) => e.investor && invs.set(e.investor, (invs.get(e.investor) || 0) + 1));
   const topC = [...n].sort((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x[0]), cn = esc(cbx.c);
   box.innerHTML = `<div class="watch-h"><div><h3>Country briefing: ${cn}</h3><div class="sub">Pick the investor country below. Everything in this briefing is about ${cn}: registered FPIs, deals in the last 12 months and Indian investment going there.</div></div></div>
@@ -8883,9 +8912,10 @@ async function drawCountryBrief() {
       <select id="cb-c" aria-label="Country" style="min-height:40px">${list.map((c) => `<option${c === cbx.c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
       <div class="qviews cb-chips" role="group" aria-label="Most active countries">${topC.map((c) => `<button type="button" data-cc="${esc(c)}" aria-pressed="${c === cbx.c}">${esc(c)}</button>`).join("")}</div></div>
     <div class="cb-g"><div><b>${nfmt(B.fpis || 0)}</b><span>registered FPIs based in ${cn}${B.cat ? ` · Cat I ${nfmt(B.cat.I || 0)} · Cat II ${nfmt(B.cat.II || 0)}` : ""}</span></div><div><b>${nfmt(B.new_12m || 0)}</b><span>new FPIs from ${cn}, 12 months · ${nfmt(B.expiring_90 || 0)} due for renewal in 90 days</span></div>
-      <div><b>${nfmt(ins.length)}</b><span>investments into India by ${cn} investors, 12 months · ${fmtUsd(sum(ins))} agreed or completed</span></div><div><b>${nfmt(outs.length)}</b><span>sales and exits by ${cn} investors · ${fmtUsd(sum(outs))}</span></div>
-      <div><b>${B.odi_12m ? fmtUsd(+B.odi_12m) : "–"}</b><span>Indian investment going to ${esc(cbx.c)}, 12 months (RBI)</span></div></div>
-    <div class="cb-2"><div><h4>Largest deals</h4>${top.map((e) => `<div style="padding:5px 0;border-bottom:1px solid var(--line)"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a><div class="sub">${toDMY(dayStr(when(e)))} · ${fmtUsd(amountCr(e).usd)}</div></div>`).join("") || '<div class="sub">None with amounts.</div>'}</div>
+      <div><b>${nfmt(ins.length)}</b><span>investments into India by ${cn} investors, 12 months · ${stages(ins)}</span></div><div><b>${nfmt(outs.length)}</b><span>sales and exits by ${cn} investors, 12 months · ${stages(outs)}</span></div>
+      <div><b>${B.odi_12m ? fmtUsd(+B.odi_12m) : "–"}</b><span>Indian investment going to ${esc(cbx.c)}, latest 12 months published (RBI)</span></div></div>
+    <div class="cb-2"><div><h4>Largest deals</h4>${top.map((e) => `<div style="padding:5px 0;border-bottom:1px solid var(--line)"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a><div class="sub">${toDMY(dayStr(when(e)))} · ${fmtUsd(amountCr(e).usd)}${STAGES[e.deal_stage] ? ` · ${STAGES[e.deal_stage][0]}` : ""}</div></div>`).join("") || '<div class="sub">None with amounts.</div>'}
+        <p class="note">Amounts are the full size reported for each deal, so they include any co-investors' share. Deals reported without an amount are counted but add nothing to the totals. Where news names no country, exchange deals use the country the fund is registered in, which can differ from its owner's home.</p></div>
       <div><h4>Most active investors</h4>${[...invs].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `<div style="padding:5px 0;border-bottom:1px solid var(--line)">${firmLink(k)} <span class="sub">· ${v} stories</span></div>`).join("") || '<div class="sub">None.</div>'}
         <h4 style="margin-top:14px">FPI types</h4>${(B.types || []).slice(0, 4).map((t) => `<div class="sub">${esc(t.t)}: ${nfmt(t.n)}</div>`).join("")}
         <h4 style="margin-top:14px">Indian companies investing there</h4>${(B.odi_top || []).map((t) => `<div class="sub">${esc(titleCase(t.p))}: ${fmtUsd(+t.usd_m)}</div>`).join("") || '<div class="sub">None in the last 12 months.</div>'}</div></div>
