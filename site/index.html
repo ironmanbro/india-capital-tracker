@@ -3142,6 +3142,7 @@ async function refresh() {
     // One draw once both are in: every US$ figure uses the exchange rate that comes with the flows (usdInr), so drawing earlier
     // would show amounts that change a moment later.
     await flowsReady;
+    if (state.tab === "investors") drawCountryBrief().catch(() => {});   // the tab may have been opened before the stories arrived
     render();
     try { if (state.tab === "flows") { drawFxDesk(); drawMctx(); } } catch {}
     preloadTabs();
@@ -3505,12 +3506,12 @@ function uniqueDeals(list) {
     if (!same.length) return;
     if (amountCr(n).usd > Math.max(...same.map((x) => amountCr(x).usd))) same.forEach((x) => drop.add(x)); else drop.add(n);
   });
-  // The same deal in two news reports (announced, then cleared): same investor, same company, amounts within 3%, 90 days. The newer one stays.
+  // The same deal in two news reports (announced, then cleared): same investor, same company, amounts within 10% (rupee and US$ reports differ by the exchange rate), 90 days. The newer one stays.
   const seen = new Map();
   [...list].sort((a, b) => when(b) - when(a)).forEach((n) => {
     if (drop.has(n) || srcOf(n)[1] !== "news" || !n.investor || !firm(n.target) || !amountCr(n)) return;
     const k = `${firm(n.investor)}|${firm(n.target).split(" ")[0]}|${typeOf(n)}`, usd = amountCr(n).usd, prev = seen.get(k) || [];
-    if (prev.some((x) => when(x) - when(n) <= 90 * 864e5 && Math.abs(amountCr(x).usd - usd) <= 0.03 * usd)) drop.add(n); else seen.set(k, [...prev, n]);
+    if (prev.some((x) => when(x) - when(n) <= 90 * 864e5 && Math.abs(amountCr(x).usd - usd) <= 0.1 * usd)) drop.add(n); else seen.set(k, [...prev, n]);
   });
   return list.filter((e) => !drop.has(e));
 }
@@ -8902,9 +8903,11 @@ async function drawCountryBrief() {
   // Real, named deals only: no IPO demand figures, state-wide totals or companies expanding their own offices, and each deal once.
   const real = uniqueDeals(deals.filter((e) => (e.flow_kind || "capital") === "capital" && isNamedDeal(e) && isOneDeal(e)));
   const ins = real.filter((e) => e.event_types.includes("entry")), outs = real.filter((e) => e.event_types.includes("exit") && !e.event_types.includes("entry"));
+  const firm = (a) => a.filter((e) => FIRM.has(e.deal_stage)).length;
   const sum = (a, st) => a.filter((e) => e.deal_stage === st).reduce((s, e) => s + (amountCr(e)?.usd || 0), 0);
-  const stages = (a) => { const early = sum(a, "talks") + sum(a, "plan"); return `${fmtUsd(sum(a, "completed"))} completed · ${fmtUsd(sum(a, "agreed"))} agreed${early ? ` · ${fmtUsd(early)} still planned or in talks` : ""}`; };
-  const top = real.filter((e) => amountCr(e)).sort((a, b) => amountCr(b).usd - amountCr(a).usd).slice(0, 6);
+  // Plans are counted, never added up: one ten-year pledge would be larger than every real deal together.
+  const stages = (a) => { const early = a.filter((e) => e.deal_stage === "talks" || e.deal_stage === "plan").length; return `${fmtUsd(sum(a, "completed"))} completed · ${fmtUsd(sum(a, "agreed"))} agreed${early ? ` · ${nfmt(early)} more planned or in talks` : ""}`; };
+  const top = real.filter((e) => FIRM.has(e.deal_stage) && amountCr(e)).sort((a, b) => amountCr(b).usd - amountCr(a).usd).slice(0, 6);
   const invs = new Map(); deals.forEach((e) => e.investor && invs.set(e.investor, (invs.get(e.investor) || 0) + 1));
   const topC = [...n].sort((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x[0]), cn = esc(cbx.c);
   box.innerHTML = `<div class="watch-h"><div><h3>Country briefing: ${cn}</h3><div class="sub">Pick the investor country below. Everything in this briefing is about ${cn}: registered FPIs, deals in the last 12 months and Indian investment going there.</div></div></div>
@@ -8912,7 +8915,7 @@ async function drawCountryBrief() {
       <select id="cb-c" aria-label="Country" style="min-height:40px">${list.map((c) => `<option${c === cbx.c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
       <div class="qviews cb-chips" role="group" aria-label="Most active countries">${topC.map((c) => `<button type="button" data-cc="${esc(c)}" aria-pressed="${c === cbx.c}">${esc(c)}</button>`).join("")}</div></div>
     <div class="cb-g"><div><b>${nfmt(B.fpis || 0)}</b><span>registered FPIs based in ${cn}${B.cat ? ` · Cat I ${nfmt(B.cat.I || 0)} · Cat II ${nfmt(B.cat.II || 0)}` : ""}</span></div><div><b>${nfmt(B.new_12m || 0)}</b><span>new FPIs from ${cn}, 12 months · ${nfmt(B.expiring_90 || 0)} due for renewal in 90 days</span></div>
-      <div><b>${nfmt(ins.length)}</b><span>investments into India by ${cn} investors, 12 months · ${stages(ins)}</span></div><div><b>${nfmt(outs.length)}</b><span>sales and exits by ${cn} investors, 12 months · ${stages(outs)}</span></div>
+      <div><b>${nfmt(firm(ins))}</b><span>investments into India by ${cn} investors, 12 months · ${stages(ins)}</span></div><div><b>${nfmt(firm(outs))}</b><span>sales and exits by ${cn} investors, 12 months · ${stages(outs)}</span></div>
       <div><b>${B.odi_12m ? fmtUsd(+B.odi_12m) : "–"}</b><span>Indian investment going to ${esc(cbx.c)}, latest 12 months published (RBI)</span></div></div>
     <div class="cb-2"><div><h4>Largest deals</h4>${top.map((e) => `<div style="padding:5px 0;border-bottom:1px solid var(--line)"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a><div class="sub">${toDMY(dayStr(when(e)))} · ${fmtUsd(amountCr(e).usd)}${STAGES[e.deal_stage] ? ` · ${STAGES[e.deal_stage][0]}` : ""}</div></div>`).join("") || '<div class="sub">None with amounts.</div>'}
         <p class="note">Amounts are the full size reported for each deal, so they include any co-investors' share. Deals reported without an amount are counted but add nothing to the totals. Where news names no country, exchange deals use the country the fund is registered in, which can differ from its owner's home.</p></div>

@@ -13,6 +13,8 @@ const { TABS, STATIC_PAGES, serve, routeDb } = require("./lib");
       await page.goto(`${base}/?tab=${t}`, { waitUntil: "load" }).catch(() => {}); await page.waitForTimeout(t === "markets" ? 9000 : 6000);
       const r = await page.evaluate(() => ({ over: document.documentElement.scrollWidth > innerWidth, h1: document.querySelector("h1")?.textContent.trim(), mains: document.querySelectorAll("main").length, title: document.title }));
       if (errors.length) note(`${label} ${t}: script error: ${errors[0]}`);
+      // The register's own error message is not a script error, so look for it: rows must arrive, not "Search failed".
+      if (t === "directory" || t === "gift") { await page.waitForFunction(() => document.querySelector("#dir-list tr.r, #dir-list .empty"), null, { timeout: 45000 }).catch(() => {}); const bad = await page.evaluate(() => document.querySelector("#dir-list .empty")?.textContent); if (bad) note(`${label} ${t}: ${bad}`); }
       if (r.over) note(`${label} ${t}: page scrolls sideways`);
       if (!r.h1) note(`${label} ${t}: no page heading`);
       if (r.mains !== 1) note(`${label} ${t}: expected one <main>, found ${r.mains}`);

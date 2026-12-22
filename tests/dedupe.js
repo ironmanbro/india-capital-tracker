@@ -20,7 +20,7 @@ assert.equal(ids(x, d(9, "news", "BNP Paribas", "Mphasis", 40, 1)), "5,9");
 // two exchange rows are never merged here (the database already handles those)
 assert.equal(ids(x, d(10, "nse", "BNP Paribas", "Mphasis Limited", 50)), "5,10");
 // one deal in two news reports (announced, then cleared) counts once and the newer report stays; a different amount is a different deal
-assert.equal(ids(d(11, "news", "Advent International", "Yatharth Hospital", 350, 1, "entry"), d(12, "news", "Advent International", "Yatharth Hospitals", 358, 9, "entry")), "12");
+assert.equal(ids(d(11, "news", "Advent International", "Yatharth Hospital", 350, 1, "entry"), d(12, "news", "Advent International", "Yatharth Hospitals", 367, 9, "entry")), "12");
 assert.equal(ids(d(13, "news", "Advent International", "Yatharth Hospital", 350, 1, "entry"), d(14, "news", "Advent International", "Yatharth Hospitals", 500, 9, "entry")), "13,14");
 console.log("dedupe ok");
 
