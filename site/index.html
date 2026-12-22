@@ -212,13 +212,10 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
 .ftable tbody tr.x{cursor:pointer}
 .ftable tbody tr.open td{background:var(--chip)}
 .fcat{display:block;font-size:0.75rem;margin-top:2px}
-.h-person{font-size:0.8125rem;min-width:120px}
-.freach{font-size:0.7812rem;line-height:1.5}
-.freach a{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
 .t-ifsc .fmore dd{overflow-wrap:anywhere}
 .cm{display:none;font-family:Geist,system-ui,sans-serif;letter-spacing:0}
 @media (max-width:700px){
-  .ftable .h-type,.ftable .h-valid,.ftable .h-status,.ftable .h-cat,.ftable .h-country,.ftable .h-person,.ftable .h-reach{display:none}
+  .ftable .h-type,.ftable .h-valid,.ftable .h-status,.ftable .h-cat,.ftable .h-country{display:none}
   .ftable tbody tr.r{cursor:pointer}
   .cm{display:inline}
 }
@@ -2092,7 +2089,7 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   html:root:not(#a):not(#b):not(#m2) table.mcard td a{display:inline-flex;align-items:center;min-height:44px}
   html:root:not(#a):not(#b):not(#m2) :is(small,.gnav button){font-size:0.75rem!important}
   html:root:not(#a):not(#b):not(#m2) .hstatus .sub:empty{display:none}
-  html:root:not(#a):not(#b):not(#m2) :is(.h-reach a,.ub-k,.bkrow span){overflow:visible!important;text-overflow:clip!important;white-space:normal!important;overflow-wrap:anywhere}
+  html:root:not(#a):not(#b):not(#m2) :is(.ub-k,.bkrow span){overflow:visible!important;text-overflow:clip!important;white-space:normal!important;overflow-wrap:anywhere}
   html:root:not(#a):not(#b):not(#m2) .hstatus{gap:0}
   html:root:not(#a):not(#b):not(#m2) body[data-dirview="fpi"] #dir-tiles{min-height:214px}
   html:root:not(#a):not(#b):not(#m2) #isumm{min-height:100px}
@@ -6378,7 +6375,7 @@ function renderDirTiles() {
   ].join("");
   $("dir-note").textContent = fpi
     ? "Source: NSDL's register of SEBI-registered FPIs. Addresses and phone numbers are left out because many FPIs are individuals. Registration dates are worked out from NSDL's validity date (a first registration runs three years); older registrations show the year from the registration number."
-    : "Source: IFSCA's Directory of Regulated Entities, including the contact details IFSCA publishes there. Some entries have no contact listed.";
+    : "Source: IFSCA's Directory of Regulated Entities. Contact people, phone numbers and emails are left out; IFSCA lists them in its own directory.";
   $("dir-fpi-filters").hidden = !fpi; $("dir-ifsca-filters").hidden = fpi;
   Object.assign($("dir-src").dataset, fpi ? { src: "nsdl_fpi_list", what: "NSDL register of SEBI-registered FPIs" } : { src: "ifsca_directory", what: "IFSCA Directory of Regulated Entities" });
   renderSources();
@@ -6404,7 +6401,7 @@ function dirPath() {
   if ($("itype2").value) f.push(`sub_category=eq.${enc($("itype2").value)}`);
   if (dir.new30) f.push(`reg_date=gt.${new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)}`);
   const order = IFSC_SORT[dir.isort.col][0](dir.isort.desc);
-  return `ifsca_entities?select=enc_id,name,category,sub_category,reg_no,reg_date,address,website,first_seen,ifsca_contacts(contact_name,phone,email,remarks)&${f.map((x) => x + "&").join("")}order=${order}${off}`;
+  return `ifsca_entities?select=enc_id,name,category,sub_category,reg_no,reg_date,address,website,first_seen&${f.map((x) => x + "&").join("")}order=${order}${off}`;
 }
 
 // GIFT entities whose exact name is also on the NSDL FPI register (case ignored).
@@ -6447,9 +6444,6 @@ function dirRow(r) {
   const days = r.reg_date ? Math.floor((Date.now() - new Date(`${r.reg_date}T00:00:00+05:30`)) / 864e5) : null;
   const isNew = days != null && days < 30;
   const site = r.website && /^(https?:\/\/)?[\w.-]+\.[a-z]{2,}/i.test(r.website) ? (/^https?:/i.test(r.website) ? r.website : `https://${r.website}`) : null;
-  const c = (Array.isArray(r.ifsca_contacts) ? r.ifsca_contacts[0] : r.ifsca_contacts) || {};
-  const tel = c.phone && `<a href="tel:${esc(c.phone.replace(/[^\d+]/g, ""))}">${esc(c.phone)}</a>`;
-  const mail = c.email && `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`;
   const when = r.reg_date ? `${toDMY(r.reg_date)}<small>${ago2(days)}</small>` : "–";
   const allCats = !$("icat2").value;
   return `<tr class="r x" title="Click for address and more">
@@ -6457,15 +6451,11 @@ function dirRow(r) {
     <td class="h-type ftype">${esc(r.sub_category || "–")}${allCats && r.category ? `<small class="fcat">${esc(r.category)}</small>` : ""}</td>
     <td class="fwhen">${when}</td>
     <td class="h-fpi">${(() => { const f = dir.fpiHit?.get(gNorm(r.name)); return f ? `<span class="pill c1" title="Registered with SEBI as an FPI: ${esc(f.reg_no)}${f.status ? ` · ${esc(f.status)}` : ""}">Yes${f.category ? ` · Cat ${esc(f.category)}` : ""}</span>` : `<span class="ftype">–</span>`; })()}</td>
-    <td class="h-person">${c.contact_name ? esc(c.contact_name) : `<span class="ftype">–</span>`}</td>
-    <td class="h-reach freach">${[tel, mail].filter(Boolean).join("") || `<span class="ftype">–</span>`}</td>
-  </tr><tr class="fmore" hidden><td colspan="6"><dl>
+  </tr><tr class="fmore" hidden><td colspan="4"><dl>
     <dt>Category</dt><dd>${esc(r.category || "–")} · ${esc(r.sub_category || "–")}</dd>
     <dt>Registered as an FPI</dt><dd>${(() => { const f = dir.fpiHit?.get(gNorm(r.name)); return f ? `Yes · ${esc(f.reg_no)}${f.category ? ` · Category ${esc(f.category)}` : ""}` : "No FPI with this exact name"; })()}</dd>
-    <dt>Contact</dt><dd>${[c.contact_name && esc(c.contact_name), tel, mail].filter(Boolean).join(" · ") || "–"}</dd>
     <dt>Address</dt><dd>${esc(r.address || "–")}</dd>
     ${site ? `<dt>Website</dt><dd><a href="${safeUrl(site)}" target="_blank" rel="noopener">${esc(r.website)}</a></dd>` : ""}
-    ${c.remarks ? `<dt>Remarks</dt><dd>${esc(c.remarks)}</dd>` : ""}
   </dl></td></tr>`;
 }
 const ago2 = (d) => d === 0 ? "today" : d === 1 ? "yesterday" : d < 60 ? `${d} days ago` : d < 730 ? `${Math.round(d / 30)} months ago` : `${Math.round(d / 365)} years ago`;
@@ -6479,7 +6469,7 @@ function dirTable(rows) {
   const head = fpi
     ? `${th("name", "FPI")}${th("country", "Country", "h-country")}<th class="h-cat">Cat.</th><th class="h-type">Type</th>
        ${th("registered", "Registered")}${th("valid", "Valid until", "h-valid")}<th class="h-status">Status</th>`
-    : `${th("name", "Entity")}${th("type", "Type", "h-type")}${th("registered", "Registered")}<th class="h-fpi" title="Same name on the NSDL FPI register">FPI</th><th class="h-person">Contact person</th><th class="h-reach">Phone and email</th>`;
+    : `${th("name", "Entity")}${th("type", "Type", "h-type")}${th("registered", "Registered")}<th class="h-fpi" title="Same name on the NSDL FPI register">FPI</th>`;
   return `<div class="ftable-wrap"><div class="scroll"><table class="ftable ${fpi ? "t-fpi" : "t-ifsc"}"><thead><tr>${head}</tr></thead><tbody id="dir-tbody">${rows}</tbody></table></div></div>`;
 }
 // Header buttons sort. A row opens its details: always for GIFT IFSC (address), on phones for FPIs (hidden columns).
@@ -6885,7 +6875,7 @@ const A_PERKS = [
   ["markets", "FPI Flows & Limits", "FII/FPI activity, FPI limits, and assets held by country and sector."],
   ["filings", "Bulk Deals & Filings", "Bulk and block deals, CCI approvals, announcements and SEBI filings."],
   ["directory", "FPI Register", "Every SEBI-registered FPI, with renewal watch lists."],
-  ["gift", "GIFT City directory", "Every entity IFSCA regulates there, with contact details."],
+  ["gift", "GIFT City directory", "Every entity IFSCA regulates there."],
 ];
 const aIcon = (t) => (document.querySelector(`nav.tabs button[data-tab="${t}"] svg`) || { outerHTML: "" }).outerHTML;
 const aPerkList = () => A_PERKS.map(([t, h, x]) => `<li><span class="a-ic">${aIcon(t)}</span><div><b>${h}</b><small>${x}</small></div></li>`).join("");
@@ -8010,11 +8000,8 @@ async function openEntity(kind, ref) {
       if (gift[0]) facts.push(["Also in GIFT City", `${gift[0].sub_category || gift[0].category}${gift[0].reg_date ? `, registered ${gift[0].reg_date}` : ""}`]);
     } else if (kind === "gift") {
       head = "GIFT City entity";
-      const c = await api(`ifsca_contacts?select=contact_name,phone,email,remarks&enc_id=eq.${encodeURIComponent(ref.enc_id)}&limit=3`).catch(() => []);
-      const ct = c[0] || {};
       facts = [["Category", ref.category], ["Type", ref.sub_category], ["Registration number", ref.reg_no], ["Registered", ref.reg_date], ["Address", ref.address],
-        ["Website", /^https?:\/\//i.test(ref.website || "") ? { h: `<a href="${safeUrl(ref.website)}" target="_blank" rel="noopener">${esc(ref.website)}</a>` } : ""],
-        ["Contact", [ct.contact_name, ct.phone, ct.email].filter(Boolean).join(" · ")]];
+        ["Website", /^https?:\/\//i.test(ref.website || "") ? { h: `<a href="${safeUrl(ref.website)}" target="_blank" rel="noopener">${esc(ref.website)}</a>` } : ""]];
     } else {
       head = "Company";
       facts = [["Listed symbol", (state.holdings || []).find((h) => gNorm(h.company) === n)?.symbol]];
