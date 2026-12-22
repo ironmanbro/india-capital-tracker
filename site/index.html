@@ -2102,6 +2102,15 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   html:root:not(#a):not(#b):not(#m2) #tab-flows:not(:has(>.secbar))>#sec-fpi{margin-top:148px!important}
   html:root:not(#a):not(#b):not(#m2) #fl-take[hidden]{display:block!important;visibility:hidden;min-height:67px}
 }
+/* FPI Register and GIFT City: keep the room the list and the counts will fill, on every screen size. */
+html:root:not(#a):not(#b):not(#m2) #dir-sum:empty{min-height:17px}
+html:root:not(#a):not(#b):not(#m2) #dir-list:not(:has(table,.empty)){min-height:100vh}
+@media (min-width:1200px) and (min-height:680px){
+  html:root:not(#a):not(#b):not(#m2) #dir-tiles{min-height:82px}
+  html:root:not(#a):not(#b):not(#m2) body[data-dirview="ifsca"] #regx-sum{min-height:613px}
+  html:root:not(#a):not(#b):not(#m2) body[data-dirview="fpi"] #tab-directory>.fhead{min-height:18px}
+  html:root:not(#a):not(#b):not(#m2) body[data-dirview="ifsca"] #tab-directory>.fhead{min-height:36px}
+}
 </style>
 <style id="redesign">
 /* =====================================================================================================
