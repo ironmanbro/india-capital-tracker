@@ -1,0 +1,5 @@
+# /sb/ and /sbz/ carry the public data a page draws with, so crawlers must be able to read them.
+User-agent: *
+Disallow: /unsubscribe
+
+Sitemap: https://indiancapitaltracker.com/sitemap.xml
