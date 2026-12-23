@@ -3822,6 +3822,47 @@ function openInvestor(key) {
   d.querySelector("[data-sheet]").onclick = () => { d.close(); openTearSheet(key); };
   d.showModal(); d.scrollTop = 0; d.querySelector("h2").focus();
 }
+// ---------- Forgiving name search, for the investor list and the header search ----------
+const NAME_FILLER = new Set("the of and a in for ltd limited pvt private pte inc llc llp lp plc co corp corporation company group holding holdings".split(" "));
+const splitName = (() => { const kept = new Map(); return (n) => { let w = kept.get(n); if (!w) kept.set(n, w = String(n || "").normalize("NFD").replace(/[\u0300-\u036f'’.]/g, "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean)); return w; }; })();
+// Letters to add, drop, change or swap to turn a into b; gives up above max.
+function typos(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let p2 = [], p = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const c = [i];
+    for (let j = 1; j <= b.length; j++) {
+      c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], p2[j - 2] + 1);
+    }
+    if (Math.min(...c) > max) return max + 1;
+    p2 = p; p = c;
+  }
+  return p[b.length];
+}
+const nearWord = (q, w) => { const max = q.length >= 8 ? 2 : 1; return q.length >= 4 && w.length >= 4 && typos(q, w, max) <= max; };
+// How well a search fits any of a firm's spellings: 5 the name itself, 4 its start, 3 every word starts one of its words, 2 letters inside it or its initials, 1 only with a typo, 0 no.
+function nameFit(query, names) {
+  const all = splitName(query), main = all.filter((w) => !NAME_FILLER.has(w)), q = main.length ? main : all, qs = q.join("");
+  let best = 0; if (!qs) return 0;
+  for (const n of names) {
+    const every = splitName(n), w = main.length ? every.filter((x) => !NAME_FILLER.has(x)) : every, ns = w.join("");
+    const fit = ns === qs ? 5 : ns.startsWith(qs) ? 4 : q.every((x) => w.some((y) => y.startsWith(x))) ? 3
+      : ns.includes(qs) || q.every((x) => x.length > 2 && w.some((y) => y.includes(x))) || (q.length === 1 && qs.length > 2 && [w, every].some((z) => z.map((y) => y[0]).join("") === qs)) ? 2
+      : q.every((x) => w.some((y) => y.startsWith(x) || nearWord(x, y))) || nearWord(qs, ns) ? 1 : 0;
+    if (fit > best) best = fit;
+    if (best === 5) break;
+  }
+  return best;
+}
+// Every hand-checked spelling of a firm, so "government pension fund global" finds Norges Bank.
+const aliasesOf = (() => { let m; return (key) => { if (!m) { m = new Map(); Object.entries(ALIAS).forEach(([k, v]) => m.set(v, [...(m.get(v) || []), k])); } return m.get(key) || []; }; })();
+// Rows that fit, best first (ties keep their order). Typo guesses are used only when nothing fits properly.
+function nameFind(query, rows, names) {
+  const hit = rows.map((r) => ({ r, fit: nameFit(query, names(r)) })).filter((x) => x.fit).sort((a, b) => b.fit - a.fit);
+  return { guess: hit[0]?.fit === 1, rows: hit.filter((x) => x.fit > 1 || hit[0].fit === 1).map((x) => x.r) };
+}
+
 function renderInvestors() {
   const news = buildInvestors(), holders = buildHolders();
   // The type list offers only the types present in the current results.
@@ -3829,13 +3870,12 @@ function renderInvestors() {
   const tsel = $("itype"), cur = tsel.value;
   tsel.innerHTML = `<option value="">All investor types</option>` + Object.entries(INV_TYPES).filter(([k]) => present.has(k))
     .map(([k, l]) => `<option value="${k}"${k === cur ? " selected" : ""}>${l}</option>`).join("");
-  const q = $("iq").value.trim().toLowerCase(), cat = $("icat").value, ty = tsel.value, sort = $("isort").value, src = state.iv;
+  const q = $("iq").value.trim(), cat = $("icat").value, ty = tsel.value, sort = $("isort").value, src = state.iv;
   const all = new Map(news.map((r) => [r.key, { key: r.key, name: r.name, news: r, hold: null }]));
   holders.forEach((h, k) => { const x = all.get(k); if (x) x.hold = h; else all.set(k, { key: k, name: h.name, news: null, hold: h }); });
   const nm = (r) => [...(r.news?.names.keys() || []), ...(r.hold?.names.keys() || [])];
   const stories = (r) => r.news?.stories.length || 0, held = (r) => r.hold?.cos.length || 0, last = (r) => r.news?.last || "";
-  const rows = [...all.values()].filter((r) => (!q || nm(r).some((n) => n.toLowerCase().includes(q)) || (r.news?.country || "").toLowerCase().includes(q))
-      && (src === "all" || (src === "news" ? r.news : r.hold)) && (!cat || r.news?.cats[cat]) && (!ty || r.news?.type === ty))
+  let rows = [...all.values()].filter((r) => (src === "all" || (src === "news" ? r.news : r.hold)) && (!cat || r.news?.cats[cat]) && (!ty || r.news?.type === ty))
     .sort({
       // "Most active" means most deals and news first. Holdings only break ties, so a fund that merely holds many shares
       // (and has no news) no longer outranks investors that are actually doing deals.
@@ -3845,9 +3885,16 @@ function renderInvestors() {
       size: (a, b) => (b.news?.biggest ? amountCr(b.news.biggest).usd : 0) - (a.news?.biggest ? amountCr(a.news.biggest).usd : 0) || stories(b) - stories(a),
       name: (a, b) => a.name.localeCompare(b.name),
     }[sort]);
+  let guess = false;
+  if (q) {
+    const f = nameFind(q, rows, (r) => [r.name, ...nm(r), ...aliasesOf(r.key)]), from = rows.filter((r) => (r.news?.country || "").toLowerCase().includes(q.toLowerCase()));
+    guess = f.guess && !from.length;
+    const keep = new Set([...(f.guess && from.length ? [] : f.rows), ...from]);
+    rows = sort === "active" ? [...keep] : rows.filter((r) => keep.has(r));   // the best name comes first, unless the reader chose an order
+  }
   const monthAgo = new Date(Date.now() - 30 * 864e5).toISOString(), both = rows.filter((r) => r.news && r.hold).length;
   $("isum").textContent = rows.length
-    ? `${rows.length.toLocaleString("en-IN")} investor${rows.length === 1 ? "" : "s"} · ${rows.filter((r) => r.news).length.toLocaleString("en-IN")} in the news · ${rows.filter((r) => r.hold).length.toLocaleString("en-IN")} with filed stakes of 1% or more${both ? ` · ${both} in both` : ""}`
+    ? `${guess ? `No exact match for “${q}”. Close names: ` : ""}${rows.length.toLocaleString("en-IN")} investor${rows.length === 1 ? "" : "s"} · ${rows.filter((r) => r.news).length.toLocaleString("en-IN")} in the news · ${rows.filter((r) => r.hold).length.toLocaleString("en-IN")} with filed stakes of 1% or more${both ? ` · ${both} in both` : ""}`
     : "";
   if (!rows.length) { $("investors").innerHTML = `${state.holdings.length ? `<div class="empty">No investors match these filters.</div>` : `<div class="skel"></div><div class="skel"></div><div class="skel"></div>`}`; $("imore").hidden = true; return; }
   $("investors").innerHTML = `<table class="ivt"><thead><tr><th scope="col">Investor</th><th scope="col" class="w-w">Country</th><th scope="col">Last 12 months</th><th scope="col" class="num w-w">Stakes of 1%+</th><th scope="col">Last deal</th></tr></thead><tbody>` + rows.slice(0, invShown).map((r) => {
@@ -7072,22 +7119,24 @@ function gLocal(q) {
   try {
     if (state.events?.length) {
       ensureNet();
-      [...net.g.nodes.values()].filter((x) => gNorm(x.name).includes(n)).sort((a, b) => (b.stories?.size || b.stories?.length || 0) - (a.stories?.size || a.stories?.length || 0)).slice(0, 6)
-        .forEach((x) => out.push({ g: "Investors and firms", t: x.name, sub: "Profile with deals, links and sources", go: () => { location.hash = `#firm/${encodeURIComponent(x.key)}`; } }));
+      const f = nameFind(q, [...net.g.nodes.values()].sort((a, b) => (b.stories?.size || b.stories?.length || 0) - (a.stories?.size || a.stories?.length || 0)), (x) => [x.name, ...aliasesOf(x.key)]);
+      f.rows.slice(0, 6).forEach((x) => out.push({ guess: f.guess, g: f.guess ? "Investors and firms: did you mean" : "Investors and firms", t: x.name, sub: "Profile with deals, links and sources", go: () => { location.hash = `#firm/${encodeURIComponent(x.key)}`; } }));
     }
   } catch {}
   const co = new Map();
-  (state.events || []).forEach((e) => { if (e.target && gNorm(e.target).includes(n)) co.set(gNorm(e.target), e.target); });
-  (state.holdings || []).forEach((h) => { if (h.company && gNorm(h.company).includes(n)) co.set(gNorm(h.company), h.company); });
-  [...co.values()].slice(0, 6).forEach((c) => out.push({ g: "Companies", t: c, sub: "Stories, holders and exchange deals", go: () => { const s = window.ictCompany?.slugFor(c); s ? ictCompany.open(s, { push: true }) : openEntity("company", { name: c }); } }));
-  return out;
+  (state.events || []).forEach((e) => { if (e.target) co.set(gNorm(e.target), e.target); });
+  (state.holdings || []).forEach((h) => { if (h.company) co.set(gNorm(h.company), h.company); });
+  const cf = nameFind(q, [...co.values()], (c) => [c]);
+  cf.rows.slice(0, 6).forEach((c) => out.push({ guess: cf.guess, g: cf.guess ? "Companies: did you mean" : "Companies", t: c, sub: "Stories, holders and exchange deals", go: () => { const s = window.ictCompany?.slugFor(c); s ? ictCompany.open(s, { push: true }) : openEntity("company", { name: c }); } }));
+  return out.some((x) => !x.guess) ? out.filter((x) => !x.guess) : out;   // a typo guess never sits beside a real match
 }
 async function gRemote(q) {
   const c = gClean(q);
   if (c.length < 3) return [];
+  const has = c.split(/\s+/).slice(0, 6).map((w) => `name=ilike.*${encodeURIComponent(w)}*`).join("&");   // the words in any order
   const [fpi, gift] = await Promise.all([
-    api(`fpi_registry?select=reg_no,name,country,category,sub_category,status,registered_on,valid_upto&name=ilike.*${encodeURIComponent(c)}*&order=registered_on.desc.nullslast&limit=6`).catch(() => []),
-    api(`ifsca_entities?select=enc_id,name,category,sub_category,reg_no,reg_date,address,website&name=ilike.*${encodeURIComponent(c)}*&order=reg_date.desc.nullslast&limit=6`).catch(() => []),
+    api(`fpi_registry?select=reg_no,name,country,category,sub_category,status,registered_on,valid_upto&${has}&order=registered_on.desc.nullslast&limit=6`).catch(() => []),
+    api(`ifsca_entities?select=enc_id,name,category,sub_category,reg_no,reg_date,address,website&${has}&order=reg_date.desc.nullslast&limit=6`).catch(() => []),
   ]);
   return [
     ...fpi.map((r) => ({ g: "FPIs", t: r.name, sub: `${r.country ? countryName(r.country) : ""}${r.category ? ` · Category ${r.category}` : ""}`, go: () => openEntity("fpi", r) })),
