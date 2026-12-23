@@ -53,7 +53,7 @@ async function open(browser, base0, mode) {
   await p.waitForSelector("#reg-body .regcard", { timeout: 30000 });
   return { ctx, p, errs, storyReqs };
 }
-const rowTexts = (p) => p.$$eval("#reg-body .regcard", (a) => a.map((x) => x.innerText));
+const rowTexts = (p) => p.$$eval("#reg-body .regcard", (a) => a.map((x) => x.textContent));
 (async () => {
   const { srv, base } = await serve(), browser = await chromium.launch();
   {
