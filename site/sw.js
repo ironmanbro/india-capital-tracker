@@ -47,6 +47,7 @@ self.addEventListener("fetch", (e) => {
   // /data/ holds the market context file, which a workflow refreshes several times a day. Never answer it from this app's cache:
   // that would show stale data on the first view.
   if (url.origin === location.origin && /^\/data(\/|$)/.test(url.pathname)) return;
+  if (url.pathname === "/unsubscribe") return;   // its address carries a private code: never keep a copy, and never as the offline home page
   // The site itself: any page address opens the cached app shell when offline.
   if (req.mode === "navigate") { e.respondWith(networkFirst(req, "/")); return; }
   // Public data reads (stories, flows): latest from the network, last copy when offline.

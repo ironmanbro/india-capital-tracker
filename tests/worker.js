@@ -42,6 +42,14 @@ const fails = []; const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL
   check(!saved.size, "HEAD and signed-in requests are never saved");
   calls = 0; await ask("/sb/bundle", { method: "POST", body: JSON.stringify({ paths: Array.from({ length: 60 }, (_, i) => "rest/v1/stories?offset=" + i) }) });
   check(saved.size > 0 && calls <= 50, `a bundle stays within the free plan's 50 calls (${calls})`);
+  // The weekly email's stop link: opening it changes nothing, the button does, and a failure is never reported as done.
+  const U = "https://indiancapitaltracker.com/unsubscribe", T = "?t=11111111-2222-3333-4444-555555555555", sent = []; let ok = true;
+  globalThis.fetch = async (u, init) => { sent.push([u, init.body]); return new Response(null, { status: ok ? 204 : 500 }); };
+  r = await w.fetch(new Request(U + T), env, ctx); check(r.status === 200 && !sent.length && /<form method="post">/.test(await r.text()), "opening the unsubscribe link only shows a button");
+  r = await w.fetch(new Request(U + "?t=<script>", { method: "POST" }), env, ctx); check(r.status === 400 && !sent.length && !/<script>/.test(await r.text()), "a broken unsubscribe link does nothing");
+  r = await w.fetch(new Request(U + T, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "List-Unsubscribe=One-Click" }), env, ctx);
+  check(r.status === 200 && sent.length === 1 && sent[0][0].endsWith("/rpc/stop_weekly_email") && JSON.parse(sent[0][1]).p_token === T.slice(3) && /is off/.test(await r.text()), "one-click unsubscribe stops the email");
+  ok = false; r = await w.fetch(new Request(U + T, { method: "POST" }), env, ctx); check(r.status === 502 && /still on the list/.test(await r.text()), "a failed unsubscribe says so");
   globalThis.fetch = real;
   const cfg = require("fs").readFileSync(path.resolve(__dirname, "..", "wrangler.jsonc"), "utf8");
   for (const [p, to] of [["/countries/singapore", "/?tab=country&c=singapore"], ["/countries", "/?tab=country"], ["/sectors/financial-services", "/?tab=sector&s=financial-services"], ["/sectors", "/?tab=sector"], ["/countries/united-states/", "/?tab=country&c=united-states"]]) {

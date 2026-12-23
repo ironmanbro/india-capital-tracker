@@ -21,10 +21,31 @@
     try { localStorage.removeItem("ict-owner-signin"); localStorage.removeItem("ict-member"); } catch (e) {}
     Clerk.signOut().then(function () { location.href = "/"; });
   }
+  // The weekly email switch. Set true once the steps in pipeline/digest/README.md are done; until then nobody sees it.
+  var WEEKLY_EMAIL = false;
+  function weeklyCall(on) {
+    return Clerk.session.getToken().then(function (t) {
+      return fetch(SUPABASE_URL + "/rest/v1/rpc/set_weekly_email", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + t, "Content-Type": "application/json" }, body: JSON.stringify(on == null ? {} : { p_on: on }) });
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || "Could not save. Try again."); return j; }); });
+  }
+  function weeklyBox(mail) {
+    var b = box("Weekly email");
+    b.innerHTML = '<h2>Weekly email</h2><p style="max-width:44ch">One short email each Saturday: foreign money, top deals, sectors, rule changes and dates ahead. Free. Stop it here, or with the link in every email.</p><label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" disabled> <span></span></label><p role="status"></p>';
+    var tick = b.querySelector("input"), msg = b.querySelector("[role=status]");
+    b.querySelector("span").textContent = "Send the weekly email to " + mail;
+    weeklyCall().then(function (on) { tick.checked = on; tick.disabled = false; tick.focus(); }).catch(function (e) { msg.textContent = e.message; });
+    tick.onchange = function () {
+      var want = tick.checked; tick.disabled = true; msg.textContent = "Saving…";
+      weeklyCall(want).then(function (on) { tick.checked = on; msg.textContent = on ? "Saved. It arrives on Saturdays." : "Saved. The weekly email is off."; })
+        .catch(function (e) { tick.checked = !want; msg.textContent = e.message; }).then(function () { tick.disabled = false; tick.focus(); });
+    };
+  }
   function showSignedIn() {
     var u = Clerk.user, who = (u.primaryEmailAddress && u.primaryEmailAddress.emailAddress) || "your account";
     var out = document.createElement("button"); out.type = "button"; out.className = "link"; out.textContent = "Sign out"; out.onclick = signOut;
-    slot.textContent = "Signed in as " + who + " · "; slot.appendChild(out);
+    slot.textContent = "Signed in as " + who + " · ";
+    if (WEEKLY_EMAIL) { var wk = document.createElement("button"); wk.type = "button"; wk.className = "link"; wk.textContent = "Weekly email"; wk.onclick = function () { weeklyBox(who); }; slot.append(wk, " · "); }
+    slot.appendChild(out);
   }
   var ready = js(HOST + "/npm/@clerk/ui@1/dist/ui.browser.js")
     .then(function () { return js(HOST + "/npm/@clerk/clerk-js@6/dist/clerk.browser.js", PUBLISHABLE); })
