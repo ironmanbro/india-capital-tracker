@@ -36,5 +36,15 @@ class T(unittest.TestCase):
     def test_single_period_no_changes(self):
         self.assertEqual(p.compute_changes([p.parse_shp(doc("2025-06-30", 3.0, 1))]), [])
 
+    def test_foreign_totals(self):
+        def f(whole, one):
+            line = lambda c, v: f'<in:ShareholdingAsAPercentageOfTotalNumberOfShares contextRef="{c}_ContextI">{v}</in:ShareholdingAsAPercentageOfTotalNumberOfShares>'
+            return ('<x xmlns:in="x"><in:DateOfReport contextRef="MainI">2026-09-30</in:DateOfReport>' + line("ShareholdingPattern", whole)
+                    + line("InstitutionsForeignPortfolioInvestorCategoryOne", one) + line("ForeignDirectInvestment", 0) + "</x>").encode()
+        for doc_ in (f(1, 0.005), f(100, 0.5)):  # half a percent, written as a fraction or as a percentage
+            r = p.parse_foreign_totals(doc_)
+            self.assertEqual((r["fpi_cat1_pct"], r["fdi_pct"], r["fpi_cat2_pct"], r["quarter_end"]), (0.5, 0, None, "2026-09-30"))
+        with self.assertRaises(ValueError): p.parse_foreign_totals(f(0.9, 0.1))
+
 
 unittest.main() if __name__ == "__main__" else None
