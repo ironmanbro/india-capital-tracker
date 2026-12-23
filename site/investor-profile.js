@@ -216,7 +216,7 @@
     el.innerHTML = '<div class="ts-wrap"><div class="ts-bar"><button type="button" class="ts-btn" id="ts-back">← Back to the tracker</button><div class="ts-tools"><span id="ts-msg" role="status" aria-live="polite"></span><button type="button" class="ts-btn" id="ts-research" hidden>Research</button><button type="button" class="ts-btn" id="ts-link">Copy link</button><button type="button" class="ts-btn" id="ts-png">Copy PNG</button><button type="button" class="ts-btn" id="ts-print">Print / Save PDF</button></div></div><div class="fl-slot" id="ts-follow"></div><div id="ts-body"></div></div>';
     document.body.appendChild(el);
     el.querySelector("#ts-back").onclick = function () { close(true); };
-    el.querySelector("#ts-print").onclick = function () { window.print(); };
+    el.querySelector("#ts-print").onclick = function () { if (!needLogin("Sign in to save this as a PDF")) window.print(); };
     el.querySelector("#ts-png").onclick = copyPng;
     el.querySelector("#ts-link").onclick = function () { copyLink(location.origin + location.pathname, this); };
     el.querySelector("#ts-research").hidden = !(auth.admin || (window.Clerk && Clerk.session));

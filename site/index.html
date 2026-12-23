@@ -346,7 +346,7 @@ header .eyebrow{color:var(--muted);font-size:0.75rem;font-weight:600;letter-spac
 .sm{display:none}
 @media (max-width:700px){.lg{display:none}.sm{display:inline}}
 .lockbox,.ovbanner{display:none}
-#gate{position:fixed;inset:0;z-index:999;overflow:auto;padding:16px;background:#05080D;color:#E2E8F0;display:flex}
+#gate{position:fixed;inset:0;z-index:100000;overflow:auto;padding:16px;background:#05080D;color:#E2E8F0;display:flex}
 .gate-card{margin:auto;width:min(880px,100%);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:32px;align-items:center;text-align:center}
 @media (max-width:760px){#gate .gate-art,#gate .gate-peek{display:none}}   /* phones: keep the form in view */
 .gate-act{display:grid;gap:10px;justify-items:center}.gate-clerk{max-width:100%}#gate.has-form :is(.gate-go,.gate-or){display:none}
@@ -367,6 +367,10 @@ header .eyebrow{color:var(--muted);font-size:0.75rem;font-weight:600;letter-spac
 .gate-or,.gate-fine{color:#94A3B8;font-size:0.8125rem}
 #gate .gate-go{width:100%;min-height:48px;border:0;border-radius:10px;background:#34D399;color:#04121F;font-weight:700;cursor:pointer}
 #gate .gate-x{min-height:44px}
+#gate .me{width:min(440px,100%);grid-template-columns:1fr;gap:8px;text-align:left}#gate .me .gate-pitch,#gate .me .gate-fine,#gate .me [role=status]{text-align:center}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #gate .me label{color:#E2E8F0!important;font-size:.875rem;margin-top:4px}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #gate .me :is(input:not([type=checkbox]),select){width:100%;min-height:46px;padding:0 12px;font-size:16px;border-radius:10px;border:1px solid #64748B!important;background:#121B2A!important;color:#F8FAFC!important}
+#gate .me .me-tick{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}#gate .me .me-tick input{width:22px;height:22px;flex:none;accent-color:#34D399}#gate .me [role=status]{min-height:1.4em;margin:0}
 #op-list,#op-res{display:grid;gap:10px}
 
 .op-row{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;margin:0;padding:14px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);font:inherit}
@@ -2561,7 +2565,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
         <input type="search" id="gq" title="Press / to search" placeholder="Search firms, FPIs, deals…" aria-label="Search everything" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gdrop">
         <div id="gdrop" role="listbox" hidden></div>
       </div>
-      <div class="hstatus"><div class="sub" id="visits"></div><div class="sub" id="acct"></div><div class="sub" id="signin-box"><button class="link" id="signin" type="button">Sign in</button></div></div>
+      <div class="hstatus"><div class="sub" id="visits"></div><div class="sub" id="acct"></div><div class="sub" id="signin-box"><button class="link" id="signin" type="button">Sign in</button><span id="free-left"></span></div></div>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -5186,6 +5190,7 @@ function setTab(t) {
     auth.next = t;
     const want = t; t = "overview"; queueMicrotask(() => ictGate(want));   // before the first paint, so Home never shows first
   }
+  countPage(t);
   const was = state.tab;
   state.tab = t;
   document.querySelectorAll("nav.tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === t));
@@ -6416,26 +6421,48 @@ async function countVisit() {
 // ---------- Sign-in (Supabase Auth). Only Home is open to everyone; every other tab asks you to sign in. ----------
 var auth = { session: null, next: null, timer: null, notice: "", recovery: false };
 // Set LOGIN_REQUIRED to false to open every tab again. "ict-member" is set once Clerk confirms a sign-in, and cleared when it does not.
-const LOGIN_REQUIRED = false;   // off while the tabs are being reworked
+const LOGIN_REQUIRED = true;
 // Sign-in is switched off for now: no button, banner or unlock prompt, and the dialog never opens. Set true to bring it back.
 const SIGNIN_ENABLED = false;
 const OPEN_TABS = ["overview"];
-function authAllowed(t) { if (t === "users") return !!auth.admin; if (t === "health") return !!auth.admin || !!load("ict-owner"); return !LOGIN_REQUIRED || OPEN_TABS.includes(t) || !!auth.session || !!load("ict-member"); }
+// A visitor may open this many different pages before signing in. A page opened once stays open, and an address opened directly
+// (a shared link, a search result) always works. The list of opened pages stays in this browser.
+// shortcut: clearing the browser's storage starts the count again; good enough to ask people in, not to protect paid pages.
+const FREE_PAGES = 3;
+const pageId = (x) => x.replace(/^\/(investors|companies)\/(.*)$/, (_, k, s) => `/${k}/${s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`);
+const LANDED = /^\/(investors|companies)\//.test(location.pathname) ? pageId(decodeURIComponent(location.pathname)) : null;
+const isMember = () => !LOGIN_REQUIRED || !!auth.session || !!load("ict-member") || !!window.Clerk?.user;   // Clerk itself, for browsers that block storage
+let landedTab = null;   // the tab the address itself asked for
+const freePages = () => { try { const a = JSON.parse(load("ict-free")); return Array.isArray(a) ? a : []; } catch { return []; } };
+// t: a tab name, or "/investors/<name>" or "/companies/<name>".
+function authAllowed(t) {
+  if (t === "users") return !!auth.admin; if (t === "health") return !!auth.admin || !!load("ict-owner");
+  if (isMember() || OPEN_TABS.includes(t) || pageId(t) === LANDED || t === landedTab || !state.urlReady && !t.startsWith("/")) return true;
+  const a = freePages(); return a.includes(pageId(t)) || a.length < FREE_PAGES;
+}
+function countPage(t) {
+  if (!state.urlReady && !t.startsWith("/")) landedTab = t;
+  else if (!isMember() && !OPEN_TABS.includes(t) && pageId(t) !== LANDED && t !== landedTab && !freePages().includes(pageId(t))) store("ict-free", JSON.stringify([...freePages(), pageId(t)]));
+  freeLeft();
+}
+function freeLeft() { const n = $("free-left"), left = FREE_PAGES - freePages().length; if (n) n.textContent = isMember() || left === FREE_PAGES ? "" : ` · ${left > 0 ? `${left} free page${left === 1 ? "" : "s"} left` : "free pages used"}`; }
+// For things that need an account from the start. Returns true when it showed the sign-in screen instead.
+function needLogin(title) { if (isMember()) return false; ictGate(/^\/(investors|companies)\//.test(location.pathname) ? location.pathname : state.tab, title); return true; }
 // ---------- Login screen (Clerk). Only Today is open; everything else asks you to sign in. ----------
 // shortcut: this locks screens only, the data behind them is public; move the reads behind a signed-in check before charging for them.
-function ictGate(next) {
+function ictGate(next, title) {
   if ($("gate") || $("owner-box")) return;
   if (next) try { localStorage.setItem("ict-next", next); } catch {}
   const back = document.activeElement, d = document.createElement("div");
   d.id = "gate"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "gate-t");
   const flows = [24, 62, 100, 138].map((y, i) => `<path d="M8 ${y} C 90 ${y}, 120 80, 196 80"/><path class="run" style="animation-delay:-${i * 0.7}s" d="M8 ${y} C 90 ${y}, 120 80, 196 80"/>`).join("");
   const peeks = [["Why call now", "Deal announced this week: Example Fund buys into a logistics company."], ["India family", "Example Fund → India AIF → holding company, each with its source."], ["Checked facts", "Open a source, tick the fact, and see what is still unproven."]];
-  d.innerHTML = `<div class="gate-card"><div class="gate-pitch"><h2 id="gate-t">Sign in to see everything</h2><p>Free. No password to remember.</p></div>
+  d.innerHTML = `<div class="gate-card"><div class="gate-pitch"><h2 id="gate-t">${esc(title || `You have opened your ${FREE_PAGES} free pages`)}</h2><p>${title ? "It is free" : "Sign in to keep reading. It is free"}, with no password to remember.</p></div>
     <div class="gate-act"><div class="gate-clerk"><div></div></div>
     <button type="button" class="gate-go">Sign in or create an account</button>
     <p class="gate-or">Email code or a social account</p>
-    <p class="gate-fine">We need your email address. Sign-in is run by Clerk, a separate company. Your one-pager list stays in this browser only.<br><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
-    <button type="button" class="link gate-x">Not now, stay on Today</button></div></div>`;
+    <p class="gate-fine">We need your email address, then your name, firm and role. Sign-in is run by Clerk, a separate company. Your one-pager list stays in this browser only.<br><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></p>
+    <button type="button" class="link gate-x">Not now</button></div></div>`;
   const slot = d.querySelector(".gate-clerk").firstElementChild, close = () => { if (slot.childElementCount) window.Clerk?.unmountSignIn(slot); d.remove(); back?.focus?.(); };
   d.querySelector(".gate-x").onclick = () => { try { localStorage.removeItem("ict-next"); } catch {} close(); };
   d.querySelector(".gate-go").onclick = () => { close(); $("signin").click(); };
@@ -6446,8 +6473,8 @@ function ictGate(next) {
     e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
   });
   document.body.append(d); d.querySelector(".gate-go").focus();
-  // The form itself replaces the button once it loads; if it cannot load, the button stays.
-  const mount = () => loadScript("/owner-auth.js").then(() => window.ictMountSignIn(slot)).then((ok) => { if (ok) d.classList.add("has-form"); }).catch(() => {});
+  // The form itself replaces the button once it is really on screen; if it cannot load or draws nothing, the button stays.
+  const mount = () => loadScript("/owner-auth.js").then(() => window.ictMountSignIn(slot)).then((ok) => { if (ok) new ResizeObserver(() => d.classList.toggle("has-form", slot.offsetHeight > 60)).observe(slot); }).catch(() => {});
   if (document.readyState === "loading") addEventListener("DOMContentLoaded", mount); else mount();   // loadScript is defined further down the page
   // Remember that sign-in was started, so the return from Google finds the account.
   ["pointerdown", "keydown"].forEach((t) => slot.addEventListener(t, () => { try { localStorage.setItem("ict-owner-signin", "1"); } catch {} }, true));
@@ -8285,7 +8312,9 @@ function drawWht() {
 <script>
 /* Investor tear sheet: /investors/<slug>. The Worker serves this same page for that path; the dossier code loads only when one is opened. */
 function openTearSheet(key, opts) {
-  if (!authAllowed("investors")) { ictGate(opts && opts.slug ? "/investors/" + encodeURIComponent(key) : "onepager"); return Promise.resolve(); }
+  var page = "/investors/" + key;
+  if (!authAllowed(page)) { ictGate("/investors/" + encodeURIComponent(pageId(page).split("/").pop())); return Promise.resolve(); }
+  countPage(page);
   return (window.ictInvestor ? Promise.resolve() : loadScript("/investor-profile.js"))
     .then(function () { return ictInvestor.open(key, opts || { push: true }); })
     .catch(function (e) { var w = $("tear-wait"); if (w) w.querySelector("p").textContent = "The page did not load. Reload to try again."; throw e; });

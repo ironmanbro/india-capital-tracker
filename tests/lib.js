@@ -35,7 +35,9 @@ async function recorded(r) {
     await r.fulfill({ status: m.status, headers: { ...m.headers, "access-control-allow-origin": "*" }, body: fs.readFileSync(f + ".body") });   // each run has its own port
   } catch (e) { if (process.env.DBG) console.log("replay", e.message.slice(0, 200)); await r.abort().catch(() => {}); }
 }
-async function routeDb(ctx) {
+// The page tests look at pages, not at the sign-in screen, so they run as a signed-in browser. Pass { visitor: true } for a new visitor.
+async function routeDb(ctx, o = {}) {
+  if (!o.visitor) await ctx.addInitScript(() => { try { localStorage.setItem("ict-member", "1"); } catch {} });
   if (process.env.ICT_CACHE) return ctx.route(DB, recorded);
   if (!process.env.ICT_VIA_WORKER) return;
   await ctx.route(DB, async (r) => { try { await r.fulfill({ response: await r.fetch({ url: r.request().url().replace(/https:\/\/[^/]+\//, WORKER) }) }); } catch { await r.abort(); } });

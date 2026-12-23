@@ -107,11 +107,19 @@ function ugWeeks(d) {
   }
   return out;
 }
+// Who signed up, from member_list(), which the database gives only to the owner.
+async function membersHtml() {
+  try {
+    const l = await usRpc("member_list", {}), yes = l.filter((m) => m.may_contact).length;
+    return `<h2 class="fsec">Members</h2><div class="sub">${nfmt(l.length)} signed up · ${nfmt(yes)} said you may contact them. Contact only those marked Yes.</div>${l.length ? mkTable(["Joined", "Name", "Firm", "Kind", "Role", "Email", "May contact"], l.map((m) => [dmy(m.created_at), m.name, m.firm, m.kind, m.role, m.may_contact ? m.email || "" : "Hidden: did not agree", m.may_contact ? "Yes" : "No"]), 7) : `<div class="empty">Nobody yet.</div>`}`;
+  } catch (e) { return `<h2 class="fsec">Members</h2><div class="empty" role="alert">Members did not load: ${esc(e.message)}</div>`; }
+}
 async function renderUsage() {
   const box = $("usage-body");
   if (!auth.admin) { box.innerHTML = ""; return; }
   try { drawUsage(await usRpc("usage_summary", {})); }
   catch (e) { box.innerHTML = `<h2 class="fsec">Site visits</h2><div class="empty" role="alert">Site visits did not load: ${esc(e.message)}. <button class="reset" id="ug-retry" type="button">Try again</button></div>`; $("ug-retry").onclick = renderUsage; }
+  if (LOGIN_REQUIRED) { const h = await membersHtml(); if (auth.admin) box.insertAdjacentHTML("afterbegin", h); }
   box.style.minHeight = "";   // the space was only held while loading
 }
 function drawUsage(d) {

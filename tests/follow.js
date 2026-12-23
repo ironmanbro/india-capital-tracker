@@ -59,7 +59,7 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
   let p = await open(ctx, NOR, BTN); await loaded(p); await p.click(BTN);
   check(await p.getAttribute(BTN, "aria-pressed") === "false" && /Not saved/.test(await p.textContent("#cty-follow [role=status]")), "full storage: says it was not saved"); await ctx.close();
 
-  ctx = await visit(() => { sessionStorage.setItem("x", "1"); Object.defineProperty(window, "localStorage", { get() { throw new DOMException("blocked", "SecurityError"); } }); });
+  ctx = await visit(() => { sessionStorage.setItem("x", "1"); window.Clerk = { user: { id: "u1" } }; Object.defineProperty(window, "localStorage", { get() { throw new DOMException("blocked", "SecurityError"); } }); });
   p = await open(ctx, "/"); await p.waitForFunction(() => state.eventsAll, null, { timeout: 45000 });
   const r = await p.evaluate(async () => { await loadScript("/follow.js"); document.getElementById("ov-follow").insertAdjacentHTML("beforebegin", `<div id="tf">${ictFollow.button("company", "qq-foods", "Qq Foods")}</div>`); const b = document.querySelector("#tf [data-fl]"); b.click(); return { on: b.getAttribute("aria-pressed"), t: document.querySelector("#tf [role=status]").textContent, h: document.getElementById("ov-follow").hidden }; });
   check(r.on === "false" && /Not saved/.test(r.t) && r.h, "blocked storage: the page works and says it was not saved"); await ctx.close();

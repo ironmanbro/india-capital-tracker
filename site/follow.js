@@ -86,7 +86,7 @@ var ictFollow = (function () {
   }
   document.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-fl]"), u = ev.target.closest("[data-flu]"), c = ev.target.closest("[data-flc]");
-    if (b) { const el = b.closest(".flw"), d = el.dataset; el.querySelector("[role=status]").textContent = toggle(d.k, d.id, d.name); }
+    if (b) { const el = b.closest(".flw"), d = el.dataset; if (!find(d.k, d.id) && needLogin(`Sign in to follow ${d.name}`)) return; el.querySelector("[role=status]").textContent = toggle(d.k, d.id, d.name); }
     if (u) { const f = read().find((x) => uid(x) === u.dataset.flu); if (f) { $("sr-status").textContent = toggle(f.k, f.id, f.name || nameCase(f.id)); ($("ov-follow").querySelector("[data-flu]") || $("gq")).focus(); } }
     if (c && !(ev.metaKey || ev.ctrlKey || ev.shiftKey)) { ev.preventDefault(); openMapCountry(c.dataset.flc); }
   });

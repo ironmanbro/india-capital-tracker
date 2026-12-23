@@ -315,7 +315,8 @@ Tynor Orthotics|Tynor`.split("\n").map((l) => l.split("|"));
   let limits = null;
   async function open(slug, o) {
     o = o || {}; slug = String(slug).toLowerCase(); allDeals = false; locks = [];
-    if (!authAllowed("investors")) { ictGate("/companies/" + encodeURIComponent(slug)); return; }
+    if (!authAllowed("/companies/" + slug)) { ictGate("/companies/" + encodeURIComponent(slug)); return; }
+    countPage("/companies/" + slug);
     try { await readFrame(); } catch (e) { const w = $("tear-wait"); if (w) w.querySelector("p").textContent = "The page did not load. Reload to try again."; throw e; }
     const f = ictInvestor.frame("Company page"), body = f.body;
     if (o.push) history.pushState({ co: slug }, "", "/companies/" + slug);
