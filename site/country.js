@@ -33,7 +33,10 @@ var ictCountry = (function () {
   async function draw(c) {
     const box = $("country-body"); if (!box) return;
     const all = names();
-    c = all.find((x) => slug(x) === slug(c || cur || START[0])) || START[0];
+    const hit = all.find((x) => slug(x) === slug(c || cur || START[0]));
+    // Countries beyond the first ten are known only once the stories are in, and those redraw this page: do not open another country meanwhile.
+    if (!hit && !state.events.length) { box.innerHTML = `<div class="skl" aria-busy="true"><i></i><i></i><i></i></div>`; return; }
+    c = hit || START[0];
     cur = c; cty.c = slug(c); syncUrl(); const my = ++seq, cn = esc(c);
     const pick = `<div class="cb-pick"><label class="cb-lbl" for="cty-c">Country</label><select id="cty-c" style="min-height:40px">${all.map((x) => `<option${x === c ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>
       <div class="qviews cb-chips" role="group" aria-label="Main countries">${START.map((x) => `<button type="button" data-cc="${esc(x)}" aria-pressed="${x === c}">${esc(x)}</button>`).join("")}</div></div>`;
