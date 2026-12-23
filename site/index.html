@@ -3932,6 +3932,7 @@ const SOURCES = {
   nsdl_flows: ["NSDL FPI flows", "Daily FPI buying and selling by segment, checked twice a day. Feeds the Flows tab."],
   nsdl_fpi_list: ["NSDL FPI register", "The full list of SEBI-registered FPIs, read daily. Feeds the Directory tab."],
   ifsca_directory: ["IFSCA directory", "GIFT City (IFSC) regulated entities and funds, list read daily and registration details filled in gradually. Feeds the Directory tab."],
+  fund_groups: ["New funds in investor groups", "Once a day, new names on the registers, in filings and in NSE deals join their investor group when the name fits its rule."],
   dpiit_fdi: ["DPIIT FDI fact sheet", "Quarterly FDI by country, sector and state, loaded when each new fact sheet comes out. Feeds the Flows tab."],
 };
 // A plain click on a row opens the side panel; the name stays a real link, so it can be opened in a new tab.
@@ -3948,7 +3949,7 @@ function renderRuns() {
   const latest = new Map();
   // Only sources the site still uses; older ones (like the retired RBI FDI feed) are left out.
   (state.runs || []).forEach((r) => { if (SOURCES[r.source] && !latest.has(r.source)) latest.set(r.source, r); });
-  const order = ["review", "news", "nse_bulk", "nse_block", "nsdl_flows", "dpiit_fdi", "nsdl_fpi_list", "ifsca_directory", "news_backfill"];
+  const order = ["review", "news", "nse_bulk", "nse_block", "nsdl_flows", "dpiit_fdi", "nsdl_fpi_list", "ifsca_directory", "fund_groups", "news_backfill"];
   const rows = [...latest.values()].sort((a, b) => order.indexOf(a.source) - order.indexOf(b.source));
   $("runs").innerHTML = `<thead><tr><th>Source</th><th>Last run</th><th>Status</th><th class="num">Items read</th><th class="num">Added</th><th>What it means</th></tr></thead><tbody>` +
     rows.map((r) => {

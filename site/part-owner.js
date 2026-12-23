@@ -150,7 +150,7 @@ function drawUsage(d) {
 
 // ---------- Sources tab (owner): collector health, run log and data quality ----------
 // Expected minutes between runs, used to flag a source that has gone quiet.
-const OPS_EVERY = { news: 30, review: 180, nse_bulk: 1440, nse_block: 1440, nsdl_flows: 720, nsdl_fpi_list: 1440, ifsca_directory: 1440, dpiit_fdi: 43200 };
+const OPS_EVERY = { news: 30, review: 180, nse_bulk: 1440, nse_block: 1440, nsdl_flows: 720, nsdl_fpi_list: 1440, ifsca_directory: 1440, fund_groups: 1440, dpiit_fdi: 43200 };
 let opsRuns = [], opsF = { source: "", status: "", n: 50 };
 const opsDur = (r) => r.started_at && r.finished_at ? Math.max(0, new Date(r.finished_at) - new Date(r.started_at)) : null;
 const opsFmtDur = (ms) => ms == null ? "–" : ms < 1000 ? `${ms} ms` : ms < 6e4 ? `${(ms / 1000).toFixed(1)} s` : `${(ms / 6e4).toFixed(1)} min`;
