@@ -145,8 +145,8 @@
     var m = p.metrics, kpi = function (l, v, s) { return '<div class="ts-k"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + s + "</div></div>"; };
     var kpis = kpi("Disclosed deals", nfmt(m.disclosed), nfmt(m.deals) + " stor" + (m.deals === 1 ? "y" : "ies") + " in all") + kpi("Listed stakes (1%+)", nfmt(m.stakes), m.stakes ? "Filed shareholding patterns" : "None filed") +
       kpi("Top sector", m.topSector ? esc(m.topSector) : "–", p.sectorBasis === "value" ? "By disclosed value" : "By number of deals") + kpi("Active since", m.since ? m.since.year : "–", m.since ? esc(m.since.basis) : "No registration or deal found");
-    var hold = p.holdings.length ? '<table class="ts-t" data-csv="skip"><thead><tr><th>Company</th><th class="n">Stake</th><th class="n">As of</th><th><span class="ts-vh">Grade</span></th></tr></thead><tbody>' + p.holdings.slice(0, 12).map(function (h) { return "<tr><td>" + esc(h.company) + (h.symbol ? ' <span class="ts-sym">' + esc(h.symbol) + "</span>" : "") + '</td><td class="n">' + h.pct.toFixed(2) + '%</td><td class="n">' + dmy(h.asOf) + "</td><td>" + grade("A") + "</td></tr>"; }).join("") + "</tbody></table>" + (p.holdings.length > 12 ? '<p class="ts-more">+ ' + (p.holdings.length - 12) + " more in the app</p>" : "") : '<p class="ts-none">No holding of 1% or more found in the shareholding filings we read.</p>';
-    var deals = p.deals.length ? '<ul class="ts-d">' + p.deals.slice(0, 8).map(function (d) { return "<li><div class=\"d1\"><span class=\"ts-role " + d.role.toLowerCase() + "\">" + d.role + "</span><span class=\"dt\">" + dmy(d.date) + "</span>" + grade(d.grade) + '<span class="amt">' + (d.usd != null && d.firm ? money(d.usd) : "") + "</span></div><a href=\"" + safeUrl(d.url) + '" target="_blank" rel="noopener">' + esc(d.title) + '</a><div class="src">' + esc(d.source) + (d.target ? " · " + esc(d.target) : "") + "</div></li>"; }).join("") + "</ul>" : '<p class="ts-none">No deals naming this investor in our stories.</p>';
+    var hold = p.holdings.length ? '<table class="ts-t" data-csv="skip"><thead><tr><th>Company</th><th class="n">Stake</th><th class="n">As of</th><th><span class="ts-vh">Grade</span></th></tr></thead><tbody>' + p.holdings.slice(0, 12).map(function (h) { return "<tr><td>" + coLink(h.company) + (h.symbol ? ' <span class="ts-sym">' + esc(h.symbol) + "</span>" : "") + '</td><td class="n">' + h.pct.toFixed(2) + '%</td><td class="n">' + dmy(h.asOf) + "</td><td>" + grade("A") + "</td></tr>"; }).join("") + "</tbody></table>" + (p.holdings.length > 12 ? '<p class="ts-more">+ ' + (p.holdings.length - 12) + " more in the app</p>" : "") : '<p class="ts-none">No holding of 1% or more found in the shareholding filings we read.</p>';
+    var deals = p.deals.length ? '<ul class="ts-d">' + p.deals.slice(0, 8).map(function (d) { return "<li><div class=\"d1\"><span class=\"ts-role " + d.role.toLowerCase() + "\">" + d.role + "</span><span class=\"dt\">" + dmy(d.date) + "</span>" + grade(d.grade) + '<span class="amt">' + (d.usd != null && d.firm ? money(d.usd) : "") + "</span></div><a href=\"" + safeUrl(d.url) + '" target="_blank" rel="noopener">' + esc(d.title) + '</a><div class="src">' + esc(d.source) + (d.target ? " · " + coLink(d.target) : "") + "</div></li>"; }).join("") + "</ul>" : '<p class="ts-none">No deals naming this investor in our stories.</p>';
     var max = Math.max.apply(null, p.sectors.map(function (s) { return p.sectorBasis === "value" ? s.usd : s.n; }).concat([1]));
     var sec = p.sectors.length ? p.sectors.map(function (s) { var v = p.sectorBasis === "value" ? s.usd : s.n; return '<div class="ts-s"><span class="nm">' + esc(s.sector) + '</span><span class="bar"><i style="width:' + Math.max(3, v / max * 100) + '%"></i></span><span class="vl">' + (p.sectorBasis === "value" ? money(s.usd) : nfmt(s.n) + " deal" + (s.n === 1 ? "" : "s")) + "</span></div>"; }).join("") : '<p class="ts-none">No sector to show.</p>';
     var co = p.coinvestors.length ? '<ul class="ts-co">' + p.coinvestors.map(function (c) { return '<li><a href="/investors/' + esc(c.slug) + '" data-ts="' + esc(c.key) + '">' + esc(c.name) + "</a><span>" + c.stories + " shared stor" + (c.stories === 1 ? "y" : "ies") + "</span></li>"; }).join("") + "</ul>" : '<p class="ts-none">No co-investors named on the same stories.</p>';
@@ -155,7 +155,7 @@
     var pc = function (v) { return v == null ? "not named" : v.toFixed(2) + "%"; };
     var changed = p.changes.length ? '<ul class="ts-co">' + p.changes.slice(0, 8).map(function (c) {
       var up = c.now != null && (c.was == null || c.now > c.was);
-      return "<li>" + esc(c.company) + "<span>" + pc(c.was) + " → " + pc(c.now) + (up ? " ▲" : " ▼") + " · " + dmy(c.from) + " to " + dmy(c.to) + (c.now == null ? " · may only be under 1%" : "") + "</span></li>";
+      return "<li>" + coLink(c.company) + "<span>" + pc(c.was) + " → " + pc(c.now) + (up ? " ▲" : " ▼") + " · " + dmy(c.from) + " to " + dmy(c.to) + (c.now == null ? " · may only be under 1%" : "") + "</span></li>";
     }).join("") + "</ul>" : '<p class="ts-none">No earlier filing to compare yet, or no change in the filings we hold.</p>';
     var facts = [["Legal name", lei ? esc(lei.legalName) : ""], ["Registered address", lei ? esc(addrLine(lei.legalAddress)) : ""], ["Headquarters", lei && lei.headquarters ? esc(addrLine(lei.headquarters)) : ""], ["Jurisdiction", lei ? esc(lei.jurisdiction || "") : ""],
       ["Parent (GLEIF)", lei && lei.directParent ? esc(smartCase(lei.directParent.legalName)) + " · " + esc(lei.directParent.lei) : ""], ["Ultimate parent (GLEIF)", lei && lei.ultimateParent ? esc(smartCase(lei.ultimateParent.legalName)) : ""], ["Owner or parent (Wikidata)", esc(p.parent)],
@@ -177,11 +177,12 @@
   function shell() {
     if (el) return el;
     el = document.createElement("div"); el.id = "tear"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "Investor tear sheet");
-    el.innerHTML = '<div class="ts-wrap"><div class="ts-bar"><button type="button" class="ts-btn" id="ts-back">← Back to the tracker</button><div class="ts-tools"><span id="ts-msg" role="status" aria-live="polite"></span><button type="button" class="ts-btn" id="ts-research" hidden>Research</button><button type="button" class="ts-btn" id="ts-png">Copy PNG</button><button type="button" class="ts-btn" id="ts-print">Print / Save PDF</button></div></div><div id="ts-body"></div></div>';
+    el.innerHTML = '<div class="ts-wrap"><div class="ts-bar"><button type="button" class="ts-btn" id="ts-back">← Back to the tracker</button><div class="ts-tools"><span id="ts-msg" role="status" aria-live="polite"></span><button type="button" class="ts-btn" id="ts-research" hidden>Research</button><button type="button" class="ts-btn" id="ts-link">Copy link</button><button type="button" class="ts-btn" id="ts-png">Copy PNG</button><button type="button" class="ts-btn" id="ts-print">Print / Save PDF</button></div></div><div id="ts-body"></div></div>';
     document.body.appendChild(el);
     el.querySelector("#ts-back").onclick = function () { close(true); };
     el.querySelector("#ts-print").onclick = function () { window.print(); };
     el.querySelector("#ts-png").onclick = copyPng;
+    el.querySelector("#ts-link").onclick = function () { copyLink(location.origin + location.pathname, this); };
     el.querySelector("#ts-research").hidden = !(auth.admin || (window.Clerk && Clerk.session));
     el.querySelector("#ts-research").onclick = function () { var c = current; if (c) briefJs().then(function () { return ictBrief.request(c.name, c.key, c.slug); }).then(say); };
     el.addEventListener("click", function (e) { var a = e.target.closest("a[data-ts]"); if (a && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); open(a.dataset.ts, { push: true }); } });
@@ -215,12 +216,18 @@
   }
   // The newest stories are enough to draw with; all = true also waits for the older ones.
   function ready(all) { return new Promise(function (ok) { (function t(n) { if (state.events && state.events.length && state.holdReady && (!all || state.eventsAll)) return ok(true); if (n > 960) return ok(false); setTimeout(function () { t(n + 1); }, 250); })(0); }); }
+  // The empty sheet with its loading lines. Company pages (company.js) open in it too; research is for investors only.
+  function frame(label) {
+    shell(); el.hidden = false; el.scrollTop = 0; document.body.classList.add("tear-on"); lastFocus = lastFocus || document.activeElement; el.setAttribute("aria-label", label);
+    var mine = ++seq, body = el.querySelector("#ts-body"), wait = document.getElementById("tear-wait"); current = null;
+    el.querySelector("#ts-research").style.display = label === "Company page" ? "none" : "";
+    body.innerHTML = '<div class="ts"><div class="ts-load" aria-busy="true"><i></i><i></i><i></i></div></div>'; if (wait) wait.remove();
+    return { body: body, css: css(), ready: ready, live: function () { return mine === seq && !el.hidden; }, name: function (s) { current = { slug: s }; } };
+  }
   function open(target, o) {
-    o = o || {}; var isSlug = !!o.slug; shell(); el.hidden = false; document.body.classList.add("tear-on"); lastFocus = lastFocus || document.activeElement;
-    var mine = ++seq; current = null; el.querySelector("#ts-research").textContent = "Research";
-    var body = el.querySelector("#ts-body"); body.innerHTML = '<div class="ts"><div class="ts-load" aria-busy="true"><i></i><i></i><i></i></div></div>';
-    var wait = document.getElementById("tear-wait"); if (wait) wait.remove();
+    o = o || {}; var isSlug = !!o.slug, body = frame("Investor tear sheet").body, mine = seq; el.querySelector("#ts-research").textContent = "Research";
     return Promise.all([css(), ready(), loadLei()]).then(function go(r) {
+      if (mine !== seq) return;   // another page was opened meanwhile
       if (!r[1]) { body.innerHTML = '<div class="ts"><p class="ts-none">The data did not load. Reload to try again.</p></div>'; return; }
       var key = isSlug ? keyOfSlug(target) : target, p = key && profile(key);
       // Named only in older stories? Do not say "not found" before they are in.
@@ -271,8 +278,8 @@
   }
   function close(push) {
     if (!el || el.hidden) return; el.hidden = true; document.body.classList.remove("tear-on"); current = null; document.title = "Indian Capital Tracker";
-    if (push && /^\/investors\//.test(location.pathname)) history.pushState(null, "", "/" + (location.search || "")); if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} } lastFocus = null;
+    if (push && /^\/(investors|companies)\//.test(location.pathname)) history.pushState(null, "", "/" + (location.search || "")); if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} } lastFocus = null;
   }
-  window.ictInvestor = { _clean: cleanName, profile: profile, slugOf: slugOf, keyOfSlug: keyOfSlug, open: open, close: close, html: html, _lei: function () { return loadLei(); } };
-  addEventListener("popstate", function () { var m = location.pathname.match(/^\/investors\/([^/]+)/); if (m) open(decodeURIComponent(m[1]), { slug: true }); else close(false); });
+  window.ictInvestor = { _clean: cleanName, profile: profile, slugOf: slugOf, keyOfSlug: keyOfSlug, open: open, close: close, frame: frame, html: html, _lei: function () { return loadLei(); } };
+  addEventListener("popstate", function () { var m = location.pathname.match(/^\/investors\/([^/]+)/); if (m) open(decodeURIComponent(m[1]), { slug: true }); else if (!/^\/companies\//.test(location.pathname)) close(false); });
 })();

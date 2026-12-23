@@ -22,6 +22,7 @@ Built by [Kishan Singhania](https://www.linkedin.com/in/kishansinghania/).
 
 | What | Where | Notes |
 |---|---|---|
+| Company page | `site/company.js`; opens at `/companies/<slug>` in the investor tear sheet's frame | Groups names by NSE symbol, then by name. Known short names are listed at the top of the file; confirmed company aliases in `entity_alias` are used too. |
 | Investor tear sheet | `site/investor-profile.js`, `site/tearsheet.css`; opens at `/investors/<slug>` (the Worker serves the home page for that path) and from a firm profile | Print / Save PDF uses a light-paper print stylesheet. Copy PNG uses `site/vendor/html-to-image.js` (MIT). |
 | GLEIF enrichment | `pipeline/gleif_enrich.py` -> `site/data/lei.json` | Exact legal-name matches only, cached on disk, 1 request a second. Run `python pipeline/gleif_enrich.py --from-supabase`, then commit `site/data/lei.json`. Without that file the tear sheet shows "LEI not found". |
 | FDI cap and route check | `pipeline/build_fdi_caps.py` -> `site/data/fdi-caps.json`; FDI section of the Flows tab | Rows come from the 2020 Consolidated FDI Policy, each re-checked against the policy text. Add verified later changes under a row's `amendments`. |

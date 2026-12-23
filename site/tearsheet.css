@@ -176,3 +176,8 @@ body.tear-on{overflow:hidden}
 @media print{.ts-why,.ts-root{border-color:#CBD5E1;background:none}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-why,:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-why b{color:#0F172A!important}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts button.ts-chk[aria-pressed="false"]{display:none}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts button.ts-chk{color:#047857!important}}
 :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-root{color:#E2E8F0!important}@media print{:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-root{color:#0F172A!important}}
 @media screen and (max-width:700px){.ts .ts-h>.ts-av{max-width:48px!important}.ts .ts-k .v{font-size:20px;overflow-wrap:break-word}}
+/* Company pages (company.js) use the same sheet. */
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-lead{margin:18px 0 0;font-size:15px;color:#E2E8F0!important;overflow-wrap:anywhere}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts a:is([data-co],.ts-t a,.src a){color:inherit!important}
+#tear .ts-t td .src{font-size:12px;color:#94A3B8}
+@media print{:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-lead{color:#0F172A!important}#tear .ts-t td .src{color:#475569}}
