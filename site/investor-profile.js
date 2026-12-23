@@ -125,7 +125,8 @@
     var named = secs.filter(function (s) { return s.sector !== "Other"; }), top = (named[0] || secs[0] || {}).sector || null;
     var firstDeal = deals.length ? deals[deals.length - 1].date : null, regYear = reg && reg.reg_year ? +reg.reg_year : null, dealYear = firstDeal ? +String(firstDeal).slice(0, 4) : null;
     var since = regYear && (!dealYear || regYear <= dealYear) ? { year: regYear, basis: "NSDL FPI registration" } : dealYear ? { year: dealYear, basis: "first deal in our data" } : null;
-    var cc = new Map(); (n ? Array.from(n.stories) : []).forEach(function (e) { if (e.investor_country && sideOf(e, key)) cc.set(e.investor_country, (cc.get(e.investor_country) || 0) + 1); });
+    var lead = function (e) { return invKey((e.investor || "").trim()) === key; };   // a story's country and type describe its main investor, not the partners
+    var cc = new Map(); (n ? Array.from(n.stories) : []).forEach(function (e) { if (e.investor_country && lead(e) && sideOf(e, key)) cc.set(e.investor_country, (cc.get(e.investor_country) || 0) + 1); });
     var storyCountry = Array.from(cc.entries()).sort(function (a, b) { return b[1] - a[1]; })[0];
     // Co-investors: other investors named on the same side of the same stories (the network graph links investors to the company, not to each other).
     var cm = new Map();
@@ -150,7 +151,7 @@
       metrics: { disclosed: disclosed.length, deals: deals.length, stakes: holds.length, topSector: top, since: since },
       holdings: holds.map(function (h) { return { company: titleCase(h.company), symbol: h.symbol || "", pct: +h.pct, asOf: h.period_end, category: h.category || "" }; }),
       deals: deals, sectors: secs.slice(0, 7), sectorBasis: basis, coinvestors: co,
-      type: n ? (function () { var m = new Map(); Array.from(n.stories).forEach(function (e) { if (e.investor_type && sideOf(e, key)) m.set(e.investor_type, (m.get(e.investor_type) || 0) + 1); }); var t = Array.from(m.entries()).sort(function (a, b) { return b[1] - a[1]; })[0]; return t ? INV_TYPES[t[0]] || "" : ""; })() : ""
+      type: n ? (function () { var m = new Map(); Array.from(n.stories).forEach(function (e) { if (e.investor_type && lead(e) && sideOf(e, key)) m.set(e.investor_type, (m.get(e.investor_type) || 0) + 1); }); var t = Array.from(m.entries()).sort(function (a, b) { return b[1] - a[1]; })[0]; return t ? INV_TYPES[t[0]] || "" : ""; })() : ""
     };
   }
 

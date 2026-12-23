@@ -22,6 +22,7 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
   check(await p.evaluate(() => Math.round(amountCr({ title: "Aditya Birla seals Rs 17,200 crore Sprng Energy deal", amount_usd_m: 17200 * 10 / 88 }).cr) === 17200 && Math.round(amountCr({ title: "Stake at up to Rs 3,700 crore valuation", amount_usd_m: 136.4 }).cr) !== 3700), "a headline's rupee figure is shown as published, never another figure in it");
   await p.setViewportSize({ width: 375, height: 812 }); await p.waitForTimeout(300);
   check(await p.evaluate(() => !/255, 255, 255\)/.test(getComputedStyle(document.querySelector("#ts-sheet .ts-t tbody tr")).backgroundColor)), "stake rows stay readable on a phone"); check(await p.evaluate(() => [...document.querySelectorAll(".ts-group *")].every((e) => e.getBoundingClientRect().right <= 376 && (!e.matches("li>span") || e.scrollWidth <= e.clientWidth + 1))), "Kedaara fits a phone"); await p.setViewportSize({ width: 1200, height: 900 });
+  check(!/United States/i.test(await p.evaluate(() => document.querySelector(".ts-badges").textContent)), "a partner's country is not shown as Kedaara's");
   await shot("kedaara");
   await p.emulateMedia({ media: "print" }); const pages = ((await p.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length; await p.emulateMedia({ media: "screen" }); check(pages === 1, `Kedaara prints on one page: ${pages}`);
   g = await open("kedaara-ii-continuation-fund"); check(g.h1 === "Kedaara Capital", "an old fund address opens the group");
