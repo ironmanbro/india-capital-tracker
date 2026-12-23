@@ -96,6 +96,50 @@ function drawUsers() {
   }
 }
 
+// ---------- Site visits (owner): totals from usage_summary(), which the database gives only to the owner ----------
+// Weeks run Monday to Sunday, India time. Definitions are in supabase/migrations/20270115_usage_summary.sql.
+const ugPct = (a, b) => b ? `${(a / b * 100).toFixed(1)}%` : "–", ugAvg = (v, p) => p ? (v / p).toFixed(1) : "–", ugAdd = (day, n) => new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10);
+function ugWeeks(d) {
+  const got = new Map(d.weeks.map((w) => [w.week, w])), start = istParts(d.tracking_since).day, out = [];
+  for (let k = d.weeks[0].week; k <= d.this_week; k = ugAdd(k, 7)) {   // a tracked week without visits is a real zero, so it gets a row
+    const w = got.get(k) || { visits: 0, visitors: 0, new_visitors: 0, returning_visitors: 0 };
+    out.push({ ...w, week: k, end: ugAdd(k, 6), done: k < d.this_week, first: k <= start });   // nobody can be "returning" in the first tracked week
+  }
+  return out;
+}
+async function renderUsage() {
+  const box = $("usage-body");
+  if (!auth.admin) { box.innerHTML = ""; return; }
+  try { drawUsage(await usRpc("usage_summary", {})); }
+  catch (e) { box.innerHTML = `<h2 class="fsec">Site visits</h2><div class="empty" role="alert">Site visits did not load: ${esc(e.message)}. <button class="reset" id="ug-retry" type="button">Try again</button></div>`; $("ug-retry").onclick = renderUsage; }
+  box.style.minHeight = "";   // the space was only held while loading
+}
+function drawUsage(d) {
+  const box = $("usage-body");
+  if (!d?.weeks) throw new Error("no answer from the database");
+  if (!d.weeks.length) { box.innerHTML = `<h2 class="fsec">Site visits</h2><div class="empty">No visits recorded in the last 12 weeks.</div>`; return; }
+  const W = ugWeeks(d).reverse(), last = W.find((w) => w.done), span = (w) => `${toDMY(w.week).slice(0, -5)} to ${toDMY(w.end)}`, hh = (h) => `${String(h).padStart(2, "0")}:00`;
+  const share = (w) => w.first ? "–" : ugPct(w.returning_visitors, w.visitors), top = [...d.hours].sort((a, b) => b.visits - a.visits), most = Math.max(...W.map((w) => w.visitors), 1);
+  const bar = (l, n, max) => `<div class="us-row"><span class="n">${nfmt(n)}</span>${l}<div class="us-bar"><i style="width:${(n / max * 100).toFixed(0)}%"></i></div></div>`;
+  box.innerHTML = `<div class="fhead"><div><h2 class="fsec" style="margin-top:0">Site visits</h2><div class="sub">Last 12 weeks, India time. Counted since ${dmy(d.tracking_since)}. As of ${istTime(d.as_of)}. Source: this site's own visit counter.</div></div><button class="reset" id="ug-csv" type="button">Download weekly totals (CSV)</button></div>
+    <div class="fcard" style="margin-bottom:12px"><h3>Read this before quoting a number</h3><p class="note" style="margin:6px 0 0">These totals are too high to use as an audience figure. Automated tests of this site open real pages, and each test counts as a new visitor. Your own visits and search-engine bots may be included too. The counter stores only a time and a random ID, so none of these can be separated from real readers.</p></div>
+    <div class="ftiles">${tile("Visitors, last full week", last ? nfmt(last.visitors) : "–", last ? span(last) : "No full week yet", 0)}${tile("Returning share, last full week", last ? share(last) : "–", last && !last.first ? `${nfmt(last.returning_visitors)} of ${nfmt(last.visitors)} had visited in an earlier week` : "Needs an earlier week to compare", 0)}${tile("Came back on another day", ugPct(d.came_back, d.visitors), `${nfmt(d.came_back)} of ${nfmt(d.visitors)} visitors, last 12 weeks`, 0)}
+      ${tile("Visits per visitor", ugAvg(d.visits, d.visitors), `${nfmt(d.visits)} visits; ${nfmt(d.once)} visitors came once`, 0)}${tile("Busiest hour", top[0] ? `${hh(top[0].hour)} to ${hh((top[0].hour + 1) % 24)}` : "–", top[0] ? `India time, ${ugPct(top[0].visits, d.visits)} of visits` : "", 0)}${tile("Most active browser", `${nfmt(d.top_visits)} visits`, `${ugPct(d.top_visits, d.visits)} of all visits. It may be yours`, 0)}</div>
+    <div class="us-grid" style="margin-bottom:12px"><div class="fcard"><h3>Visitors per week</h3>${W.map((w) => bar(`${span(w)}${w.done ? "" : " (incomplete)"}`, w.visitors, most)).join("")}</div>
+      <div class="fcard"><h3>Busiest hours (India time)</h3>${top.slice(0, 8).map((h) => bar(`${hh(h.hour)} to ${hh((h.hour + 1) % 24)}`, h.visits, top[0].visits)).join("")}<div class="sub" style="margin-top:8px">Visits in the last 12 weeks, top 8 hours.</div></div></div>
+    ${mkTable(["Week", "Visitors", "New", "Returning", "Returning share", "Visits", "Visits per visitor"], W.map((w) => [`${span(w)}${w.done ? "" : " (incomplete)"}`, nfmt(w.visitors), nfmt(w.new_visitors), w.first ? "–" : nfmt(w.returning_visitors), share(w), nfmt(w.visits), ugAvg(w.visits, w.visitors)]))}
+    <details class="fcard" style="margin-top:12px"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">How these are counted</summary><ul class="note" style="padding-left:18px">
+      <li><b>Visitor:</b> one browser, known by a random ID kept in that browser. One person on a phone and a laptop counts as two.</li>
+      <li><b>Visit:</b> one page load, at most one a minute per browser. Moving between tabs is not counted.</li>
+      <li><b>New:</b> the browser's first ever visit was in that week. <b>Returning:</b> its first visit was in an earlier week. Someone who comes twice in their first week is still new.</li>
+      <li><b>Returning share:</b> returning visitors divided by all visitors in that week. The first week counted has none, so it shows a dash.</li>
+      <li><b>Came back on another day:</b> visitors seen on two or more different days in the last 12 weeks, divided by all visitors in those weeks.</li>
+      <li><b>Returning visitors are undercounted.</b> Clearing browser data, private windows or another device creates a new ID, so that person looks new.</li></ul></details>
+    <h2 class="fsec">Registered users</h2>`;
+  $("ug-csv").onclick = () => usCsv("weekly-visits.csv", ["Week start", "Week end", "Week complete", "Visitors", "New visitors", "Returning visitors", "Returning share %", "Visits", "Visits per visitor"],
+    [...W].reverse().map((w) => [w.week, w.end, w.done ? "Yes" : "No", w.visitors, w.new_visitors, w.first ? "" : w.returning_visitors, w.first || !w.visitors ? "" : (w.returning_visitors / w.visitors * 100).toFixed(1), w.visits, w.visitors ? (w.visits / w.visitors).toFixed(2) : ""]));
+}
+
 // ---------- Sources tab (owner): collector health, run log and data quality ----------
 // Expected minutes between runs, used to flag a source that has gone quiet.
 const OPS_EVERY = { news: 30, review: 180, nse_bulk: 1440, nse_block: 1440, nsdl_flows: 720, nsdl_fpi_list: 1440, ifsca_directory: 1440, dpiit_fdi: 43200 };

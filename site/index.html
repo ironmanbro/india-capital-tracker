@@ -2908,7 +2908,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
     <section class="watch" id="ipo" style="margin-top:12px" hidden></section>
   </section>
 
-  <section id="tab-users" hidden><div id="us-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div></section>
+  <section id="tab-users" hidden><div id="usage-body" style="min-height:900px"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div><div id="us-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div></section>
 
   <section id="tab-entity" hidden><div id="entity-body"></div></section>
 
@@ -5152,7 +5152,7 @@ function setTab(t) {
   if (typeof syncSearch === "function") syncSearch();
   if (state.listsStale && t !== "overview" && state.events?.length) render();
   if (t === "flows") { renderFlows(); renderFpiHistory(); }
-  if (t === "users") part("/part-owner.js", () => renderUsers(), "us-body");
+  if (t === "users") part("/part-owner.js", () => { renderUsage(); return renderUsers(); }, "us-body");
   if (t === "markets" || t === "filings") part("/part-markets.js", () => openMarkets(), "mk-body");
   if (t === "odi") part("/part-markets.js", () => openOdi(), "odi-body");
   if (t === "regulation") { renderRegs(); part("/rules-ahead.js", () => ictAhead.draw(), "ahead"); }
@@ -7301,7 +7301,7 @@ function gnavViews(g) {
   if (g.id === "tools") {
     // Owner pages (source runs, shareholding uploader, users) show only to the owner or an admin; the rest are public.
     if (auth.admin || load("ict-owner")) v.push(["health", "Sources and uploads", "When each source last ran, and add a shareholding pattern"]);
-    if (auth.admin) v.push(["users", "Users", "Who signs in and what they open"]);
+    if (auth.admin) v.push(["users", "Users", "Site visits, who signs in and what they open"]);
   }
   return v;
 }
