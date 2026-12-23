@@ -82,6 +82,40 @@ def parse_shp(xml_bytes, min_pct=1.0):
     }
 
 
+# foreign_ownership column -> the filing's own subtotal line. Context names seen in a Sep 2026 filing (taxonomy 2025-10-31),
+# except Foreign_ContextI (foreign promoters), which is inferred from Indian_ContextI and not yet seen in a file.
+FOREIGN_LINES = {
+    "fpi_cat1_pct": "InstitutionsForeignPortfolioInvestorCategoryOne", "fpi_cat2_pct": "InstitutionsForeignPortfolioInvestorCategoryTwo",
+    "fdi_pct": "ForeignDirectInvestment", "fvci_pct": "ForeignVentureCapitalInvestors",
+    "foreign_swf_pct": "SovereignWealthFundsForeign", "overseas_depositories_pct": "OverseasDepositories",
+    "other_foreign_inst_pct": "OtherInstitutionsForeign", "foreign_companies_pct": "ForeignCompanies",
+    "foreign_nationals_pct": "ForeignNationals", "nri_pct": "NonResidentIndians", "foreign_promoter_pct": "Foreign",
+}
+
+
+def parse_foreign_totals(xml_bytes):
+    """Category subtotals of one filing, in percent, as a foreign_ownership row. A line the filing omits stays None."""
+    if re.search(rb"<!DOCTYPE|<!ENTITY", xml_bytes[:4096], re.I):
+        raise ValueError("DOCTYPE/ENTITY not allowed")
+    pct, shares, main = {}, {}, {}
+    for el in ET.fromstring(xml_bytes).iter():
+        ref, n, v = el.get("contextRef"), _local(el.tag), (el.text or "").strip()
+        if not ref or not v:
+            continue
+        if n == "ShareholdingAsAPercentageOfTotalNumberOfShares":
+            pct[ref] = _num(v)
+        elif n == "NumberOfShares":
+            shares[ref] = _num(v)
+        elif n in ("Symbol", "NameOfTheCompany", "DateOfReport"):
+            main[n] = v
+    whole = pct.get("ShareholdingPattern_ContextI")
+    if whole not in (1, 100):  # the grand total says whether the file writes 0.05 or 5 for 5%
+        raise ValueError(f"grand total is {whole}, expected 1 or 100")
+    row = {c: None if pct.get(k + "_ContextI") is None else round(pct[k + "_ContextI"] * 100 / whole, 4) for c, k in FOREIGN_LINES.items()}
+    return {"symbol": main.get("Symbol"), "company": main.get("NameOfTheCompany"), "quarter_end": main.get("DateOfReport"),
+            "total_shares": shares.get("ShareholdingPattern_ContextI"), **row}
+
+
 def _hkey(h):
     return re.sub(r"[^a-z0-9]+", " ", h.lower()).strip()
 
