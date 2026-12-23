@@ -12,10 +12,10 @@
   // ---- slugs: stable, derived from the app's investor key ----
   var slugs = null, slugSig = "";
   function slugTable() {
-    var sig = state.events.length + "|" + state.holdings.length;
+    var sig = state.events.length + "|" + state.holdings.length + "|" + state.groups.size;
     if (slugs && slugSig === sig) return slugs;
     ensureNet();
-    var keys = new Set(net.g.nodes.keys()); state.holdings.forEach(function (h) { keys.add(invKey(h.holder)); });
+    var keys = new Set(net.g.nodes.keys()); state.holdings.forEach(function (h) { keys.add(invKey(h.holder)); }); state.groups.forEach(function (g, k) { keys.add(k); });
     var by = new Map(), from = new Map();
     Array.from(keys).sort().forEach(function (k) { var base = slugify(k), s = base, i = 1; while (from.has(s) && from.get(s) !== k) s = base + "-" + (++i); from.set(s, k); by.set(k, s); });
     Object.keys(ALIAS).forEach(function (a) { var s = slugify(a); if (!from.has(s)) from.set(s, ALIAS[a]); });   // a fund that joined a group keeps its old address
