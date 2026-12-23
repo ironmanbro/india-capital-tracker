@@ -1,4 +1,4 @@
--- NOT YET APPLIED to the live project.
+-- Applied to the live project on 23 December 2026.
 -- 1. Exchange deals name no country. Where the client's exact name is on SEBI's FPI register under one country only, keep that country
 --    as the fund's jurisdiction. It is where the fund is registered, not its owner's home, so investor_country is left alone.
 -- 2. The country briefing's "Indian investment going there" covers the latest 12 months RBI has published, not 365 days back from today

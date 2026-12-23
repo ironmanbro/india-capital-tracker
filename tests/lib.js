@@ -2,7 +2,7 @@
 const http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, "..", "site");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
-const TABS = ["overview", "feed", "investors", "onepager", "network", "directory", "gift", "flows", "markets", "filings", "odi", "regulation"];
+const TABS = ["overview", "feed", "investors", "onepager", "network", "directory", "gift", "flows", "markets", "filings", "country", "odi", "regulation"];
 // Static pages that must open and carry the shared legal/about content.
 const STATIC_PAGES = ["about.html", "rules.html", "privacy.html", "terms.html", "disclaimer.html"];
 
@@ -20,7 +20,23 @@ function serve() {
 }
 // ICT_VIA_WORKER=1 sends the page's direct database calls through the deployed Worker's cache. Use it on machines that cannot reach the database.
 const DB = /urpphqybqmxlwhjghsmf\.supabase\.co/, WORKER = "https://indiancapitaltracker.com/sb/";
+// ICT_CACHE=<folder> keeps each real answer on disk the first time and replays it after that, so several tests can run
+// side by side without loading the database or a slow line. Delete the folder to read fresh data.
+async function recorded(r) {
+  const q = r.request(), h = q.headers(), dir = process.env.ICT_CACHE;
+  const f = path.join(dir, require("crypto").createHash("sha1").update([q.method(), q.url(), q.postData() || "", h.range || "", h.prefer || ""].join("|")).digest("hex"));
+  try {
+    if (!fs.existsSync(f + ".json")) {
+      const a = await r.fetch({ timeout: 60000 }), hd = a.headers(); delete hd["content-encoding"]; delete hd["content-length"];
+      if (!a.ok()) return await r.fulfill({ response: a });
+      const tmp = `${f}.${process.pid}`; fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(f + ".body", await a.body()); fs.writeFileSync(tmp, JSON.stringify({ status: a.status(), headers: hd })); fs.renameSync(tmp, f + ".json");   // the .json last: it marks a complete copy
+    }
+    const m = JSON.parse(fs.readFileSync(f + ".json", "utf8"));
+    await r.fulfill({ status: m.status, headers: { ...m.headers, "access-control-allow-origin": "*" }, body: fs.readFileSync(f + ".body") });   // each run has its own port
+  } catch (e) { if (process.env.DBG) console.log("replay", e.message.slice(0, 200)); await r.abort().catch(() => {}); }
+}
 async function routeDb(ctx) {
+  if (process.env.ICT_CACHE) return ctx.route(DB, recorded);
   if (!process.env.ICT_VIA_WORKER) return;
   await ctx.route(DB, async (r) => { try { await r.fulfill({ response: await r.fetch({ url: r.request().url().replace(/https:\/\/[^/]+\//, WORKER) }) }); } catch { await r.abort(); } });
 }

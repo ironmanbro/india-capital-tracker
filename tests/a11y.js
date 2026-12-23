@@ -4,7 +4,7 @@ const { TABS, STATIC_PAGES, serve, routeDb } = require("./lib");
 const axeSrc = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 (async () => {
   const { srv, base } = await serve(); const browser = await chromium.launch(); let total = 0;
-  for (const scheme of ["dark", "light"]) {
+  for (const scheme of ["dark", "light"].filter((s) => !process.env.ONLY || process.env.ONLY === s)) {   // ONLY=light runs one half
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: scheme }); await routeDb(ctx); await ctx.addInitScript(() => localStorage.setItem("ict-member", "1")); const page = await ctx.newPage();
     const urls = [...TABS.map((t) => `/?tab=${t}`), ...STATIC_PAGES.map((f) => `/${f}`)];
     for (const u of urls) {

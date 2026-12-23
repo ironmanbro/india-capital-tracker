@@ -1,4 +1,4 @@
--- NOT YET RUN. Section A of docs/name-links-for-review.md. Run only after the owner approves it.
+-- Section A of docs/name-links-for-review.md. Run on the live project on 23 December 2026 (63 links, 25+ investors).
 with v(canonical, alias, relation, rule) as (values
   ('Accel', 'Accel Growth Iv Holdings (Mauritius) Ltd.', 'vehicle_of', 'The investor''s name is in the vehicle''s name'),
   ('Accel', 'Accel Growth VI Holdings (Mauritius) Ltd', 'vehicle_of', 'The investor''s name is in the vehicle''s name'),

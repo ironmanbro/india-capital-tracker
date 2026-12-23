@@ -24,6 +24,10 @@ const fails = []; const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL
   asked.length = 0; r = await w.fetch(new Request("https://indiancapitaltracker.com/about"), env, ctx);
   check(r.status === 200 && asked[0] === "/about", "the current address serves its own pages");
   const cfg = require("fs").readFileSync(path.resolve(__dirname, "..", "wrangler.jsonc"), "utf8");
+  for (const [p, to] of [["/countries/singapore", "/?tab=country&c=singapore"], ["/countries", "/?tab=country"], ["/countries/united-states/", "/?tab=country&c=united-states"]]) {
+    const r = await w.fetch(new Request("https://indiancapitaltracker.com" + p), env, ctx);
+    check(r.status === 302 && r.headers.get("location") === "https://indiancapitaltracker.com" + to, `${p} opens its country page`);
+  }
   check(/"workers_dev": true/.test(cfg) && /"\/", "\/\*\.html"/.test(cfg), "the old address stays switched on and pages reach the Worker");
   console.log(fails.length ? `${fails.length} problem(s)` : "worker test passed"); process.exit(fails.length ? 1 : 0);
 })();

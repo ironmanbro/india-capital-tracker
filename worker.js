@@ -9,7 +9,7 @@ const OLD_HOST = "india-capital-tracker.ironmanbro.workers.dev", HOME = "https:/
 const FRESH = 120;            // seconds an answer is served without asking the database
 const STALE = 6 * 3600;          // seconds an older answer may still be served while it refreshes
 // RPC functions that return the same public summary for everyone. Nothing else is cached over POST.
-const PUBLIC_RPC = new Set(["home_summary", "data_coverage", "fpi_watch", "country_brief"]);
+const PUBLIC_RPC = new Set(["home_summary", "data_coverage", "fpi_watch", "country_brief", "country_page"]);
 
 async function sha(text) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -54,6 +54,9 @@ async function handle(req, env, ctx) {
       const h = new Headers(r.headers); h.set("Cache-Control", "public, max-age=120");
       return new Response(r.body, { status: r.status, headers: h });
     }
+    // /countries/<name> is the short address of a country page.
+    const ctry = /^\/countries(?:\/([a-z-]{1,60}))?\/?$/.exec(url.pathname);
+    if (ctry) return Response.redirect(`${url.origin}/?tab=country${ctry[1] ? `&c=${ctry[1]}` : ""}`, 302);
     // Pages reach the Worker only so the old address can be forwarded; on this address they are served as usual.
     if ((req.method === "GET" || req.method === "HEAD") && !/^\/sbz?\//.test(url.pathname)) return env.ASSETS.fetch(req);
     if (url.pathname === "/sb/bundle") return bundle(req, env, ctx);

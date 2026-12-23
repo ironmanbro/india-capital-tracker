@@ -1265,13 +1265,13 @@ body.home-more #d-more{display:none}
 .hc .k small{font-size:0.8125rem;font-weight:500;color:var(--muted)}
 .hc .s{font-size:0.75rem;color:var(--muted)}
 .hc .go{font-size:0.8125rem;color:var(--accent);margin-top:auto}
-.hc svg{width:100%;height:auto;max-height:150px;display:block;overflow:visible}
-.hc svg text{fill:var(--muted);font-size:0.75rem}
-.hc .rows{display:flex;flex-direction:column;gap:6px;font-size:0.8125rem}
-.hc .row{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr) auto;gap:8px;align-items:center}
-.hc .row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hc .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
-.hc .bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+:is(.hc,.cty-c) svg{width:100%;height:auto;max-height:150px;display:block;overflow:visible}
+:is(.hc,.cty-c) svg text{fill:var(--muted);font-size:0.75rem}
+:is(.hc,.cty-c) .rows{display:flex;flex-direction:column;gap:6px;font-size:0.8125rem}
+:is(.hc,.cty-c) .row{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr) auto;gap:8px;align-items:center}
+:is(.hc,.cty-c) .row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(.hc,.cty-c) .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+:is(.hc,.cty-c) .bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
 
 .isumm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
 @media (max-width:900px){.isumm{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1445,8 +1445,11 @@ body{font-variant-numeric:tabular-nums}
 .cb-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
 .cb-g>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .cb-g b{display:block;font-size:1.25rem}.cb-g span{font-size:0.75rem;color:var(--muted)}
-.cb-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-.cb-2 h4{margin:6px 0 6px;font-size:0.8125rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.cty-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
+.cty-h{margin:4px 0 16px}.cty-h h2{margin:0 0 4px}.cty-lead{font-size:1.0625rem;line-height:1.5;max-width:75ch;margin:0 0 10px}
+.cty-2 h4{margin:16px 0 6px;font-size:0.8125rem}
+.cty-2 .cty-c svg{max-height:none}.cty-dot{font-weight:700}.cty-in .cty-dot{color:var(--c-in)}.cty-out .cty-dot{color:var(--c-out)}
+.cty-r{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.cty-r small{display:block}.cty-r b{white-space:nowrap}
 /* Weekly brief */
 #wbrief{position:fixed;inset:0;z-index:98;background:rgba(0,0,0,.6);overflow:auto;padding:24px 12px}
 #wbrief .wb{max-width:820px;margin:0 auto;background:#fff;color:#111;border-radius:12px;padding:32px 36px;font-size:0.8438rem;line-height:1.5}
@@ -2083,7 +2086,7 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
 
 /* Phone fixes, round 2: wrapped labels, 44px targets, 12px minimum text, no empty header gaps. */
 @media (max-width:700px){
-  html:root:not(#a):not(#b):not(#m2) .hc .row span:first-child{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+  html:root:not(#a):not(#b):not(#m2) :is(.hc,.cty-c) .row span:first-child{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
   html:root:not(#a):not(#b):not(#m2) :is(.hc .row.act,a.src-tag,a.title,select.ccy,.cmdk-btn,.ib,.cx-btn,details>summary){min-height:44px!important}
   html:root:not(#a):not(#b):not(#m2) :is(.cmdk-btn,.ib){min-width:44px!important}
   html:root:not(#a):not(#b):not(#m2) table.mcard td a{display:inline-flex;align-items:center;min-height:44px}
@@ -2667,7 +2670,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
     <div id="investors"></div>
     <div style="text-align:center;margin-top:12px"><button class="reset" id="imore" hidden>Show more investors</button></div>
     </div>
-    <div class="iv-rail"><section class="watch" id="cbrief" aria-label="Country briefing"></section>
+    <div class="iv-rail"><section class="watch"><h3>Country pages</h3><p class="sub">Money in and money out, one country at a time.</p><button type="button" class="csvbtn" data-go="country">Open country pages →</button></section>
     <section class="iconst" aria-label="Investor constellation">
       <div class="iconst-h"><div><h3>Constellation</h3><div class="sub">Who invested in what, and who else is in the same companies. Click any dot to open its profile. Hold Shift (or Ctrl) while clicking to move the chart to that dot, or pick a firm from the list.</div></div>
         <div class="iconst-ctl"><select id="cpick" aria-label="Centre the chart on"></select><select id="chops" aria-label="Hops"><option value="2">2 hops</option><option value="3">3 hops</option></select></div></div>
@@ -2853,6 +2856,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
     <details class="acc" id="acc-wht"><summary><span class="acc-t">Withholding tax on payments to non-residents</span><span class="acc-s">Domestic rates before treaty relief</span></summary><div class="acc-body"><section class="watch" id="whtref" aria-label="Withholding tax reference"></section></div></details></div>
   </section>
 
+  <section id="tab-country" hidden><div id="country-body"></div></section>
   <section id="tab-odi" hidden>
     <details class="acc" id="acc-odi"><summary><span class="acc-t">Indian investment abroad</span><span class="acc-s">What Indian companies committed overseas each month: by month, by destination, and every investment</span></summary><div class="acc-body">
     <p class="sub" style="margin:0 0 12px"><span class="lg">Money Indian companies commit to joint ventures (JV) and wholly owned subsidiaries (WOS) abroad: equity, loans and guarantees. Monthly from RBI's Overseas Direct Investment data, in US$.</span><span class="sm">Indian companies investing abroad, monthly from RBI (US$).</span></p>
@@ -3151,7 +3155,7 @@ async function refresh() {
     // One draw once both are in: every US$ figure uses the exchange rate that comes with the flows (usdInr), so drawing earlier
     // would show amounts that change a moment later.
     await flowsReady;
-    if (state.tab === "investors") drawCountryBrief().catch(() => {});   // the tab may have been opened before the stories arrived
+    if (state.tab === "country") openCountry();   // the page may have been opened before the stories arrived
     render();
     try { if (state.tab === "flows") { drawFxDesk(); drawMctx(); } } catch {}
     preloadTabs();
@@ -4835,6 +4839,12 @@ $("ov-break").addEventListener("click", (ev) => {
 // ---------- Shareable links: the address keeps the tab and filters ----------
 const URL_FIELDS = ["q", "preset", "from", "to", "source", "region", "stage", "flow"], URL_DEFAULT = { preset: "all", flow: "capital" };
 // The Flows tab and the directories keep their filters in the address too.
+const cty = { c: null };   // the country page being read, as it appears in the address
+// An address can open this page before the later scripts (loadScript) have been read, so it waits for the whole page.
+function openCountry() {
+  if (document.readyState === "loading") { addEventListener("DOMContentLoaded", openCountry, { once: true }); return; }
+  loadScript("/country.js").then(() => ictCountry.draw(cty.c)).catch((e) => { console.error(e); $("country-body").innerHTML = `<div class="empty">The page did not load. Reload to try again.</div>`; });
+}
 const FLOW_PRESET0 = $("fpreset").value, ISO_DAY = /^\d{4}-\d\d-\d\d$/;
 const DIR_URL = { fpi: [["dq", "dq"], ["dc", "dcountry-f"], ["dk", "dcat-f"], ["dy", "dyear-f"]], ifsca: [["is", "iq2"], ["ig", "icat2"], ["it", "itype2"]] };
 function syncUrl() {
@@ -4851,6 +4861,7 @@ function syncUrl() {
   if (state.sort) p.set("sort", state.sort);
   if (state.itypes) p.set("itype", [...state.itypes].join(","));
   if (URL_CCY || CCY !== "INR") p.set("currency", CCY);
+  if (state.tab === "country" && cty.c) p.set("c", cty.c);
   if (state.tab === "flows") {
     const fp = $("fpreset").value;
     if (fp && fp !== FLOW_PRESET0) p.set("fp", fp);
@@ -4876,6 +4887,7 @@ function applyUrl(fromPop) {
   if (p.has("preset") && p.get("preset") !== "custom") applyPreset();
   if (p.get("type")) state.types = new Set(p.get("type").split(",").map((t) => t.trim().toLowerCase()).filter((t) => TYPES[t]));
   ["country", "sector", "story"].forEach((k) => state[k] = p.get(k) || null);
+  if (p.get("c")) cty.c = p.get("c").toLowerCase().replace(/[^a-z-]/g, "");
   state.sort = p.get("sort") === "big" ? "big" : null;
   state.itypes = p.get("itype") ? new Set(p.get("itype").split(",")) : null;
   if (p.get("ri") && ["FPI", "FDI", "FVCI", "ODI", "GIFT City"].includes(p.get("ri"))) regs.instrument = p.get("ri");
@@ -5389,7 +5401,7 @@ function buildJump(t) {
 function setTab(t) {
   document.documentElement.dataset.tab = t;
   [700, 2200, 5000].forEach((ms) => setTimeout(() => { try { buildJump(t); } catch {} }, ms));
-  if (t === "investors") setTimeout(() => { try { drawCountryBrief(); } catch {} }, 400);
+  if (t === "country") openCountry();
   if (t === "flows") setTimeout(() => { try { drawDebtLimits(); drawIndexEvents(); } catch {} }, 400);
   if (t === "regulation") setTimeout(() => { try { drawCompCal(); } catch {} }, 400);
   if (t === "flows") setTimeout(() => { try { drawFxDesk(); drawMctx(); } catch {} }, 300);
@@ -5410,7 +5422,7 @@ function setTab(t) {
   state.tab = t;
   document.querySelectorAll("nav.tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === t));
   const secId = t === "gift" ? "directory" : t;
-  ["overview", "feed", "investors", "onepager", "network", "firm", "flows", "odi", "regulation", "markets", "filings", "directory", "entity", "users", "health"].forEach((x) => $(`tab-${x}`).hidden = x !== secId);
+  ["overview", "feed", "investors", "onepager", "network", "firm", "flows", "country", "odi", "regulation", "markets", "filings", "directory", "entity", "users", "health"].forEach((x) => $(`tab-${x}`).hidden = x !== secId);
   // Each view is its own page now (Going abroad and Stock-market detail have their own menu entries), so nothing is stacked under Flows.
   document.body.classList.remove("flows-stack");
   if (t === "odi" && $("acc-odi")) $("acc-odi").open = true;
@@ -5466,6 +5478,7 @@ const TITLES = {
   onepager: ["Investor One-Pager", "One page on any investor in our data, and the ones you opened before"],
   markets: ["FPI Flows & Limits", "Daily buying and selling on the exchange, FPI limits and what FPIs hold"],
   filings: ["Bulk Deals & Filings", "Big trades, merger approvals, company announcements and SEBI filings"],
+  country: ["Country Pages", "Money coming into India and going out, one country at a time"],
   odi: ["Outbound Investment", "Money Indian companies sent overseas each month, and where it went (RBI data)"],
   regulation: ["Regulatory Updates", "The rules for foreign money in India, in plain English, and what changed recently"],
   directory: ["FPI Register", "Every foreign fund SEBI allows to invest in Indian markets (FPIs), and what they hold"],
@@ -8042,7 +8055,7 @@ var gnav = { open: null };
 const GSHORT = { home: "Pulse", money: "Flows", policy: "Rules" };
 const GNAV = [
   { id: "home", label: "Market Pulse", icon: "overview", views: [["overview", "Market Pulse", "What happened today, in a few lines"], ["a:brief", "Weekly Brief", "One page you can copy or print", { act: "brief" }]] },
-  { id: "money", label: "Capital Flows", icon: "flows", views: [["flows", "Inbound Capital", "Are foreign funds buying or selling?"], ["markets", "FPI Flows & Limits", "Exchange flows, FPI limits and holdings"], ["odi", "Outbound Investment", "Indian companies investing overseas"]] },
+  { id: "money", label: "Capital Flows", icon: "flows", views: [["flows", "Inbound Capital", "Are foreign funds buying or selling?"], ["markets", "FPI Flows & Limits", "Exchange flows, FPI limits and holdings"], ["country", "Country Pages", "Money in and money out, one country at a time"], ["odi", "Outbound Investment", "Indian companies investing overseas"]] },
   { id: "deals", label: "Deals", icon: "feed", views: [["feed", "Deal Tracker", "Every investment, sale and new fund"], ["filings", "Bulk Deals & Filings", "Big trades, approvals and SEBI filings"]] },
   { id: "who", label: "Investors", icon: "investors", views: [["onepager", "Investor One-Pager", "One page on any investor"], ["investors", "Entity Profiles", "One page per foreign investor"], ["network", "Investor Network", "Who invests alongside whom"], ["directory", "FPI Register", "Foreign funds allowed to invest in Indian markets"]], also: ["firm", "entity"] },
   { id: "policy", label: "Regulation", icon: "regulation", views: [["regulation", "Regulatory Updates", "The rules for foreign money, in plain English"], ["a:rules", "Rulebook", "FPI, FDI and FVCI rules in plain English", { href: "/rules" }]] },
@@ -8889,16 +8902,10 @@ function reservesCard() {
   return `<div class="hc" style="cursor:default;margin-top:16px"><h3>India's forex reserves</h3><div class="k">USD ${(+l.total_usd_m / 1000).toFixed(1)} billion <small>week to ${toDMY(l.week)} · ${+l.wk_change_usd_m >= 0 ? "+" : "−"}${fmtUsd(Math.abs(+l.wk_change_usd_m))} on the week${y ? ` · ${(+l.total_usd_m / +y.total_usd_m * 100 - 100).toFixed(1)}% on the year` : ""}</small></div>
     ${vbars(pts.map((p) => ({ ...p, v: p.v - lo })), { color: "var(--bar)", W: 900 })}<div class="s">Weekly, from the RBI Weekly Statistical Supplement. Foreign currency assets USD ${(+l.fca_usd_m / 1000).toFixed(1)} billion, gold USD ${(+l.gold_usd_m / 1000).toFixed(1)} billion. Bars start at USD ${lo.toFixed(0)} billion to show the change.</div></div>`;
 }
-// ---------- Country briefing (Investors tab) ----------
-const cbx = { c: null, cache: {} };
-async function drawCountryBrief() {
-  const box = $("cbrief"); if (!box || state.tab !== "investors" || !state.events.length) return;
-  const n = new Map(); state.events.forEach((e) => { const c = countryOf(e); if (c && c !== "India" && e.event_type !== "regulation") n.set(c, (n.get(c) || 0) + 1); });
-  const list = [...n].sort((a, b) => b[1] - a[1]).slice(0, 40).map((x) => x[0]).sort();
-  if (!cbx.c) cbx.c = [...n].sort((a, b) => b[1] - a[1])[0]?.[0];
-  if (!cbx.cache[cbx.c]) { box.innerHTML = `<div class="watch-h"><h3>Country briefing</h3></div><div class="skl"><i></i><i></i></div>`; try { cbx.cache[cbx.c] = await api("rpc/country_brief", { method: "POST", body: JSON.stringify({ c: cbx.c }) }); } catch { cbx.cache[cbx.c] = {}; } }
-  const B = cbx.cache[cbx.c], since = Date.now() - 365 * 864e5;
-  const deals = state.events.filter((e) => countryOf(e) === cbx.c && when(e) >= since && e.event_type !== "regulation");
+// ---------- Country pages (country.js draws them; these are the deal figures behind them) ----------
+function countryDeals(c) {
+  const since = Date.now() - 365 * 864e5;
+  const deals = state.events.filter((e) => countryOf(e) === c && when(e) >= since && e.event_type !== "regulation");
   // Real, named deals only: no IPO demand figures, state-wide totals or companies expanding their own offices, and each deal once.
   const real = uniqueDeals(deals.filter((e) => (e.flow_kind || "capital") === "capital" && isNamedDeal(e) && isOneDeal(e)));
   const ins = real.filter((e) => e.event_types.includes("entry")), outs = real.filter((e) => e.event_types.includes("exit") && !e.event_types.includes("entry"));
@@ -8907,24 +8914,9 @@ async function drawCountryBrief() {
   // Plans are counted, never added up: one ten-year pledge would be larger than every real deal together.
   const stages = (a) => { const early = a.filter((e) => e.deal_stage === "talks" || e.deal_stage === "plan").length; return `${fmtUsd(sum(a, "completed"))} completed · ${fmtUsd(sum(a, "agreed"))} agreed${early ? ` · ${nfmt(early)} more planned or in talks` : ""}`; };
   const top = [...ins, ...outs].filter((e) => FIRM.has(e.deal_stage) && amountCr(e)).sort((a, b) => amountCr(b).usd - amountCr(a).usd).slice(0, 6);
-  const invs = new Map(); deals.forEach((e) => e.investor && invs.set(e.investor, (invs.get(e.investor) || 0) + 1));
-  const topC = [...n].sort((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x[0]), cn = esc(cbx.c);
-  box.innerHTML = `<div class="watch-h"><div><h3>Country briefing: ${cn}</h3><div class="sub">Pick the investor country below. Everything in this briefing is about ${cn}: registered FPIs, deals in the last 12 months and Indian investment going there.</div></div></div>
-    <div class="cb-pick"><label class="cb-lbl" for="cb-c">Country</label>
-      <select id="cb-c" aria-label="Country" style="min-height:40px">${list.map((c) => `<option${c === cbx.c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select>
-      <div class="qviews cb-chips" role="group" aria-label="Most active countries">${topC.map((c) => `<button type="button" data-cc="${esc(c)}" aria-pressed="${c === cbx.c}">${esc(c)}</button>`).join("")}</div></div>
-    <div class="cb-g"><div><b>${nfmt(B.fpis || 0)}</b><span>registered FPIs based in ${cn}${B.cat ? ` · Cat I ${nfmt(B.cat.I || 0)} · Cat II ${nfmt(B.cat.II || 0)}` : ""}</span></div><div><b>${nfmt(B.new_12m || 0)}</b><span>new FPIs from ${cn}, 12 months · ${nfmt(B.expiring_90 || 0)} due for renewal in 90 days</span></div>
-      <div><b>${nfmt(firm(ins))}</b><span>investments into India by ${cn} investors, 12 months · ${stages(ins)}</span></div><div><b>${nfmt(firm(outs))}</b><span>sales and exits by ${cn} investors, 12 months · ${stages(outs)}</span></div>
-      <div><b>${B.odi_12m ? fmtUsd(+B.odi_12m) : "–"}</b><span>Indian investment going to ${esc(cbx.c)}, latest 12 months published (RBI)</span></div></div>
-    <div class="cb-2"><div><h4>Largest deals</h4>${top.map((e) => `<div style="padding:5px 0;border-bottom:1px solid var(--line)"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a><div class="sub">${toDMY(dayStr(when(e)))} · ${fmtUsd(amountCr(e).usd)}${STAGES[e.deal_stage] ? ` · ${STAGES[e.deal_stage][0]}` : ""}</div></div>`).join("") || '<div class="sub">None with amounts.</div>'}
-        <p class="note">Amounts are the full size reported for each deal, so they include any co-investors' share. Deals reported without an amount are counted but add nothing to the totals. Where news names no country, exchange deals use the country the fund is registered in, which can differ from its owner's home.</p></div>
-      <div><h4>Most active investors</h4>${[...invs].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `<div style="padding:5px 0;border-bottom:1px solid var(--line)">${firmLink(k)} <span class="sub">· ${v} stories</span></div>`).join("") || '<div class="sub">None.</div>'}
-        <h4 style="margin-top:14px">FPI types</h4>${(B.types || []).slice(0, 4).map((t) => `<div class="sub">${esc(t.t)}: ${nfmt(t.n)}</div>`).join("")}
-        <h4 style="margin-top:14px">Indian companies investing there</h4>${(B.odi_top || []).map((t) => `<div class="sub">${esc(titleCase(t.p))}: ${fmtUsd(+t.usd_m)}</div>`).join("") || '<div class="sub">None in the last 12 months.</div>'}</div></div>
-    <div style="margin-top:10px"><button type="button" class="csvbtn" id="cb-deals">All deals from ${esc(cbx.c)} →</button></div>`;
-  $("cb-c").onchange = (ev) => { cbx.c = ev.target.value; drawCountryBrief(); };
-  box.querySelectorAll("[data-cc]").forEach((b) => b.onclick = () => { cbx.c = b.dataset.cc; drawCountryBrief(); });
-  $("cb-deals").onclick = () => { clearView(); state.country = cbx.c; render(); setTab("feed"); toTop(); };
+  // One line per investor, however its name is spelt.
+  const invs = new Map(); deals.forEach((e) => { if (!e.investor) return; const k = invKey(e.investor).replace(/[^a-z0-9]/g, ""), v = invs.get(k) || [e.investor, 0]; v[1]++; invs.set(k, v); });
+  return { ins, outs, firmIn: firm(ins), firmOut: firm(outs), stages, top, invs: [...invs.values()].sort((a, b) => b[1] - a[1]).slice(0, 8) };
 }
 // ---------- Weekly brief: one printable page (Save as PDF from the print dialog) ----------
 function openWeeklyBrief() {
