@@ -3028,7 +3028,7 @@ async function refresh() {
     const preview = state.eventsLoaded ? null : async (rows) => {
       await flowsReady; await pageRead;
       if (complete || rows.length < 1000) return;
-      useStories(rows); render();
+      useStories(rows); render(); xtOnce();
       $("updated").textContent = "Loading older stories…";
     };
     for (let attempt = 0; ; attempt++) {
@@ -3060,11 +3060,13 @@ async function refresh() {
     if (state.tab === "country") openCountry();   // the page may have been opened before the stories arrived
     render();
     try { if (state.tab === "flows") { drawFxDesk(); drawMctx(); } } catch {}
+    xtOnce();
     preloadTabs();
   } catch (e) {
     // Say so plainly instead of showing zeros that look like real data, and offer a retry.
     $("updated").innerHTML = `Couldn't load the latest data. <button class="link" type="button" id="retry-load">Try again</button>`;
     $("retry-load").onclick = () => { $("updated").textContent = "Loading…"; refresh(); };
+    xtOnce();
     const k = $("kpis"); if (k && !state.events.length) k.innerHTML = "";
   }
 }
@@ -5842,8 +5844,9 @@ const term = (s) => s.trim().replace(/[,()"*\\:]/g, " ").replace(/\s+/g, " ");
 async function apiAll(path, order = "key", first) {
   const out = [], page = (o) => api(`${path}${path.includes("?") ? "&" : "?"}order=${order}&limit=1000&offset=${o}`);
   for (let o = 0; o < 100000; o += 4000) {
-    const reqs = [0, 1000, 2000, 3000].map((d) => page(o + d));
-    if (!o && first) reqs[0].then(first, () => {});
+    const head = page(o);
+    if (!o && first) { head.then(first, () => {}); await head.catch(() => {}); }   // the first page alone gets the whole connection, so it shows sooner
+    const reqs = [head, ...[1000, 2000, 3000].map((d) => page(o + d))];
     const pages = await Promise.all(reqs);
     let short = false;
     for (const rows of pages) { if (short) break; out.push(...rows); if (rows.length < 1000) short = true; }
@@ -7951,7 +7954,8 @@ document.querySelectorAll("#fhseg button").forEach((b) => b.onclick = () => {
   renderFpiHistory();
 });
 
-xtInit();
+// The extra feed records (about 250 KB) wait until the first stories are drawn, so they do not compete with them for the connection.
+const xtOnce = () => xtOnce.p ||= xtInit();
 // Deep links (?tab=markets, #firm/...) run last, once every part of the page code above has been defined.
 applyUrl();
 route();
