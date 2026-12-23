@@ -28,7 +28,7 @@ async function renderOdi() {
   body.innerHTML = `
     <div class="filters fperiod"><select id="odi-month" aria-label="Month">${odi.months.slice().reverse().map((x) => `<option value="${x.month}"${x.month === odi.month ? " selected" : ""}>${esc(ml(x.month))}</option>`).join("")}</select></div>
     <p class="takeaway">In ${esc(ml(m.month))}, Indian companies committed <b>${fmtUsd(+m.total)}</b> abroad across ${nfmt(m.deals)} investments${chg == null ? "" : `, ${chg >= 0 ? "up" : "down"} ${Math.abs(chg)}% on ${esc(ml(prev.month))}`}. Equity ${fmtUsd(+m.equity)}, loans ${fmtUsd(+m.loan)}, guarantees ${fmtUsd(+m.guarantee)}.${odi.rows[0] && +m.total && +odi.rows[0].total / +m.total >= 0.25 ? ` One investment, ${esc(odiTidy(titleCase(odi.rows[0].indian_party || "an individual")))} into ${esc(odiTidy(titleCase(odi.rows[0].jv_name)))}, is ${Math.round(+odi.rows[0].total / +m.total * 100)}% of the month.` : ""}</p>
-    ${mkSec("Each month", "Total financial commitment (equity + loans + guarantees), in the currency you chose.", `<div class="fchart" id="odi-chart"></div>`)}
+    ${mkSec("Each month", "Total financial commitment (equity + loans + guarantees), in the currency you chose.", `<div class="tfseg" id="odi-rng" role="group" aria-label="How far back" style="margin:0 0 10px">${[[24, "2 years"], [0, "All"]].map(([n, l]) => `<button type="button" data-v="${n}" aria-pressed="${n === odi.range}">${l}</button>`).join("")}</div><div class="fchart" id="odi-chart" data-mode="${odi.mode || "bar"}"></div>`)}
     ${mkSec("Top destinations", `Where the money went in ${ml(m.month)}. Click a country to filter the list below.`, mkTable(["Country", "Investments", "Amount", "Share"], countries.slice(0, 12).map(([c, x]) => [{ h: `<button class="link" type="button" data-odic="${esc(c)}">${esc(countryName(c))}</button>` }, nfmt(x.n), fmtUsd(x.v), `${Math.round(x.v / m.total * 100)}%`])))}
     ${mkSec("Every investment", `${nfmt(list.length)} of ${nfmt(odi.rows.length)} in ${ml(m.month)}, largest first. Names of individual investors are not shown.`, `
       <div class="filters"><input id="odi-q" type="search" placeholder="Search company, overseas entity or activity" value="${esc(odi.q)}" aria-label="Search outbound investments">
@@ -41,12 +41,13 @@ async function renderOdi() {
     for (let p = i && odi.months[i - 1].month.slice(0, 7); p && (p = nextMonth(p)) < x.month.slice(0, 7);) pts.push({ month: p + "-01", v: 0, short: true, gap: true });
     pts.push({ ...x, v: +x.total });
   });
-  barChart($("odi-chart"), pts, {
+  barChart($("odi-chart"), odi.range ? pts.slice(-odi.range) : pts, {
     axis: (v) => v === 0 ? "0" : fmtUsd(v),
     label: (p) => `${MON[+p.month.slice(5, 7) - 1]} ${p.month.slice(2, 4)}`,
     tip: (p) => p.gap ? `<b>${esc(ml(p.month))}</b><div class="row"><span>No data loaded for this month</span></div>` : `<b>${esc(ml(p.month))}</b><div class="row"><span>Equity</span><span>${fmtUsd(+p.equity)}</span></div><div class="row"><span>Loans</span><span>${fmtUsd(+p.loan)}</span></div><div class="row"><span>Guarantees</span><span>${fmtUsd(+p.guarantee)}</span></div><div class="row"><span>Total</span><span>${fmtUsd(+p.total)}</span></div>`,
   });
   if (pts.length > odi.months.length) $("odi-chart").insertAdjacentHTML("afterend", `<p class="dsrc">Months with no bar have no data loaded yet.</p>`);
+  body.querySelectorAll("#odi-rng button").forEach((b) => b.onclick = () => { odi.range = +b.dataset.v; odi.mode = $("odi-chart").dataset.mode; renderOdi(); });
   $("odi-month").onchange = (e) => { odi.month = e.target.value; odi.country = ""; odi.n = 0; renderOdi(); };
   $("odi-c").onchange = (e) => { odi.country = e.target.value; odi.n = 0; renderOdi(); };
   let t; $("odi-q").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { odi.q = e.target.value.trim(); odi.n = 0; renderOdi().then(() => { const i = $("odi-q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }); }, 300); };

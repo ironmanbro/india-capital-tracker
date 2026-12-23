@@ -497,7 +497,7 @@ section.enter :is(.kpi,.ftile,.card,.inv,.bk,.ovc,.fcard,.drow):nth-child(n+5):n
 .takeaway{background:var(--glass),var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 14px;font-size:0.875rem;line-height:1.55}
 .takeaway span+span::before{content:" "}
 .newtag{display:inline-block;font-size:0.75rem;font-weight:600;letter-spacing:0;text-transform:none;padding:2px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);margin-right:6px;vertical-align:1px}
-.fl-slot{min-height:44px;margin:0 0 12px}.flw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.fl-new{flex-basis:100%;font-size:0.875rem}.fl-new:empty{display:none}
+.fl-slot{min-height:44px;margin:0 0 12px}#sct-r a.nm{overflow-wrap:normal}.flw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.fl-new{flex-basis:100%;font-size:0.875rem}.fl-new:empty{display:none}
 .fl-new ul{margin:6px 0;padding-left:18px}.fl-new li{margin:6px 0;overflow-wrap:anywhere}.flw summary,#ov-follow summary{cursor:pointer;padding:12px 0}
 #ov-follow{margin:16px 0}#ov-follow .fl-w{flex:1;min-width:0}#ov-follow .link{font-size:0.8125rem}
 #ts-follow{--raised:#12161F;--line:rgba(255,255,255,.2);--line-2:rgba(255,255,255,.4);--ink:#E2E8F0;--muted:#94A3B8}#ts-follow a{color:#38BDF8}
@@ -2792,6 +2792,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
       <div class="fchart" id="fmonth"></div>
       <p class="dsrc" data-src="nsdl_flows" data-what="NSDL FPI calendar-year report"></p>
     </div>
+    <div class="fcard" id="fpeers" hidden></div>
 
     </div>
     <div class="fpane" data-p="h" hidden>
@@ -3910,7 +3911,7 @@ async function loadFlows(retried) {
   try {
     const since = dayStr(new Date(Date.now() - 400 * 864e5));
     const [daily, monthly, dpiit] = await Promise.all([
-      api(`fpi_flows?select=day,segment,route,net_cr,net_usd_m&route=in.(Sub-total,Total)&day=gte.${since}&order=day.asc&limit=20000`),
+      apiAll(`fpi_flows?select=day,segment,route,net_cr,net_usd_m&route=in.(Sub-total,Total)&day=gte.${since}`, "day.asc,segment.asc,route.asc"),
       api(`fpi_monthly?select=month,segment,net_cr&segment=eq.Total&order=month.asc`),
       api(`dpiit_fdi?select=kind,name,fy,usd_m,edition&order=fy.asc`).catch(() => []),
     ]);
@@ -5112,7 +5113,7 @@ function setTab(t) {
   if (t === "country") openCountry();
   if (t === "filings") part("/ipo.js", () => ictIpo.draw());
   if (t === "sector") openSector();
-  if (t === "flows") setTimeout(() => { try { drawDebtLimits(); drawIndexEvents(); } catch {} }, 400);
+  if (t === "flows") setTimeout(() => { try { drawDebtLimits(); drawIndexEvents(); drawPeers(); } catch {} }, 400);
   if (t === "regulation") setTimeout(() => { try { drawCompCal(); } catch {} }, 400);
   if (t === "flows") setTimeout(() => { try { drawFxDesk(); drawMctx(); } catch {} }, 300);
   if (t === "directory") setTimeout(() => { try { drawFpiWatch(); } catch {} }, 300);
@@ -5182,7 +5183,7 @@ const TITLES = {
   entity: ["Profile", "Everything the site holds on one name"],
   users: ["Users", "Who signs in and what they open (owner only)"],
   flows: ["Inbound Capital", "Foreign funds' purchases and sales of Indian shares and bonds, day by day"],
-  markets: ["FPI Flows & Limits", "Daily buying and selling on the exchange, FPI limits and what FPIs hold"],
+  markets: ["Exchange Activity & Limits", "Daily buying and selling on the exchange, FPI limits and what FPIs hold"],
   filings: ["Bulk Deals & Filings", "Big trades, merger approvals, company announcements and SEBI filings"],
   sector: ["Sector Pages", "Which sectors foreign funds are buying and selling, ranked, with a page for each"],
   country: ["Country Pages", "Money coming into India and going out, one country at a time"],
@@ -6609,7 +6610,7 @@ const A_PERKS = [
   ["investors", "Investor profiles", "One page per firm: its deals, holdings and sources."],
   ["country", "Country pages", "Money in and money out, one country at a time."],
   ["flows", "FPI and FDI flows", "Daily, monthly and yearly since 1992-93, in the currency you chose, with a second in brackets."],
-  ["markets", "FPI Flows & Limits", "FII/FPI activity, FPI limits, and assets held by country and sector."],
+  ["markets", "Exchange Activity & Limits", "FII/FPI activity, FPI limits, and assets held by country and sector."],
   ["filings", "Bulk Deals & Filings", "Bulk and block deals, CCI approvals, announcements and SEBI filings."],
   ["directory", "FPI Register", "Every SEBI-registered FPI, with renewal watch lists."],
   ["gift", "GIFT City directory", "Every entity IFSCA regulates there."],
@@ -6935,7 +6936,7 @@ function mkCushion(pts) {
 }
 
 // ---------- Outbound (ODI) ----------
-const odi = { loaded: false, rows: [], months: [], month: null, q: "", country: "" };
+const odi = { loaded: false, rows: [], months: [], month: null, q: "", country: "", range: 24 };
 // ---------- Extra sources (SEBI, news, derivatives, pledges, DPIIT): one load, shown on Home, Markets, Flows, profiles and Sources ----------
 const xt = { p: null };
 const loadExtra = () => xt.p ||= api("feed_records?select=key,data,loaded_at&dataset=eq.extra&limit=50").then((rows) => Object.fromEntries(rows.map((r) => [r.key, r]))).catch(() => { xt.p = null; return {}; });
@@ -7285,7 +7286,7 @@ var gnav = { open: null };
 const GSHORT = { home: "Pulse", money: "Flows", policy: "Rules" };
 const GNAV = [
   { id: "home", label: "Market Pulse", icon: "overview", views: [["overview", "Market Pulse", "What happened today, in a few lines"], ["a:brief", "Weekly Brief", "One page you can copy or print", { act: "brief" }]] },
-  { id: "money", label: "Capital Flows", icon: "flows", views: [["flows", "Inbound Capital", "Are foreign funds buying or selling?"], ["markets", "FPI Flows & Limits", "Exchange flows, FPI limits and holdings"], ["sector", "Sector Pages", "FPI holdings and buying, by sector"], ["country", "Country Pages", "Money in and money out, one country at a time"], ["odi", "Outbound Investment", "Indian companies investing overseas"]] },
+  { id: "money", label: "Capital Flows", icon: "flows", views: [["flows", "Inbound Capital", "Are foreign funds buying or selling?"], ["markets", "Exchange Activity & Limits", "Exchange flows, FPI limits and holdings"], ["sector", "Sector Pages", "FPI holdings and buying, by sector"], ["country", "Country Pages", "Money in and money out, one country at a time"], ["odi", "Outbound Investment", "Indian companies investing overseas"]] },
   { id: "deals", label: "Deals", icon: "feed", views: [["feed", "Deal Tracker", "Every investment, sale and new fund"], ["filings", "Bulk Deals & Filings", "Big trades, approvals and SEBI filings"]] },
   { id: "who", label: "Investors", icon: "investors", views: [["investors", "Investors", "Who they are, what they bought and sold, who they invest with"], ["directory", "FPI Register", "Foreign funds allowed to invest in Indian markets"]], also: ["firm", "entity"] },
   { id: "policy", label: "Regulation", icon: "regulation", views: [["regulation", "Regulatory Updates", "The rules for foreign money, in plain English"], ["a:rules", "Rulebook", "FPI, FDI and FVCI rules in plain English", { href: "/rules" }]] },
@@ -8057,6 +8058,21 @@ async function drawDebtLimits() {
   $("dl-csv").onclick = () => csvDownload(`ccil-fpi-${dl.view}-${D.day}.csv`, [cols, ...data]);
 }
 // ---------- Index changes (MSCI, FTSE, J.P. Morgan, Bloomberg) ----------
+// India beside two other markets. The two central banks count every non-resident; India's figure counts registered FPIs only, so the card says so.
+async function drawPeers() {
+  const box = $("fpeers"); if (!box) return;
+  try { flows.peers ||= await api("peer_flows_compare?select=country,period_end,net_usd_m&order=period_end.desc&limit=60"); } catch { return; }
+  const by = new Map(); flows.peers.forEach((r) => by.set(r.country, [...(by.get(r.country) || []), r]));
+  const list = [...by], end = list.map(([, a]) => a[0].period_end).sort()[0];   // the latest month every country has published
+  const rows = list.map(([c, a]) => ({ c, a: a.filter((r) => r.period_end <= end).slice(0, 12) })).filter((x) => x.a.length === 12).map((x) => ({ c: x.c, m: +x.a[0].net_usd_m, y: x.a.reduce((t, r) => t + +r.net_usd_m, 0) })).sort((a, b) => b.y - a.y);
+  if (rows.length < 2) return;
+  const v = (n) => `<span class="sgn ${n < 0 ? "neg" : "pos"}">${n < 0 ? "−" : "+"}${fmtUsd(Math.abs(n))}</span>`, mon = monLabel(end.slice(0, 7));
+  box.innerHTML = `<div class="fhead"><div><h3>India beside other markets</h3><div class="sub">Net foreign buying of shares over the 12 months to ${esc(mon)}, the latest month all have published</div></div></div>
+    ${rows.map((x) => `<div class="cty-r"><span>${esc(x.c)}<small class="sub">${esc(mon)}: ${v(x.m)}</small></span><b class="num">${v(x.y)}</b></div>`).join("")}
+    <p class="note">Read as a guide, not a like-for-like ranking. India counts registered foreign portfolio investors only. South Korea and Brazil count all non-residents, from their balance of payments.</p>
+    <p class="dsrc">Sources: <a href="https://www.fpi.nsdl.co.in/web/Reports/Yearwise.aspx?RptType=6" target="_blank" rel="noopener">NSDL</a> · <a href="https://ecos.bok.or.kr/" target="_blank" rel="noopener">Bank of Korea</a> · <a href="https://dadosabertos.bcb.gov.br/dataset/22930-sgs" target="_blank" rel="noopener">Banco Central do Brasil</a></p>`;
+  box.hidden = false;
+}
 async function drawIndexEvents() {
   const box = $("idxev"); if (!box || state.tab !== "flows") return;
   if (!dl.idx) { try { dl.idx = await api("index_events?select=day,provider,index_name,event,est_flow_usd_m,url,source&order=day.desc"); } catch { dl.idx = []; } }
