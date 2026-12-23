@@ -66,7 +66,7 @@ var ictCountry = (function () {
     ].join("") : "";
     const rules = state.events.filter((e) => e.event_type === "regulation" && new RegExp(`\\b${c === "United States" ? "(united states|USA|U\\.S\\.)" : c === "UAE" ? "(UAE|united arab emirates)" : c.replace(/[^a-z ]/gi, ".")}\\b`, "i").test(`${e.title} ${e.summary || ""}`)).sort((a, b) => when(b) - when(a)).slice(0, 4);
     box.innerHTML = pick + `<div class="cty-h"><h2>${cn} and India</h2><p class="cty-lead">${esc(lead(c, B, F, D))}</p>
-        <button type="button" class="csvbtn" id="cty-link">Copy link to this page</button></div>
+        <button type="button" class="csvbtn" id="cty-link">Copy link to this page</button><div class="fl-slot" id="cty-follow" style="margin-top:8px"></div></div>
       <div class="cty-2">
         <section class="watch cty-in" aria-labelledby="cty-hi"><h3 id="cty-hi"><span class="cty-dot" aria-hidden="true">→</span> Money in: from ${cn} to India</h3><div class="cb-g">${inTiles}</div>
           ${F.years.length ? `<h4>FDI equity by financial year</h4><div class="cty-c">${vbars(F.years.map((r) => ({ v: +r.usd_m, l: r.fy, t: `${r.fy}${r === F.part ? " (part year)" : ""}: ${fmtUsd(+r.usd_m)}`, dim: r === F.part })), { color: "var(--c-in)", money: true, W })}</div><p class="note">DPIIT counts the country the money arrived from, which can be a holding company's country and not the owner's home. The paler bar is a part year.</p>`
@@ -91,6 +91,7 @@ var ictCountry = (function () {
         ${rules.map((e) => `<div class="cty-r"><span><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a><small class="sub">${toDMY(dayStr(when(e)))} · ${esc(e.source_name || "")}</small></span></div>`).join("") || none(`No rule document held here names ${cn}.`)}
         <p class="note"><button type="button" class="link" id="cty-rules">Sector limits and withholding tax rates</button>. Treaty rates are not listed here: check the treaty text with a tax adviser.</p></section>`;
     box.insertAdjacentHTML("beforeend", `<section class="watch" id="cty-em" hidden></section>`);
+    part("/follow.js", () => { if (my === seq && $("cty-follow")) $("cty-follow").innerHTML = ictFollow.button("country", slug(c), c); });
     wire(); map(c); peers(); newFpis(c, my);
     $("cty-link").onclick = () => copyLink(`${location.origin}/countries/${slug(c)}`, $("cty-link"));
     $("cty-deals").onclick = () => { clearView(); state.country = c; render(); setTab("feed"); toTop(); };

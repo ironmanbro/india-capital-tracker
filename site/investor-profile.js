@@ -177,7 +177,7 @@
   function shell() {
     if (el) return el;
     el = document.createElement("div"); el.id = "tear"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "Investor tear sheet");
-    el.innerHTML = '<div class="ts-wrap"><div class="ts-bar"><button type="button" class="ts-btn" id="ts-back">← Back to the tracker</button><div class="ts-tools"><span id="ts-msg" role="status" aria-live="polite"></span><button type="button" class="ts-btn" id="ts-research" hidden>Research</button><button type="button" class="ts-btn" id="ts-png">Copy PNG</button><button type="button" class="ts-btn" id="ts-print">Print / Save PDF</button></div></div><div id="ts-body"></div></div>';
+    el.innerHTML = '<div class="ts-wrap"><div class="ts-bar"><button type="button" class="ts-btn" id="ts-back">← Back to the tracker</button><div class="ts-tools"><span id="ts-msg" role="status" aria-live="polite"></span><button type="button" class="ts-btn" id="ts-research" hidden>Research</button><button type="button" class="ts-btn" id="ts-png">Copy PNG</button><button type="button" class="ts-btn" id="ts-print">Print / Save PDF</button></div></div><div class="fl-slot" id="ts-follow"></div><div id="ts-body"></div></div>';
     document.body.appendChild(el);
     el.querySelector("#ts-back").onclick = function () { close(true); };
     el.querySelector("#ts-print").onclick = function () { window.print(); };
@@ -218,7 +218,7 @@
   function open(target, o) {
     o = o || {}; var isSlug = !!o.slug; shell(); el.hidden = false; document.body.classList.add("tear-on"); lastFocus = lastFocus || document.activeElement;
     var mine = ++seq; current = null; el.querySelector("#ts-research").textContent = "Research";
-    var body = el.querySelector("#ts-body"); body.innerHTML = '<div class="ts"><div class="ts-load" aria-busy="true"><i></i><i></i><i></i></div></div>';
+    var body = el.querySelector("#ts-body"); el.querySelector("#ts-follow").innerHTML = ""; body.innerHTML = '<div class="ts"><div class="ts-load" aria-busy="true"><i></i><i></i><i></i></div></div>';
     var wait = document.getElementById("tear-wait"); if (wait) wait.remove();
     return Promise.all([css(), ready(), loadLei()]).then(function go(r) {
       if (!r[1]) { body.innerHTML = '<div class="ts"><p class="ts-none">The data did not load. Reload to try again.</p></div>'; return; }
@@ -247,6 +247,7 @@
         if (state.holdFailed) note("Holdings did not load, so stakes shown here are not complete. Reload to try again.");
       };
       draw();
+      part("/follow.js", function () { if (current && current.key === p.key) el.querySelector("#ts-follow").innerHTML = ictFollow.button("investor", p.key, p.name); });
       if (!p.fpi && p.name.length > 2) api("fpi_registry?select=reg_no&status=eq.Registered&limit=1000&name=ilike." + encodeURIComponent(p.name.replace(/[*%_,()]/g, " ").trim() + " *"))
         .then(function (rows) { if (current && current.key === p.key && Array.isArray(rows) && rows.length) { p.fpiGroup = rows.length; draw(); } }).catch(function () {});
       if (!state.eventsAll) ready(true).then(function (ok) {
