@@ -1172,7 +1172,7 @@ body.home-more #d-more{display:none}
 .mx-sum{margin:6px 0 14px;padding:0;list-style:none;font-size:0.875rem;line-height:1.6}
 .mx-sum li{padding:2px 0 2px 14px;position:relative}.mx-sum li:before{content:"";position:absolute;left:0;top:.7em;width:6px;height:6px;border-radius:2px;background:var(--accent)}
 .mx-note{font-size:0.75rem;color:var(--muted);margin:0 0 14px}
-.mx-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.mx-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
 .mx-g .hc{cursor:default}.mx-g .hc h3{display:flex;align-items:center;gap:8px}
 .mx-i{width:20px;height:20px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--chip);color:var(--muted);font:600 0.75rem/1 inherit;cursor:pointer}
 .mx-i:hover,.mx-i[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
@@ -2409,7 +2409,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){--band:#13234a;--band-2:#1d3a7a;--band-ink:#fff;--band-sub:#cdd8f0}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .topbar{background:var(--band)!important;border:0!important;-webkit-backdrop-filter:none;backdrop-filter:none}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ustrip{border:0!important;background:none!important;color:var(--band-sub)!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ustrip :is(.ub-k,.ub-sep){color:var(--band-sub)!important;white-space:nowrap}
-  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-dot{background:#4ade9a}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-sync{overflow:hidden}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-sync *{white-space:nowrap!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-tools #theme{font-size:17px!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-dot{background:#4ade9a}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-sync{overflow:hidden}@media (max-width:419px){html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-sync :is(#ub-nsdl,.ub-sep){display:none}}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-sync *{white-space:nowrap!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-tools #theme{font-size:17px!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-tools :is(select,button){background-color:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.2)!important;color:var(--band-ink)!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-tools select option{color:#12151c;background:#fff}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-tools #ccy{width:76px!important;min-width:0!important;max-width:76px!important}
@@ -2445,7 +2445,33 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #dir-tiles{grid-template-columns:1fr 1fr!important;gap:8px!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #dir-tiles .ftile{padding:12px!important;min-width:0}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) body[data-dirview] #dir-tiles{min-height:0!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) :is(.ovc,.watch,.fcard,.card,.inv,.cb-pick,.ah,.sp){border-radius:16px!important}
-  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .fm ol{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .fm li button{padding:4px 0!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .fm li b{white-space:nowrap}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .fm li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .fm li button{align-items:center;padding:4px 10px!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .fm li b{white-space:nowrap}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .fm li span{min-width:0;overflow-wrap:anywhere}
+  /* Nothing may run past its card, whatever the currency (tests/phone.js checks this) */
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .hrow{grid-template-columns:minmax(0,1fr)!important;gap:4px!important;margin-bottom:8px}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .hrow .hname{white-space:normal;font-weight:600}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .hrow .hval{grid-row:2;text-align:left!important;white-space:normal!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .hrow .hval span{display:block;margin:0}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .hrow .htrack{grid-row:3}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard td{white-space:normal!important;text-align:left!important;font-family:var(--font-ui)!important;font-variant-numeric:tabular-nums}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard td *{font-family:inherit!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard td::before{font-family:var(--font-ui)!important;font-weight:400}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard td small:not(.inr){white-space:normal!important;overflow:visible}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard td .inr{display:inline-block}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .cmdk-it .amt-tag span,html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .cmdk-foot{display:none}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .cmdk-it:has(.amt-tag){flex-wrap:wrap;gap:2px 10px}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .cmdk-it:has(.amt-tag)>b:not(.amt-tag){order:-1;flex:1 0 100%}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .cmdk-it .amt-tag{flex:none}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #ov-deals .ovrow.dl{display:grid!important;grid-template-columns:18px minmax(0,1fr);gap:2px 10px;align-items:start}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #ov-deals .ovrow.dl>.amt-tag{grid-column:2;justify-self:start}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #ov-deals .rk{padding-top:10px}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .src-tag{white-space:nowrap;margin-right:4px}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #ov-deals .sub .src-tag{margin-left:4px}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .cb-g b,html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .kpi .n{font-family:var(--font-ui)!important;letter-spacing:-.01em}
+  /* Room inside boxes, less empty room outside them */
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .takeaway{padding:12px 14px!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #fl-take[hidden]{min-height:91px}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .wrap{padding-bottom:8px!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) main{min-height:70vh!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) :is(.secbar~details.acc,.secbar~.fl-rail>details.acc)>.acc-body{padding-top:14px!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .regcard{margin-bottom:10px!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .kpis{margin-left:-14px!important;margin-right:-14px!important;padding:0 14px 4px!important;scroll-padding:0 14px}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) :is(.k4,.meta,.ovh,.grades) .grade,html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) small.inr{margin-left:0!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .grades{line-height:1.6}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .dsrc{display:block}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .dsrc::before{display:inline-block;margin-right:6px;vertical-align:middle}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) p:is(.note,.sub) .link{display:inline!important;min-height:0!important;padding:0!important}
+  /* Names in cards line up with the text beside them; the tap area stays 44px */
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard td:first-child a.nm{position:relative;min-height:0!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard td:first-child a.nm::after{content:"";position:absolute;inset:-12px 0}
+  /* A country already in the line under the name, and an empty FPI cell, are not repeated */
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) :is(.ivt,.dr-main table) td[data-label=Country],html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) td.h-fpi:has(>.ftype:only-child){display:none!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #sct-t tr[aria-current] td{box-shadow:none}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #sct-t tr[aria-current]{background:color-mix(in srgb,var(--accent) 12%,var(--panel))!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) main table:not(.mcard):not(.t-fpi):not(.t-gift) td:last-child{white-space:normal!important;overflow-wrap:anywhere}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .tape-cells .tc:first-child .v,html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .tape-cells .tc:first-child .v *,html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ftile .v,html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ftile .v *{line-height:1.12!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .tape-cells .tc:first-child .v .inr{display:block}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #tab-markets table:not(.mcard){min-width:0!important}
+  /* Controls look like controls */
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) select{background-image:var(--select-arrow)!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:12px!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-tools{--select-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cdd8f0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-tools #theme{justify-content:center!important;padding:0!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .filterbar{position:static!important;background:none!important;border:0!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) :is(.ftoggle,.msheet-btn){background-image:var(--select-arrow)!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:12px!important;align-items:center}
   /* Rule cards: less small print above the title */
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .regcard .meta{gap:4px 6px!important}
   /* Bottom bar */
@@ -3086,7 +3112,7 @@ async function refresh() {
       await flowsReady; await pageRead;
       if (complete || rows.length < 1000) return;
       useStories(rows); render(); xtOnce();
-      $("updated").textContent = "Loading older stories…";
+      $("updated").textContent = "Loading stories…";
     };
     for (let attempt = 0; ; attempt++) {
       try {
@@ -3808,7 +3834,7 @@ function renderInvestors() {
     const e = n?.stories.find((x) => x.target) || n?.stories[0], tags = [n && n.first >= monthAgo ? "New" : "", researched(r.key)].filter(Boolean);
     return `<tr data-k="${esc(r.key)}"><td><a class="nm" href="#firm/${encodeURIComponent(r.key)}">${esc(r.name)}</a>${tags.map((t) => `<span class="new">${t}</span>`).join("")}<small class="w-w">${esc(type)}</small><small class="w-n">${[esc(country), h ? `${h.cos.length} stake${h.cos.length === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ") || esc(type)}</small></td>
       <td class="w-w">${esc(country || "–")}</td><td>${yearHtml(investorYear(r.key))}</td>
-      <td class="num w-w">${h ? `${h.cos.length}<small>largest ${(+h.top.pct).toFixed(1)}%, ${esc(titleCase(h.top.company).slice(0, 22))}</small>` : "–"}</td>
+      <td class="num w-w">${h ? `${h.cos.length}<small>largest ${(+h.top.pct).toFixed(1)}%, ${esc(titleCase(h.top.company).replace(/^(.{16}\S*)\s.*$/, "$1…"))}</small>` : "–"}</td>
       <td>${e ? `${esc(e.target ? nameCase(e.target) : "Not named")}<small>${dmy(e.published_at || e.fetched_at)}</small>` : '<span class="sub">–</span>'}</td></tr>`;
   }).join("") + "</tbody></table>";
   $("imore").hidden = rows.length <= invShown;
@@ -3965,17 +3991,20 @@ function barChart(el, points, opts) {
   const canLine = lvals.length > 1;
   const mode = canLine ? el.dataset.mode || "both" : "bar";
   const showBars = mode !== "line", showLine = mode !== "bar", both = showBars && showLine;
-  const W = Math.max(320, el.clientWidth || 800), H = height, L = 72, R = both ? 88 : 8, B = 26;
-  // Numbers sit on the bars when each bar has room for one (about 40px); crowded charts keep the hover.
-  const labelled = showBars && opts.vals !== false && (W - L - R) / points.length >= 40, T = labelled ? 22 : 10;
+  const W = Math.max(320, el.clientWidth || 800), H = height, B = 26;
   const fmt = (v) => v === 0 ? "0" : Math.abs(v) >= 1000 ? `${v < 0 ? "−" : ""}${(Math.abs(v) / 1000).toLocaleString("en-IN", { maximumFractionDigits: 1 })}k` : `${v < 0 ? "−" : ""}${Math.abs(v)}`;
   const lfmt = lineSpec.kind === "cum" ? (axis || fmt) : (v) => v === 0 ? "0" : `${v < 0 ? "−" : ""}${Math.abs(Math.round(v))}%`;
   const sBar = niceScale(points.map((p) => p.v)), sLine = niceScale(lvals);
   const main = showBars ? sBar : sLine, mainFmt = showBars ? (axis || fmt) : lfmt;
+  // On a phone the axis takes only the room its longest label needs, so the bars get the rest.
+  const room = (ticks, f) => Math.max(...ticks.map((v) => String(f(v)).length)) * 7.4 + 10;
+  const L = W < 480 ? room(main.ticks, mainFmt) : 72, R = !both ? 8 : W < 480 ? room(sLine.ticks, lfmt) : 88;
+  // Numbers sit on the bars when each bar has room for one (about 40px); crowded charts keep the hover.
+  const labelled = showBars && opts.vals !== false && (W - L - R) / points.length >= 40, T = labelled ? 22 : 10;
   const span = (main.max - main.min) || 1, y = (v) => T + (main.max - v) / span * (H - T - B);
   const span2 = (sLine.max - sLine.min) || 1, y2 = both ? (v) => T + (sLine.max - v) / span2 * (H - T - B) : y;
   const step = (W - L - R) / points.length, bw = Math.max(2, Math.min(28, step - 2));
-  const every = Math.ceil(points.length / Math.max(1, Math.floor((W - L) / 64)));
+  const every = Math.ceil(points.length / Math.max(1, Math.floor((W - L - R) / (Math.max(0, ...points.map((p, i) => String(label(p, i) || "").length)) * 7.4 + 10))));
   let g = main.ticks.map((v) => `<line class="${v === 0 ? "zero" : "grid"}" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${mainFmt(v)}</text>`).join("");
   if (both) g += sLine.ticks.map((v) => `<text class="axis" x="${W - R + 6}" y="${y2(v) + 4}" text-anchor="start" style="fill:var(--accent)">${lfmt(v)}</text>`).join("");
   points.forEach((p, i) => {
@@ -4359,7 +4388,7 @@ function renderFirm() {
         <button class="reset" id="firm-tear" type="button">Tear sheet</button></div></div>
     <div class="ftiles">
       ${tile("Stories", list.length, Object.entries(cats).map(([k, v]) => `${v} ${(CAT_WORDS[k] || [k, k])[v === 1 ? 0 : 1]}`).join(" · "))}
-      ${big ? tile("Largest disclosed deal", esc(money(big)), esc(big.title)) : ""}
+      ${big ? tile("Largest disclosed deal", esc(money(big)).replace(/\(.*\)/, (x) => x.replace(/ /g, "\u00a0")), esc(big.title)) : ""}
       ${buy || sell ? tile("Role in deals", `${buy} as investor or buyer`, sell ? `${sell} as seller` : "") : ""}
       ${held.length ? tile("Listed companies held (1%+)", held.length, `Filings as of ${dmy(held.reduce((m, h) => h.period_end > m ? h.period_end : m, ""))}`) + tile("Largest stake", `${(+topHeld.pct).toFixed(2)}%`, esc(titleCase(topHeld.company))) : ""}
       ${priv.length ? tile("Private rounds", priv.length, "Unlisted companies") : ""}
@@ -5459,11 +5488,13 @@ function vbars(points, { signed = false, color = "var(--bar)", neg = "#f0884a", 
   const H = signed ? 120 : 90, n = points.length, gap = 3, bw = Math.max(3, (W - gap * (n - 1)) / n);
   const max = Math.max(1, ...points.map((p) => Math.abs(p.v || 0)));
   const mid = signed ? H / 2 : H;
+  const lastHalf = String(points[n - 1]?.l || "").length * 3.7, lastLeft = lastHalf ? Math.min(W, W - bw / 2 + lastHalf) - 2 * lastHalf : W + 99;   // the last label wins over one it would touch
   const labelled = n <= 12 && bw >= 18;   // numbers on the bars when there is room; hover otherwise
   const bars = points.map((p, i) => {
     const x = i * (bw + gap), h = p.v == null ? 0 : Math.max(1.5, Math.abs(p.v) / max * (signed ? H / 2 - 4 : H - 4));
     const y = p.v < 0 ? mid : mid - h;
-    const lab = i % labelEvery === 0 || i === n - 1 ? `<text x="${x + bw / 2}" y="${H + 12}" text-anchor="middle">${esc(p.l)}</text>` : "";
+    const half = String(p.l).length * 3.7, c = x + bw / 2, end = c + half > W, start = !end && c < half;   // a label at either edge stays inside the chart
+    const lab = p.l && (i === n - 1 || i % labelEvery === 0 && c + half + 4 < lastLeft) ? `<text x="${start ? 0 : end ? W : c}" y="${H + 12}" text-anchor="${start ? "start" : end ? "end" : "middle"}">${esc(p.l)}</text>` : "";
     const vl = labelled && p.v != null ? `<text class="vlab" x="${x + bw / 2}" y="${p.v < 0 ? y + h + 10 : y - 3}" text-anchor="middle" style="font-size:0.75rem">${esc(money ? usdAxis(p.v) : compactN(p.v))}</text>` : "";
     return vl + `<g class="cb${p.a ? " act" : ""}" data-tip="${esc(p.t || "")}"${p.a ? ` data-a="${actId(p.a)}" tabindex="0" role="button" aria-label="${esc(p.t || "")}"` : ""}><rect class="hit" x="${x - gap / 2}" y="0" width="${bw + gap}" height="${H}" fill="transparent"/><rect class="v" x="${x}" y="${y}" width="${bw}" height="${h}" rx="2" fill="${p.v < 0 ? neg : color}" opacity="${p.dim ? 0.55 : 1}"/></g>${lab}`;
   }).join("");
@@ -5705,7 +5736,7 @@ function renderTape() {
     : flows.loaded ? cell("Net FPI flow", "–", "No NSDL figures yet")
     : cell("Net FPI flow", "–", `The NSDL figures did not load. <button type="button" class="link" data-retry-flows>Try again</button>`));
   const dl = tapeDeal();
-  cells.push(dl ? cell(`Largest disclosed deal · ${dl.w}`, amtTag(dl.e), `${newPill(dl.e)}<a href="${safeUrl(dl.e.url)}" target="_blank" rel="noopener">${esc(dl.e.investor && dl.e.target ? `${dl.e.investor} → ${dl.e.target}` : dl.e.title).slice(0, 90)}</a> ${gradePill(srcOf(dl.e)[1] === "news" ? "C" : "A")}`)
+  cells.push(dl ? cell(`Largest disclosed deal · ${dl.w}`, amtTag(dl.e), `${newPill(dl.e)}<a href="${safeUrl(dl.e.url)}" target="_blank" rel="noopener">${esc((dl.e.investor && dl.e.target ? `${dl.e.investor} → ${dl.e.target}` : dl.e.title).replace(/^(.{90}\S*)\s.*$/, "$1…"))}</a> ${gradePill(srcOf(dl.e)[1] === "news" ? "C" : "A")}`)
     : cell("Largest disclosed deal", "–", "No agreed or completed deal with an amount in the last 7 days"));
   const ru = tapeRule();
   if (ru) {
@@ -7848,7 +7879,7 @@ function drawFxDesk() {
   // Monthly: average USD/INR line over FPI net bars (USD).
   const months = new Map(); usd.forEach((r) => { const k = r.day.slice(0, 7); const a = months.get(k) || [0, 0]; a[0] += r.rate; a[1]++; months.set(k, a); });
   const pts = [...months].map(([k, [sum, n]]) => { const fm = flows.monthly.find((m) => m.month.startsWith(k)); const fx = sum / n; return { k, fx, usd: fm ? fm.net * 10 / fx : null }; }).filter((x) => x.k >= "2021-01");
-  const W = 900, H = 220, n = pts.length, bw = W / n - 2, maxU = Math.max(1, ...pts.map((x) => Math.abs(x.usd || 0))), fxs = pts.map((x) => x.fx), lo = Math.min(...fxs) - 1, hi = Math.max(...fxs) + 1;
+  const W = isPhone() ? 360 : 900, H = isPhone() ? 150 : 220, n = pts.length, bw = Math.max(1.5, W / n - 2), maxU = Math.max(1, ...pts.map((x) => Math.abs(x.usd || 0))), fxs = pts.map((x) => x.fx), lo = Math.min(...fxs) - 1, hi = Math.max(...fxs) + 1;
   const yfx = (v) => 10 + (hi - v) / (hi - lo) * (H - 20), mid = H / 2;
   const bars = pts.map((x, i) => { if (x.usd == null) return ""; const h = Math.abs(x.usd) / maxU * (H / 2 - 12), X = i * (W / n);
     return `<g class="cb" data-tip="${esc(`${monLabel(x.k + "-01")}: FPI ${x.usd < 0 ? "−" : "+"}${fmtUsd(Math.abs(x.usd))}, USD/INR average ₹${x.fx.toFixed(2)}`)}"><rect class="hit" x="${X}" y="0" width="${W / n}" height="${H}" fill="transparent"/><rect class="v" x="${X + 1}" y="${x.usd < 0 ? mid : mid - h}" width="${bw}" height="${h}" rx="1.5" fill="${x.usd < 0 ? "var(--out)" : "var(--in)"}" opacity=".8"/></g>`; }).join("");
@@ -7884,12 +7915,12 @@ const MX_INFO = {
   vix: ["India's fear gauge: the market's expectation of how much the Nifty will swing over the next 30 days, taken from option prices.", "Higher means more nervous. Readings above about 20 usually mean stress.", "Yahoo Finance (^INDIAVIX), built from NSE options. Third-party data."],
 };
 function mxChart(series, o = {}) {
-  const W = 520, H = 200, m = { l: 52, r: 8, t: 8, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const ph = isPhone(), W = ph ? 340 : 520, H = ph ? 170 : 200, m = { l: ph ? 38 : 52, r: ph ? 22 : 8, t: 8, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
   const xs = [...new Set(series.flatMap((l) => l.pts.map((p) => p[0])))].sort(), X = (d) => m.l + iw * xs.indexOf(d) / Math.max(1, xs.length - 1);
   const all = series.flatMap((l) => l.pts.map((p) => p[1])); let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * .08 || 1; lo -= pad; hi += pad; if (o.min != null) lo = Math.max(lo, o.min);
   const Y = (v) => m.t + ih * (1 - (v - lo) / (hi - lo)), step = (hi - lo) / 3;
   const grid = [0, 1, 2, 3].map((i) => { const v = lo + step * i; return `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${(o.y || ((x) => x.toFixed(0)))(v)}</text>`; }).join("");
-  const n = Math.min(5, xs.length), xt = Array.from({ length: n }, (_, i) => xs[Math.round(i * (xs.length - 1) / Math.max(1, n - 1))]).map((d) => `<text x="${X(d)}" y="${H - 7}" text-anchor="middle">${esc(o.span === "long" ? MONTH_ABBR[+d.slice(5, 7) - 1] + " " + d.slice(2, 4) : toDMY(d).replace(/ \d{4}$/, ""))}</text>`).join("");
+  const n = Math.min(ph ? 4 : 5, xs.length), xt = Array.from({ length: n }, (_, i) => xs[Math.round(i * (xs.length - 1) / Math.max(1, n - 1))]).map((d) => `<text x="${X(d)}" y="${H - 7}" text-anchor="middle">${esc(o.span === "long" ? MONTH_ABBR[+d.slice(5, 7) - 1] + " " + d.slice(2, 4) : toDMY(d).replace(/ \d{4}$/, ""))}</text>`).join("");
   const lines = series.map((l) => `<path d="${l.pts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("")}" fill="none" stroke="${l.c}" stroke-width="${l.w || 1.8}"/>`).join("");
   const w = iw / xs.length, hits = xs.map((d) => { const parts = series.map((l) => { const p = l.pts.find((q) => q[0] === d); return p ? `${l.n ? l.n + " " : ""}${(o.tip || ((x) => x.toFixed(2)))(p[1])}` : null; }).filter(Boolean); return parts.length ? `<g class="cb" data-tip="${esc(toDMY(d) + ": " + parts.join(" · "))}"><rect class="hit" x="${X(d) - w / 2}" y="${m.t}" width="${w}" height="${ih}" fill="transparent"/></g>` : ""; }).join("");
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || "chart")}" style="width:100%;height:auto"><g fill="var(--muted)" font-size="15">${grid}${xt}</g>${lines}${hits}</svg>`;
@@ -7970,7 +8001,7 @@ function reservesCard() {
   const pts = r.slice(-60).map((x) => ({ v: +x.total_usd_m / 1000, l: x.week.slice(5, 7) === "01" && x.week.slice(8) <= "07" ? x.week.slice(0, 4) : "", t: `${toDMY(x.week)}: USD ${(+x.total_usd_m / 1000).toFixed(1)} billion (week ${+x.wk_change_usd_m >= 0 ? "+" : "−"}${fmtUsd(Math.abs(+x.wk_change_usd_m))})` }));
   const lo = Math.min(...pts.map((p) => p.v)) * 0.98;
   return `<div class="hc" style="cursor:default;margin-top:16px"><h3>India's forex reserves</h3><div class="k">USD ${(+l.total_usd_m / 1000).toFixed(1)} billion <small>week to ${toDMY(l.week)} · ${+l.wk_change_usd_m >= 0 ? "+" : "−"}${fmtUsd(Math.abs(+l.wk_change_usd_m))} on the week${y ? ` · ${(+l.total_usd_m / +y.total_usd_m * 100 - 100).toFixed(1)}% on the year` : ""}</small></div>
-    ${vbars(pts.map((p) => ({ ...p, v: p.v - lo })), { color: "var(--bar)", W: 900 })}<div class="s">Weekly, from the RBI Weekly Statistical Supplement. Foreign currency assets USD ${(+l.fca_usd_m / 1000).toFixed(1)} billion, gold USD ${(+l.gold_usd_m / 1000).toFixed(1)} billion. Bars start at USD ${lo.toFixed(0)} billion to show the change.</div></div>`;
+    ${vbars(pts.map((p) => ({ ...p, v: p.v - lo })), { color: "var(--bar)", W: isPhone() ? 380 : 900 })}<div class="s">Weekly, from the RBI Weekly Statistical Supplement. Foreign currency assets USD ${(+l.fca_usd_m / 1000).toFixed(1)} billion, gold USD ${(+l.gold_usd_m / 1000).toFixed(1)} billion. Bars start at USD ${lo.toFixed(0)} billion to show the change.</div></div>`;
 }
 // ---------- Country pages (country.js draws them; these are the deal figures behind them) ----------
 function countryDeals(c) {
