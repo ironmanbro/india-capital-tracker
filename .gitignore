@@ -8,6 +8,7 @@ data/
 
 .wrangler/
 pipeline/digest/digest_preview.html
+pipeline/digest/weekly_preview.*
 
 node_modules/
 .playwright-mcp/

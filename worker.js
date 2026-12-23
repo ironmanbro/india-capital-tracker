@@ -16,6 +16,19 @@ async function sha(text) {
   return [...new Uint8Array(d)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// /unsubscribe?t=<code>: the link in the weekly email. Opening it only shows a button, because mail scanners open every link;
+// the button, or a mail app's own unsubscribe (RFC 8058), sends a POST, and that stops the email.
+const PUB_KEY = "sb_publishable_zSo8W_FfT_fZEcfMWoumOw_Yv9mmVWB";   // the same public key the site uses
+async function unsubscribe(req, url) {
+  const page = (status, h, p) => new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Weekly email</title></head><body style="font:16px/1.5 system-ui,sans-serif;max-width:480px;margin:15vh auto;padding:0 16px"><h1 style="font-size:22px">${h}</h1>${p}<p><a href="/">Open Indian Capital Tracker</a></p></body></html>`,
+    { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer", "x-robots-tag": "noindex", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'" } });
+  const t = url.searchParams.get("t") || "";
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(t)) return page(400, "This link is not complete", "<p>Open the full link from the email.</p>");
+  if (req.method !== "POST") return page(200, "Stop the weekly email?", `<form method="post"><button style="font:inherit;min-height:44px;padding:8px 20px">Stop the weekly email</button></form>`);
+  const r = await fetch(`${ORIGIN}/rest/v1/rpc/stop_weekly_email`, { method: "POST", headers: { apikey: PUB_KEY, "content-type": "application/json" }, body: JSON.stringify({ p_token: t }) }).catch(() => null);
+  return r && r.ok ? page(200, "The weekly email is off", "<p>Your address has been removed from the list.</p>") : page(502, "That did not work", "<p>You are still on the list. Please try again in a few minutes.</p>");
+}
+
 export default {
   async fetch(req, env, ctx) {
     try { return await handle(req, env, ctx); } catch (e) { return new Response(JSON.stringify({ message: "data service unavailable" }), { status: 502, headers: { "content-type": "application/json", "cache-control": "no-store" } }); }
@@ -48,6 +61,7 @@ async function handle(req, env, ctx) {
     const url = new URL(req.url);
     // The old address only forwards, to the same page on the current one.
     if (url.hostname === OLD_HOST) return Response.redirect(HOME + url.pathname + url.search, 301);
+    if (url.pathname === "/unsubscribe") return unsubscribe(req, url);
     // /investors/<slug> and /companies/<slug> are the same single-page app: serve the home page and let it open that page.
     if (/^\/(investors|companies)\//.test(url.pathname) && (req.method === "GET" || req.method === "HEAD")) {
       const r = await env.ASSETS.fetch(new Request(new URL("/", url), { method: req.method, headers: req.headers }));
