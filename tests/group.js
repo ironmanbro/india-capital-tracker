@@ -1,0 +1,39 @@
+// The group one-pager: Kedaara and Aditya Birla join every checked name, count own funds once, and only list the rest.
+const { chromium } = require("playwright"), { serve, routeDb } = require("./lib");
+(async () => {
+  const { srv, base } = await serve(), browser = await chromium.launch(), shots = process.argv[2]; let bad = 0;
+  const check = (ok, m) => { console.log((ok ? "ok   " : "FAIL ") + m); if (!ok) bad++; };
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 }, serviceWorkers: "block" }); await routeDb(ctx);
+  await ctx.addInitScript(() => { localStorage.setItem("ict-member", "1"); localStorage.setItem("ict-ccy-first", "1"); localStorage.setItem("ict-opener-last", String(Date.now())); });
+  const p = await ctx.newPage(), errs = []; p.on("pageerror", (e) => errs.push(e.message));
+  await p.goto(base + "/?tab=investors"); await p.waitForFunction(() => state.eventsAll && state.holdReady && document.querySelector("#investors .nm"), null, { timeout: 90000 }); await p.waitForTimeout(1500);
+  const find = (q) => p.evaluate((q) => { const i = document.getElementById("iq"); i.value = q; i.dispatchEvent(new Event("input")); return [...document.querySelectorAll("#investors .nm")].slice(0, 3).map((a) => a.textContent); }, q);
+  for (const [q, want] of [["kedaara", /^Kedaara Capital$/], ["Kedaara Capital", /^Kedaara Capital$/], ["kedaara sapphire", /^Kedaara Capital$/], ["absl", /^Aditya Birla Group$/], ["aditya birla", /^Aditya Birla Group$/]]) { const r = await find(q); check(want.test(r[0] || ""), `search "${q}" leads to the group: ${r.join(" | ")}`); }
+  const open = async (slug) => { await p.goto(`${base}/investors/${slug}`); await p.waitForSelector("#ts-sheet .ts-group", { timeout: 90000 }); await p.waitForFunction(() => state.eventsAll && !document.querySelector(".ts-partial"), null, { timeout: 90000 }); await p.waitForTimeout(3000); return p.evaluate(() => ({ h1: document.querySelector("#ts-sheet h1").textContent, all: document.querySelector("#ts-sheet").textContent, group: document.querySelector(".ts-group").textContent, own: document.querySelectorAll(".ts-group .ts-grp")[0].children.length, wide: document.documentElement.scrollWidth - innerWidth })); };
+  const shot = async (n) => { if (!shots) return; for (const w of [1200, 390]) { await p.setViewportSize({ width: w, height: w > 1000 ? 2100 : 4200 }); await p.waitForTimeout(300); await p.locator("#ts-sheet").screenshot({ path: `${shots}/${n}-${w}.png` }); } await p.setViewportSize({ width: 1200, height: 900 }); };
+  let g = await open("kedaara");
+  check(g.h1 === "Kedaara Capital" && g.own === 15, `Kedaara lists its 15 funds and holdings: ${g.h1}, ${g.own}`);
+  check(/IFSC\/AIF2\/2024-25\/0195/.test(g.group) && /INIGFP070425/.test(g.group), "a holding shows both its registration numbers"); check(/Kedaara II Continuation/.test(g.group) && !/IFSCA IFSC/.test(g.group), "names and numbers are written properly");
+  check(/Lenskart/i.test(g.all), "the stake filed by a Kedaara fund is on the sheet");
+  const once = await p.evaluate(() => { const x = ictInvestor.profile(invKey("Kedaara Capital")); return { stakes: x.metrics.stakes, deals: x.deals.length, ids: new Set(x.deals.map((d) => d.url)).size }; });
+  check(once.stakes === 1 && once.deals === once.ids, `each stake and deal counts once: ${JSON.stringify(once)}`);
+  check(/first registration we found/.test(g.all) && /Active since2021/.test(g.all), "active since uses the group's oldest registration");
+  check(once.deals === 4 || !process.env.FRESH, "the ASG Eye Hospitals deal names Kedaara too");
+  check(await p.evaluate(() => Math.round(amountCr({ title: "Aditya Birla seals Rs 17,200 crore Sprng Energy deal", amount_usd_m: 17200 * 10 / 88 }).cr) === 17200 && Math.round(amountCr({ title: "Stake at up to Rs 3,700 crore valuation", amount_usd_m: 136.4 }).cr) !== 3700), "a headline's rupee figure is shown as published, never another figure in it");
+  await p.setViewportSize({ width: 375, height: 812 }); await p.waitForTimeout(300);
+  check(await p.evaluate(() => !/255, 255, 255\)/.test(getComputedStyle(document.querySelector("#ts-sheet .ts-t tbody tr")).backgroundColor)), "stake rows stay readable on a phone"); check(await p.evaluate(() => [...document.querySelectorAll(".ts-group *")].every((e) => e.getBoundingClientRect().right <= 376 && (!e.matches("li>span") || e.scrollWidth <= e.clientWidth + 1))), "Kedaara fits a phone"); await p.setViewportSize({ width: 1200, height: 900 });
+  await shot("kedaara");
+  await p.emulateMedia({ media: "print" }); const pages = ((await p.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length; await p.emulateMedia({ media: "screen" }); check(pages === 1, `Kedaara prints on one page: ${pages}`);
+  g = await open("kedaara-ii-continuation-fund"); check(g.h1 === "Kedaara Capital", "an old fund address opens the group");
+  g = await open("aditya-birla");
+  check(g.h1 === "Aditya Birla Group", "Aditya Birla Group has a page");
+  check(["Hindalco", "Vodafone Idea", "UltraTech", "ABSL India Flexicap", "Money into group companies", "Same name, link not stated"].every((t) => g.group.includes(t)), "it lists group companies, managed funds and money in");
+  const ab = await p.evaluate(() => { const x = ictInvestor.profile(invKey("ABSL")); return { stakes: x.holdings.map((h) => h.company), deals: x.deals.map((d) => d.title), into: x.group.into.length, cos: x.group.companies.map((c) => `${c.name} ${c.deals}/${c.holders}`) }; });
+  check(!ab.stakes.some((c) => /all time/i.test(c)), "the Sun Life fund's stake is not counted as the group's: " + ab.stakes.join()); console.log(JSON.stringify(ab, null, 1));
+  await shot("birla");
+  await p.setViewportSize({ width: 375, height: 812 }); await p.waitForTimeout(400);
+  check(await p.evaluate(() => [...document.querySelectorAll(".ts-group *")].every((e) => e.getBoundingClientRect().right <= 376 && (!e.matches("li>span") || e.scrollWidth <= e.clientWidth + 1))), "Aditya Birla fits a phone");
+  await p.emulateMedia({ media: "print" }); const n2 = ((await p.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length; check(n2 === 1, `Aditya Birla prints on one page: ${n2}`);
+  check(!errs.length, `no script errors ${errs[0] || ""}`);
+  await browser.close(); srv.close(); console.log(bad ? `${bad} problem(s)` : "group test passed"); process.exit(bad ? 1 : 0);
+})();

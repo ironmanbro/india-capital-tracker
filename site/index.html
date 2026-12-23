@@ -3079,16 +3079,20 @@ function usdInr() {
   const r = d ? d.Total * 10 / d.usd : 0;
   return r > 60 && r < 140 ? r : 88;
 }
+const RUPEES = /(?:rs\.?|₹|inr)\s*([\d,]*\.?\d+)[\s-]*(lakh\s+crore|lakh\s+cr|crores?|cr|billion|bn|million|mn|lakh)?\b/i;
 function amountCr(e) {
   // A rupee amount as reported (exchange deals, Indian news) is shown exactly as published; only its US$ figure is converted.
   // Converting the stored US$ back to rupees at today's rate made "₹2,396.4 cr" deals show as "₹2,351 cr".
-  const m = /(?:rs\.?|₹|inr)\s*([\d,]*\.?\d+)\s*(lakh\s+crore|lakh\s+cr|crores?|cr|billion|bn|million|mn|lakh)?\b/i.exec(e.amount_text || "");
+  // With no amount text, the headline's own rupee figure is used, but only when it is the same amount as the stored US$ (within 10%).
+  const stored = +e.amount_usd_m > 0 ? { cr: e.amount_usd_m * usdInr() / 10, usd: +e.amount_usd_m } : null;
+  let m = RUPEES.exec(e.amount_text || "");
+  if (!m && stored) { const t = RUPEES.exec(e.title || ""), cr = t?.[2] ? parseFloat(t[1].replace(/,/g, "")) * CR_UNIT[t[2].toLowerCase().replace(/\s+/g, " ")] : 0; if (Math.abs(cr / stored.cr - 1) < 0.1) m = t; }
   if (m) {
     const n = parseFloat(m[1].replace(/,/g, "")), u = (m[2] || "").toLowerCase().replace(/\s+/g, " ");
     const cr = u ? n * CR_UNIT[u] : n / 1e7;
     return { cr, usd: cr * 10 / usdInr() };
   }
-  return +e.amount_usd_m > 0 ? { cr: e.amount_usd_m * usdInr() / 10, usd: +e.amount_usd_m } : null;
+  return stored;
 }
 const fmtCr = (cr) => cr >= 1e5 ? `₹${+(cr / 1e5).toFixed(1)} lakh cr` : `₹${cr.toLocaleString("en-IN", { maximumFractionDigits: cr >= 100 ? 0 : cr >= 1 ? 1 : 2 })} cr`;
 // ---------- Currency: one choice for the whole site, kept on this device ----------
@@ -3656,10 +3660,14 @@ function mergeFirms() {
 }
 // Names the owner has confirmed as the same investor, or its own holding vehicles. Funds an investor only manages stay separate.
 async function loadAliases() {
-  const all = await api("entity_alias?select=alias,kind,relation,entity_group(canonical,symbol)&status=eq.confirmed&relation=in.(same,vehicle_of)&limit=1000").catch(() => []), rows = all.filter((r) => r.kind === "investor");
+  const all = await api("entity_alias?select=alias,kind,relation,rule,entity_group(canonical,symbol)&status=eq.confirmed&limit=1000").catch(() => []), inv = all.filter((r) => r.kind === "investor" && r.entity_group), rows = inv.filter((r) => /^(same|vehicle_of)$/.test(r.relation));
   state.coAlias = all.filter((r) => r.kind === "company" && r.relation === "same" && r.entity_group).map((r) => ({ alias: r.alias, ...r.entity_group }));   // for company pages
   rows.forEach((r) => { const a = baseKey(r.alias), k = baseKey(r.entity_group?.canonical || ""); if (a && k && a !== k) ALIAS[a] = ALIAS[k] || k; });
+  // Every member with how it is linked, for the group part of the one-pager. Managed funds and group companies are listed there, never merged.
+  inv.forEach((r) => { const k = invKey(r.entity_group.canonical), g = state.groups.get(k) || { name: r.entity_group.canonical, members: [] }; g.members.push({ name: r.alias, relation: r.relation, rule: r.rule }); state.groups.set(k, g); });
 }
+// A group known only by its funds' names is shown under the group's own name.
+const groupName = (key, name) => { const g = state.groups.get(key), b = baseKey(name); return !g || b === key || g.members.some((m) => m.relation === "same" && baseKey(m.name) === b) ? name : g.name; };
 const dmy = (iso) => toDMY(dayStr(new Date(iso)));
 let invShown = 60;
 
@@ -3741,6 +3749,7 @@ function buildHolders() {
     by.set(k, r);
   });
   by.forEach((r) => r.name = [...r.names.entries()].sort((a, b) => (baseKey(b[0]) === r.key) - (baseKey(a[0]) === r.key) || b[1] - a[1])[0][0]);
+  by.forEach((r) => r.name = groupName(r.key, r.name));
   return by;
 }
 document.querySelectorAll("#iview button").forEach((b) => b.onclick = () => {
@@ -3856,7 +3865,7 @@ function nameFit(query, names) {
   return best;
 }
 // Every hand-checked spelling of a firm, so "government pension fund global" finds Norges Bank.
-const aliasesOf = (() => { let m; return (key) => { if (!m) { m = new Map(); Object.entries(ALIAS).forEach(([k, v]) => m.set(v, [...(m.get(v) || []), k])); } return m.get(key) || []; }; })();
+const aliasesOf = (() => { let m, size; return (key) => { const all = Object.keys(ALIAS).length; if (size !== all) { size = all; m = new Map(); Object.entries(ALIAS).forEach(([k, v]) => m.set(v, [...(m.get(v) || []), k])); } return m.get(key) || []; }; })();
 // Rows that fit, best first (ties keep their order). Typo guesses are used only when nothing fits properly.
 function nameFind(query, rows, names) {
   const hit = rows.map((r) => ({ r, fit: nameFit(query, names(r)) })).filter((x) => x.fit).sort((a, b) => b.fit - a.fit);
@@ -4331,6 +4340,7 @@ function buildNetwork() {
     link(holder, co, null, h);
   });
   nodes.forEach((n) => n.name = [...n.names.entries()].sort((a, b) => (baseKey(b[0]) === n.key) - (baseKey(a[0]) === n.key) || b[1] - a[1] || a[0].length - b[0].length)[0][0]);
+  nodes.forEach((n) => n.name = groupName(n.key, n.name));
   return { nodes, edges, adj };
 }
 
@@ -4489,7 +4499,7 @@ function renderFirm() {
   setTitle();
 }
 // ---------- Stakes over 1% from shareholding-pattern filings (added by hand on the Sources tab) ----------
-state.holdings = []; state.registry = new Map(); state.profiles = new Map();
+state.holdings = []; state.groups = new Map(); state.registry = new Map(); state.profiles = new Map();
 // The same filing can arrive as "Molbio Diagnostics Limited" and "Molbio Diagnostics Ltd". Both take one name, and a holder's stake for a date is kept once.
 function oneCompany(rows) {
   const name = new Map(), seen = new Set();
