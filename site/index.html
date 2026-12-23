@@ -3664,7 +3664,7 @@ function mergeFirms() {
 }
 // Names the owner has confirmed as the same investor, or its own holding vehicles. Funds an investor only manages stay separate.
 async function loadAliases() {
-  const get = () => api("entity_alias?select=alias,kind,relation,rule,entity_group(canonical,symbol)&status=eq.confirmed&limit=1000");
+  const get = () => apiAll("entity_alias?select=alias,kind,relation,rule,entity_group(canonical,symbol)&status=eq.confirmed", "alias_key,kind");
   const all = await get().catch(() => new Promise((ok) => setTimeout(ok, 1500)).then(get)).catch(() => []), inv = all.filter((r) => r.kind === "investor" && r.entity_group), rows = inv.filter((r) => /^(same|vehicle_of)$/.test(r.relation));
   state.coAlias = all.filter((r) => r.kind === "company" && r.relation === "same" && r.entity_group).map((r) => ({ alias: r.alias, ...r.entity_group }));   // for company pages
   rows.forEach((r) => { const a = baseKey(r.alias), k = baseKey(r.entity_group?.canonical || ""); if (a && k && a !== k) ALIAS[a] = ALIAS[k] || k; });

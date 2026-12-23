@@ -43,7 +43,18 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
   await p.click("#investors tr[data-k]"); await p.waitForSelector("#ts-sheet .ts-group"); check(/Blume Ventures/.test(await p.textContent("#ts-sheet h1")), "a group with no deals opens from the list");
   for (const s of ["blume-ventures", "true-north", "icici"]) { g = await open(s); check(!!g.group, `/investors/${s} opens from its own link`); }
   let cut = 0; await p.route(/entity_alias/, (r) => (cut++ ? r.fallback() : r.abort())); g = await open("blume-ventures"); check(cut > 1 && !!g.group, "a group list that fails once is asked for again"); await p.unroute(/entity_alias/);
-  g = await open("kotak-mahindra"); check(await p.evaluate(() => { const d = document.querySelector(".ts-more"); return d && !d.open && d.querySelectorAll("li").length === 22; }), "a long fund list is cut at 12, the rest one click away");
+  // Big fund managers: hundreds of names, stakes in the funds' names shown apart from the totals; the two Fidelity firms never mixed.
+  for (const [slug, min, fund] of [["blackrock", 300, /iShares Core MSCI/], ["fidelity-investments", 300, /Blue Chip Growth/i], ["fidelity-international", 90, /India Focus Fund/i], ["morgan-stanley", 70, /Institutional Fund/i]]) {
+    g = await open(slug); const x = await p.evaluate((s) => { const q = ictInvestor.profile(ictInvestor.keyOfSlug(s)), n = (r) => q.group.members.filter((m) => m.relation === r).length; return { funds: n("fund_of"), stakes: q.metrics.stakes, held: q.group.stakes.length, trades: q.group.trades.length, holders: q.group.stakes.map((h) => h.holder), names: q.group.members.map((m) => m.name) }; }, slug);
+    const regs = await p.evaluate(() => (document.querySelector(".ts-group").textContent.match(/NSDL IN\w+/g) || []).length);
+    check(x.funds >= min && fund.test(g.group) && regs >= min * 0.9, `${slug}: ${x.funds} funds, ${regs} registrations, ${x.stakes} own stakes, ${x.held} held by funds, ${x.trades} fund deals`);
+    if (slug === "fidelity-investments") check(!x.names.some((n) => /^FIL |^Fidelity Funds|India Focus/i.test(n)) && x.held > 5, "Fidelity Investments lists no Fidelity International fund");
+    if (slug === "fidelity-international") check(!x.names.some((n) => /FMR|Contrafund|Investment Trust ?:|Puritan|Multi-Asset Base/i.test(n)) && x.held > 5, "Fidelity International lists no Fidelity Investments fund");
+    await p.setViewportSize({ width: 375, height: 812 }); await p.waitForTimeout(300); check(await p.evaluate(() => [...document.querySelectorAll(".ts-group *")].every((e) => e.getBoundingClientRect().right <= 376)), `${slug} fits a phone`);
+    await shot(slug); await p.setViewportSize({ width: 1200, height: 900 });
+    await p.emulateMedia({ media: "print" }); const pages = ((await p.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length; check(pages === 1, `${slug} prints on ${pages} page`); await p.emulateMedia({ media: "screen" });
+  }
+  g = await open("kotak-mahindra"); check(await p.evaluate(() => { return [...document.querySelectorAll(".ts-more")].some((d) => !d.open && d.querySelectorAll("li").length === 22); }), "a long fund list is cut at 12, the rest one click away");
   check(!errs.length, `no script errors ${errs[0] || ""}`);
   await browser.close(); srv.close(); console.log(bad ? `${bad} problem(s)` : "group test passed"); process.exit(bad ? 1 : 0);
 })();
