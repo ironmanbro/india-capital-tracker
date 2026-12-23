@@ -3115,7 +3115,7 @@ async function refresh() {
     // would show amounts that change a moment later.
     await flowsReady;
     if (state.tab === "sector") openSector();
-    if (state.tab === "regulation") part("/rules-ahead.js", () => ictAhead.draw(), "ahead");
+    if (state.tab === "regulation") { renderRegs(document.activeElement?.id === "reg-q"); part("/rules-ahead.js", () => ictAhead.draw(), "ahead"); }
     if (state.tab === "country") openCountry();   // the page may have been opened before the stories arrived
     render();
     try { if (state.tab === "flows") { drawFxDesk(); drawMctx(); } } catch {}
