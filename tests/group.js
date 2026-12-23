@@ -28,13 +28,20 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
   g = await open("kedaara-ii-continuation-fund"); check(g.h1 === "Kedaara Capital", "an old fund address opens the group");
   g = await open("aditya-birla");
   check(g.h1 === "Aditya Birla Group", "Aditya Birla Group has a page");
-  check(["Hindalco", "Vodafone Idea", "UltraTech", "ABSL India Flexicap", "Money into group companies", "Same name, link not stated"].every((t) => g.group.includes(t)), "it lists group companies, managed funds and money in");
+  check(["Hindalco", "Vodafone Idea", "UltraTech", "ABSL India Flexicap", "Foreign deals in group companies", "Same name, link not stated"].every((t) => g.group.includes(t)), "it lists group companies, managed funds and money in");
   const ab = await p.evaluate(() => { const x = ictInvestor.profile(invKey("ABSL")); return { stakes: x.holdings.map((h) => h.company), deals: x.deals.map((d) => d.title), into: x.group.into.length, cos: x.group.companies.map((c) => `${c.name} ${c.deals}/${c.holders}`) }; });
   check(!ab.stakes.some((c) => /all time/i.test(c)), "the Sun Life fund's stake is not counted as the group's: " + ab.stakes.join()); console.log(JSON.stringify(ab, null, 1));
   await shot("birla");
   await p.setViewportSize({ width: 375, height: 812 }); await p.waitForTimeout(400);
   check(await p.evaluate(() => [...document.querySelectorAll(".ts-group *")].every((e) => e.getBoundingClientRect().right <= 376 && (!e.matches("li>span") || e.scrollWidth <= e.clientWidth + 1))), "Aditya Birla fits a phone");
   await p.emulateMedia({ media: "print" }); const n2 = ((await p.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length; check(n2 === 1, `Aditya Birla prints on one page: ${n2}`);
+  // The groups added on 23 Dec 2026: found by an old, short or fund name; separate funds' stakes joined; look-alike names kept out.
+  await p.setViewportSize({ width: 1200, height: 900 }); await p.goto(base + "/?tab=investors"); await p.waitForFunction(() => state.eventsAll && state.holdReady && document.querySelector("#investors .nm"), null, { timeout: 90000 }); await p.waitForTimeout(1500);
+  for (const [q, want] of [["saif", /^Elevation Capital$/], ["internet fund", /^Tiger Global$/], ["reliance", /^Reliance Industries/], ["hdfc flexi cap", /^HDFC Group$/], ["360 one", /^360 ONE/], ["blume", /^Blume Ventures$/]]) { const r = await find(q); check(want.test(r[0] || ""), `"${q}" finds ${r[0]}`); }
+  const j = await p.evaluate(async () => { await loadScript("/investor-profile.js"); const st = (n) => ictInvestor.profile(invKey(n)).metrics.stakes; return { orbimed: st("OrbiMed"), norwest: st("Norwest"), nexus: st("Nexus Venture Partners"), apart: ["Fairfax County Employees' Retirement System", "Reliance Power", "Tiger Pacific Capital LP", "Al Mehwar Commercial Investments"].every((n) => !["fairfax", "reliance industries", "tiger global", "international company"].includes(invKey(n))), wrong: ["Actis", "Lightspeed", "Ribbit"].map((n) => ictInvestor.profile(invKey(n)).country).join() }; });
+  check(j.orbimed > 1 && j.norwest > 1 && j.nexus > 1 && j.apart, "stakes of separate funds are joined, look-alikes stay apart: " + JSON.stringify(j)); check(!/France|Canada/.test(j.wrong), "Actis, Lightspeed and Ribbit are not another company of that name");
+  await p.click("#investors tr[data-k]"); await p.waitForSelector("#ts-sheet .ts-group"); check(/Blume Ventures/.test(await p.textContent("#ts-sheet h1")), "a group with no deals opens from the list");
+  g = await open("kotak-mahindra"); check(await p.evaluate(() => { const d = document.querySelector(".ts-more"); return d && !d.open && d.querySelectorAll("li").length === 22; }), "a long fund list is cut at 12, the rest one click away");
   check(!errs.length, `no script errors ${errs[0] || ""}`);
   await browser.close(); srv.close(); console.log(bad ? `${bad} problem(s)` : "group test passed"); process.exit(bad ? 1 : 0);
 })();

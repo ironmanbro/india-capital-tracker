@@ -186,8 +186,8 @@ body.tear-on{overflow:hidden}
 /* The whole group: every fund, holding and company tied to one name. */
 .ts-group{margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.14)}
 .ts-group .ts-grid{margin-top:14px}
-.ts-grp li>*{overflow-wrap:anywhere;min-width:0}.ts-grp li>span{text-align:right;white-space:normal}.ts-grp li>b{font-weight:500}
-@media print{.ts-group{margin-top:8px;padding-top:6px;border-color:#CBD5E1}.ts-group .ts-grid{margin-top:4px}.ts-group p.ts-none,.ts-group .ts-col section:nth-child(n+2){display:none}}
+.ts-grp li>*{overflow-wrap:anywhere;min-width:0}.ts-grp li>span{text-align:right;white-space:normal}.ts-grp li>b{font-weight:500}.ts-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#93C5FD}
+@media print{.ts-group{margin-top:8px;padding-top:6px;border-color:#CBD5E1}.ts-group .ts-grid{margin-top:4px}.ts-group p.ts-none,.ts-more,.ts-group .ts-col section:nth-child(n+2){display:none}}
 @media (max-width:600px){.ts-grp li{flex-direction:column;gap:2px}.ts-grp li>span{text-align:left}}
 /* On phones the page theme turns table rows into white cards, and darkens the website badge: both unreadable on this dark sheet. */
 @media screen{:root:not(#r1):not(#r2) #tear .ts table.mcard tr{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.12)!important}
