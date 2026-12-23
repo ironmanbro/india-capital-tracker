@@ -442,7 +442,7 @@ body.anon .ovbanner{display:flex;align-items:center;justify-content:space-betwee
 .bmore{width:100%;margin-top:2px}
 /* Floating notice */
 #q{display:none!important}
-#cty-map:empty{min-height:410px}#ahead:has(>.skl){min-height:545px}#tab-filings:not(:has(.ftable-wrap)) #ipo{display:none}
+#cty-map:empty{min-height:410px}#ahead:has(>.skl){min-height:330px}#reg-due:has(>.skl){min-height:190px}#tab-filings:not(:has(.ftable-wrap)) #ipo{display:none}
 @media (max-width:700px){.filterbar:not(.open) .filters > #ftoggle{margin-left:auto}}
 .totop{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--glass),var(--panel);color:var(--ink);box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;z-index:30;transition:opacity .2s,transform .2s}
 html.js .totop{opacity:0;pointer-events:none;transform:translateY(10px)}
@@ -980,8 +980,6 @@ body.cmdk-on{overflow:hidden}
   .cmdk-btn{display:none}
 }
 
-/* Regulation cards stack: tags, title, summary, link. */
-.regcard{display:block!important}
 .regba{margin:8px 0;padding:8px 10px;border:1px solid var(--border,#ddd);border-radius:var(--r-sm)}
 .regba-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .regba p{margin:2px 0 0;overflow-wrap:anywhere}
@@ -1976,8 +1974,8 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   #tab-regulation:not([hidden]):not(#x1):not(#x2){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px 12px;align-items:start}
   #tab-regulation:not([hidden]):not(#x1):not(#x2)>.rulebook{grid-column:1/-1;grid-row:1;margin:0!important;padding:8px 14px!important;min-height:0!important}
   #tab-regulation:not([hidden]):not(#x1):not(#x2)>p.sub{display:none}
-  #tab-regulation:not([hidden]):not(#x1):not(#x2)>#reg-body{grid-column:1;grid-row:3;min-width:0}
-  #tab-regulation:not([hidden]):not(#x1):not(#x2)>.rg-rail{grid-column:2;grid-row:3;min-width:0;padding-right:2px}
+  #tab-regulation:not([hidden]):not(#x1):not(#x2)>#reg-body{grid-column:1;grid-row:4;min-width:0}
+  #tab-regulation:not([hidden]):not(#x1):not(#x2)>.rg-rail{grid-column:2;grid-row:4;min-width:0;padding-right:2px}
   #tab-regulation:not([hidden]):not(#x1):not(#x2)>.rg-rail>.acc,#tab-regulation:not([hidden]):not(#x1):not(#x2)>.rg-rail>.reglib{margin:0 0 8px}
   #tab-regulation:not([hidden]):not(#x1):not(#x2) #reg-sum{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px;margin:0 0 8px!important}
 }
@@ -2270,10 +2268,6 @@ R{
 @media (prefers-reduced-motion:reduce){:root:not(#r1):not(#r2):not(#r3) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* ---- Before vs after cards ---- */
 .rot td.num{font-variant-numeric:tabular-nums}.rot th[scope=row]{text-align:left;font-weight:500}
-.dfc{margin-bottom:14px}
-.dfc .fhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
-.dfc-eff{font:500 11px/1 var(--font-mono,"Geist Mono",monospace);text-transform:uppercase;letter-spacing:.06em;padding:7px 10px;border-radius:8px;border:1px solid var(--line);white-space:nowrap}
-.dfc-eff.on{color:var(--in);border-color:color-mix(in srgb,var(--in) 45%,transparent)}.dfc-eff.soon{color:var(--warn,#9a6700);border-color:color-mix(in srgb,var(--warn,#9a6700) 45%,transparent)}
 .dfc-grid{display:grid;margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .dfc-h,.dfc-r{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,1.4fr);gap:0}
 .dfc-h span{padding:8px 12px;font:500 11px/1.2 var(--font-mono,"Geist Mono",monospace);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:var(--chip)}
@@ -2394,18 +2388,25 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
 @keyframes fm-draw{from{stroke-dashoffset:var(--from,1)}to{stroke-dashoffset:0}}
 @media (max-width:900px){#tab-country:not([hidden]){display:flex;flex-direction:column}#cty-map{margin-bottom:14px}.fm{grid-template-columns:minmax(0,1fr)}.fm li button{min-height:44px}}
 :root:not(#r1):not(#r2):not(#r3) .cb-g b .sgn{font:inherit!important}:root:not(#r1):not(#r2):not(#r3) .cb-g b .sgn.pos{color:var(--sgn-pos)!important}:root:not(#r1):not(#r2):not(#r3) .cb-g b .sgn.neg{color:var(--sgn-neg)!important}.cty-emt tbody tr{cursor:default}.cty-emt .me td,#sct-t tr[aria-current] td{font-weight:700;box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--accent) 10%,transparent)}
-/* Rules on the way (rules-ahead.js) */
-#ahead{margin:0 0 14px}.ah-top h3{margin:0 0 2px;font-size:1.125rem}.ah-top .sub{margin:0 0 10px;max-width:80ch}
-.ah-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;align-items:start}
-.ah{--sc:#8a5300;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;min-width:0}
-.ah-announced{--sc:#1f4fbf}.ah-done{--sc:#046c4e}:root:not([data-theme="light"]) .ah{--sc:#f0b35c}:root:not([data-theme="light"]) .ah-announced{--sc:#8fb4ff}:root:not([data-theme="light"]) .ah-done{--sc:#5fd3a6}
-.ah-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:.75rem;color:var(--muted)}
-.ah-st{padding:2px 8px;border-radius:999px;font-weight:600;color:var(--sc);background:color-mix(in srgb,var(--sc) 12%,transparent)}
-.ah h4{margin:8px 0 2px;font-size:.9375rem}.ah-t{margin:0 0 6px;font-size:.875rem;line-height:1.45;overflow-wrap:anywhere}.ah .sub{margin:0 0 4px}
-.ah summary{cursor:pointer;font-size:.8125rem;padding:4px 0;min-height:24px}.ah ul{margin:4px 0 0;padding:0 0 0 16px;font-size:.8125rem;line-height:1.5}.ah li{margin:0 0 6px}
+/* Rule rows (rules-ahead.js): one line of tags, what changed, from when; the rest opens on a tap */
+:is(#ahead,#reg-due){margin:0 0 14px}:is(.ah-top,#reg-due,.rr-all) h3{margin:0 0 2px;font-size:1.125rem}:is(.ah-top,#reg-due)>.sub{margin:0 0 10px;max-width:80ch}.rr-all{margin:0 0 8px}
+.ah-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;align-items:start}
+.rr{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:0 0 8px;min-width:0}.ah-g>.rr{margin:0}
+.rr>summary{list-style:none;cursor:pointer;display:block;position:relative;padding:12px 36px 12px 14px;border-radius:12px}.rr>summary::-webkit-details-marker{display:none}
+.rr>summary::after{content:"";position:absolute;right:16px;top:17px;width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}.rr[open]>summary::after{transform:rotate(225deg);top:21px}
+.rr-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:.75rem;color:var(--muted)}
+.rr-st{--sc:var(--muted);padding:2px 8px;border-radius:999px;font-weight:600;color:var(--sc);background:color-mix(in srgb,var(--sc) 12%,transparent)}
+.rr-draft{--sc:#8a5300}.rr-coming{--sc:#1f4fbf}.rr-on{--sc:#046c4e}:root:not([data-theme="light"]) .rr-draft{--sc:#f0b35c}:root:not([data-theme="light"]) .rr-coming{--sc:#8fb4ff}:root:not([data-theme="light"]) .rr-on{--sc:#5fd3a6}
+.rr-h{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:6px 0 4px;font-size:.9375rem;font-weight:500;line-height:1.4;overflow-wrap:anywhere}.rr[open] .rr-h{display:block}
+.rr-f{display:block;font-size:.8125rem;line-height:1.4;color:var(--muted)}.rr-f b{color:var(--ink);font-weight:600}
+.rr-b{padding:10px 14px 12px;border-top:1px solid var(--line);font-size:.875rem;line-height:1.5;overflow-wrap:anywhere}.rr-b>p{margin:0 0 8px}.rr-b ul{margin:0 0 8px;padding:0 0 0 16px;font-size:.8125rem}.rr-b li{margin:0 0 6px}
+.rr-b .meta{display:flex;flex-wrap:wrap;gap:4px 8px}.rr-go{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-top:6px}.rr-go>*{display:inline-flex;align-items:center;min-height:44px}
+@supports (content-visibility:hidden){:root:not(#z1):not(#z2):not(#z3) .rr-more[hidden=until-found]{display:block!important;content-visibility:hidden}}
+@media print{#reg-body :is(.qviews,.filters,.fchips),#tab-regulation :is(.rr-go button,#reg-more,#ah-more){display:none!important}.rr{break-inside:avoid}}
 #ah-more{margin-top:10px}#ov-map{min-height:330px;min-width:0}
 @media (min-width:1200px) and (min-height:680px){
-  #tab-regulation:not([hidden]):not(#x1):not(#x2)>#ahead{grid-column:1/-1;grid-row:2;margin:0 0 6px}
+  #tab-regulation:not([hidden]):not(#x1):not(#x2)>#reg-due{grid-column:1/-1;grid-row:2;margin:0 0 6px}
+  #tab-regulation:not([hidden]):not(#x1):not(#x2)>#ahead{grid-column:1/-1;grid-row:3;margin:0 0 6px}
 }
 /* ===== Phone look: a dark band with the title, one strong card for the day's flow, figures two to a row, a floating bar with a clear active tab ===== */
 @media (max-width:700px){
@@ -2459,7 +2460,6 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .takeaway{padding:12px 14px!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #fl-take[hidden]{min-height:91px}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .wrap{padding-bottom:8px!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) main{min-height:70vh!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) :is(.secbar~details.acc,.secbar~.fl-rail>details.acc)>.acc-body{padding-top:14px!important}
-  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .regcard{margin-bottom:10px!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .kpis{margin-left:-14px!important;margin-right:-14px!important;padding:0 14px 4px!important;scroll-padding:0 14px}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) :is(.k4,.meta,.ovh,.grades) .grade,html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) small.inr{margin-left:0!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .grades{line-height:1.6}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .dsrc{display:block}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .dsrc::before{display:inline-block;margin-right:6px;vertical-align:middle}
@@ -2475,8 +2475,6 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-tools{--select-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cdd8f0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-tools #theme{justify-content:center!important;padding:0!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .filterbar{position:static!important;background:none!important;border:0!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) :is(.ftoggle,.msheet-btn){background-image:var(--select-arrow)!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:12px!important;align-items:center}
-  /* Rule cards: less small print above the title */
-  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .regcard .meta{gap:4px 6px!important}
   /* Long lists: two or three lines a row, the rest on a tap */
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard tr:has(>td[data-label="Avg price"]):not(.mx)>td:is([data-label=Exchange],[data-label=Country],[data-label="FPI category"],[data-label="GIFT City"],[data-label=Quantity],[data-label="Avg price"]){display:none!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard tr:has(>td[data-label="Avg price"]){cursor:pointer;gap:2px 12px!important}
@@ -2497,13 +2495,13 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .secbar{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin-left:-14px;margin-right:-14px;padding:0 14px}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .secbar button{flex:none;min-height:44px!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #fpi-dailyctl:not([data-custom]) :is(.datef,#fpreset){display:none!important}
-  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .regcard .title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #feed .scard:not(.mx){position:relative}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #feed .scard:not(.mx)::after{content:""!important;position:absolute;right:16px;bottom:18px;width:8px;height:8px;margin:0!important;border:solid var(--muted);border-width:0 2px 2px 0;rotate:45deg}
   /* Room kept for parts that arrive late, so the page does not jump */
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #tape-cells:has(>.tc:empty){min-height:520px}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #cty-map:empty{min-height:690px}
-  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #ahead:has(>.skl){min-height:700px}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #ahead:has(>.skl){min-height:560px}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #reg-due:has(>.skl){min-height:460px}
   /* Investors has its own Filters button; the news one shows only while a news filter is on. */
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .filterbar.noq:not(.open):not(.on){display:none}
   /* Bottom bar */
@@ -2863,6 +2861,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
   <section id="tab-regulation" hidden>
     <a class="rulebook" href="/rules">Rulebook: FPI, FDI and FVCI &mdash; plain-English summaries, official documents and the latest changes</a>
     <p class="sub" style="margin:0 0 12px"><span class="lg">Official rules that matter for foreign custody: FPI, FVCI, FDI, NRI and OCI investors, custodians and DDPs. Always read the official document.</span><span class="sm">Rules for foreign investors and custodians. Always read the official document.</span></p>
+    <section id="reg-due" aria-label="Needs attention"><div class="skl" aria-busy="true"><i></i><i></i></div></section>
     <section id="ahead" aria-label="Rules on the way"><div class="skl" aria-busy="true"><i></i><i></i></div></section>
     <div id="reg-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div>
     <div class="rg-rail"><div class="tsum" id="reg-sum"></div><details class="acc" id="acc-diff"><summary><span class="acc-t">Before vs after</span><span class="acc-s">Major rule changes side by side: the old rule, the new rule, and when it takes effect</span></summary><div class="acc-body"><div id="diff-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div></div></details>
@@ -3187,6 +3186,7 @@ async function refresh() {
     $("retry-load").onclick = () => { $("updated").textContent = "Loading…"; refresh(); };
     xtOnce();
     const k = $("kpis"); if (k && !state.events.length) k.innerHTML = "";
+    state.eventsFailed = true; if (state.tab === "regulation") renderRegs();
   }
 }
 
@@ -3439,12 +3439,12 @@ const regBA = (e) => {
     : `<i>Earlier position not stated in this document</i>${e.reg_doc_url ? ` <a href="${safeUrl(e.reg_doc_url)}" target="_blank" rel="noopener">Earlier document ↗</a>` : hint}`;
   return `<div class="regba"><div class="regba-cols"><div><b>Before</b><p>${prev}</p></div><div><b>After</b><p>${e.change_after ? esc(e.change_after) : "<i>Not stated</i>"}</p></div></div>${e.change_quote ? `<blockquote><i>“${esc(e.change_quote)}”</i></blockquote>` : ""}<small>${e.change_checked_on ? "Checked " + esc(toDMY(e.change_checked_on)) : "Suggested from the document text"}</small></div>`;
 };
-const regs = { regulator: "", instrument: "", doc: "", year: "", topic: "", status: "", q: "", soon: false, week: false, n: 50 };
+const regs = { regulator: "", instrument: "", doc: "", year: "", topic: "", status: "", q: "", soon: false, week: false, n: 15 };
 const REG_TOPICS = ["Registration", "KYC/AML", "Investment limits", "Debt routes", "FEMA", "Tax", "Custody & settlement", "Derivatives & P-notes", "Disclosure", "Reporting", "Other"];
 const REG_STATUS = [["verified", "Verified"], ["superseded", "Superseded (or possibly)"], ["amended", "Amended (or possibly)"], ["unchecked", "Status not checked"]];
-// The Regulation tab shows the newest 50 documents, then 100 more on each "Show more" tap.
-document.addEventListener("click", (e) => { if (e.target?.id === "reg-more") { regs.n += 100; renderRegs(); } });
-const regReset = () => Object.assign(regs, { regulator: "", instrument: "", doc: "", year: "", topic: "", status: "", q: "", soon: false, week: false, n: 50 });
+// The Regulation tab shows this many rows first; "Show more" adds 40 at a time.
+const REG_N = 15;
+const regReset = () => Object.assign(regs, { regulator: "", instrument: "", doc: "", year: "", topic: "", status: "", q: "", soon: false, week: false, n: REG_N, link: null });
 const regPlain = () => !regs.regulator && !regs.doc && !regs.year && !regs.q && !regs.topic && !regs.status;
 const regStatusKey = (e) => e.reg_status === "superseded" ? "superseded" : e.reg_status === "amended" ? "amended" : e.reg_status === "current" && e.verified_on ? "current" : "unchecked";
 const REG_VIEWS = [
@@ -3456,46 +3456,7 @@ const REG_VIEWS = [
   ["Not yet in force", () => { regs.soon = true; }, () => regs.soon],
   ["Changed this week", () => { regs.week = true; }, () => regs.week],
 ];
-function renderRegs(keepFocus) {
-  const box = $("reg-body");
-  if (!state.events?.length) { box.innerHTML = skelCards(3); return; }
-  const all = state.events.filter((e) => e.event_type === "regulation");
-  const day = regDay, today = istDay(Date.now()), weekAgo = istDay(Date.now() - 7 * 864e5), q = regs.q.trim().toLowerCase();
-  const list = all.filter((e) => (!regs.regulator || e.regulator === regs.regulator) && (!regs.instrument || (e.instruments || []).includes(regs.instrument)) && (!regs.doc || e.doc_type === regs.doc) &&
-      (!regs.year || day(e).slice(0, 4) === regs.year) && (!regs.soon || (e.effective_on && String(e.effective_on) > today)) && (!regs.week || (regWeekDay(e) >= weekAgo && regWeekDay(e) <= today)) &&
-      (!regs.topic || (Array.isArray(e.topics) && e.topics.includes(regs.topic))) && (!regs.status || (regs.status === "verified" ? !!e.verified_on : regStatusKey(e) === regs.status)) &&
-      (!q || [e.title, e.summary].some((x) => x && x.toLowerCase().includes(q))))
-    .sort((a, b) => day(b).localeCompare(day(a)));
-  const years = [...new Set(all.map((e) => day(e).slice(0, 4)).filter(Boolean))].sort().reverse();
-  const regulators = [...new Set(all.map((e) => e.regulator).filter(Boolean))].sort(), instruments = ["FPI", "FDI", "FVCI"];
-  const sel = (id, label, cur, opts) => `<select id="${id}" aria-label="${label}"><option value="">${label}: all</option>${opts.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
-  const chips = [];
-  if (regs.regulator) chips.push([regs.regulator, "regulator"]);
-  if (regs.instrument) chips.push([regs.instrument, "instrument"]);
-  if (regs.doc) chips.push([DOC_TYPES[regs.doc] || regs.doc, "doc"]);
-  if (regs.year) chips.push([regs.year, "year"]);
-  if (regs.topic) chips.push([regs.topic, "topic"]);
-  if (regs.status) chips.push([(REG_STATUS.find((x) => x[0] === regs.status) || [0, regs.status])[1], "status"]);
-  if (regs.soon) chips.push(["Not yet in force", "soon"]);
-  if (regs.week) chips.push(["Changed this week", "week"]);
-  if (q) chips.push([`“${regs.q.trim()}”`, "q"]);
-  box.innerHTML = `<p class="sub" style="margin:0 0 8px">Not legal advice. Check the official document.</p><div class="qviews" role="group" aria-label="Quick views">${REG_VIEWS.map((v, i) => `<button type="button" data-rv="${i}" aria-pressed="${v[2]()}">${v[0]}</button>`).join("")}</div>` +
-    `<div class="filters"><input type="search" id="reg-q" placeholder="Search rules: KYC, custodian, VRR…" aria-label="Search rules" value="${esc(regs.q)}" autocomplete="off">${sel("reg-r", "Regulator", regs.regulator, regulators.map((x) => [x, x]))}${sel("reg-i", "Applies to", regs.instrument, instruments.map((x) => [x, x]))}${sel("reg-t", "Topic", regs.topic, REG_TOPICS.map((x) => [x, x]))}${sel("reg-s", "Status", regs.status, REG_STATUS)}${sel("reg-d", "Document", regs.doc, Object.entries(DOC_TYPES))}${sel("reg-y", "Year", regs.year, years.map((y) => [y, y]))}</div>` +
-    (regs.topic ? `<p class="sub">Only ${nfmt(all.filter((e) => e.topics?.length).length)} of ${nfmt(all.length)} documents have a topic tag so far, so this list is incomplete.</p>` : "") +
-    `<div class="fchips">${chips.length ? `<span><b>${list.length}</b> ${list.length === 1 ? "document" : "documents"}</span>` + chips.map((c) => `<button type="button" data-rc="${c[1]}" aria-label="Remove filter: ${esc(c[0])}">${esc(c[0])} ✕</button>`).join("") + `<button type="button" class="clr" data-rc="all">Clear all</button>` : ""}</div>` +
-    (list.length ? list.slice(0, regs.n).map((e) => `<article class="card scard regcard"><div class="meta">${regMeta(e)}</div>
-      <div style="margin:6px 0 4px"><a class="title" href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a></div>
-      ${e.summary ? `<div class="summary">${esc(e.summary)}</div>` : ""}
-      ${regBA(e)}
-      <div class="scard-foot"><a class="src-tag" href="${safeUrl(e.url)}" target="_blank" rel="noopener">Official document ↗</a></div></article>`).join("") + (list.length > regs.n ? `<div class="filters" style="justify-content:center"><button class="reset" id="reg-more" type="button">Show more (${list.length - regs.n} older)</button></div>` : "")
-      : noRows(all.length ? "No documents match these filters." : "No regulatory updates yet. Official documents from SEBI, RBI and other regulators on foreign investors and custodians appear here after the daily review."));
-  [["reg-r", "regulator"], ["reg-i", "instrument"], ["reg-d", "doc"], ["reg-y", "year"], ["reg-t", "topic"], ["reg-s", "status"]].forEach(([id, k]) => { $(id).onchange = (ev) => { regs[k] = ev.target.value; regs.n = 50; renderRegs(); }; });
-  $("reg-q").oninput = (ev) => { regs.q = ev.target.value; regs.n = 50; renderRegs(true); };
-  window.msEnhance?.();
-  if (keepFocus) { const i = $("reg-q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
-  box.querySelectorAll("[data-rv]").forEach((b) => b.onclick = () => { regReset(); REG_VIEWS[b.dataset.rv][1](); renderRegs(); });
-  box.querySelectorAll("[data-rc]").forEach((b) => b.onclick = () => { const k = b.dataset.rc; if (k === "all") regReset(); else regs[k] = k === "soon" || k === "week" ? false : ""; renderRegs(); });
-}
+const renderRegs = (keepFocus) => part("/rules-ahead.js", () => ictRules.list(keepFocus), "reg-body");   // the list itself lives in rules-ahead.js
 // Home: regulatory changes issued this calendar month (the last 30 days early in a month).
 function renderOvRegChanges() {
   const box = $("ov-regchg");
@@ -4778,6 +4739,7 @@ function syncUrl() {
   if (URL_CCY || CCY !== "INR") p.set("currency", CCY);
   if (state.tab === "country" && cty.c) p.set("c", cty.c);
   if (state.tab === "sector" && sct.s) p.set("s", sct.s);
+  if (state.tab === "regulation" && regs.link) p.set("story", regs.link);
   if (state.tab === "flows") {
     const fp = $("fpreset").value;
     if (fp && fp !== FLOW_PRESET0) p.set("fp", fp);
@@ -4968,27 +4930,7 @@ paneSwitch("fpiview", (v) => {
   showPane(box, pane);
 });
 // ---------- Before vs after: major rule changes, old rule next to new rule (data/rule-diffs.json, written from the official texts) ----------
-const ruleDiff = { d: null, p: null, shown: false };
-async function drawRuleDiffs() {
-  const box = $("diff-body"); if (!box || ruleDiff.shown) return;
-  try { ruleDiff.d = await (ruleDiff.p ||= fetch("/data/rule-diffs.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })); }
-  catch { ruleDiff.p = null; box.innerHTML = `<div class="empty">Could not load the rule changes. Try again in a moment.</div>`; return; }
-  ruleDiff.shown = true;
-  const today = dayStr(new Date()), link = (u, t) => `<a href="${safeUrl(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
-  box.innerHTML = ruleDiff.d.cards.map((c) => {
-    const e = c.effective, inForce = e.date <= today, when = toDMY(e.date);
-    const badge = inForce ? `In force${e.approx ? " since about" : " since"} ${when}` : `Takes effect${e.approx ? " about" : ""} ${when}`;
-    return `<article class="fcard dfc" aria-labelledby="dfc-${esc(c.id)}">
-      <div class="fhead"><div><h3 id="dfc-${esc(c.id)}"><span class="tpill" style="--tc:var(--regulation)">${esc(c.regulator)}</span> ${esc(c.title)}</h3><div class="sub">${esc(c.document)}</div></div>
-        <span class="dfc-eff ${inForce ? "on" : "soon"}" title="${esc(e.rule)}">${esc(badge)}</span></div>
-      <div class="dfc-grid" role="table" aria-label="${esc(c.title)}: before and after"><div class="dfc-h" role="row"><span role="columnheader">What changes</span><span role="columnheader">Before</span><span role="columnheader">After</span></div>
-        ${c.rows.map((r) => `<div class="dfc-r" role="row"><span class="dfc-i" role="rowheader">${esc(r.item)}${r.ref ? `<small>${esc(r.ref)}</small>` : ""}</span><span class="dfc-b" role="cell">${esc(r.before)}</span><span class="dfc-a" role="cell">${esc(r.after)}</span></div>`).join("")}</div>
-      <p class="sub" style="margin:10px 0 0"><b>Effective date.</b> ${esc(e.rule)}${e.approx ? ". The date shown is counted from the Gazette date; confirm the exact day in the official text" : ""}.</p>
-      ${(c.notes || []).map((n) => `<p class="sub" style="margin:6px 0 0">${esc(n)}</p>`).join("")}
-      <p class="dsrc" style="margin-top:8px">Sources: ${c.sources.map((s) => link(s.url, s.label)).join(" · ")}</p></article>`;
-  }).join("") + `<p class="note">Checked against the official texts on ${esc(toDMY(ruleDiff.d.checkedOn))}. ${esc(ruleDiff.d.note)}</p>`;
-}
-document.addEventListener("toggle", (ev) => { if (ev.target && ev.target.id === "acc-diff" && ev.target.open) drawRuleDiffs(); }, true);
+document.addEventListener("toggle", (ev) => { if (ev.target && ev.target.id === "acc-diff" && ev.target.open) part("/rules-ahead.js", () => ictRules.diffs(), "diff-body"); }, true);
 // ---------- FDI cap and route check: sector rows from the 2020 policy (data/fdi-caps.json) and the land-border rule (Press Note 2 of 2026) ----------
 // Every row was read from the policy text and re-checked by pipeline/build_fdi_caps.py. A row can carry verified "amendments", which then override it.
 const fdiCap = { d: null, p: null };
@@ -5141,7 +5083,7 @@ drawFlowsNav();
   setTimeout(hint, 1500); setTimeout(hint, 4000);
 })();
 // ---------- Jump menu: long tabs get a sticky row of links to their sections ----------
-const JUMP_TABS = ["directory", "investors", "regulation"];
+const JUMP_TABS = ["directory", "investors"];
 function buildJump(t) {
   const sec = $("tab-" + t); if (!sec || sec.hidden || !JUMP_TABS.includes(t)) return;
   const items = [], seen = new Set();
@@ -5232,7 +5174,7 @@ document.querySelectorAll("nav.tabs button").forEach((b) => b.onclick = () => { 
 document.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => {
   const v = b.dataset.view;
   if (v === "week") { clearView(); $("preset").value = "7"; applyPreset(); $("stage").value = "firm"; state.sort = "big"; render(); }
-  if (v === "regyear") Object.assign(regs, { regulator: "", instrument: "", doc: "", q: "", soon: false, year: String(CY), n: 50 });
+  if (v === "regyear") Object.assign(regs, { regulator: "", instrument: "", doc: "", q: "", soon: false, year: String(CY), n: REG_N });
   setTab(b.dataset.go); if (v === "regyear") renderRegs(); toTop();
 });
 
@@ -5490,7 +5432,7 @@ function drawTabSums() {
     const soon = state.events.filter((e) => e.event_type === "regulation" && e.effective_on && String(e.effective_on) > today).sort((a, b) => String(a.effective_on).localeCompare(String(b.effective_on))).slice(0, 4);
     const recent = state.events.filter((e) => e.event_type === "regulation" && e.issued_on).sort((a, b) => String(b.issued_on).localeCompare(String(a.issued_on))).slice(0, 3);
     const ry = (H.rules_by_year || []).filter((r) => r.y >= 2021);
-    $("reg-sum").innerHTML = card("Rule changes by year", "", vbars(ry.map((r) => ({ v: r.n, l: String(r.y), t: `${r.y}: ${r.n} documents. Shows that year`, dim: !!regs.year && regs.year !== String(r.y), a: () => { regs.year = regs.year === String(r.y) ? "" : String(r.y); regs.n = 50; renderRegs(); drawTabSums(); } })), { color: "var(--bar)" }), "SEBI, RBI, DPIIT and tax documents on foreign investors and custodians, from 2021 (October to December only that year).") +
+    $("reg-sum").innerHTML = card("Rule changes by year", "", vbars(ry.map((r) => ({ v: r.n, l: String(r.y), t: `${r.y}: ${r.n} documents. Shows that year`, dim: !!regs.year && regs.year !== String(r.y), a: () => { regs.year = regs.year === String(r.y) ? "" : String(r.y); regs.n = REG_N; renderRegs(); drawTabSums(); } })), { color: "var(--bar)" }), "SEBI, RBI, DPIIT and tax documents on foreign investors and custodians, from 2021 (October to December only that year).") +
       card("Taking effect soon", "", soon.length ? `<div class="soon">${soon.map((e) => `<div><b>${toDMY(String(e.effective_on))}</b>${esc(e.title)} <span class="src-tag">${regStatusLabel(e)}</span></div>`).join("")}</div>` : (recent.length ? `<div class="s">Nothing scheduled. Most recent rules:</div><div class="soon">${recent.map((e) => `<div><b>${toDMY(String(e.issued_on))}</b>${esc(e.title)} <span class="src-tag">${regStatusLabel(e)}</span></div>`).join("")}</div>` : '<div class="s">Nothing scheduled.</div>'), "");
   }
   if (state.tab === "gift" && $("regx-sum")) {
@@ -5595,7 +5537,7 @@ function renderHome() {
   const ry = H.rules_by_year || [];
   const rCur = ry.find((r) => r.y === CYr)?.n || 0;
   cards.push({ go: "regulation", view: "regyear", h: "Rule changes", k: `${nfmt(rCur)} <small>official documents in ${CYr}</small>`, s: "Documents that change the rules for foreign investment. 2021 covers October to December.",
-    body: vbars(ry.map((r) => ({ v: r.n, l: String(r.y), t: `${r.y}: ${r.n} rule documents`, a: () => { Object.assign(regs, { regulator: "", instrument: "", doc: "", q: "", soon: false, year: String(r.y), n: 50 }); setTab("regulation"); renderRegs(); toTop(); } })), { color: "var(--bar)" }), more: "Open Regulation" });
+    body: vbars(ry.map((r) => ({ v: r.n, l: String(r.y), t: `${r.y}: ${r.n} rule documents`, a: () => { Object.assign(regs, { regulator: "", instrument: "", doc: "", q: "", soon: false, year: String(r.y), n: REG_N }); setTab("regulation"); renderRegs(); toTop(); } })), { color: "var(--bar)" }), more: "Open Regulation" });
   // Registrations: FPI and GIFT City
   const ry2 = (H.reg_by_year || []).filter((r) => r.y >= CYr - 4), gy = (H.gift_by_year || []).filter((r) => r.y >= 2019);
   cards.push({ go: "directory", h: "FPI registrations", k: `${nfmt(H.reg_total)} <small>registered FPIs</small>`,
@@ -5609,7 +5551,7 @@ function renderHome() {
     const c = cards[el.dataset.hc];
     const open = () => {
       if (c.view === "big") { clearView(); $("preset").value = "y" + CYr; applyPreset(); state.sort = "big"; $("stage").value = "firm"; render(); }
-      if (c.view === "regyear") Object.assign(regs, { regulator: "", instrument: "", doc: "", q: "", soon: false, year: String(CYr), n: 50 });
+      if (c.view === "regyear") Object.assign(regs, { regulator: "", instrument: "", doc: "", q: "", soon: false, year: String(CYr), n: REG_N });
       setTab(c.go); if (c.view === "regyear") renderRegs(); toTop();
     };
     el.onclick = open; el.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } };
@@ -8146,7 +8088,7 @@ function drawRegLib() {
     <p class="reglib-note">Links open the regulator's own pages, where you pick the current edition; the tracker does not copy their text. Titles are as given to us; "Edition checked" marks the ones whose title and date we confirmed on the regulator's site. A count shows how many tracked SEBI, RBI, DPIIT, tax and other documents mention the phrase; it is a search, not a legal mapping. Not legal advice.</p>`;
   box.querySelectorAll("[data-rg]").forEach((b) => b.onclick = () => { rl.group = b.dataset.rg; drawRegLib(); });
   const inp = $("rl-q"); inp.oninput = () => { rl.q = inp.value; const pos = inp.selectionStart; drawRegLib(); const n = $("rl-q"); n.focus(); n.setSelectionRange(pos, pos); };
-  box.querySelectorAll("[data-rk]").forEach((b) => b.onclick = () => { regs.q = b.dataset.rk; regs.n = 50; renderRegs(); const t = $("reg-body"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  box.querySelectorAll("[data-rk]").forEach((b) => b.onclick = () => { regs.q = b.dataset.rk; regs.n = REG_N; renderRegs(); const t = $("reg-body"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); });
 }
 // ---------- Withholding tax reference (domestic rates for non-residents) ----------
 function drawWht() {

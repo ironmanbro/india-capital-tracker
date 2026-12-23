@@ -4,7 +4,7 @@
  "note": "Each card is written from the text of the official instrument itself. Where an instrument only states the new rule, the 'before' column quotes an earlier official text that is named in the card's sources. Only changes whose old and new wording could both be read in an official document are included.",
  "cards": [
   {
-   "id": "fvci-fees-2026",
+   "id": "fvci-fees-2026", "rule_url": "https://www.sebi.gov.in/legal/regulations/jul-2026/securities-and-exchange-board-of-india-foreign-venture-capital-investors-amendment-regulations-2026_102779.html",
    "regulator": "SEBI",
    "instruments": ["FVCI"],
    "title": "FVCI registration, renewal and late fees move from dollars to rupees",
@@ -24,7 +24,7 @@
    ]
   },
   {
-   "id": "fvci-swagat-fi-2025",
+   "id": "fvci-swagat-fi-2025", "rule_url": "https://www.sebi.gov.in/legal/regulations/dec-2025/securities-and-exchange-board-of-india-foreign-venture-capital-investors-amendment-regulations-2025_98146.html",
    "regulator": "SEBI",
    "instruments": ["FVCI", "FPI"],
    "title": "Trusted foreign investors (SWAGAT-FI) get lighter FVCI rules",
@@ -41,7 +41,7 @@
    ]
   },
   {
-   "id": "rbi-schedule-iii-2026",
+   "id": "rbi-schedule-iii-2026", "rule_url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13483&Mode=0",
    "regulator": "RBI",
    "instruments": ["FPI"],
    "title": "Listed Indian equity opens to all non-resident individuals under Schedule III",
