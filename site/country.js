@@ -9,6 +9,7 @@ var ictCountry = (function () {
   const names = () => {
     const n = new Map(START.map((c) => [c, 0]));
     state.events.forEach((e) => { const c = countryOf(e); if (c && !/^(india|international|nordic|global)/i.test(c) && e.event_type !== "regulation") n.set(c, (n.get(c) || 0) + 1); });
+    (flows.dpiit || []).forEach((x) => { const c = x.kind === "country" && /^\d{4}/.test(x.fy) && countryName(x.name); if (c && !n.has(c)) n.set(c, 0); });
     return [...n.keys()].sort();
   };
   const monthName = (m) => `${MONTH_ABBR[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
@@ -88,11 +89,13 @@ var ictCountry = (function () {
         ${LAND.test(c) ? `<p><b>Land-border rule.</b> Investors from countries sharing a land border with India, or with owners there, may need government approval even in open sectors. Check the exact case with the sector tool.</p>` : ""}
         ${rules.map((e) => `<div class="cty-r"><span><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a><small class="sub">${toDMY(dayStr(when(e)))} · ${esc(e.source_name || "")}</small></span></div>`).join("") || none(`No rule document held here names ${cn}.`)}
         <p class="note"><button type="button" class="link" id="cty-rules">Sector limits and withholding tax rates</button>. Treaty rates are not listed here: check the treaty text with a tax adviser.</p></section>`;
-    wire();
+    wire(); map(c);
     $("cty-link").onclick = () => copyLink(`${location.origin}/countries/${slug(c)}`, $("cty-link"));
     $("cty-deals").onclick = () => { clearView(); state.country = c; render(); setTab("feed"); toTop(); };
     $("cty-rules").onclick = () => { setTab("regulation"); toTop(); };
   }
+  // The map of all countries. It is extra: the page works without it.
+  const map = (c) => Promise.all([loadScript("/world.js"), loadScript("/flowmap.js")]).then(() => ictMap.draw($("cty-map"), c, go)).catch((e) => console.error(e));
   const go = (c) => draw(c);
   return { draw, slug };
 })();

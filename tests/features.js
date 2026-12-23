@@ -31,7 +31,7 @@ const T = {
     await ctx.close();
   },
   async gift(browser, base) {
-    const { ctx, p, errs } = await open(browser, base, "/?tab=gift", () => document.querySelectorAll("#gift-hub .ftile").length === 4 && !!document.querySelector("#gift-hub-chart svg"));
+    const { ctx, p, errs } = await open(browser, base, "/?tab=gift", () => document.querySelectorAll("#gift-hub .ftile").length === 4 && !!document.querySelector("#gift-hub-chart svg") && !!dir.types);
     const r = await p.evaluate(() => {
       const tiles = [...document.querySelectorAll("#gift-hub .ftile .n")].map((x) => x.textContent.trim()), byType = (list) => (dir.types || []).filter((x) => x.category === "Fund Management" && list.includes(x.sub_category)).reduce((a, x) => a + x.n, 0);
       const d30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
