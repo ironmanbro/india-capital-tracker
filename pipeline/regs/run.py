@@ -48,7 +48,7 @@ def main(argv: list[str], stale_days: int | None = None) -> int:
             found = len(items)
             rows, seen = [], set()
             for it in items:
-                row = to_event_row(it)
+                row = it if isinstance(it, dict) else to_event_row(it)  # news rows arrive finished
                 if row and row["dedup_key"] not in seen:
                     seen.add(row["dedup_key"])
                     rows.append(row)

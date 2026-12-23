@@ -18,7 +18,7 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
   const m = await p.evaluate(() => { const y = [...new Set(flows.dpiit.filter((x) => x.kind === "country" && /^\d{4}/.test(x.fy)).map((x) => x.fy))].sort().at(-2), top = flows.dpiit.filter((x) => x.kind === "country" && x.fy === y).sort((a, b) => b.usd_m - a.usd_m)[0];
     return { lines: document.querySelectorAll(".fm .fl").length, rows: document.querySelectorAll(".fm li").length, first: document.querySelector(".fm li").textContent, want: countryName(top.name) + fmtUsd(+top.usd_m), cur: document.querySelector('.fm li [aria-current="true"]')?.dataset.m }; });
   check(m.lines === m.rows && m.first === m.want && m.cur === "Japan", "map: a line for every row, the largest first, the open country marked " + JSON.stringify(m));
-  await p.click('.fm [data-d="out"]'); await p.waitForFunction(() => /Indian companies invest/.test(document.getElementById("fm-t").textContent), null, { timeout: 15000 }); await p.click(".fm li:nth-child(1) button"); await p.waitForTimeout(800);
+  await p.click('.fm [data-d="out"]'); await p.waitForFunction(() => /Indian companies invest/.test(document.getElementById("cty-map-t").textContent), null, { timeout: 15000 }); await p.click(".fm li:nth-child(1) button"); await p.waitForTimeout(800);
   check(await p.evaluate(() => document.querySelector(".cty-h h2").textContent.startsWith(document.querySelector(".fm li button").dataset.m)) && !errs.length, "map: a click opens that country " + (errs[0] || ""));
   await browser.close(); srv.close(); console.log(bad ? `${bad} problem(s)` : "country test passed"); process.exit(bad ? 1 : 0);
 })();
