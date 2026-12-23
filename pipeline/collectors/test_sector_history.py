@@ -30,6 +30,21 @@ class Stamps(unittest.TestCase):
             sector.fortnight_stamps = orig
         self.assertEqual([h["stamp"] for h in got], ["Nov152026", "Oct152026", "Sep302026"])
 
+    def test_june_and_july_are_found_under_either_spelling(self):
+        published = {"July312026", "Jul152026", "June302026"}
+        def fake(stamp):
+            if stamp not in published:
+                raise ValueError("No tables found")
+            return [{"Sectors": "Banks"}]
+        orig = sector.fortnight_stamps
+        sector.fortnight_stamps = lambda n, today=None: orig(n, dt.date(2026, 7, 31))
+        try:
+            got = sector.fetch_history(3, fetch=fake)
+        finally:
+            sector.fortnight_stamps = orig
+        self.assertEqual([(h["stamp"], h["as_of"]) for h in got],
+                         [("July312026", "2026-07-31"), ("Jul152026", "2026-07-15"), ("June302026", "2026-06-30")])
+
 
 if __name__ == "__main__":
     unittest.main()
