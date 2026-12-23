@@ -207,9 +207,9 @@ const T = {
     await p.goto(base + "/investors/no-such-firm"); await p.waitForFunction(() => state.urlReady); await p.evaluate(() => { state.holdReady = true; state.events = [{ id: 1, parties: [], event_types: [], title: "x", url: "https://example.test", source: "news", published_at: new Date().toISOString(), fetched_at: new Date().toISOString() }]; });
     await p.waitForSelector("#tear:not([hidden]) h1", { timeout: 15000 }); check(/No investor found/.test(await g("#tear h1")), "an unknown slug shows a clear not-found message");
     check(!errs.length, "no script errors (tear sheet)" + (errs.length ? ": " + errs[0] : "")); await ctx.close();
-    // no LEI file: honest badge
+    // no LEI file: no badge
     const r2 = await open(browser, base, "/investors/acme-capital-test"); await inject(r2.p); await r2.p.waitForSelector("#ts-sheet h1", { timeout: 20000 });
-    check(await r2.p.$eval(".ts-b.off", (e) => /LEI not found/.test(e.textContent)), "without a GLEIF match the badge says LEI not found (nothing invented)"); await r2.ctx.close();
+    check(!await r2.p.$(".ts-b.lei"), "without a GLEIF match no LEI badge is shown (nothing invented)"); await r2.ctx.close();
   },
   // Clerk is replaced by a stand-in script; this checks our side of the owner sign-in.
   async owner(browser, base) {

@@ -26,11 +26,11 @@ var ictMap = (function () {
     const line = (x) => {
       const at = AT[x.c]; if (!at) return "";
       const [a, b] = [X(at[0]), Y(at[1])], d = Math.hypot(IN[0] - a, IN[1] - b), w = 1.5 + 7 * Math.sqrt(x.v / max), cx = (a + IN[0]) / 2, cy = Math.max(6, (b + IN[1]) / 2 - d * .22);
-      return `<g data-m="${esc(x.c)}" class="${on(x.c) ? "on" : ""}" data-tip="${esc(`${x.c}: ${fmtUsd(x.v)} (${when})`)}"><path class="fl" pathLength="1" stroke-width="${w.toFixed(1)}" d="M${a.toFixed(1)} ${b.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${IN[0].toFixed(1)} ${IN[1].toFixed(1)}"/><circle class="dot" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="4"/><circle class="hit" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="14"/></g>`;
+      return `<g data-m="${esc(x.c)}" class="${on(x.c) ? "on" : ""}" data-tip="${esc(`${x.c}: ${fmtUsd(x.v)} (${when})`)}"><path class="fl" pathLength="1" stroke-width="${w.toFixed(1)}" d="M${a.toFixed(1)} ${b.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${IN[0].toFixed(1)} ${IN[1].toFixed(1)}"/><circle class="dot" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="4"/><circle class="hit" cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${isPhone() ? 26 : 14}"/></g>`;
     };
     el.innerHTML = `<section class="fm watch" aria-labelledby="${el.id}-t" style="--fc:var(${dir === "in" ? "--c-in" : "--c-out"});--from:${dir === "in" ? 1 : -1}"><div class="fm-h"><div><h3 id="${el.id}-t">${dir === "in" ? "Where FDI into India comes from" : "Where Indian companies invest"}</h3><span class="sub">${dir === "in" ? `FDI equity, ${esc(when)}, the ten largest countries (${src})` : `Money committed, ${esc(when)}, the largest countries (${src})`}</span></div>
         <div class="seg" role="group" aria-label="Direction"><button type="button" data-d="in" aria-pressed="${dir === "in"}">Money in</button><button type="button" data-d="out" aria-pressed="${dir === "out"}">Money out</button></div></div>
-      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map: ${esc(r.map((x) => `${x.c} ${fmtUsd(x.v)}`).join(", "))}">${land}${r.map(line).join("")}<circle cx="${IN[0]}" cy="${IN[1]}" r="6" fill="var(--ink)"/></svg>
+      <svg viewBox="${isPhone() ? `150 0 780 ${H}` : `0 0 ${W} ${H}`}" role="img" aria-label="Map: ${esc(r.map((x) => `${x.c} ${fmtUsd(x.v)}`).join(", "))}">${land}${r.map(line).join("")}<circle cx="${IN[0]}" cy="${IN[1]}" r="6" fill="var(--ink)"/></svg>
       <ol>${r.map((x) => `<li><button type="button" data-m="${esc(x.c)}" aria-current="${on(x.c)}"><span>${esc(x.c)}</span><b class="num">${fmtUsd(x.v)}</b></button></li>`).join("")}</ol></section>`;
     const box = el.firstChild; box.classList.add("go"); setTimeout(() => box.classList.remove("go"), 1200);
     wire(el, cur, go);

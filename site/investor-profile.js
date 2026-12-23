@@ -31,6 +31,10 @@
     }));
   }
 
+  // The firm key also covers its subsidiaries, so a legal entity is used only when it carries the firm's own name:
+  // "Bcp Topco Ix" must never head Blackstone's sheet.
+  function leiFor(p) { var e = leiMap.get(p.key) || null; return e && baseKey(e.legalName) === baseKey(p.name) ? e : null; }
+
   // ---- aggregator ----
   function sideOf(e, key) {
     var ps = e.parties && e.parties.length ? e.parties : e.investor ? [{ name: e.investor, role: "investor" }] : [];
@@ -107,7 +111,7 @@
     return {
       updated: updated, changes: changes(key),
       key: key, slug: slugOf(key), name: name, aka: n ? Array.from(n.names.keys()).map(cleanName).filter(function (x, i, a) { return x && x !== name && a.indexOf(x) === i; }).slice(0, 6) : [],
-      country: (w && w.country) || (reg && reg.country ? countryName(reg.country) : "") || (storyCountry ? countryName(storyCountry[0]) : ""),
+      country: (w && w.country) || (storyCountry ? countryName(storyCountry[0]) : "") || (reg && reg.country ? countryName(reg.country) : ""),
       hq: (w && w.headquarters) || "", website: w && /^https?:\/\//.test(w.website || "") ? w.website : "", parent: (w && (w.owner || w.parent)) || "", founded: w && w.inception ? String(w.inception).slice(0, 4) : (w && w.site_founded) || "",
       fpi: reg ? { category: reg.category || "", sub: reg.sub_category || "", regNo: reg.reg_no || "", year: reg.reg_year || null, validUpto: reg.valid_upto || "", status: reg.status || "" } : null,
       metrics: { disclosed: disclosed.length, deals: deals.length, stakes: holds.length, topSector: top, since: since },
@@ -133,9 +137,9 @@
     var initials = legal.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase() || "?";
     var place = [lei && lei.headquarters && lei.headquarters.city ? smartCase(lei.headquarters.city) : p.hq, p.country].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(", ");
     var badges = [
-      lei ? '<span class="ts-b lei" title="Legal Entity Identifier, from GLEIF">LEI ' + esc(lei.lei) + "</span>" : '<span class="ts-b off" title="No exact legal-name match in GLEIF, so none is shown">LEI not found</span>',
+      lei ? '<span class="ts-b lei" title="Legal Entity Identifier, from GLEIF">LEI ' + esc(lei.lei) + "</span>" : "",
       place ? '<span class="ts-b">' + esc(place) + "</span>" : "",
-      f ? '<span class="ts-b reg" title="' + esc(f.sub || "SEBI-registered foreign portfolio investor") + '">NSDL ' + (f.category ? "Cat " + esc(f.category) + " " : "") + "FPI" + (f.status && f.status !== "Registered" ? " · " + esc(f.status) : "") + "</span>" : '<span class="ts-b off" title="Not matched by name to the NSDL FPI register">Not in NSDL FPI register</span>',
+      f ? '<span class="ts-b reg" title="' + esc(f.sub || "SEBI-registered foreign portfolio investor") + '">NSDL ' + (f.category ? "Cat " + esc(f.category) + " " : "") + "FPI" + (f.status && f.status !== "Registered" ? " · " + esc(f.status) : "") + "</span>" : p.fpiGroup ? '<span class="ts-b reg" title="FPIs in NSDL\'s register whose name starts with this name">' + nfmt(p.fpiGroup) + " registered FPI" + (p.fpiGroup === 1 ? "" : "s") + " under this name</span>" : '<span class="ts-b off" title="No FPI in NSDL\'s register has exactly this name. Its funds may be registered under other names.">No FPI matched by name</span>',
       (ifsca || []).slice(0, 2).map(function (x) { return '<span class="ts-b reg" title="IFSCA directory">IFSCA · ' + esc(x.sub_category || x.category) + "</span>"; }).join(""),
       p.website ? '<a class="ts-b link" href="' + safeUrl(p.website) + '" target="_blank" rel="noopener">' + esc(p.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")) + " ↗</a>" : ""].join("");
     var m = p.metrics, kpi = function (l, v, s) { return '<div class="ts-k"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + s + "</div></div>"; };
@@ -234,7 +238,7 @@
         });
       });
       function notFound() { document.title = "Investor not found · Indian Capital Tracker"; body.innerHTML = '<div class="ts"><h1 tabindex="-1">No investor found for “' + esc(String(target)) + '”</h1><p class="ts-none">It may be spelled differently, or no story or filing names it yet. <a href="/" data-home>Go to the tracker</a>.</p></div>'; }
-      current = p; if (window.savePager) savePager(p.key, p.name); var lei = leiMap.get(key) || null, found = null, extra = null;
+      current = p; if (window.savePager) savePager(p.key, p.name); var lei = leiFor(p), found = null, extra = null;
       // Redrawn when late data arrives, so the brief is put back each time.
       var draw = function () {
         var note = function (t) { body.querySelector("#ts-sheet").insertAdjacentHTML("afterbegin", '<p class="ts-none" role="status">' + t + "</p>"); };
@@ -243,9 +247,11 @@
         if (state.holdFailed) note("Holdings did not load, so stakes shown here are not complete. Reload to try again.");
       };
       draw();
+      if (!p.fpi && p.name.length > 2) api("fpi_registry?select=reg_no&status=eq.Registered&limit=1000&name=ilike." + encodeURIComponent(p.name.replace(/[*%_,()]/g, " ").trim() + " *"))
+        .then(function (rows) { if (current && current.key === p.key && Array.isArray(rows) && rows.length) { p.fpiGroup = rows.length; draw(); } }).catch(function () {});
       if (!state.eventsAll) ready(true).then(function (ok) {
         if (!ok || current !== p) return;
-        var q = profile(p.key); if (q) { q.gift = p.gift; q.updated.fpi = q.updated.fpi || p.updated.fpi; p = current = q; }
+        var q = profile(p.key); if (q) { q.gift = p.gift; q.fpiGroup = p.fpiGroup; q.updated.fpi = q.updated.fpi || p.updated.fpi; p = current = q; }
         draw();
       });
       brief(key, p.slug).then(function (row) {

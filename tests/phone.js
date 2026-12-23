@@ -10,7 +10,7 @@ function findCutOff() {
   const out = new Set(), vw = innerWidth, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = w.nextNode());) {
     const e = n.parentElement, tx = n.textContent.trim();
-    if (!tx || e.closest("script,style,select,option,.sr,.skip,#sr-status") || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    if (!tx || e.closest("script,style,select,option,.sr,.sr-only,.skip,#sr-status") || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect(); if (q.width < 2 || q.height < 2) continue;
     for (let a = e; a && a !== document.documentElement; a = a.parentElement) {
       const s = getComputedStyle(a), r = a.getBoundingClientRect();

@@ -441,7 +441,8 @@ body.anon .ovbanner{display:flex;align-items:center;justify-content:space-betwee
 .bk .m{color:var(--muted);font-size:0.75rem}
 .bmore{width:100%;margin-top:2px}
 /* Floating notice */
-#q,#dq,#iq2{display:none!important}
+#q{display:none!important}
+#cty-map:empty{min-height:410px}#ahead:has(>.skl){min-height:545px}#tab-filings:not(:has(.ftable-wrap)) #ipo{display:none}
 @media (max-width:700px){.filterbar:not(.open) .filters > #ftoggle{margin-left:auto}}
 .totop{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--glass),var(--panel);color:var(--ink);box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;z-index:30;transition:opacity .2s,transform .2s}
 html.js .totop{opacity:0;pointer-events:none;transform:translateY(10px)}
@@ -1836,8 +1837,10 @@ html:root:not(#a):not(#b) .subtabs{scroll-margin-top:var(--topbar-h)}
 .digest{list-style:none;margin:0;padding:0}
 .digest li{padding:10px 0;border-bottom:1px solid var(--line);font-size:0.875rem;line-height:1.55}.digest li:last-child{border-bottom:0}
 .ovh .reset{height:30px;min-height:0;padding:0 12px;border-radius:6px}
-#ov-deals .ovrow.dl{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
-#ov-deals .ovrow.dl:last-of-type{border-bottom:0}
+#ov-deals .ovrow.dl{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+#ov-deals .ovrow.dl:last-of-type{border-bottom:0}#ov-deals .ovrow.dl>.amt-tag{grid-column:2;justify-self:start;margin-left:0}
+.day-h{margin:14px 0 8px;font-size:.8125rem;font-weight:600;color:var(--muted)}.day-h:first-child{margin-top:0}
+@media (min-width:701px){#tfseg [data-v=custom]{display:none}}
 .rk{flex:none;width:18px;text-align:right;font:500 0.75rem var(--font-mono,"Geist Mono",monospace);color:var(--muted)}
 #ov-deals .dl .t{font-size:0.8438rem}#ov-deals .dl .sub{font-size:0.75rem}
 #ov-chart-card{margin-bottom:12px}
@@ -2474,6 +2477,35 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) :is(.ftoggle,.msheet-btn){background-image:var(--select-arrow)!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:12px!important;align-items:center}
   /* Rule cards: less small print above the title */
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .regcard .meta{gap:4px 6px!important}
+  /* Long lists: two or three lines a row, the rest on a tap */
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard tr:has(>td[data-label="Avg price"]):not(.mx)>td:is([data-label=Exchange],[data-label=Country],[data-label="FPI category"],[data-label="GIFT City"],[data-label=Quantity],[data-label="Avg price"]){display:none!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard tr:has(>td[data-label="Avg price"]){cursor:pointer;gap:2px 12px!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard tr:has(>td[data-label="Avg price"])>td:first-child{order:-2;font-size:.75rem!important;color:var(--muted)}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard tr:has(>td[data-label="Avg price"])>td:is([data-label="Foreign investor"],[data-label="Company invested in"]){grid-column:1/-1}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard tr:has(>td[data-label="Avg price"])>td[data-label="Foreign investor"]{order:-1;font-weight:600;font-size:.875rem!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard tr:has(>td[data-label="Avg price"])>td:is([data-label="Foreign investor"],[data-label="Company invested in"],[data-label=Side],[data-label=Value])::before{content:none!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard tr:has(>td[data-label="Avg price"])>td a{min-height:0!important;position:relative}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard tr:has(>td[data-label="Avg price"])>td a::after{content:"";position:absolute;inset:-6px 0}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.mcard tr:has(>td[data-label="Avg price"])>td[data-label=Value]{font-weight:600}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.t-fpi tr.r:not(.open)>td:is(.h-type,.h-valid){display:none!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.t-fpi tr.r>td.h-status:has(.stat:not(.late):not(.bad)){display:none!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table:is(.t-fpi,.t-ifsc) tr.r>td:is(.h-cat,.fwhen:not(.h-valid))::before{content:none!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table:is(.t-fpi,.t-ifsc) tr.r>td.fwhen small{display:inline!important;margin-left:6px}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.t-ifsc tr.r>td.h-type{display:none!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) table.t-ifsc tr.r>td.fwhen{grid-column:1/-1}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #investors table.ivt tr[data-k]>td:nth-child(4){display:none!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .secbar{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin-left:-14px;margin-right:-14px;padding:0 14px}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .secbar button{flex:none;min-height:44px!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #fpi-dailyctl:not([data-custom]) :is(.datef,#fpreset){display:none!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .regcard .title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #feed .scard:not(.mx){position:relative}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #feed .scard:not(.mx)::after{content:""!important;position:absolute;right:16px;bottom:18px;width:8px;height:8px;margin:0!important;border:solid var(--muted);border-width:0 2px 2px 0;rotate:45deg}
+  /* Room kept for parts that arrive late, so the page does not jump */
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #tape-cells:has(>.tc:empty){min-height:520px}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #cty-map:empty{min-height:690px}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #ahead:has(>.skl){min-height:700px}
+  /* Investors has its own Filters button; the news one shows only while a news filter is on. */
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .filterbar.noq:not(.open):not(.on){display:none}
   /* Bottom bar */
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .gnav{border-radius:20px!important;box-shadow:0 6px 24px rgba(10,20,45,.18)!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .gnav button[aria-current],html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .gnav button.on,html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .gnav button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 14%,transparent)!important;color:var(--accent)!important}
@@ -2601,7 +2633,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
   <section id="tab-overview">
     <div class="newbar" id="newbar" role="status" hidden></div>
     <section class="tape" id="ov-tape" aria-label="Morning tape"><span class="tape-beam" aria-hidden="true"></span>
-      <div class="tape-h"><b>Morning tape</b><span>Reviewed daily 9:00 AM IST</span><span id="tape-ts"></span></div>
+      <div class="tape-h"><b>Morning tape</b><span id="tape-rev">Reviewed daily 9:00 AM IST</span><span id="tape-ts"></span></div>
       <div class="tape-cells" id="tape-cells"><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div></div>
     </section>
     <div class="hero" id="ov-hero">
@@ -2699,7 +2731,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
 
   <section id="tab-flows" hidden>
     <p class="takeaway" id="fl-take" hidden></p>
-    <p class="sub" style="margin:0 0 12px">Money moving into and out of India in aggregate. FPI figures are daily from NSDL (in the currency you chose, with a second currency in brackets); FDI figures are by financial year from DPIIT's quarterly fact sheet (reported in US$, shown in the currency you chose).</p>
+    <p class="sub" style="margin:0 0 12px">FPI figures: daily, from NSDL. FDI figures: by financial year, from DPIIT.</p>
 
     <div id="fl-nav"></div>
     <div class="tsum" id="fl-sum"></div>
@@ -2709,7 +2741,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
     <div class="seg viewseg" role="group" aria-label="View" id="fpiview"><button type="button" data-v="d" aria-pressed="true">Daily</button><button type="button" data-v="m" aria-pressed="false">Monthly</button><button type="button" data-v="q" aria-pressed="false">Quarterly</button><button type="button" data-v="y" aria-pressed="false">Yearly</button></div>
     <div id="fpi-dailyctl">
     <div class="filters fperiod" aria-label="FPI period">
-      <div class="tfseg" id="tfseg" role="group" aria-label="Period"><button type="button" data-v="30">30D</button><button type="button" data-v="90">90D</button><button type="button" data-v="ytd">YTD</button><button type="button" data-v="fy">FY</button><button type="button" data-v="all">All</button></div>
+      <div class="tfseg" id="tfseg" role="group" aria-label="Period"><button type="button" data-v="30">30D</button><button type="button" data-v="90">90D</button><button type="button" data-v="ytd">YTD</button><button type="button" data-v="fy">FY</button><button type="button" data-v="all">All</button><button type="button" data-v="custom">Dates</button></div>
       <select id="fpreset" aria-label="Period">
         <option value="30">Last 30 days</option>
         <option value="90" selected>Last 3 months</option>
@@ -2872,18 +2904,18 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
         <button data-v="fpi" aria-pressed="true">FPIs (NSDL)</button><button data-v="ifsca" aria-pressed="false">GIFT City</button>
       </div>
     </div>
+    <h2 class="sr-only">Registered entities</h2>
     <div class="ftiles" id="dir-tiles"></div>
     <div class="dr-main">
+    <input type="search" id="dq" class="iv-q" placeholder="Search FPI name or registration number…" aria-label="Search FPIs" autocomplete="off"><input type="search" id="iq2" class="iv-q" hidden placeholder="Search entity or fund name…" aria-label="Search GIFT City (IFSC) entities" autocomplete="off">
     <div class="qviews" id="dqviews" role="group" aria-label="Quick views"></div>
     <div class="qviews" id="gqviews" role="group" aria-label="Quick views" hidden></div>
     <div class="filters" id="dir-fpi-filters">
-      <input type="search" id="dq" placeholder="Search FPI name or registration number…" aria-label="Search FPIs" autocomplete="off">
       <select id="dcountry-f" aria-label="Country"><option value="">All countries</option></select>
       <select id="dcat-f" aria-label="Category"><option value="">Category I and II</option><option value="I">Category I</option><option value="II">Category II</option></select>
       <select id="dyear-f" aria-label="Year registered"><option value="">Any year</option></select>
     </div>
     <div class="filters" id="dir-ifsca-filters" hidden>
-      <input type="search" id="iq2" placeholder="Search entity or fund name…" aria-label="Search GIFT City (IFSC) entities" autocomplete="off">
       <select id="icat2" aria-label="Category"></select>
       <select id="itype2" aria-label="Type"><option value="">All types</option></select>
       <button class="reset" id="leads-csv" type="button" hidden title="Only visible to you">Download all (CSV)</button>
@@ -3007,6 +3039,8 @@ async function apiRaw(path, opts = {}) {
 }
 
 // e.g. "26 Oct 2026, 1:15 am"
+const REVIEW_LATE = 36 * 36e5;   // the news review runs daily; past this the site says it is late
+const dealLine = (e) => e.investor && e.target ? (e.event_type === "exit" ? `${e.investor} sold ${e.target}` : `${e.investor} → ${e.target}`) : e.title;
 const istTime = (iso) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
 
 function ago(iso) {
@@ -3135,8 +3169,8 @@ async function refresh() {
     state.eventsAll = true;                            // the investor tear sheet redraws once older stories are in
     state.runs = runs;
     state.latest = Object.fromEntries(latest.map((r) => [r.source, r.finished_at]));
-    // Show the newest collection run, not the (rarely run) review pass.
-    state.lastReview = Object.values(state.latest).reduce((a, t) => (!a || new Date(t) > new Date(a) ? t : a), null);
+    // News appears only after the review, so "News" is dated by the review run alone, never by another collector.
+    state.lastReview = state.latest.review || null;
     // One draw once both are in: every US$ figure uses the exchange rate that comes with the flows (usdInr), so drawing earlier
     // would show amounts that change a moment later.
     await flowsReady;
@@ -3228,6 +3262,7 @@ function drawFilters() {
   const q = $("q").value.trim();
   if (q) add(`“${q}”`, () => { $("q").value = ""; });
   const n = filtered().length;
+  document.querySelector(".filterbar").classList.toggle("on", chips.length > 0);
   $("fchips").innerHTML = chips.length ? `<span><b>${n.toLocaleString("en-IN")}</b> ${n === 1 ? "story" : "stories"}</span>` +
     chips.map((c, i) => `<button type="button" data-chip="${i}" aria-label="Remove filter: ${esc(c[0])}">${esc(c[0])} ✕</button>`).join("") +
     `<button type="button" class="clr" data-chip="all">Clear all</button>` : "";
@@ -3551,6 +3586,8 @@ function renderFeed() {
   const sig = `${rows.length}:${rows[0]?.id}:${state.sort}`;
   if (feedPage.sig !== sig) { feedPage.sig = sig; feedPage.n = 50; }
   const left = rows.length - feedPage.n;
+  let day = "";
+  const byDay = state.sort !== "big", dayHead = (e) => { const d = istDay(e.published_at || e.fetched_at); if (!byDay || d === day) return ""; day = d; return `<h3 class="day-h">${d === istDay(new Date()) ? "Today, " : ""}${toDMY(d)}</h3>`; };
   $("feed").innerHTML = rows.slice(0, feedPage.n).map((e) => {
     const who = e.parties.length
       ? `<span>${e.parties.map((p) => `<strong>${firmLink(p.name)}</strong>${p.role && p.role !== "other" ? ` (${esc(p.role)})` : ""}`).join(", ")}</span>`
@@ -3564,7 +3601,7 @@ function renderFeed() {
       esc(e.source_name || e.source),
       ago(e.published_at || e.fetched_at),
     ].filter(Boolean).join("&nbsp;· ");
-    return `<article class="card scard">
+    return `${dayHead(e)}<article class="card scard">
       <div>
         <div class="meta">${isNew(e) ? `<span class="newtag">New</span>` : ""}${typePills(e)}${stageTag(e)}${presTag(e)}${promTag(e)}</div>
         <div style="margin:4px 0"><a class="title" href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a></div>
@@ -3604,6 +3641,7 @@ const ALIAS = {
   "bessemer": "bessemer venture partners", "macquarie asset": "macquarie", "panthera": "panthera growth partners",
   "general atlantic singapore": "general atlantic", "bofa": "bank of america", "citi": "citigroup",
   "nps korea": "national pension service of korea", "national pension service": "national pension service of korea",
+  "gqg": "gqg partners", "gqg partners emerging markets equity fund": "gqg partners", "goldman sachs trust ii goldman sachs gqg partners intl opportunities fund": "gqg partners",
   "ihc": "international holding company", "ta": "ta associates",
   // Group entities that the exchange files name separately; checked against the stories on 26-Nov-26. Funds run by these firms stay separate.
   "goldman sachs bank europe se - odi": "goldman sachs", "goldman sachs bank europe se": "goldman sachs", "goldman sachs bank europese": "goldman sachs",
@@ -3943,11 +3981,14 @@ function rangeLabel(r) {
   return r.from === "2000-01-01" ? `up to ${toDMY(r.to)}` : `${toDMY(r.from)} to ${toDMY(r.to)}`;
 }
 
+// Hybrid, mutual fund and AIF units: shown when equity and debt alone do not add up to the total.
+const otherSeg = (d, sep) => { const o = d.Total - d.Equity - d.Debt; return Math.abs(o) >= 1 ? `${sep}Other ${crore(o)}` : ""; };
+
 function renderFlowTiles() {
   const r = flowRange(), all = flows.daily, d = all.filter((x) => inDays(x.day, r)), last = all[all.length - 1];
   const t = [];
   if (last) {
-    t.push(tile(`FPI net, ${toDMY(last.day)}`, crore(last.Total), `Equity ${crore(last.Equity)} · Debt ${crore(last.Debt)}`, Math.sign(last.Total)));
+    t.push(tile(`FPI net, ${toDMY(last.day)}`, crore(last.Total), `Equity ${crore(last.Equity)} · Debt ${crore(last.Debt)}${otherSeg(last, " · ")}`, Math.sign(last.Total)));
     // Daily figures where we have them; before daily history starts, whole months from the monthly report.
     const start = all[0].day, sum = (k) => d.reduce((a, x) => a + x[k], 0);
     const early = flows.monthly.filter((m) => !m.partial && m.month < start.slice(0, 8) + "01" && inMonths(m.month, r));
@@ -3956,7 +3997,7 @@ function renderFlowTiles() {
     if (d.length || !early.length) parts.push(`${d.length} trading day${d.length === 1 ? "" : "s"}`);
     if (early.length) parts.push(`${d.length ? "plus " : ""}${early.length} full month${early.length === 1 ? "" : "s"} before ${toDMY(start)}`);
     else parts.push(`Equity ${crore(sum("Equity"))}`);
-    t.push(tile(`FPI net, ${rangeLabel(r)}`, crore(ps), parts.join(" · "), Math.sign(ps)));
+    t.push(tile(`FPI net, ${rangeLabel(early.length ? { ...r, from: early.map((m) => m.month).sort()[0].slice(0, 7) + "-01" } : r)}`, crore(ps), parts.join(" · "), Math.sign(ps)));
     const y = last.day.slice(0, 4), ys = flows.monthly.filter((x) => x.month.startsWith(y)).reduce((a, x) => a + x.net, 0);
     t.push(tile(`FPI net, ${y} so far`, crore(ys), `All segments, Jan–${MON[+last.day.slice(5, 7) - 1]}`, Math.sign(ys)));
   }
@@ -4165,6 +4206,7 @@ document.querySelectorAll("#dseg button").forEach((b) => b.onclick = () => {
 function renderFlows() {
   if (!flows.loaded || state.tab !== "flows") return;
   const r = flowRange();
+  $("fpi-dailyctl").toggleAttribute("data-custom", $("fpreset").value === "custom");
   if ($("fpreset").value !== "custom") { $("ffrom").value = r.from === "2000-01-01" ? "" : r.from; $("fto").value = r.to; }
   ["ffrom", "fto"].forEach((id) => { if (document.activeElement !== $(`${id}-txt`)) $(`${id}-txt`).value = toDMY($(id).value); });
   $("fcover").textContent = `Data available: FPI daily from ${flows.daily.length ? toDMY(flows.daily[0].day) : "—"}, FPI monthly from ${flows.monthly.length ? monLabel(flows.monthly[0].month) : "—"}. Earlier dates show nothing yet; history grows every trading day.`;
@@ -5376,7 +5418,7 @@ function renderSources() {
   });
   const ns = state.latest?.nsdl_flows, un = $("ub-nsdl");
   if (un) { un.textContent = `NSDL ${ns ? ago(ns) : "–"}`; un.title = ns ? `NSDL flows collected ${istTime(ns)} IST` : ""; }
-  const dot = document.querySelector(".ub-dot"); if (dot) dot.classList.toggle("stale", [ns, state.lastReview].some((t) => !t || Date.now() - new Date(t) > 3 * 864e5));
+  const dot = document.querySelector(".ub-dot"); if (dot) dot.classList.toggle("stale", [[ns, 3 * 864e5], [state.lastReview, REVIEW_LATE]].some(([t, max]) => !t || Date.now() - new Date(t) > max));
 }
 
 // Putting identical HTML back replays the cards' fade-in, which shows as flicker. These blocks are re-rendered
@@ -5450,7 +5492,7 @@ function drawTabSums() {
   if (state.tab === "gift" && $("regx-sum")) {
     const gy2 = (H.gift_by_year || []).filter((r) => r.y >= 2019), cats = H.gift_by_cat || [];
     $("regx-sum").innerHTML = card("GIFT City", `${nfmt(H.gift_total)} <small>entities regulated by IFSCA</small>`, hrows(cats.slice(0, 8).map((c) => ({ l: c.c, v: c.n, r: nfmt(c.n), c: "var(--bar)", t: `${c.c}: ${nfmt(c.n)} entities. Lists them`, a: () => { dir.new30 = false; selSet("icat2", c.c); selFire("icat2"); $("dir-ifsca-filters").scrollIntoView({ block: "center" }); } }))), "By licence category. Click a bar to list them.") +
-      card("New entities by year", "", vbars(gy2.map((r) => ({ v: r.n, l: `'${String(r.y).slice(2)}`, t: `${r.y}: ${nfmt(r.n)} new GIFT City entities`, dim: r.y === CYr })), { color: "var(--bar)" }), "Entities by IFSCA registration year. The lighter bar is the year in progress.");
+      card("New entities by year", "", vbars(gy2.map((r) => ({ v: r.n, l: `'${String(r.y).slice(2)}`, t: `${r.y}: ${nfmt(r.n)} new GIFT City entities`, dim: r.y === CYr })), { color: "var(--bar)" }), "All kinds of entity, including jewellers and metals firms, by IFSCA registration year. The lighter bar is the year in progress.");
   } else if (state.tab === "directory" && $("regx-sum")) {
     const ry = (H.reg_by_year || []).filter((r) => r.y >= CYr - 4), cat = H.reg_by_cat || {};
     $("regx-sum").innerHTML = card("FPI register", `${nfmt(H.reg_total)} <small>registered FPIs · Category I ${nfmt(cat.I)} · Category II ${nfmt(cat.II)}</small>`,
@@ -5590,7 +5632,7 @@ function renderAlerts() {
   const soon = state.events.filter((e) => e.event_type === "regulation" && e.effective_on && String(e.effective_on) >= today && (new Date(e.effective_on) - now) / 864e5 <= 14).sort((a, b) => String(a.effective_on).localeCompare(String(b.effective_on)));
   if (soon.length) items.push({ k: "Rules", t: `${soon.length} rule${soon.length === 1 ? "" : "s"} take effect in the next 14 days`, s: `${toDMY(String(soon[0].effective_on))}: ${soon[0].title}`, go: "regulation", tone: "warn" });
   const big = state.events.filter((e) => now - new Date(e.published_at || e.fetched_at) < 3 * 864e5 && FIRM.has(e.deal_stage) && isNamedDeal(e) && (amountCr(e)?.cr || 0) >= 500).sort((a, b) => amountCr(b).cr - amountCr(a).cr);
-  if (big.length) items.push({ k: "Deals", t: `${big.length} large deal${big.length === 1 ? "" : "s"} of ₹500 cr or more in the last 3 days`, s: `${big[0].investor} → ${big[0].target}: ${fmtCr(amountCr(big[0]).cr)}`, go: "feed", tone: "info" });
+  if (big.length) items.push({ k: "Deals", t: `${big.length} large deal${big.length === 1 ? "" : "s"} of ₹500 cr or more in the last 3 days`, s: `${dealLine(big[0])}: ${fmtCr(amountCr(big[0]).cr)}`, go: "feed", tone: "info" });
   const dueSoon = fw.data && (fw.data.expiring || []).filter((r) => r.valid_upto && (new Date(r.valid_upto) - now) / 864e5 <= 7).length;
   if (dueSoon) items.push({ k: "FPI register", t: `${dueSoon} FPI registration${dueSoon === 1 ? "" : "s"} expire within 7 days`, s: "Renewal is due; late fees apply after expiry", go: "directory", tone: "warn" });
   state.homeAlerts = items; try { renderDigest(); } catch {}
@@ -5732,17 +5774,17 @@ function renderTape() {
   const box = $("tape-cells"); if (!box || !state.events.length) return;
   const d = flows.daily, last = d[d.length - 1], cells = [];
   const cell = (l, v, s, tone) => `<div class="tc"><div class="l">${l}</div><div class="v ${tone || ""}">${v}</div><div class="s2">${s}</div></div>`;
-  cells.push(last ? cell(`Net FPI flow · ${toDMY(last.day)}`, `${crore(last.Total)}`, `Equity ${crore(last.Equity)}<br>Debt ${crore(last.Debt)} ${gradePill("A", "Grade A: NSDL daily FPI figures")}`, last.Total < 0 ? "out" : "in")
+  cells.push(last ? cell(`Net FPI flow · ${toDMY(last.day)}`, `${crore(last.Total)}`, `Equity ${crore(last.Equity)}<br>Debt ${crore(last.Debt)}${otherSeg(last, "<br>")} ${gradePill("A", "Grade A: NSDL daily FPI figures")}`, last.Total < 0 ? "out" : "in")
     : flows.loaded ? cell("Net FPI flow", "–", "No NSDL figures yet")
     : cell("Net FPI flow", "–", `The NSDL figures did not load. <button type="button" class="link" data-retry-flows>Try again</button>`));
   const dl = tapeDeal();
-  cells.push(dl ? cell(`Largest disclosed deal · ${dl.w}`, amtTag(dl.e), `${newPill(dl.e)}<a href="${safeUrl(dl.e.url)}" target="_blank" rel="noopener">${esc((dl.e.investor && dl.e.target ? `${dl.e.investor} → ${dl.e.target}` : dl.e.title).replace(/^(.{90}\S*)\s.*$/, "$1…"))}</a> ${gradePill(srcOf(dl.e)[1] === "news" ? "C" : "A")}`)
+  cells.push(dl ? cell(`Largest disclosed ${dl.e.event_type === "exit" ? "sale" : "deal"} · ${dl.w}`, amtTag(dl.e), `${newPill(dl.e)}<a href="${safeUrl(dl.e.url)}" target="_blank" rel="noopener">${esc(dealLine(dl.e).replace(/^(.{90}\S*)\s.*$/, "$1…"))}</a> ${gradePill(srcOf(dl.e)[1] === "news" ? "C" : "A")}`)
     : cell("Largest disclosed deal", "–", "No agreed or completed deal with an amount in the last 7 days"));
   const ru = tapeRule();
   if (ru) {
     const days = ru.effective_on ? Math.ceil((new Date(ru.effective_on) - Date.now()) / 864e5) : null;
     const eff = ru.effective_on ? `Effective ${toDMY(String(ru.effective_on))}${days != null && days > 0 ? ` (in ${days} day${days === 1 ? "" : "s"})` : ""}` : "No effective date given";
-    cells.push(cell(`Latest rule update · ${esc(ru.regulator || "Regulator")}`, `${esc(ru.doc_type ? (DOC_TYPES[ru.doc_type] || ru.doc_type) : "Document")}${ru.issued_on ? ` · ${toDMY(String(ru.issued_on))}` : ""}`, `${newPill(ru)}<a href="${safeUrl(ru.url)}" target="_blank" rel="noopener">${esc(ru.title).slice(0, 90)}</a><br>${eff} ${gradePill("A", "Grade A: the regulator's own document")} <span class="src-tag">${regStatusLabel(ru)}</span>`));
+    cells.push(cell(`Latest rule update · ${esc(ru.regulator || "Regulator")}`, `${esc(ru.doc_type ? (DOC_TYPES[ru.doc_type] || ru.doc_type) : "Document")}${ru.issued_on ? ` · ${toDMY(String(ru.issued_on))}` : ""}`, `${newPill(ru)}<a href="${safeUrl(ru.url)}" target="_blank" rel="noopener">${esc(ru.title.replace(/^(.{80}\S*)\s.*$/, "$1…"))}</a><br>${eff} ${gradePill("A", "Grade A: the regulator's own document")} <span class="src-tag">${regStatusLabel(ru)}</span>`));
   } else cells.push(cell("Latest rule update", "–", "No SEBI, RBI or tax rule yet"));
   const st = streakOf(d);
   cells.push(st ? cell("FPI streak", `${st.n}${st.capped ? "+" : ""} session${st.n === 1 ? "" : "s"}`, `Net ${st.dir === "in" ? "inflow" : "outflow"}, ${crore(st.sum)} in total${st.capped ? "<br>At least this long: the loaded series starts here" : ""}`, st.dir)
@@ -5751,6 +5793,7 @@ function renderTape() {
   box.innerHTML = cells.join("");
   box.querySelectorAll("[data-retry-flows]").forEach((b) => { b.onclick = async () => { b.disabled = true; b.textContent = "Loading…"; await loadFlows(); try { render(); } catch {} }; });
   const t = (k) => state.latest?.[k] ? `${istTime(state.latest[k])} IST` : "–";
+  if (state.lastReview && Date.now() - new Date(state.lastReview) > REVIEW_LATE) $("tape-rev").textContent = `News review is late: last done ${istTime(state.lastReview)} IST`;
   $("tape-ts").textContent = `NSDL run ${t("nsdl_flows")} · News reviewed ${state.lastReview ? `${istTime(state.lastReview)} IST` : "–"}`;
   try { glossify(box); } catch {}
   try { window.ictTick && ictTick(box, ["tape", ".tc:nth-child(1) .v", ".tc:nth-child(2) .v", ".tc:nth-child(4) .v"]); } catch {}
@@ -5822,7 +5865,7 @@ function renderOverviewCore() {
   const deals = uniqueDeals(state.events.filter((e) => t7(e) && amountCr(e) && FIRM.has(e.deal_stage) && e.flow_kind !== "presence" && isNamedDeal(e))).sort((a, b) => amountCr(b).usd - amountCr(a).usd);
   asofStamps(deals);
   const pk = personaGet(), pdeals = (pk === "pe" ? deals.filter((e) => typeOf(e) === "entry") : deals).slice(0, 10);
-  $("ov-deals").innerHTML = pdeals.length ? pdeals.map((e, i) => `<div class="ovrow dl${i >= 5 ? " pv-row" : ""}"><span class="rk">${i + 1}</span><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.investor && e.target ? `${e.investor} → ${e.target}` : e.title)}</a></div><div class="sub">${newPill(e)}<span class="dir dir-${typeOf(e)}">${TYPES[typeOf(e)]}</span> · ${ago(e.published_at || e.fetched_at)} ${srcTag(e)}</div></div>${amtTag(e)}</div>`).join("") +
+  $("ov-deals").innerHTML = pdeals.length ? pdeals.map((e, i) => `<div class="ovrow dl${i >= 5 ? " pv-row" : ""}"><span class="rk">${i + 1}</span><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(dealLine(e))}</a></div><div class="sub">${newPill(e)}<span class="dir dir-${typeOf(e)}">${TYPES[typeOf(e)]}</span> · ${ago(e.published_at || e.fetched_at)} ${srcTag(e)}</div></div>${amtTag(e)}</div>`).join("") +
     (pdeals.length > 5 ? `<div class="pv-unlock"><b>Unlock deals 6 to ${pdeals.length}</b><span>Free. No subscription, just a login.</span><button type="button" data-login>Sign in</button></div>` : "")
     : `<div class="sub">No deals with a reported amount in the last 7 days.</div>`;
   $("ov-stories").innerHTML = state.events.slice(0, 6).map((e) => `<div class="ovrow scard"><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a></div>
@@ -6083,7 +6126,7 @@ async function drawGiftHub() {
     tile("Fund management entities (FMEs)", nfmt(n(isFme)), "Registered and authorised, as listed by IFSCA", 0),
     tile("Alternative investment funds (AIFs)", nfmt(rows.length - n(isFme)), "Category I, II and III", 0),
     tile("New FMEs and AIFs, last 30 days", nfmt(n((r) => r.reg_date > d30)), `${nfmt(n((r) => r.reg_date > d30 && isFme(r)))} FMEs · ${nfmt(n((r) => r.reg_date > d30 && !isFme(r)))} AIFs`, 0),
-    tile(`Registered in ${yr}`, nfmt(n((r) => String(r.reg_date).startsWith(yr))), `${nfmt(n((r) => String(r.reg_date).startsWith(yr) && isFme(r)))} FMEs · ${nfmt(n((r) => String(r.reg_date).startsWith(yr) && !isFme(r)))} AIFs`, 0)].join("")}</div>
+    tile(`Fund managers and AIFs registered in ${yr}`, nfmt(n((r) => String(r.reg_date).startsWith(yr))), `${nfmt(n((r) => String(r.reg_date).startsWith(yr) && isFme(r)))} FMEs · ${nfmt(n((r) => String(r.reg_date).startsWith(yr) && !isFme(r)))} AIFs`, 0)].join("")}</div>
     <div class="fcard"><div class="fhead"><div><h3>New fund managers and AIFs by month</h3><div class="sub">Registration date in IFSCA's directory of regulated entities · last 12 months</div></div></div><div class="fchart" id="gift-hub-chart"></div></div>
     <div class="fcard"><div class="fhead"><div><h3>Most recently registered</h3><div class="sub">Fund managers and AIFs, newest first</div></div></div>${mkTable(["Name", "Type", "Reg. no.", "Registered"], rows.slice(0, 15).map((r) => [r.name, typeRow(r), r.reg_no || "–", toDMY(r.reg_date)]), 2)}
       <p class="dsrc" data-src="ifsca_directory" data-what="IFSCA Directory of Regulated Entities"></p></div>`;
@@ -6131,7 +6174,7 @@ function renderDirTiles() {
   $("dir-note").textContent = fpi
     ? "Source: NSDL's register of SEBI-registered FPIs. Addresses and phone numbers are left out because many FPIs are individuals. Registration dates are worked out from NSDL's validity date (a first registration runs three years); older registrations show the year from the registration number."
     : "Source: IFSCA's Directory of Regulated Entities. Contact people, phone numbers and emails are left out; IFSCA lists them in its own directory.";
-  $("dir-fpi-filters").hidden = !fpi; $("dir-ifsca-filters").hidden = fpi;
+  $("dir-fpi-filters").hidden = $("dq").hidden = !fpi; $("iq2").hidden = fpi; $("dir-ifsca-filters").hidden = fpi;
   Object.assign($("dir-src").dataset, fpi ? { src: "nsdl_fpi_list", what: "NSDL register of SEBI-registered FPIs" } : { src: "ifsca_directory", what: "IFSCA Directory of Regulated Entities" });
   renderSources();
 }
@@ -7071,7 +7114,7 @@ function fxNote() {
   const dm = toDMY;
   const t = fbilFresh() ? `Exchange rates: US$1 = ₹${CCY_R.usdinr.toFixed(2)} (FBIL reference rate for ${dm(CCY_R.day)})`
     : `Exchange rates: US$1 = ₹${last.usd_inr.toFixed(2)} (European Central Bank reference rate for ${toDMY(last.date)}, via Frankfurter)${CCY_R.usdinr > 60 && CCY_R.day ? `. FBIL's own published rate runs about a week behind: ₹${CCY_R.usdinr.toFixed(2)} for ${dm(CCY_R.day)}` : ""}`;
-  $("fx-home").textContent = t; $("fx-home").hidden = false; $("fx-foot").textContent = t + ". Figures reported directly in US$ by NSDL are shown as published.";
+  $("fx-home").textContent = t; $("fx-home").hidden = false; $("fx-foot").textContent = t + ". Daily FPI flows are converted from rupees at this rate, so they can differ slightly from NSDL's own US$ figures.";
 }
 
 // ---------- Search everything: a drop-down over every tab, and one profile for any name ----------
@@ -7757,6 +7800,10 @@ document.addEventListener("click", (e) => {
   if (!isPhone()) return;
   const c = e.target.closest?.("#feed .scard"); if (!c || e.target.closest("a,button,select,input")) return;
   c.classList.toggle("mx");
+});
+document.addEventListener("click", (e) => {
+  if (!isPhone() || e.target.closest?.("a,button")) return;
+  e.target.closest?.('tr:has(>td[data-label="Avg price"])')?.classList.toggle("mx");
 });
 // 6. Swipe left or right to move between tabs.
 (() => {
