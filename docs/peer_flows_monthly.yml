@@ -1,0 +1,27 @@
+name: Load peer market flows (South Korea, Brazil)
+
+# FOR REVIEW, not enabled. To enable: add the free Bank of Korea key as the secret ECOS_API_KEY, then move this file to .github/workflows/.
+# Brazil publishes month M late in month M+1, South Korea early in month M+2.
+on:
+  schedule:
+    - cron: "20 6 12,28 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python pipeline/tests/test_peer_flows.py
+      - run: python pipeline/peer_flows.py
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
