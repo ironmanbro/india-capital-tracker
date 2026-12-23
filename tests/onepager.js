@@ -83,7 +83,7 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
   check((await text("#op-res")).includes("ZZ Unseen Capital"), "a researched firm not in the site data is listed under Researched");
   await p.evaluate(() => { document.getElementById("iq").value = "Test Fund"; setTab("investors"); renderInvestors(); ictBrief.panel(document.getElementById("rq")); });
   await p.waitForTimeout(800);
-  check((await text("#investors .irow")).includes("Researched " + d1), "the profile row shows the research date: " + (await text("#investors .irow")).slice(0, 80));
+  check((await text("#investors tbody tr")).includes("Researched " + d1), "the profile row shows the research date: " + (await text("#investors tbody tr")).slice(0, 80));
   check(indexCalls === 1, "the research list is asked for once: " + indexCalls);
   await p.evaluate(() => { setTab("onepager"); const b = document.querySelector('#op-res [data-k="zz unseen capital"]'); if (b) b.click(); }); await p.waitForTimeout(2000);
   check(await p.evaluate(() => location.pathname === "/investors/test-fund" || location.pathname === "/investors/zz-unseen"), "opening it goes to its page: " + await p.evaluate(() => location.pathname));

@@ -135,15 +135,15 @@
     rows.then(function (rows) {
       var seen = {}; window.ictReqs = (rows || []).filter(function (q) { return !seen[q.holder_key] && (seen[q.holder_key] = true); });   // newest first: one card per name
       drawPagers();
-      if (window.ictReqs.some(function (q) { return q.status === "queued"; })) timer = setTimeout(function () { if (state.tab === "onepager") list(box); }, 60000);
+      if (window.ictReqs.some(function (q) { return q.status === "queued"; })) timer = setTimeout(function () { if (state.tab === "investors") list(box); }, 60000);
     }).catch(function (e) { box.querySelector("#rq-msg").textContent = "Could not load requests: " + e.message; });
   }
   function panel(box) {
     if (!box.firstChild) {
       box.innerHTML = '<form class="filters"><button type="submit" class="link">Deep research the name typed above</button></form><p class="sub" id="rq-msg" role="status"></p>';
       box.querySelector("form").onsubmit = function (e) {
-        e.preventDefault(); var input = document.getElementById("op-q");   // the one search box on this page
-        request(input.value).then(function (m) { box.querySelector("#rq-msg").textContent = m; if (/^(Queued|Already|Ready)/.test(m)) { input.value = ""; drawPagers(); } list(box); });
+        e.preventDefault(); var input = document.getElementById("iq");   // the one search box on this page
+        request(input.value).then(function (m) { box.querySelector("#rq-msg").textContent = m; if (/^(Queued|Already|Ready)/.test(m)) { input.value = ""; renderInvestors(); drawPagers(); } list(box); });
       };
     }
     list(box);

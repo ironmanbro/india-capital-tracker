@@ -287,10 +287,10 @@ const T = {
     await r.p.evaluate(() => { auth.session = { access_token: "t", expires_at: 4e9, user: {} }; auth.admin = true; adminUi(); setTab("onepager"); });
     await r.p.waitForSelector("#rq:not([hidden]) button", { timeout: 10000 });
     check(await r.p.waitForSelector('#op-list button[data-k="brand new fund"]', { timeout: 5000 }).then(() => true, () => false), "finished request shows as a card that opens");
-    await r.p.fill("#op-q", "Brand New Fund"); await r.p.click("#rq button"); await r.p.waitForTimeout(600);
+    await r.p.fill("#iq", "Brand New Fund"); await r.p.click("#rq button"); await r.p.waitForTimeout(600);
     check(posts[0] && posts[0].name === "Brand New Fund" && posts[0].holder_key && posts[0].slug === "brand-new-fund", "queuing posts name, key and slug");
     check(/Queued/.test(await r.p.$eval("#rq-msg", (e) => e.textContent)), "says it is queued and what to do next");
-    dup = true; await r.p.fill("#op-q", "Brand New Fund"); await r.p.click("#rq button"); await r.p.waitForTimeout(600);
+    dup = true; await r.p.fill("#iq", "Brand New Fund"); await r.p.click("#rq button"); await r.p.waitForTimeout(600);
     check(/Already in the queue/.test(await r.p.$eval("#rq-msg", (e) => e.textContent)), "a duplicate says already in the queue");
     let v = await axeRun(r.p, "#rq"); check(!v.length, "accessibility on the research box: " + (v.join(" | ") || "clean"));
     await r.p.evaluate(() => openTearSheet(invKey("Acme Capital Test"), {}));

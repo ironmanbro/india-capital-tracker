@@ -147,7 +147,7 @@ body.tear-on{overflow:hidden}
 @media (max-width:600px){.ts-brief .ts-dl div{grid-template-columns:1fr;gap:0}}
 @media print{:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts .ts-health b{color:#0F172A!important}}
 /* Quiet and health lines: the page theme greys them below readable on the dark sheet. */
-:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-none{color:#94A3B8!important}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-health{color:#E2E8F0!important}.ts-brief .ts-src a{white-space:nowrap}
+:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-none{color:#94A3B8!important}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-none a{color:inherit!important;text-decoration:underline}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-health{color:#E2E8F0!important}.ts-brief .ts-src a{white-space:nowrap}
 @media print{:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-none{color:#475569!important}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-health{color:#0F172A!important}}
 /* One A4 page: the long research sections stay on screen only. */
 .ts-ponly{display:none}

@@ -1,11 +1,16 @@
 // A visitor sees Today only; every other tab and tear sheet shows the login screen. A signed-in browser does not.
 const { chromium } = require("playwright");
 const { serve, routeDb } = require("./lib");
+// The site may be running with the lock off (LOGIN_REQUIRED = false). The test always checks it switched on, so it still works when it is needed.
+const lockOn = (ctx) => ctx.route((u) => u.hostname === "127.0.0.1", async (r) => {
+  if (r.request().resourceType() !== "document") return r.fallback();
+  const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace("const LOGIN_REQUIRED = false", "const LOGIN_REQUIRED = true") });
+});
 (async () => {
   const { srv, base } = await serve(), browser = await chromium.launch(); let bad = 0;
   const check = (ok, name) => { console.log(`${ok ? "ok  " : "FAIL"} ${name}`); if (!ok) bad++; };
   for (const [url, member, locked] of [["/", false, false], ["/?tab=flows", false, true], ["/?tab=onepager", false, true], ["/investors/blackstone", false, true], ["/?tab=flows", true, false]]) {
-    const ctx = await browser.newContext(); await routeDb(ctx);
+    const ctx = await browser.newContext(); await routeDb(ctx); await lockOn(ctx);
     if (member) await ctx.addInitScript(() => localStorage.setItem("ict-member", "1"));
     const p = await ctx.newPage(); await p.goto(base + url); await p.waitForTimeout(6000);
     const r = await p.evaluate(() => ({ gate: !!document.getElementById("gate"), tab: state.tab, sheet: document.body.classList.contains("tear-on") }));
@@ -13,7 +18,7 @@ const { serve, routeDb } = require("./lib");
     await ctx.close();
   }
   // A signed-in user who is not the owner: asks through request_research, sees their own list, never the owner's tables.
-  const ctx = await browser.newContext(), asked = [];
+  const ctx = await browser.newContext(), asked = []; await lockOn(ctx);
   await ctx.addInitScript(() => localStorage.setItem("ict-member", "1"));
   await ctx.route(/rest\/v1\/.*(research|investor_briefs)/, (r) => {
     const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
@@ -24,7 +29,7 @@ const { serve, routeDb } = require("./lib");
   const p = await ctx.newPage(); await p.goto(base + "/?tab=onepager"); await p.waitForTimeout(6000);
   await p.evaluate(() => { window.Clerk = { session: { getToken: async () => "member-token" }, user: { primaryEmailAddress: { emailAddress: "m@x.test" } } }; researchUi(); });
   await p.waitForSelector("#rq:not([hidden]) button");
-  await p.fill("#op-q", "Member Fund"); await p.click("#rq button"); await p.waitForTimeout(1500);
+  await p.fill("#iq", "Member Fund"); await p.click("#rq button"); await p.waitForTimeout(1500);
   const sent = asked.find((a) => /request_research/.test(a.url));
   check(sent && JSON.parse(sent.body).p_name === "Member Fund" && JSON.parse(sent.body).p_email === "m@x.test" && sent.auth === "Bearer member-token", "member request goes to request_research with their token");
   check(/Queued/.test(await p.textContent("#rq-msg")) && /Member Fund/.test(await p.textContent("#op-list")) && /Researching/.test(await p.textContent("#op-list")), "member sees the message and their own list");
@@ -32,7 +37,7 @@ const { serve, routeDb } = require("./lib");
   await ctx.close();
   // A direct link or refresh: sign-in finishes after the data, and the saved brief must still appear.
   // The sign-in screen is always dark: every word on it must be readable in both page themes.
-  const g = await browser.newContext(); await routeDb(g); const gp = await g.newPage(); await gp.goto(base + "/?tab=flows"); await gp.waitForSelector("#gate");
+  const g = await browser.newContext(); await routeDb(g); await lockOn(g); const gp = await g.newPage(); await gp.goto(base + "/?tab=flows"); await gp.waitForSelector("#gate");
   for (const theme of ["light", "dark"]) {
     const dim = await gp.evaluate((t) => {
       document.documentElement.dataset.theme = t;
@@ -43,10 +48,10 @@ const { serve, routeDb } = require("./lib");
     check(!dim.length, "sign-in screen is readable in the " + theme + " theme " + JSON.stringify(dim.slice(0, 8)));
   }
   await g.close();
-  const late = await browser.newContext(); await routeDb(late);
+  const late = await browser.newContext(); await routeDb(late); await lockOn(late);
   await late.addInitScript(() => { localStorage.setItem("ict-member", "1"); localStorage.setItem("ict-owner-signin", "1"); });
   await late.route("**/owner-auth.js", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.ictSignIn=function(){};window.ictSession=new Promise(function(ok){setTimeout(function(){window.Clerk={session:{getToken:async function(){return "t"}}};ok()},8000)});' }));
-  await late.route(/rest\/v1\/rpc\/my_research/, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: '[{"name":"Member Fund","slug":"member-fund","holder_key":"member fund","status":"done","researched_at":"2026-12-13","brief":{"basics":{"founded":{"value":"2011","as_of":"2026-02-28","url":"https://example.com"}},"leadership":[{"name":"A Person","value":"Partner","url":"https://example.com"}]}}]' }));
+  await late.route(/rest\/v1\/rpc\/investor_brief/, (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: '{"name":"Member Fund","slug":"member-fund","holder_key":"member fund","status":"done","researched_at":"2026-12-13","brief":{"basics":{"founded":{"value":"2011","as_of":"2026-02-28","url":"https://example.com"}},"leadership":[{"name":"A Person","value":"Partner","url":"https://example.com"}]}}' }));
   const q = await late.newPage(); await q.goto(base + "/investors/member-fund");
   check(await q.waitForSelector(".ts-brief", { timeout: 20000 }).then(() => true, () => false), "direct link shows the brief once sign-in finishes");
   // The tear sheet stays dark in both page themes: every word on it must stay readable.
