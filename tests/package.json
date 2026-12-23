@@ -6,7 +6,7 @@
     "syntax": "node syntax.js",
     "smoke": "node smoke.js",
     "a11y": "node a11y.js",
-    "test": "node syntax.js && node today.js && node company.js && node follow.js && node dedupe.js && node smoke.js && node a11y.js && node library.js && node habit.js && node motion.js && node gaps.js && node offline.js && node worker.js && node phone.js",
+    "test": "node syntax.js && node today.js && node company.js && node follow.js && node usage.js && node sector.js && node ahead.js && node dedupe.js && node smoke.js && node a11y.js && node library.js && node habit.js && node motion.js && node gaps.js && node offline.js && node worker.js && node phone.js",
     "motion": "node motion.js",
     "gaps": "node gaps.js",
     "offline": "node offline.js",

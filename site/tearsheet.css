@@ -181,3 +181,5 @@ body.tear-on{overflow:hidden}
 :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts a:is([data-co],.ts-t a,.src a){color:inherit!important}
 #tear .ts-t td .src{font-size:12px;color:#94A3B8}
 @media print{:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-lead{color:#0F172A!important}#tear .ts-t td .src{color:#475569}}
+/* Company links on the dark sheet: the page theme must not dim them. */
+@media screen{:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6):not(#r7) #tear .ts a.flink{color:#E2E8F0!important}}
