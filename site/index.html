@@ -497,6 +497,12 @@ section.enter :is(.kpi,.ftile,.card,.inv,.bk,.ovc,.fcard,.drow):nth-child(n+5):n
 .takeaway{background:var(--glass),var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 14px;font-size:0.875rem;line-height:1.55}
 .takeaway span+span::before{content:" "}
 .newtag{display:inline-block;font-size:0.75rem;font-weight:600;letter-spacing:0;text-transform:none;padding:2px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);margin-right:6px;vertical-align:1px}
+.fl-slot{min-height:44px;margin:0 0 12px}.flw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.fl-new{flex-basis:100%;font-size:0.875rem}.fl-new:empty{display:none}
+.fl-new ul{margin:6px 0;padding-left:18px}.fl-new li{margin:6px 0;overflow-wrap:anywhere}.flw summary,#ov-follow summary{cursor:pointer;padding:12px 0}
+#ov-follow{margin:16px 0}#ov-follow .fl-w{flex:1;min-width:0}#ov-follow .link{font-size:0.8125rem}
+#ts-follow{--raised:#12161F;--line:rgba(255,255,255,.2);--line-2:rgba(255,255,255,.4);--ink:#E2E8F0;--muted:#94A3B8}#ts-follow a{color:#38BDF8}
+@media (max-width:700px){html:root:not(#p1):not(#p2):not(#p3) .flw .csvbtn{min-height:44px!important}#ov-follow a.t{display:inline-flex;align-items:center;min-height:44px}}
+@media print{.flw{display:none}}
 .bkcols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .bkh{margin:0 0 6px;font-size:0.7812rem;color:var(--muted);font-weight:600}
 .bkrow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 28px;gap:8px;align-items:center;width:100%;padding:6px 4px;border-radius:8px;font-size:0.8125rem}
@@ -2665,6 +2671,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
       <div class="ovc" id="ov-week-card"><div class="ovh"><div><h3>This week in Indian capital</h3><div class="sub" id="ov-wk-sub">Deals, FPI flows and rule changes</div></div><button class="reset" type="button" id="ov-copy">Copy brief</button></div><ul class="digest" id="ov-digest"><li class="sub">Loading the week&hellip;</li></ul></div>
     </div>
     <div class="kpi4" id="ov-kpi4" role="region" aria-label="Key figures"><div class="k4 skl-k"></div><div class="k4 skl-k"></div><div class="k4 skl-k"></div><div class="k4 skl-k"></div></div>
+    <div class="ovc" id="ov-follow" hidden></div>
     <div id="ov-map"><div class="ovh"><h3>World map of the money</h3></div></div>
     <section class="sp-sec" aria-labelledby="sp-h"><div class="ovh"><div><h3 id="sp-h">Explore investors</h3><div class="sub">Open the investor list already filtered</div></div></div><div class="sp-grid" id="ov-presets"></div></section>
     <details class="ovmore" id="ov-more"><summary><span>More on Home</span><small>Latest stories, registrations, rule changes, GIFT City, 30-day breakdown</small></summary>
@@ -4439,9 +4446,8 @@ function renderFirm() {
       <div class="pf-title"><h2>${esc(n.name)}</h2>
         <div class="pf-chips">${ptype ? `<span class="pf-chip">${esc(ptype)}</span>` : ""}${pcountry ? `<span class="pf-chip">${esc(pcountry)}</span>` : ""}${held.length ? `<span class="pf-chip">Holds ${held.length} listed ${held.length === 1 ? "company" : "companies"}</span>` : ""}${target ? `<span class="pf-chip">Invested in by others</span>` : ""}</div>
         <div class="sub">${others.length ? `Also written as ${others.map(esc).join(", ")} · ` : ""}First seen ${dmy(first)} · latest ${dmy(last)}</div></div>
-      <div class="pf-actions"><button class="reset" id="firm-follow" type="button" aria-pressed="${follows().includes(n.key)}">${follows().includes(n.key) ? "★ Following" : "☆ Follow"}</button>
-        <button class="reset" id="firm-feed" type="button">All deals</button>
-        <button class="reset" id="firm-tear" type="button">Tear sheet</button></div></div>
+      <div class="pf-actions"><button class="reset" id="firm-feed" type="button">All deals</button>
+        <button class="reset" id="firm-tear" type="button">Tear sheet</button></div></div><div class="fl-slot" id="firm-follow"></div>
     <div class="ftiles">
       ${tile("Stories", list.length, Object.entries(cats).map(([k, v]) => `${v} ${(CAT_WORDS[k] || [k, k])[v === 1 ? 0 : 1]}`).join(" · "))}
       ${big ? tile("Largest disclosed deal", esc(money(big)).replace(/\(.*\)/, (x) => x.replace(/ /g, "\u00a0")), esc(big.title)) : ""}
@@ -4467,11 +4473,7 @@ function renderFirm() {
   egoMap(n.key, $("ego-map"));
   if (buy || sell) part("/part-brief.js", () => mbMount(n.key, n.name, "firm"));   // the meeting brief is for investors, not for companies that were invested in
   $("firm-tear").onclick = () => openTearSheet(n.key);
-  $("firm-follow").onclick = () => {
-    const f = follows(), on = f.includes(n.key);
-    setFollows(on ? f.filter((k) => k !== n.key) : [...f, n.key]);
-    renderFirm();
-  };
+  part("/follow.js", () => { if (net.firm === n.key && $("firm-follow")) $("firm-follow").innerHTML = ictFollow.button("investor", n.key, n.name); });
   $("firm-back").onclick = () => { location.hash = ""; setTab(net.back && net.back !== "firm" ? net.back : "investors"); toTop(true); };
   $("firm-feed").onclick = () => { $("q").value = n.name; state.types.clear(); location.hash = ""; setTab("feed"); render(); };
   firmXrefs(n);
@@ -4694,28 +4696,11 @@ function renderTakeaways() {
   glossify($("ov-take"));
 }
 
-// ---------- Following: firms this browser follows, kept on this device only ----------
-const follows = () => { try { return JSON.parse(load("ict-follow") || "[]"); } catch { return []; } };
-const setFollows = (a) => store("ict-follow", JSON.stringify(a));
+// ---------- Following: kept on this device only; follow.js owns the list, the daily email needs only the firm keys ----------
+const follows = () => { try { return JSON.parse(load("ict-follow")).map((x) => x?.k === "investor" ? x.id : x).filter((x) => typeof x === "string"); } catch { return []; } };
 const isNew = (e) => !!state.prevVisit && new Date(e.fetched_at || e.published_at) > new Date(state.prevVisit);
 const newest = (a, b) => (b.published_at || b.fetched_at) > (a.published_at || a.fetched_at) ? 1 : -1;
-function renderFollowing() {
-  if (!$("ov-follow")) return;   // the Following card was removed from Home
-  const keys = follows();
-  if (!keys.length) {
-    $("ov-follow").innerHTML = `<div class="sub">Follow a firm from its profile and its new deals appear here. Open any firm in the <button class="link" data-go="investors">Investors</button> list to start.</div>`;
-  } else {
-    ensureNet();
-    $("ov-follow").innerHTML = keys.map((k) => {
-      const n = net.g.nodes.get(k);
-      if (!n) return "";
-      const list = [...n.stories].sort(newest), fresh = list.filter(isNew).length, top = list[0];
-      return `<div class="ovrow"><div style="min-width:0"><div class="t"><a href="#firm/${encodeURIComponent(k)}">${esc(n.name)}</a>${fresh ? ` <span class="newtag">${fresh} new</span>` : ""}</div>
-        ${top ? `<div class="sub">Latest: ${esc(top.title)} · ${dmy(top.published_at || top.fetched_at)}</div>` : ""}</div><span class="side">${list.length} stor${list.length === 1 ? "y" : "ies"}</span></div>`;
-    }).join("");
-  }
-  $("ov-follow").querySelectorAll("[data-go]").forEach((b) => b.onclick = () => { setTab(b.dataset.go); toTop(true); });
-}
+function renderFollowing() { if ((load("ict-follow") || "[]") !== "[]") part("/follow.js", () => ictFollow.list($("ov-follow"))); }
 
 // ---------- Where the money comes from and goes: investor country and sector ----------
 const COUNTRY = { usa: "United States", us: "United States", "u.s.": "United States", "united states of america": "United States", uk: "United Kingdom", "u.k.": "United Kingdom", "united arab emirates": "UAE", "the netherlands": "Netherlands", korea: "South Korea", "republic of korea": "South Korea" };
@@ -6894,6 +6879,7 @@ const usRpc = (fn, body) => authRest(`rpc/${fn}`, { method: "POST", body });
 state.prevVisit = lvRead();
 authBoot();
 setTab("overview");
+renderFollowing();
 refresh();
 loadHoldings();
 loadOverviewRegs();
