@@ -59,7 +59,8 @@
     showSignedIn();
     var next = null; var gate = document.getElementById("gate"); if (gate) gate.remove();
     try { localStorage.setItem("ict-member", "1"); next = localStorage.getItem("ict-next"); localStorage.removeItem("ict-next"); } catch (e) {}
-    if (next && next.charAt(0) === "/") openTearSheet(decodeURIComponent(next.split("/").pop()), { slug: true, push: true });
+    if (next && next.indexOf("/companies/") === 0) ictCompany.open(decodeURIComponent(next.split("/").pop()), { push: true });
+    else if (next && next.charAt(0) === "/") openTearSheet(decodeURIComponent(next.split("/").pop()), { slug: true, push: true });
     else if (next) setTab(next);
     auth.session = { clerk: true, access_token: "", expires_at: 4e12, user: { id: Clerk.user.id, user_metadata: {} } };
     // Only the owner keeps a session in the app: notes and activity are still keyed to the old accounts.

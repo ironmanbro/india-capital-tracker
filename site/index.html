@@ -1125,7 +1125,7 @@ body.home-more #d-more{display:none}
 /* Keep the footer below the first screen while a page is still loading, so it does not jump down when the content arrives. */
 #main{min-height:100vh;min-height:100dvh}
 </style>
-<script src="/vendor/lenis.min.js" integrity="sha384-HW3Ly4XWKJet3D65KqJnRL8BXjzJvMnPqdFMx+d3/VIFGc7APZsMC2Z6KNvLgwO6" crossorigin="anonymous" defer></script>
+<script src="/vendor/lenis.min.js" integrity="sha384-HW3Ly4XWKJet3D65KqJnRL8BXjzJvMnPqdFMx+d3/VIFGc7APZsMC2Z6KNvLgwO6" crossorigin="anonymous" defer></script><script src="/company.js" defer></script><!-- which companies have a page; every company link asks it -->
 <style>
 .install-btn{margin-right:8px}
 .rulebook{display:block;margin:0 0 14px;padding:12px 16px;border:1px solid var(--line,#2a2f3a);border-radius:12px;background:var(--panel,#14171c);color:var(--ink,#e8ebf0);font-weight:600;text-decoration:none}.rulebook:hover{border-color:var(--accent,#3b82f6)}
@@ -2522,7 +2522,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
 <body class="noauth">
 <div id="tear-wait" role="status" hidden><p>Loading the investor page…</p><a href="/">Go to the tracker</a></div>
 <style>#tear-wait:not([hidden]){position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg,#0b0d12);color:var(--ink,#e7eaf0)}#tear-wait a{color:inherit}</style>
-<script>if (/^\/investors\//.test(location.pathname)) document.getElementById("tear-wait").hidden = false;   /* shown before any script or data has to arrive */</script>
+<script>if (/^\/(investors|companies)\//.test(location.pathname)) { var tw = document.getElementById("tear-wait"); tw.hidden = false; if (location.pathname[1] === "c") tw.querySelector("p").textContent = "Loading the company page…"; }   /* shown before any script or data has to arrive */</script>
 <script>/* Read before the app tidies the address. */ var OWNER_LINK = new URLSearchParams(location.search).has("owner"); if (OWNER_LINK) try { localStorage.setItem("ict-owner-signin", "1"); } catch (e) {}</script>
 <div class="opener" id="opener" role="dialog" aria-label="Introduction">
   <canvas id="op-canvas" aria-hidden="true"></canvas>
@@ -3606,7 +3606,7 @@ function renderFeed() {
       ? `<span>${e.parties.map((p) => `<strong>${firmLink(p.name)}</strong>${p.role && p.role !== "other" ? ` (${esc(p.role)})` : ""}`).join(", ")}</span>`
       : e.investor && `<strong>${firmLink(e.investor)}</strong>`;
     // Separators stick to the word before them, so a wrapped line never starts with "·" or "→".
-    const deal = [who, e.target && firmLink(e.target)].filter(Boolean).join("&nbsp;→ ");
+    const deal = [who, e.target && coLink(e.target)].filter(Boolean).join("&nbsp;→ ");
     const bits = [
       deal,
       e.origin_jurisdiction && `jurisdiction: ${esc(e.origin_jurisdiction)}`,
@@ -3687,7 +3687,8 @@ function mergeFirms() {
 }
 // Names the owner has confirmed as the same investor, or its own holding vehicles. Funds an investor only manages stay separate.
 async function loadAliases() {
-  const rows = await api("entity_alias?select=alias,entity_group(canonical)&status=eq.confirmed&kind=eq.investor&relation=in.(same,vehicle_of)&limit=1000").catch(() => []);
+  const all = await api("entity_alias?select=alias,kind,relation,entity_group(canonical,symbol)&status=eq.confirmed&relation=in.(same,vehicle_of)&limit=1000").catch(() => []), rows = all.filter((r) => r.kind === "investor");
+  state.coAlias = all.filter((r) => r.kind === "company" && r.relation === "same" && r.entity_group).map((r) => ({ alias: r.alias, ...r.entity_group }));   // for company pages
   rows.forEach((r) => { const a = baseKey(r.alias), k = baseKey(r.entity_group?.canonical || ""); if (a && k && a !== k) ALIAS[a] = ALIAS[k] || k; });
 }
 const dmy = (iso) => toDMY(dayStr(new Date(iso)));
@@ -3843,7 +3844,7 @@ function openInvestor(key) {
   d.innerHTML = `<button type="button" class="reset x" aria-label="Close">✕</button><h2 id="ivp-t" tabindex="-1">${esc(name)}</h2><div class="sub">${facts}${tag ? ` · ${tag}` : ""}</div>
     <div class="acts"><a class="csvbtn" href="#firm/${encodeURIComponent(key)}">Full profile →</a><button type="button" class="csvbtn" data-sheet>One-page sheet</button></div>
     <h3>Last 12 months</h3>${yearHtml(investorYear(key))}<p class="note">Agreed and completed deals. An amount is counted only when no other firm is on the same side of the deal.</p>
-    ${held.length ? `<h3>Stakes of 1% or more (${held.length})</h3>${held.slice(0, 5).map((x) => `<div class="cty-r"><span>${esc(titleCase(x.company))}<small class="sub">as of ${dmy(x.period_end)}</small></span><b class="num">${(+x.pct).toFixed(2)}%</b></div>`).join("")}` : ""}
+    ${held.length ? `<h3>Stakes of 1% or more (${held.length})</h3>${held.slice(0, 5).map((x) => `<div class="cty-r"><span>${coLink(x.company, titleCase(x.company))}<small class="sub">as of ${dmy(x.period_end)}</small></span><b class="num">${(+x.pct).toFixed(2)}%</b></div>`).join("")}` : ""}
     <h3>What changed this week</h3>${weekHtml(n?.stories || [])}
     <h3>Latest stories</h3>${n?.stories.length ? netStories(n.stories, 4) : '<p class="sub">Not named in the stories loaded.</p>'}
     <h3>Invests alongside</h3>${alongHtml(key, 5)}`;
@@ -4541,7 +4542,7 @@ function stakesHtml(key) {
   if (!holds.length && !heldBy.length) return "";
   const kOf = new Map();
   net.g?.adj.get(key)?.forEach((e, k) => e.stakes.forEach((x) => kOf.set(x, k)));
-  const row = (name, h) => `<tr><td>${(kOf.get(h) || (name === h.holder && invKey(h.holder))) ? `<a href="#firm/${encodeURIComponent(kOf.get(h) || invKey(h.holder))}">${esc(name)}</a>` : esc(name)}${h.source === "nse_rss" ? ` <span class="sub" title="Read automatically from the filing; not checked by hand">auto</span>` : ""}</td><td class="num">${(+h.pct).toFixed(2)}%</td><td>${dmy(h.period_end)}</td></tr>`;
+  const row = (name, h) => `<tr><td>${(kOf.get(h) || (name === h.holder && invKey(h.holder))) ? `<a href="#firm/${encodeURIComponent(kOf.get(h) || invKey(h.holder))}">${esc(name)}</a>` : name === h.company ? coLink(h.company, titleCase(h.company)) : esc(name)}${h.source === "nse_rss" ? ` <span class="sub" title="Read automatically from the filing; not checked by hand">auto</span>` : ""}</td><td class="num">${(+h.pct).toFixed(2)}%</td><td>${dmy(h.period_end)}</td></tr>`;
   const table = (head, rows) => `<div class="pg"><div class="ftable-wrap" style="margin-top:8px"><table class="ftable"><thead><tr><th>${head}</th><th class="num">Stake</th><th>As of</th></tr></thead><tbody>${rows.map((r, i) => r.replace("<tr>", `<tr${pgHide(i, true)}>`)).join("")}</tbody></table></div>${pgBar(rows.length)}</div>`;
   return `<div class="fcard" style="margin-top:14px"><div class="fhead"><div><h3>Stakes over 1%</h3><div class="sub">From the company's quarterly shareholding-pattern filing</div></div></div>
     ${holds.length ? table("Company", holds.sort((a, b) => b.pct - a.pct).map((h) => row(h.company, h))) : ""}
@@ -5879,7 +5880,7 @@ function renderOverviewCore() {
   const deals = uniqueDeals(state.events.filter((e) => t7(e) && amountCr(e) && FIRM.has(e.deal_stage) && e.flow_kind !== "presence" && isNamedDeal(e))).sort((a, b) => amountCr(b).usd - amountCr(a).usd);
   asofStamps(deals);
   const pk = personaGet(), pdeals = (pk === "pe" ? deals.filter((e) => typeOf(e) === "entry") : deals).slice(0, 10);
-  $("ov-deals").innerHTML = pdeals.length ? pdeals.map((e, i) => `<div class="ovrow dl${i >= 5 ? " pv-row" : ""}"><span class="rk">${i + 1}</span><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(dealLine(e))}</a></div><div class="sub">${newPill(e)}<span class="dir dir-${typeOf(e)}">${TYPES[typeOf(e)]}</span> · ${ago(e.published_at || e.fetched_at)} ${srcTag(e)}</div></div>${amtTag(e)}</div>`).join("") +
+  $("ov-deals").innerHTML = pdeals.length ? pdeals.map((e, i) => `<div class="ovrow dl${i >= 5 ? " pv-row" : ""}"><span class="rk">${i + 1}</span><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(dealLine(e))}</a></div><div class="sub">${newPill(e)}${window.ictCompany?.link(e.target, e.target)?.concat(" · ") || ""}<span class="dir dir-${typeOf(e)}">${TYPES[typeOf(e)]}</span> · ${ago(e.published_at || e.fetched_at)} ${srcTag(e)}</div></div>${amtTag(e)}</div>`).join("") +
     (pdeals.length > 5 ? `<div class="pv-unlock"><b>Unlock deals 6 to ${pdeals.length}</b><span>Free. No subscription, just a login.</span><button type="button" data-login>Sign in</button></div>` : "")
     : `<div class="sub">No deals with a reported amount in the last 7 days.</div>`;
   $("ov-stories").innerHTML = state.events.slice(0, 6).map((e) => `<div class="ovrow scard"><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a></div>
@@ -7149,7 +7150,7 @@ function gLocal(q) {
   const co = new Map();
   (state.events || []).forEach((e) => { if (e.target && gNorm(e.target).includes(n)) co.set(gNorm(e.target), e.target); });
   (state.holdings || []).forEach((h) => { if (h.company && gNorm(h.company).includes(n)) co.set(gNorm(h.company), h.company); });
-  [...co.values()].slice(0, 6).forEach((c) => out.push({ g: "Companies", t: c, sub: "Stories, holders and exchange deals", go: () => openEntity("company", { name: c }) }));
+  [...co.values()].slice(0, 6).forEach((c) => out.push({ g: "Companies", t: c, sub: "Stories, holders and exchange deals", go: () => { const s = window.ictCompany?.slugFor(c); s ? ictCompany.open(s, { push: true }) : openEntity("company", { name: c }); } }));
   return out;
 }
 async function gRemote(q) {
@@ -7241,6 +7242,7 @@ function firmFor(name) {
   if (net.prefixFor !== net.g) { net.prefixFor = net.g; net.prefix = [...net.g.nodes.values()].filter((n) => n.key.length >= 6).sort((a, b) => b.key.length - a.key.length); }
   return net.prefix.find((n) => k.startsWith(n.key + " ")) || null;
 }
+const coLink = (name, label = name) => window.ictCompany?.link(name, nameCase(label)) || firmLink(name, label);   // the company page where one exists, otherwise the firm profile
 const firmLink = (name, label = name) => { const n = firmFor(name); return n ? `<a class="flink" href="#firm/${encodeURIComponent(n.key)}">${esc(nameCase(label))}</a>` : esc(nameCase(label)); };
 
 // The rest of the site's data about one firm, added under its profile: FPI registrations, GIFT City licences,
@@ -7488,10 +7490,10 @@ class CommandPalette {
       const n = String(name || "").trim(); if (n.length < 2 || GENERIC.test(n)) return;
       const k = n.toLowerCase(), f = firms.get(k) || { name: n, kind, n: 0 }; f.n++; firms.set(k, f);
     };
-    for (const e of state.events || []) { (e.parties || []).forEach((p) => add(p.name, "Investor")); if (!e.parties?.length) add(e.investor, "Investor"); add(e.target, "Company"); }
+    for (const e of state.events || []) { (e.parties || []).forEach((p) => add(p.name, "Investor")); if (!e.parties?.length) add(e.investor, "Investor"); if (!window.ictCompany?.slugFor(e.target)) add(e.target, "Company"); }
     const sections = GNAV.flatMap((g) => gnavViews(g).filter((v) => !v[3]).map((v) => ({ name: v[1], sub: v[2], tab: v[0] })));
     const ev = state.events || [], when = (e) => String(e.issued_on || e.published_at || e.fetched_at || "");
-    return { firms: [...firms.values()], deals: ev.filter((e) => e.event_type !== "regulation").slice(0, 400),
+    return { firms: [...firms.values()], companies: window.ictCompany ? ictCompany.list() : [], deals: ev.filter((e) => e.event_type !== "regulation").slice(0, 400),
       circulars: ev.filter((e) => e.event_type === "regulation").sort((a, b) => when(b).localeCompare(when(a))),
       terms: Object.entries(GLOSSARY).map(([term, def]) => ({ term, def })), sections };
   }
@@ -7514,6 +7516,7 @@ class CommandPalette {
     const q = this.q.value.trim().toLowerCase(), d = this.data;
     const rank = (arr, f, n) => arr.map((x) => [x, this.score(f(x), q)]).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1] || (b[0].n || 0) - (a[0].n || 0)).slice(0, n).map(([x]) => x);
     const firms = rank(d.firms, (f) => f.name, q ? 6 : 5);
+    const cos = q ? rank(d.companies, (c) => c.also, 5) : [];
     const deals = rank(d.deals, (e) => `${e.title} ${e.investor || ""} ${e.target || ""}`, q ? 6 : 4);
     const circ = rank(d.circulars, (e) => `${e.title} ${e.regulator || ""} ${DOC_TYPES[e.doc_type] || e.doc_type || ""} ${e.reg_doc_title || ""}`, q ? 5 : 3);
     const terms = q ? rank(d.terms, (t) => t.term, 4) : [];
@@ -7521,6 +7524,7 @@ class CommandPalette {
     this.items = [
       ...firms.map((f) => ({ group: "Firms", html: `<b>${hl(f.name, q)}</b><small>${f.kind} · ${f.n} ${f.n === 1 ? "story" : "stories"}</small>`,
         run: () => { if (f.kind === "Investor") location.hash = `#firm/${encodeURIComponent(f.name)}`; else { $("q").value = f.name; setTab("feed"); render(); } } })),
+      ...cos.map((c) => ({ group: "Companies", html: `<b>${hl(c.name, q)}</b><small>${esc([c.symbol, c.deals.length ? `${c.deals.length} deal report${c.deals.length === 1 ? "" : "s"}` : "named holders"].filter(Boolean).join(" · "))}</small>`, run: () => ictCompany.open(c.slug, { push: true }) })),
       ...deals.map((e) => ({ group: "Recent deals", html: `${typePill(typeOf(e))}<b>${hl(e.title, q)}</b>${amtTag(e)}`, run: () => window.open(safeUrl(e.url), "_blank", "noopener") })),
       ...circ.map((e) => ({ group: "Rules and circulars", html: `${newPill(e)}<b>${hl(e.title, q)}</b><small>${esc([e.regulator, DOC_TYPES[e.doc_type] || e.doc_type, e.issued_on && toDMY(e.issued_on), regStatusLabel(e)].filter(Boolean).join(" · "))}</small>`, run: () => window.open(safeUrl(e.reg_doc_url || e.url), "_blank", "noopener") })),
       ...terms.map((t) => ({ group: "Jargon", keep: true, html: `<span style="display:block;min-width:0;flex:1"><b style="display:block">${hl(t.term, q)}</b><small style="display:block;max-width:none;margin-top:2px;white-space:${this.term === t.term ? "normal" : "nowrap"}">${esc(this.term === t.term ? t.def : t.def.slice(0, 90) + (t.def.length > 90 ? "…" : ""))}</small></span>`, run: () => { this.term = this.term === t.term ? null : t.term; this.search(this.i); } })),

@@ -48,8 +48,8 @@ async function handle(req, env, ctx) {
     const url = new URL(req.url);
     // The old address only forwards, to the same page on the current one.
     if (url.hostname === OLD_HOST) return Response.redirect(HOME + url.pathname + url.search, 301);
-    // /investors/<slug> is the same single-page app: serve the home page and let it open that investor's tear sheet.
-    if (url.pathname.startsWith("/investors/") && (req.method === "GET" || req.method === "HEAD")) {
+    // /investors/<slug> and /companies/<slug> are the same single-page app: serve the home page and let it open that page.
+    if (/^\/(investors|companies)\//.test(url.pathname) && (req.method === "GET" || req.method === "HEAD")) {
       const r = await env.ASSETS.fetch(new Request(new URL("/", url), { method: req.method, headers: req.headers }));
       const h = new Headers(r.headers); h.set("Cache-Control", "public, max-age=120");
       return new Response(r.body, { status: r.status, headers: h });
