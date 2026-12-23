@@ -1,0 +1,23 @@
+// Sector pages, this week's changes, IPO dates and the emerging market table.
+const { chromium } = require("playwright"), { serve, routeDb } = require("./lib");
+(async () => {
+  const { srv, base } = await serve(), browser = await chromium.launch(); let bad = 0;
+  const check = (ok, name) => { console.log(`${ok ? "ok  " : "FAIL"} ${name}`); if (!ok) bad++; };
+  await Promise.all([1366, 390].map(async (width) => {
+    const ctx = await browser.newContext({ viewport: { width, height: 860 } }); await routeDb(ctx); await ctx.addInitScript(() => localStorage.setItem("ict-member", "1"));
+    const p = await ctx.newPage(), errs = []; p.on("pageerror", (e) => errs.push(e.message)); const wide = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+    await p.goto(`${base}/?tab=sector&s=healthcare`); await p.waitForSelector("#sct-t", { timeout: 45000 });
+    const v = await p.evaluate(async () => { const all = await api("rpc/sector_flows", { method: "POST", body: "{}" }), d = all.map((r) => r.d).sort().at(-1), now = all.filter((r) => r.d === d), sum = now.filter((r) => r.s !== "Grand Total").reduce((t, r) => t + r.auc_cr, 0), g = now.find((r) => r.s === "Grand Total").auc_cr;
+      return { h: document.querySelector("#sector-body h2").textContent, rows: document.querySelectorAll("#sct-t tbody tr").length, want: now.length - 1, off: Math.abs(sum - g) }; });
+    check(v.h === "Healthcare" && v.rows === v.want && v.off < 30, `${width}: the link opens its sector, every sector listed, sectors add up to NSDL's total ${JSON.stringify(v)}`);
+    await p.click('#sct-t tr[data-s="power"] a'); await p.waitForFunction(() => document.querySelector("#sector-body h2").textContent === "Power");
+    check(/s=power/.test(p.url()) && !(await wide()), `${width}: a click opens that sector and the address follows`);
+    await p.evaluate(() => setTab("filings")); await p.waitForSelector("#ipo:not([hidden]) h3", { timeout: 30000 });
+    const l = await p.evaluate(() => ictIpo.lockIns([{ symbol: "A", kind: "EQ", close_date: "2026-12-04" }, { symbol: "A", kind: "Equity", close_date: "2026-12-04" }, { symbol: "S", kind: "SME", close_date: "2026-12-04" }, { symbol: "O", kind: "EQ", close_date: "2026-08-03" }], "2026-12-23"));
+    check(l.length === 1 && l[0].d30 === "2027-01-06" && l[0].d90 === "2027-03-07" && !(await wide()), `${width}: anchor dates count from the weekday after closing, main board only, one row an IPO`);   // closed Friday 4 Dec, allotted Monday 7 Dec
+    await p.evaluate(() => { cty.c = "singapore"; setTab("country"); }); await p.waitForSelector("#cty-em:not([hidden])", { timeout: 45000 });
+    const e = await p.evaluate(() => ({ me: document.querySelectorAll("#cty-em tr.me").length, rows: document.querySelectorAll("#cty-em tbody tr").length, week: /in the last 7 days/.test(document.getElementById("country-body").textContent) }));
+    check(e.me === 1 && e.rows === 10 && e.week && !(await wide()) && !errs.length, `${width}: country page shows this week and India among ten markets ${errs[0] || ""}`); await ctx.close();
+  }));
+  await browser.close(); srv.close(); console.log(bad ? `${bad} problem(s)` : "sector test passed"); process.exit(bad ? 1 : 0);
+})();

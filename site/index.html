@@ -2390,6 +2390,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
 @media (prefers-reduced-motion:no-preference){.fm.go .fl{stroke-dasharray:1;animation:fm-draw .9s cubic-bezier(0,0,.2,1) both}}
 @keyframes fm-draw{from{stroke-dashoffset:var(--from,1)}to{stroke-dashoffset:0}}
 @media (max-width:900px){#tab-country:not([hidden]){display:flex;flex-direction:column}#cty-map{order:1;margin-top:14px}.fm{grid-template-columns:minmax(0,1fr)}.fm li button{min-height:44px}}
+:root:not(#r1):not(#r2):not(#r3) .cb-g b .sgn{font:inherit!important}:root:not(#r1):not(#r2):not(#r3) .cb-g b .sgn.pos{color:var(--sgn-pos)!important}:root:not(#r1):not(#r2):not(#r3) .cb-g b .sgn.neg{color:var(--sgn-neg)!important}.cty-emt tbody tr{cursor:default}.cty-emt .me td,#sct-t tr[aria-current] td{font-weight:700;box-shadow:inset 0 0 0 100vmax color-mix(in srgb,var(--accent) 10%,transparent)}
 </style>
 </head>
 <body class="noauth">
@@ -2749,6 +2750,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
     <details class="acc" id="acc-wht"><summary><span class="acc-t">Withholding tax on payments to non-residents</span><span class="acc-s">Domestic rates before treaty relief</span></summary><div class="acc-body"><section class="watch" id="whtref" aria-label="Withholding tax reference"></section></div></details></div>
   </section>
 
+  <section id="tab-sector" hidden><div id="sector-body"></div></section>
   <section id="tab-country" hidden><div id="cty-map"></div><div id="country-body"></div></section>
   <section id="tab-odi" hidden>
     <details class="acc" id="acc-odi"><summary><span class="acc-t">Indian investment abroad</span><span class="acc-s">What Indian companies committed overseas each month: by month, by destination, and every investment</span></summary><div class="acc-body">
@@ -2767,6 +2769,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
 
   <section id="tab-filings" hidden>
     <div id="filings-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div>
+    <section class="watch" id="ipo" style="margin-top:12px" hidden></section>
   </section>
 
   <section id="tab-users" hidden><div id="us-body"><div class="skl" aria-busy="true"><i></i><i></i><i></i></div></div></section>
@@ -3048,6 +3051,7 @@ async function refresh() {
     // One draw once both are in: every US$ figure uses the exchange rate that comes with the flows (usdInr), so drawing earlier
     // would show amounts that change a moment later.
     await flowsReady;
+    if (state.tab === "sector") openSector();
     if (state.tab === "country") openCountry();   // the page may have been opened before the stories arrived
     render();
     try { if (state.tab === "flows") { drawFxDesk(); drawMctx(); } } catch {}
@@ -3658,6 +3662,12 @@ function investorYear(key) {
   const side = (a) => { const one = new Set(uniqueDeals(a.map((x) => x.e))), rows = a.filter((x) => one.has(x.e)); return { n: rows.length, usd: rows.reduce((t, x) => t + x.usd, 0) }; };
   return { buy: side(v.buy), sell: side(v.sell) };
 }
+// What changed in the last 7 days for one country or investor, next to the 7 days before. The same deal reported by several papers counts once.
+function weekHtml(list, extra = "") {
+  const D = 864e5, now = Date.now(), pick = (a, b) => uniqueDeals(list.filter((e) => e.event_type !== "regulation" && when(e) >= now - b * D && when(e) < now - a * D));
+  const w = pick(0, 7), p = pick(7, 14), n = (k) => `${k || "No"} ${k === 1 ? "story" : "stories"}`;
+  return `<p class="sub">${n(w.length)} in the last 7 days, ${p.length || "none"} in the 7 days before.${extra}</p>${w.length ? netStories(w, 4) : ""}`;
+}
 function yearHtml(y) {
   if (!y.buy.n && !y.sell.n) return '<span class="sub">No firm deal</span>';
   const t = y.buy.usd + y.sell.usd, one = (x, w) => x.n ? `${x.usd ? fmtUsd(x.usd) : `${x.n} deal${x.n === 1 ? "" : "s"}`} ${w}` : "";
@@ -3694,6 +3704,7 @@ function openInvestor(key) {
     <div class="acts"><a class="csvbtn" href="#firm/${encodeURIComponent(key)}">Full profile →</a><button type="button" class="csvbtn" data-sheet>One-page sheet</button></div>
     <h3>Last 12 months</h3>${yearHtml(investorYear(key))}<p class="note">Agreed and completed deals. An amount is counted only when no other firm is on the same side of the deal.</p>
     ${held.length ? `<h3>Stakes of 1% or more (${held.length})</h3>${held.slice(0, 5).map((x) => `<div class="cty-r"><span>${esc(titleCase(x.company))}<small class="sub">as of ${dmy(x.period_end)}</small></span><b class="num">${(+x.pct).toFixed(2)}%</b></div>`).join("")}` : ""}
+    <h3>What changed this week</h3>${weekHtml(n?.stories || [])}
     <h3>Latest stories</h3>${n?.stories.length ? netStories(n.stories, 4) : '<p class="sub">Not named in the stories loaded.</p>'}
     <h3>Invests alongside</h3>${alongHtml(key, 5)}`;
   d.querySelector(".x").onclick = () => d.close();
@@ -4600,8 +4611,13 @@ $("ov-break").addEventListener("click", (ev) => {
 // ---------- Shareable links: the address keeps the tab and filters ----------
 const URL_FIELDS = ["q", "preset", "from", "to", "source", "region", "stage", "flow"], URL_DEFAULT = { preset: "all", flow: "capital" };
 // The Flows tab and the directories keep their filters in the address too.
+const sct = { s: null };   // the sector page being read
 const cty = { c: null };   // the country page being read, as it appears in the address
 // An address can open this page before the later scripts (loadScript) have been read, so it waits for the whole page.
+function openSector() {
+  if (document.readyState === "loading") { addEventListener("DOMContentLoaded", openSector, { once: true }); return; }
+  part("/sector.js", () => ictSector.draw(sct.s), "sector-body");
+}
 function openCountry() {
   if (document.readyState === "loading") { addEventListener("DOMContentLoaded", openCountry, { once: true }); return; }
   loadScript("/country.js").then(() => ictCountry.draw(cty.c)).catch((e) => { console.error(e); $("country-body").innerHTML = `<div class="empty">The page did not load. Reload to try again.</div>`; });
@@ -4623,6 +4639,7 @@ function syncUrl() {
   if (state.itypes) p.set("itype", [...state.itypes].join(","));
   if (URL_CCY || CCY !== "INR") p.set("currency", CCY);
   if (state.tab === "country" && cty.c) p.set("c", cty.c);
+  if (state.tab === "sector" && sct.s) p.set("s", sct.s);
   if (state.tab === "flows") {
     const fp = $("fpreset").value;
     if (fp && fp !== FLOW_PRESET0) p.set("fp", fp);
@@ -4648,6 +4665,7 @@ function applyUrl(fromPop) {
   if (p.has("preset") && p.get("preset") !== "custom") applyPreset();
   if (p.get("type")) state.types = new Set(p.get("type").split(",").map((t) => t.trim().toLowerCase()).filter((t) => TYPES[t]));
   ["country", "sector", "story"].forEach((k) => state[k] = p.get(k) || null);
+  if (p.get("s")) sct.s = p.get("s").toLowerCase().replace(/[^a-z-]/g, "");
   if (p.get("c")) cty.c = p.get("c").toLowerCase().replace(/[^a-z-]/g, "");
   state.sort = p.get("sort") === "big" ? "big" : null;
   state.itypes = p.get("itype") ? new Set(p.get("itype").split(",")) : null;
@@ -5017,6 +5035,8 @@ function setTab(t) {
   document.documentElement.dataset.tab = t;
   [700, 2200, 5000].forEach((ms) => setTimeout(() => { try { buildJump(t); } catch {} }, ms));
   if (t === "country") openCountry();
+  if (t === "filings") part("/ipo.js", () => ictIpo.draw());
+  if (t === "sector") openSector();
   if (t === "flows") setTimeout(() => { try { drawDebtLimits(); drawIndexEvents(); } catch {} }, 400);
   if (t === "regulation") setTimeout(() => { try { drawCompCal(); } catch {} }, 400);
   if (t === "flows") setTimeout(() => { try { drawFxDesk(); drawMctx(); } catch {} }, 300);
@@ -5037,7 +5057,7 @@ function setTab(t) {
   state.tab = t;
   document.querySelectorAll("nav.tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === t));
   const secId = t === "gift" ? "directory" : t;
-  ["overview", "feed", "investors", "firm", "flows", "country", "odi", "regulation", "markets", "filings", "directory", "entity", "users", "health"].forEach((x) => $(`tab-${x}`).hidden = x !== secId);
+  ["overview", "feed", "investors", "firm", "flows", "country", "sector", "odi", "regulation", "markets", "filings", "directory", "entity", "users", "health"].forEach((x) => $(`tab-${x}`).hidden = x !== secId);
   // Each view is its own page now (Going abroad and Stock-market detail have their own menu entries), so nothing is stacked under Flows.
   document.body.classList.remove("flows-stack");
   if (t === "odi" && $("acc-odi")) $("acc-odi").open = true;
@@ -5089,6 +5109,7 @@ const TITLES = {
   flows: ["Inbound Capital", "Foreign funds' purchases and sales of Indian shares and bonds, day by day"],
   markets: ["FPI Flows & Limits", "Daily buying and selling on the exchange, FPI limits and what FPIs hold"],
   filings: ["Bulk Deals & Filings", "Big trades, merger approvals, company announcements and SEBI filings"],
+  sector: ["Sector Pages", "What foreign investors hold, buy and sell in each sector"],
   country: ["Country Pages", "Money coming into India and going out, one country at a time"],
   odi: ["Outbound Investment", "Money Indian companies sent overseas each month, and where it went (RBI data)"],
   regulation: ["Regulatory Updates", "The rules for foreign money in India, in plain English, and what changed recently"],
@@ -7173,7 +7194,7 @@ var gnav = { open: null };
 const GSHORT = { home: "Pulse", money: "Flows", policy: "Rules" };
 const GNAV = [
   { id: "home", label: "Market Pulse", icon: "overview", views: [["overview", "Market Pulse", "What happened today, in a few lines"], ["a:brief", "Weekly Brief", "One page you can copy or print", { act: "brief" }]] },
-  { id: "money", label: "Capital Flows", icon: "flows", views: [["flows", "Inbound Capital", "Are foreign funds buying or selling?"], ["markets", "FPI Flows & Limits", "Exchange flows, FPI limits and holdings"], ["country", "Country Pages", "Money in and money out, one country at a time"], ["odi", "Outbound Investment", "Indian companies investing overseas"]] },
+  { id: "money", label: "Capital Flows", icon: "flows", views: [["flows", "Inbound Capital", "Are foreign funds buying or selling?"], ["markets", "FPI Flows & Limits", "Exchange flows, FPI limits and holdings"], ["sector", "Sector Pages", "FPI holdings and buying, by sector"], ["country", "Country Pages", "Money in and money out, one country at a time"], ["odi", "Outbound Investment", "Indian companies investing overseas"]] },
   { id: "deals", label: "Deals", icon: "feed", views: [["feed", "Deal Tracker", "Every investment, sale and new fund"], ["filings", "Bulk Deals & Filings", "Big trades, approvals and SEBI filings"]] },
   { id: "who", label: "Investors", icon: "investors", views: [["investors", "Investors", "Who they are, what they bought and sold, who they invest with"], ["directory", "FPI Register", "Foreign funds allowed to invest in Indian markets"]], also: ["firm", "entity"] },
   { id: "policy", label: "Regulation", icon: "regulation", views: [["regulation", "Regulatory Updates", "The rules for foreign money, in plain English"], ["a:rules", "Rulebook", "FPI, FDI and FVCI rules in plain English", { href: "/rules" }]] },
@@ -7829,30 +7850,6 @@ function drawMctx() {
   if (!cards.length) { box.innerHTML = ""; return; }
   box.innerHTML = `<ul class="mx-sum">${mxSummary(M).map((x) => `<li>${x}</li>`).join("")}</ul><p class="mx-note">Facts and comparisons only. Nothing here says one thing caused another. Data to ${toDMY((M.fwd["3M"].slice(-1)[0] || [])[0])}; Yahoo Finance series are third-party. Built ${esc(M.built || "")}.</p><div class="mx-g">${cards.join("")}</div>`;
   box.querySelectorAll("[data-mx]").forEach((b) => b.onclick = () => { const e = $("mx-" + b.dataset.mx), open = e.hidden; e.hidden = !open; b.setAttribute("aria-expanded", String(open)); });
-}
-// ---------- Market calendar (NSE): holidays, corporate actions, issues ----------
-const mc = { view: "ca", q: "", seg: "CM" };
-async function drawMktCal() {
-  const box = $("mktcal"); if (!box || state.tab !== "flows") return;
-  if (!mc.data) { if (mc.loading) return; mc.loading = true;
-    try { const today = dayStr(new Date());
-      const [h, ca, is] = await Promise.all([api(`mkt_holidays?select=day,segment,description&day=gte.${today}&order=day.asc`), apiAll(`corp_actions?select=symbol,company,subject,ex_date,record_date&ex_date=gte.${dayStr(new Date(Date.now() - 7 * 864e5))}`, "ex_date.asc,symbol"), api("issues?select=symbol,company,kind,open_date,close_date,price_band,issue_size,status&order=open_date.desc")]);
-      mc.data = { h, ca, is }; } catch { mc.data = { h: [], ca: [], is: [] }; } mc.loading = false; }
-  const D = mc.data, q = mc.q.trim().toLowerCase();
-  const kind = (s) => /dividend/i.test(s) ? "Dividend" : /bonus/i.test(s) ? "Bonus" : /split|sub-division/i.test(s) ? "Split" : /rights/i.test(s) ? "Rights" : /buy ?back/i.test(s) ? "Buyback" : /meeting|agm|egm/i.test(s) ? "Meeting" : "Other";
-  const segs = [...new Set(D.h.map((x) => x.segment))].sort(), SEG = { CM: "Equities", FO: "Equity derivatives", CD: "Currency derivatives", IRD: "Interest rate derivatives", COM: "Commodities", CBM: "Corporate bonds", MF: "Mutual funds", SLBS: "Securities lending" };
-  let cols, rows;
-  if (mc.view === "ca") { cols = ["Company", "Symbol", "Action", "Detail", "Ex-date", "Record date"]; rows = D.ca.filter((x) => !q || [x.company, x.symbol, x.subject].some((v) => String(v || "").toLowerCase().includes(q))).map((x) => [x.company, x.symbol, kind(x.subject), x.subject, toDMY(x.ex_date), x.record_date ? toDMY(x.record_date) : ""]); }
-  else if (mc.view === "h") { cols = ["Date", "Day", "Holiday", "Segment"]; rows = D.h.filter((x) => x.segment === mc.seg).map((x) => [toDMY(x.day), new Date(x.day).toLocaleDateString("en-GB", { weekday: "long" }), x.description, SEG[x.segment] || x.segment]); }
-  else { cols = ["Company", "Symbol", "Type", "Opens", "Closes", "Price", "Size", "Status"]; rows = D.is.map((x) => [x.company, x.symbol, x.kind, x.open_date ? toDMY(x.open_date) : "", x.close_date ? toDMY(x.close_date) : "", x.price_band || "", x.issue_size || "", x.status || ""]); }
-  box.innerHTML = `<div class="watch-h"><div><h3>Market calendar</h3><div class="sub">From NSE, refreshed daily at 7:10am IST.</div></div><button type="button" class="csvbtn" id="mc-csv">Download CSV (${nfmt(rows.length)})</button></div>
-    <div class="qviews" role="group" aria-label="Calendar">${[["ca", "Corporate actions", D.ca.length], ["h", "Trading holidays", D.h.filter((x) => x.segment === mc.seg).length], ["is", "IPOs and issues", D.is.length]].map(([k, l, n]) => `<button type="button" data-mc="${k}" aria-pressed="${mc.view === k}">${l}<b>${nfmt(n)}</b></button>`).join("")}</div>
-    ${mc.view === "ca" ? `<div class="filters" style="margin-bottom:8px"><input type="search" id="mc-q" placeholder="Search company, symbol or action" aria-label="Search corporate actions" value="${esc(mc.q)}" autocomplete="off"></div>` : mc.view === "h" ? `<div class="filters" style="margin-bottom:8px"><select id="mc-seg" aria-label="Segment">${segs.map((x) => `<option value="${x}"${x === mc.seg ? " selected" : ""}>${SEG[x] || x}</option>`).join("")}</select></div>` : ""}
-    <div class="watch-w"><table><thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.slice(0, 300).map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${cols.length}">${mc.view === "is" ? "No issues open or announced on NSE right now." : "Nothing to show."}</td></tr>`}</tbody></table></div>`;
-  box.querySelectorAll("[data-mc]").forEach((b) => b.onclick = () => { mc.view = b.dataset.mc; drawMktCal(); });
-  const qi = $("mc-q"); if (qi) qi.oninput = () => { mc.q = qi.value; drawMktCal().then(() => { const i = $("mc-q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }); };
-  const sg = $("mc-seg"); if (sg) sg.onchange = () => { mc.seg = sg.value; drawMktCal(); };
-  $("mc-csv").onclick = () => csvDownload(`market-calendar-${mc.view}-${dayStr(new Date())}.csv`, [cols, ...rows]);
 }
 // ---------- Compliance calendar: every rule with an effective date, upcoming first ----------
 function drawCompCal() {

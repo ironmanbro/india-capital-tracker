@@ -79,6 +79,7 @@ var ictCountry = (function () {
           <p class="note">RBI records money committed (equity, loans and guarantees), not money already sent. A guarantee may never be paid.</p>` : none(`RBI lists no Indian investment into ${cn} in the latest 12 months published.`)}</section>
       </div>
       <p class="note">Money in and money out are not subtracted from each other: one is money received, the other money committed, and FPI holdings are what is owned today.</p>
+      <section class="watch"><h3>What changed this week</h3>${weekHtml(state.events.filter((e) => countryOf(e) === c), `<span id="cty-new"></span>`)}</section>
       <div class="cty-2">
         <section class="watch"><h3>Most active investors, 12 months</h3>${D.invs.map(([k, v]) => `<div class="cty-r"><span>${firmLink(k)}</span><span class="sub">${nfmt(v)} ${v === 1 ? "story" : "stories"}</span></div>`).join("") || none("No named investor in the last 12 months.")}</section>
         <section class="watch"><h3>Largest deals, 12 months</h3>${D.top.map((e) => `<div class="cty-r"><span><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a><small class="sub">${toDMY(dayStr(when(e)))}${STAGES[e.deal_stage] ? ` · ${STAGES[e.deal_stage][0]}` : ""}</small></span><b class="num">${fmtUsd(amountCr(e).usd)}</b></div>`).join("") || none("None with a reported amount.")}
@@ -89,13 +90,33 @@ var ictCountry = (function () {
         ${LAND.test(c) ? `<p><b>Land-border rule.</b> Investors from countries sharing a land border with India, or with owners there, may need government approval even in open sectors. Check the exact case with the sector tool.</p>` : ""}
         ${rules.map((e) => `<div class="cty-r"><span><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a><small class="sub">${toDMY(dayStr(when(e)))} · ${esc(e.source_name || "")}</small></span></div>`).join("") || none(`No rule document held here names ${cn}.`)}
         <p class="note"><button type="button" class="link" id="cty-rules">Sector limits and withholding tax rates</button>. Treaty rates are not listed here: check the treaty text with a tax adviser.</p></section>`;
-    wire(); map(c);
+    box.insertAdjacentHTML("beforeend", `<section class="watch" id="cty-em" hidden></section>`);
+    wire(); map(c); peers(); newFpis(c, my);
     $("cty-link").onclick = () => copyLink(`${location.origin}/countries/${slug(c)}`, $("cty-link"));
     $("cty-deals").onclick = () => { clearView(); state.country = c; render(); setTab("feed"); toTop(); };
     $("cty-rules").onclick = () => { setTab("regulation"); toTop(); };
   }
   // The map of all countries. It is extra: the page works without it.
   const map = (c) => Promise.all([loadScript("/world.js"), loadScript("/flowmap.js")]).then(() => ictMap.draw($("cty-map"), c, go)).catch((e) => console.error(e));
+  // Registrations of the last 7 days, one small list for all countries.
+  let fresh = null;
+  async function newFpis(c, my) {
+    try { fresh ||= api(`fpi_registry?select=name,country&registered_on=gte.${dayStr(new Date(Date.now() - 7 * 864e5))}&limit=1000`); const n = (await fresh).filter((x) => countryName(x.country) === c).length;
+      if (my === seq && $("cty-new")) $("cty-new").textContent = ` ${n ? nfmt(n) : "No"} new FPI${n === 1 ? "" : "s"} registered.`; } catch { fresh = null; }
+  }
+  // India next to other emerging markets, one year for all (World Bank).
+  let em = null;
+  async function peers() {
+    try {
+      em ||= fetch("/data/em-fdi.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }); const E = await em, el = $("cty-em"); if (!el) return;
+      const y = Object.keys(E.rows[0].y).sort().filter((k) => E.rows.every((r) => r.y[k] != null)), Y = y.at(-1), show = y.slice(-5), rows = [...E.rows].sort((a, b) => b.y[Y] - a.y[Y]), i = rows.findIndex((r) => r.c === "IND");
+      const v = (n) => `${n < 0 ? "−" : ""}${fmtUsd(Math.abs(n))}`;
+      el.innerHTML = `<h3>India next to other emerging markets</h3><p class="sub">In ${Y} India took in ${v(rows[i].y[Y])} of foreign direct investment, number ${i + 1} of these ${rows.length} countries.</p>
+        <div class="scroll"><table class="ivt cty-emt"><thead><tr><th scope="col">Country</th>${show.map((k, n) => `<th scope="col" class="num${n < show.length - 2 ? " w-w" : ""}">${k}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr${r.c === "IND" ? ' class="me"' : ""}><td>${esc(r.name)}</td>${show.map((k, n) => `<td class="num${n < show.length - 2 ? " w-w" : ""}">${v(r.y[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+        <p class="note">Net inflows, after money taken back out, by calendar year (World Bank, updated ${toDMY(E.updated)}, CC BY 4.0). So these are lower than DPIIT's figures above, which count equity received. A chosen group, not all emerging markets.</p>`;
+      el.hidden = false;
+    } catch (e) { em = null; console.error(e); }
+  }
   const go = (c) => draw(c);
   return { draw, slug };
 })();
