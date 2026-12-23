@@ -25,7 +25,7 @@ export default {
 // POST /sb/bundle {paths: ["rest/v1/stories?select=...", ...]}: many public reads in one round trip, each answered through
 // handle() exactly as if the page had asked for it (same cache, same freshness). Only plain table reads; no RPC, no sign-in token.
 // Answer: {path: body text} for every path that succeeded; a path left out is simply fetched by the page on its own.
-const BUNDLE_MAX = 60;
+const BUNDLE_MAX = 16;   // each path can take 3 calls (look up, ask, save) and the free plan allows 50 per request
 async function bundle(req, env, ctx) {
   if (req.method !== "POST" || req.headers.has("authorization")) return new Response("not found", { status: 404 });
   let paths;
@@ -67,7 +67,7 @@ async function handle(req, env, ctx) {
     if (!path.startsWith("/rest/v1/")) return new Response("not found", { status: 404 });
 
     const rpc = path.startsWith("/rest/v1/rpc/") ? path.slice(13) : null;
-    const isRead = req.method === "GET" || req.method === "HEAD";
+    const isRead = req.method === "GET";   // a HEAD answer has no body and must never be saved as the GET one
     const cacheable = !req.headers.has("authorization") && !req.headers.has("x-no-cache") && (isRead || (req.method === "POST" && PUBLIC_RPC.has(rpc)));
 
     const upstreamInit = async () => {
@@ -87,18 +87,20 @@ async function handle(req, env, ctx) {
 
     const body = req.method === "POST" ? await req.clone().text() : "";
     const key = (z ? "z1:" : "v2:") + await sha(`${path}${url.search}#${rpc ? body : ""}|${req.headers.get("prefer") || ""}|${req.headers.get("range") || ""}`);
-    const kv = env.CACHE;
-    const hit = await kv.getWithMetadata(key, { type: "arrayBuffer", cacheTtl: 60 });
+    // Cloudflare's own edge cache: free, with no daily limit on saves (Workers KV allows 1,000 a day, and then old answers stay).
+    // Each Cloudflare location keeps its own copy. It refuses status 206, so an answer is saved as 200 with its row range beside it.
+    const cache = caches.default, slot = `${HOME}/__edge/${key}`;
+    const hit = await cache.match(slot);
     const now = Date.now();
 
     const refresh = async () => {
       const r = await forward();
       if (!r.ok) return r;
       const buf = await r.arrayBuffer();
-      const meta = { ct: r.headers.get("content-type") || "application/json", at: Date.now(), cr: r.headers.get("content-range") || "" };
-      if (buf.byteLength < 24 * 1024 * 1024) ctx.waitUntil(kv.put(key, buf, { metadata: meta, expirationTtl: STALE }));
-      const headers = new Headers({ "content-type": meta.ct });
-      if (meta.cr) headers.set("content-range", meta.cr);
+      const ct = r.headers.get("content-type") || "application/json", cr = r.headers.get("content-range") || "";
+      ctx.waitUntil(cache.put(slot, new Response(buf, { headers: { "content-type": ct, "cache-control": `public, max-age=${STALE}`, "x-at": String(Date.now()), "x-cr": cr } })));
+      const headers = new Headers({ "content-type": ct });
+      if (cr) headers.set("content-range", cr);
       return new Response(buf, { status: r.status, headers });
     };
 
@@ -109,13 +111,12 @@ async function handle(req, env, ctx) {
       return out;
     };
 
-    if (hit.value) {
-      const m = hit.metadata || {};
-      const age = (now - Number(m.at || 0)) / 1000;
+    if (hit) {
+      const age = (now - Number(hit.headers.get("x-at") || 0)) / 1000, cr = hit.headers.get("x-cr");
       if (age > FRESH) ctx.waitUntil(refresh().catch(() => {}));
-      const headers = new Headers({ "content-type": m.ct || "application/json" });
-      if (m.cr) headers.set("content-range", m.cr);
-      return send(new Response(hit.value, { status: m.cr ? 206 : 200, headers }), age > FRESH ? "STALE" : "HIT");
+      const headers = new Headers({ "content-type": hit.headers.get("content-type") });
+      if (cr) headers.set("content-range", cr);
+      return send(new Response(hit.body, { status: cr ? 206 : 200, headers }), age > FRESH ? "STALE" : "HIT");
     }
     const r = await refresh();
     return r.ok ? send(r, "MISS") : r;

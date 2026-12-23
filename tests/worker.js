@@ -4,7 +4,7 @@ const path = require("path"), { pathToFileURL } = require("url");
 const fails = []; const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL ") + msg); if (!ok) fails.push(msg); };
 (async () => {
   const w = (await import(pathToFileURL(path.resolve(__dirname, "..", "worker.js")).href)).default, asked = [];
-  const env = { ASSETS: { fetch: async (req) => { asked.push(new URL(req.url).pathname); return new Response("<html>HOME</html>", { status: 200, headers: { "content-type": "text/html; charset=utf-8", "x-from": "assets" } }); } }, CACHE: { get: async () => null, put: async () => {} } };
+  const env = { ASSETS: { fetch: async (req) => { asked.push(new URL(req.url).pathname); return new Response("<html>HOME</html>", { status: 200, headers: { "content-type": "text/html; charset=utf-8", "x-from": "assets" } }); } } };
   const ctx = { waitUntil() {} };
   let r = await w.fetch(new Request("https://example.test/investors/blackrock"), env, ctx);
   check(r.status === 200 && (await r.text()) === "<html>HOME</html>" && asked[0] === "/", "/investors/<slug> serves the home page (the app then opens that tear sheet)");
@@ -23,6 +23,26 @@ const fails = []; const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL
   }
   asked.length = 0; r = await w.fetch(new Request("https://indiancapitaltracker.com/about"), env, ctx);
   check(r.status === 200 && asked[0] === "/about", "the current address serves its own pages");
+  // Saved answers for /sb/ and /sbz/, with stand-ins for Cloudflare's edge cache and the database.
+  const saved = new Map(), waiting = [], c2 = { waitUntil: (p) => waiting.push(p) }, settle = () => Promise.all(waiting.splice(0));
+  let calls = 0, body = "[1]", status = 206; const real = globalThis.fetch;
+  globalThis.caches = { default: {
+    match: async (k) => { calls++; return saved.get(k)?.clone(); },
+    put: async (k, res) => { calls++; if (res.status === 206) throw new TypeError("206 cannot be saved"); saved.set(k, res); } } };
+  globalThis.fetch = async (u, init) => { calls++; return new Response(init.method === "HEAD" ? null : body, { status, headers: { "content-type": "application/json", "content-range": "0-0/*" } }); };
+  const ask = async (p, init) => { const q = await w.fetch(new Request("https://indiancapitaltracker.com" + p, init), env, c2), t = await q.text(); await settle(); return [q.status, q.headers.get("x-edge"), t, q.headers.get("content-range")].join(" "); };
+  const P = "/rest/v1/stories?select=id", old1 = () => saved.forEach((v, k) => { const h = new Headers(v.headers); h.set("x-at", String(Date.now() - 200e3)); saved.set(k, new Response(v.body, { headers: h })); });
+  check(await ask("/sb" + P) === "206 MISS [1] 0-0/*" && await ask("/sb" + P) === "206 HIT [1] 0-0/*", "a second visit gets the saved answer, with its row range");
+  check(/^200 MISS/.test(await ask("/sbz" + P)) && /^200 HIT/.test(await ask("/sbz" + P)), "/sbz/ answers a plain 200 and is saved separately");
+  body = "[2]"; old1();
+  check(/STALE \[1\]/.test(await ask("/sb" + P)) && /HIT \[2\]/.test(await ask("/sb" + P)), "an old answer is replaced after one visit");
+  status = 500; old1(); await ask("/sb" + P);
+  check(/STALE \[2\]/.test(await ask("/sb" + P)), "a database error never replaces a saved answer");
+  status = 200; saved.clear(); await ask("/sb" + P, { method: "HEAD" }); await ask("/sb" + P, { headers: { authorization: "Bearer x" } });
+  check(!saved.size, "HEAD and signed-in requests are never saved");
+  calls = 0; await ask("/sb/bundle", { method: "POST", body: JSON.stringify({ paths: Array.from({ length: 60 }, (_, i) => "rest/v1/stories?offset=" + i) }) });
+  check(saved.size > 0 && calls <= 50, `a bundle stays within the free plan's 50 calls (${calls})`);
+  globalThis.fetch = real;
   const cfg = require("fs").readFileSync(path.resolve(__dirname, "..", "wrangler.jsonc"), "utf8");
   for (const [p, to] of [["/countries/singapore", "/?tab=country&c=singapore"], ["/countries", "/?tab=country"], ["/sectors/financial-services", "/?tab=sector&s=financial-services"], ["/sectors", "/?tab=sector"], ["/countries/united-states/", "/?tab=country&c=united-states"]]) {
     const r = await w.fetch(new Request("https://indiancapitaltracker.com" + p), env, ctx);

@@ -14,5 +14,5 @@
     "binding": "ASSETS",
     "run_worker_first": ["/sb/*", "/sbz/*", "/investors/*", "/countries", "/countries/*", "/sectors", "/sectors/*", "/", "/*.html", "/about", "/rules", "/privacy", "/terms", "/disclaimer"]
   },
-  "kv_namespaces":[{"binding":"CACHE","id":"293b9a61a87845deacde9e894766f412"}],"previews": {}
+  "previews": {}
 }
