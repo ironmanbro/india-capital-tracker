@@ -175,3 +175,4 @@ body.tear-on{overflow:hidden}
 .ts-ok{color:#34D399;white-space:nowrap}
 @media print{.ts-why,.ts-root{border-color:#CBD5E1;background:none}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-why,:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-why b{color:#0F172A!important}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts button.ts-chk[aria-pressed="false"]{display:none}:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts button.ts-chk{color:#047857!important}}
 :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-root{color:#E2E8F0!important}@media print{:root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts p.ts-root{color:#0F172A!important}}
+@media screen and (max-width:700px){.ts .ts-av{width:48px;justify-self:start}.ts .ts-k .v{font-size:20px;overflow-wrap:break-word}}

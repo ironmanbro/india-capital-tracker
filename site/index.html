@@ -3177,7 +3177,7 @@ async function refresh() {
     if (state.tab === "sector") openSector();
     if (state.tab === "regulation") { renderRegs(document.activeElement?.id === "reg-q"); part("/rules-ahead.js", () => ictAhead.draw(), "ahead"); }
     if (state.tab === "country") openCountry();   // the page may have been opened before the stories arrived
-    render();
+    render(); showReviewed();
     try { if (state.tab === "flows") { drawFxDesk(); drawMctx(); } } catch {}
     xtOnce();
     preloadTabs();
@@ -3190,6 +3190,10 @@ async function refresh() {
   }
 }
 
+// The status line at the top. Every page needs it, so the loader calls it too: Today does not draw the story list.
+function showReviewed() {
+  $("updated").textContent = `News ${state.lastReview ? ago(state.lastReview) : "not yet"}`; $("updated").title = state.lastReview ? `News reviewed ${istTime(state.lastReview)} IST` : "";
+}
 // Once the first page has settled, fetch the other tabs' data one at a time, in menu order, while the browser is idle, so a later visit doesn't wait.
 // Skipped on data-saver and 2G connections.
 async function preloadTabs() {
@@ -3386,7 +3390,7 @@ function renderKpis() {
     setTab("feed");
     render();
   });
-  $("updated").textContent = `News ${state.lastReview ? ago(state.lastReview) : "not yet"}`; $("updated").title = state.lastReview ? `News reviewed ${istTime(state.lastReview)} IST` : "";
+  showReviewed();
   const shown = filtered().length;
   const pool = state.events.filter((e) => e.event_type !== "regulation").length;   // deal stories only: rule documents have their own tab
   $("kpi-note").textContent = `${shown === pool ? `${fmt(shown)} deal stories` : `Showing ${fmt(shown)} of ${fmt(pool)} deal stories (the rest are outside the filters above: period, deal type, country, and "capital deals only" by default)`}. Tap a box to filter. Counts follow the filters above; a deal reported by several outlets, or by the news and the exchange, counts once. Data from ${firstMonth()} to date.`;

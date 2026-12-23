@@ -110,7 +110,7 @@
     var updated = { holdings: day(holds.map(function (h) { return h.period_end || ""; }).sort().pop()), deals: day(deals.map(function (d) { return d.e.published_at || ""; }).sort().pop()), fpi: day(reg && reg.last_seen) };
     return {
       updated: updated, changes: changes(key),
-      key: key, slug: slugOf(key), name: name, aka: n ? Array.from(n.names.keys()).map(cleanName).filter(function (x, i, a) { return x && x !== name && a.indexOf(x) === i; }).slice(0, 6) : [],
+      key: key, slug: slugOf(key), name: name, aka: n ? Array.from(n.names.keys()).map(cleanName).filter(function (x, i, a) { return x && x.toLowerCase() !== name.toLowerCase() && a.findIndex(function (y) { return y.toLowerCase() === x.toLowerCase(); }) === i; }).slice(0, 6) : [],
       country: (w && w.country) || (storyCountry ? countryName(storyCountry[0]) : "") || (reg && reg.country ? countryName(reg.country) : ""),
       hq: (w && w.headquarters) || "", website: w && /^https?:\/\//.test(w.website || "") ? w.website : "", parent: (w && (w.owner || w.parent)) || "", founded: w && w.inception ? String(w.inception).slice(0, 4) : (w && w.site_founded) || "",
       fpi: reg ? { category: reg.category || "", sub: reg.sub_category || "", regNo: reg.reg_no || "", year: reg.reg_year || null, validUpto: reg.valid_upto || "", status: reg.status || "" } : null,

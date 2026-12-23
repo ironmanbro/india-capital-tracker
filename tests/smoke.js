@@ -15,6 +15,8 @@ const { TABS, STATIC_PAGES, serve, routeDb } = require("./lib");
       if (errors.length) note(`${label} ${t}: script error: ${errors[0]}`);
       // The register's own error message is not a script error, so look for it: rows must arrive, not "Search failed".
       if (t === "directory" || t === "gift") { await page.waitForFunction(() => document.querySelector("#dir-list tr.r, #dir-list .empty"), null, { timeout: 45000 }).catch(() => {}); const bad = await page.evaluate(() => document.querySelector("#dir-list .empty")?.textContent); if (bad) note(`${label} ${t}: ${bad}`); }
+      // Today once kept saying "Loading stories…" after they had arrived.
+      if (t === "overview" && await page.waitForFunction(() => state.eventsAll, null, { timeout: 45000 }).then(() => page.waitForFunction(() => /^News/.test(document.getElementById("updated").textContent), null, { timeout: 10000 })).then(() => false, (e) => /10000/.test(e.message))) note(`${label} ${t}: the status line still says it is loading`);
       if (r.over) note(`${label} ${t}: page scrolls sideways`);
       if (!r.h1) note(`${label} ${t}: no page heading`);
       if (r.mains !== 1) note(`${label} ${t}: expected one <main>, found ${r.mains}`);
