@@ -116,7 +116,7 @@ document.addEventListener("change", (e) => { const f = e.target.closest?.(".filt
 // 4. Tables: each cell carries its column name, so phones can show rows as cards.
 function cardTables() {
   document.querySelectorAll("table").forEach((t) => {
-    if (t.closest("#cx") || t.closest(".kpis")) return;
+    if (t.closest("#cx") || t.closest(".kpis") || t.hasAttribute("data-plain")) return;   // data-plain: a small table that fits a phone as it is
     const heads = [...t.querySelectorAll("thead th")].map((th) => th.textContent.replace(/[▲▼↑↓]/g, "").trim());
     if (heads.length < 3) return;
     t.classList.add("mcard");

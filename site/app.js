@@ -21,6 +21,21 @@ function tidyStory(e, same = (a, b) => a === b) {
   if (me?.role === "seller" && e.event_types.includes("exit") && e.event_types.includes("entry")) { e.event_types = e.event_types.filter((t) => t !== "entry"); if (e.event_type === "entry") e.event_type = "exit"; }
   return e;
 }
+// Stake, round and adviser of a news deal, read from the words of its own headline and summary; anything not stated stays empty.
+// The summary is read first: a headline often covers two companies, so the sentence with the figure must also name this deal's company.
+const STAKE_RE = new RegExp(String.raw`\b(?:s(?:ell|ells|old|elling)|b(?:uy|uys|ought|uying)|acquir(?:e|es|ed|ing)|acquisition of|pick(?:s|ed|ing)? up|t(?:ake|akes|aking|ook)|offload(?:s|ed|ing)?|divest(?:s|ed|ing)?|for)\s+(?:(?:its|their|the|an?|entire|remaining|further|additional|another|minority|majority)\s+)*((?:up ?to|about|around|nearly|almost|over|more than)\s+)?(?:an? )?(\d{1,3}(?:\.\d+)?)\s?(?:%|per ?cent\b|pc\b)(?=\s+(?:of\b|in\b|(?:[\w.'’&-]+ ){0,3}(?:stake|equity|shareholding|holding|unitholding|interest)))(?!\s+(?:stake\s+)?(?:in|of) the issue)`, "i");
+const ROUND_RE = /\b(pre-series [a-k]|series [a-k]\d?|pre-seed|seed(?= (?:round|funding|fundraise|capital|stage)))\b/i;
+const ADVISER_RE = /^(.{3,60}?) (?:advised|advises|assisted|assists|acts for|acted for) /i;
+function dealTerms(e) {
+  if (!/entry|exit/.test(e.event_type || "") || srcOf(e)[1] !== "news") return {};
+  const key = (String(e.target || "").toLowerCase().match(/[a-z0-9]{3,}/g) || []).find((w) => !/^(the|india|indian|new)$/.test(w)), text = `${e.title || ""}. ${e.summary || ""}`;
+  // "...99% stake in Another Co" is not a stake in this deal's company, and a story about two companies does not say whose figure it is.
+  const own = (t) => { const x = STAKE_RE.exec(t), after = x && t.slice(x.index + x[0].length).toLowerCase(); return x && t.toLowerCase().includes(key) && !(/^\s+(?:stake\s+)?in\s/.test(after) && !after.includes(key)); };
+  const part = key && !/;| and /.test(e.target) && [e.summary, e.title].flatMap((t) => String(t || "").split(/;\s|\.\s/)).find(own), m = part && STAKE_RE.exec(part), r = ROUND_RE.exec(text), a = ADVISER_RE.exec(e.title || "");
+  return { stake: m && +m[2] > 0 && +m[2] <= 100 ? `${m[1] ? m[1].toLowerCase().trim().replace("upto", "up to") + " " : ""}${+m[2]}%` : "", round: r ? r[1].toLowerCase().replace(/\b[a-k]\d?$/, (x) => x.toUpperCase()).replace(/^./, (x) => x.toUpperCase()).replace("-series", "-Series") : "", adviser: a ? a[1] : "" };
+}
+const termsOf = (e) => { const t = dealTerms(e); return [t.stake && `Stake ${t.stake}`, t.round, t.adviser && `Adviser: ${t.adviser}`].filter(Boolean); };
+const termsTag = (e) => termsOf(e).map((x) => `<span class="tg" title="As stated in the news report">${esc(x)}</span>`).join("");
 const stageTag = (e) => STAGES[e.deal_stage] ? `<span class="stg" style="--sc:${STAGES[e.deal_stage][1]}" title="Deal stage as last reported">${STAGES[e.deal_stage][0]}</span>` : "";
 // A sale by a company's own holding vehicle (same name as the company, or flagged as promoter) is a promoter selling down, not a foreign investor leaving.
 const GENERIC_WORD = /^(THE|INDIA|INDIAN|PRIVATE|LIMITED|LTD|PVT|HOLDINGS?|INVESTMENTS?|CAPITAL|FUND|GROUP|GLOBAL|ASIA|INTERNATIONAL)$/;
@@ -626,7 +641,7 @@ function renderFeed() {
       </div>
       ${e.summary && e.classifier !== "rules" ? `<div class="summary">${esc(e.summary)}</div>` : ""}
       ${e.event_type === "regulation" ? `<div class="meta" style="margin-top:6px">${regMeta(e)}</div>${regBA(e)}` : ""}
-      <div class="scard-foot">${amtTag(e)}${srcTag(e)}${regionTag(e)}${regDocLink(e)}</div>
+      <div class="scard-foot">${amtTag(e)}${termsTag(e)}${srcTag(e)}${regionTag(e)}${regDocLink(e)}</div>
     </article>`;
   }).join("") + (left > 0 ? `<div class="filters" style="justify-content:center;margin:14px 0"><button class="reset" id="feed-more" type="button">Show ${Math.min(100, left)} more (${nfmt(left)} left)</button><button class="reset" id="feed-all" type="button">Show all ${nfmt(rows.length)}</button></div>` : `<p class="sub" style="text-align:center;margin:14px 0">That is all ${nfmt(rows.length)}.</p>`);
 }
@@ -2717,7 +2732,7 @@ function goSpec(sp) {
   setTab(sp.tab); toTop();
   setTimeout(() => {
     if (sp.set) { Object.entries(sp.set).forEach(([id, v]) => selSet(id, v)); selFire(...Object.keys(sp.set).slice(-1)); }
-    if (sp.open && $(sp.open)) { $(sp.open).open = true; $(sp.open).scrollIntoView({ block: "start" }); }
+    if (sp.open && $(sp.open)) { $(sp.open).open = true; $(sp.at || sp.open).scrollIntoView({ block: "start" }); }
   }, 150);
 }
 $("ov-pager").onclick = () => { setTab("investors"); toTop(); $("iq").focus({ preventScroll: true }); };
@@ -2958,7 +2973,7 @@ function renderBoard() {
       const who = e.parties.length ? e.parties[0].name : e.investor, own = e.event_types.find((x) => g.types.includes(x));
       const kind = g.types.length > 1 ? typePill(own) : "";
       return `<div class="bk scard"><div class="meta">${isNew(e) ? `<span class="newtag">New</span>` : ""}${kind}${stageTag(e)}${presTag(e)}${promTag(e)}${who ? `<span class="tg"><i style="background:${color(own)}"></i>${esc(who).slice(0, 26)}</span>` : ""}</div>
-        <a class="t" href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a><div class="scard-foot">${amtTag(e)}${srcTag(e)}</div><div class="m">${ago(e.published_at || e.fetched_at)} · ${esc(e.source_name || e.source)}${e.reports > 1 ? ` · ${e.reports} reports` : ""} · <button class="link sharebtn" type="button" data-share="${esc(e.id)}">Copy link</button></div></div>`;
+        <a class="t" href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a><div class="scard-foot">${amtTag(e)}${termsTag(e)}${srcTag(e)}</div><div class="m">${ago(e.published_at || e.fetched_at)} · ${esc(e.source_name || e.source)}${e.reports > 1 ? ` · ${e.reports} reports` : ""} · <button class="link sharebtn" type="button" data-share="${esc(e.id)}">Copy link</button></div></div>`;
     };
     return `<div class="bcol"><div class="bcolh"><span class="tg" style="background:none;padding:0"><i style="background:${color(t)}"></i></span>${g.label}<span class="c">${list.length}</span></div>
       ${list.slice(0, 12).map(card).join("") || `<div class="sub" style="padding:8px">Nothing in this period.</div>`}

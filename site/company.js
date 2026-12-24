@@ -274,7 +274,7 @@ Tynor Orthotics|Tynor`.split("\n").map((l) => l.split("|"));
     const a = amountCr(e), role = isLoan(e) ? "Loan" : isBuy(e) ? "Buy" : "Sale", who = (e.parties || []).filter((x) => x.role !== "target").map((x) => x.name), kind = srcOf(e);
     const by = [...new Set(who.length ? who : e.investor ? [e.investor] : [])].slice(0, 4).map((n) => { const k = invKey(n.trim()); return `<a href="/investors/${esc(ictInvestor.slugOf(k))}" data-ts="${esc(k)}">${esc(n)}</a>`; }).join(", ");
     return `<li><div class="d1"><span class="ts-role ${role === "Sale" ? "exit" : "investment"}">${role}</span><span class="dt">${dmy(at(e))}</span><span>${STAGES[e.deal_stage]?.[0] || "Stage not stated"}</span>${G(kind[1] === "news" ? "C" : "A")}<span class="amt">${a ? fmtUsd(a.usd) : "Amount not stated"}</span></div>
-      <a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a><div class="src">${esc(kind[1] === "news" ? e.source_name || "News" : kind[0])}${by ? ` · ${by}` : ""}</div></li>`;
+      <a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a><div class="src">${esc(kind[1] === "news" ? e.source_name || "News" : kind[0])}${by ? ` · ${by}` : ""}${termsOf(e).map((x) => ` · ${esc(x)}`).join("")}</div></li>`;
   }
   function limitHtml(p, L) {
     if (!p.symbol) return "";
@@ -294,6 +294,17 @@ Tynor Orthotics|Tynor`.split("\n").map((l) => l.split("|"));
     return `<section><h2>Share lock-ins ending <small>dates from the prospectus dated ${dmy(locks[0].as_of)}</small></h2><dl class="ts-dl">${locks.map((r) => `<div><dt>${dmy(r.expiry_date)}</dt><dd>${esc(r.holder_group)}${r.shares ? `, ${nfmt(r.shares)} shares${r.pct_of_equity ? ` (${(+r.pct_of_equity).toFixed(2)}%)` : ""}` : ""}<br><small>${r.basis === "stated in filing" ? "Stated in the filing" : "Calculated from SEBI's rule"} · <a href="${safeUrl(r.source_url)}" target="_blank" rel="noopener">Source</a></small></dd></div>`).join("")}</dl>
       <p class="ts-none">After these dates the shares can be sold. That does not mean they will be.</p></section>`;
   }
+  // Total foreign ownership by quarter, from the filing's own subtotals. Shown only when rows are held.
+  let owned = [];
+  const OTHER_LINES = ["fdi_pct", "fvci_pct", "foreign_swf_pct", "overseas_depositories_pct", "other_foreign_inst_pct", "foreign_companies_pct", "foreign_nationals_pct", "nri_pct"];
+  function ownedHtml() {
+    if (!owned.length) return "";
+    const q = owned.slice(0, 8), v = (x) => x == null ? "–" : `${(+x).toFixed(2)}%`, other = (r) => { const l = OTHER_LINES.map((k) => r[k]).filter((x) => x != null); return l.length ? l.reduce((a, x) => a + +x, 0) : null; };
+    const [a, b] = q, pp = b && a.fpi_pct != null && b.fpi_pct != null ? a.fpi_pct - b.fpi_pct : null;
+    return `<section><h2>Foreign ownership by quarter <small>share of all shares</small></h2>${pp == null ? "" : `<p class="ts-none">Portfolio investors (FPIs) ${Math.abs(pp) < 0.005 ? "held the same share as" : `held ${Math.abs(pp).toFixed(2)} points ${pp > 0 ? "more" : "less"} than`} on ${dmy(b.quarter_end)}.</p>`}
+      <table class="ts-t" data-csv="skip" data-plain><thead><tr><th>Quarter end</th><th class="n">FPIs</th><th class="n">Promoters abroad</th><th class="n">Other foreign</th></tr></thead><tbody>${q.map((r) => `<tr><td><a href="${safeUrl(r.source_url)}" target="_blank" rel="noopener">${dmy(r.quarter_end)}</a></td><td class="n">${v(r.fpi_pct)}</td><td class="n">${v(r.foreign_promoter_pct)}</td><td class="n">${v(other(r))}</td></tr>`).join("")}</tbody></table>
+      <p class="ts-none" style="margin-top:10px">Source: the company's shareholding filing for each quarter (open the date). Other foreign adds up FDI, foreign companies, depositories, foreign individuals and NRIs. A dash means the filing does not state that line.</p></section>`;
+  }
   let allDeals = false;
   function html(p, L, filing) {
     const H = holders(p), buy = traded(p, true), sell = traded(p, false), big = largest(p), initials = p.name.split(/[^A-Za-z0-9]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
@@ -307,14 +318,14 @@ Tynor Orthotics|Tynor`.split("\n").map((l) => l.split("|"));
       ${p.deals.length ? `<section class="ts-kpis" aria-label="Key figures">${buy.n + sell.n ? kpi("Exchange buying", buy.n ? fmtUsd(buy.usd) : "–", sum(buy)) + kpi("Exchange selling", sell.n ? fmtUsd(sell.usd) : "–", sum(sell)) : ""}${kpi("Largest deal", big ? fmtUsd(amountCr(big).usd) : "–", big ? `${isBuy(big) ? "Buy" : "Sale"}, ${STAGES[big.deal_stage][0].toLowerCase()}, ${dmy(at(big))}` : "No agreed or completed deal with an amount")}${kpi("Deal reports", nfmt(p.deals.length), "All stages, listed below")}</section>
       <p class="ts-none">${buy.n + sell.n ? "Exchange buying and selling add up NSE's bulk and block trades by foreign clients that we hold, and are kept apart. " : ""}News reports are not added up, because one deal is often reported more than once. An amount is the full reported size, co-investors included.</p>` : ""}
       <div class="ts-grid" style="margin-top:22px"><div class="ts-col"><section><h2>Foreign deals <small>${p.deals.length ? `newest first · latest ${dmy(at(p.deals[0]))}` : ""}</small></h2>${p.deals.length ? `<ul class="ts-d">${shown.map(dealRow).join("")}</ul>${p.deals.length > shown.length ? `<button type="button" class="ts-btn" id="co-all" style="margin-top:12px;min-height:44px">Show all ${nfmt(p.deals.length)}</button>` : ""}` : none("No foreign deal in this company is in our stories.")}</section></div>
-      <div class="ts-col"><section><h2>Named foreign holders of 1% or more <small>${H.rows.length ? `as of ${dmy(H.asOf)}` : ""}</small></h2>${H.rows.length ? `<table class="ts-t" data-csv="skip"><thead><tr><th>Holder</th><th class="n">Stake</th></tr></thead><tbody>${H.rows.map((h) => { const k = invKey(h.holder); return `<tr><td><a href="/investors/${esc(ictInvestor.slugOf(k))}" data-ts="${esc(k)}">${esc(nameCase(h.holder))}</a>${cat(h.category) ? `<div class="src">${esc(cat(h.category))}</div>` : ""}</td><td class="n">${(+h.pct).toFixed(2)}%</td></tr>`; }).join("")}</tbody></table>
+      <div class="ts-col">${ownedHtml()}<section><h2>Named foreign holders of 1% or more <small>${H.rows.length ? `as of ${dmy(H.asOf)}` : ""}</small></h2>${H.rows.length ? `<table class="ts-t" data-csv="skip"><thead><tr><th>Holder</th><th class="n">Stake</th></tr></thead><tbody>${H.rows.map((h) => { const k = invKey(h.holder); return `<tr><td><a href="/investors/${esc(ictInvestor.slugOf(k))}" data-ts="${esc(k)}">${esc(nameCase(h.holder))}</a>${cat(h.category) ? `<div class="src">${esc(cat(h.category))}</div>` : ""}</td><td class="n">${(+h.pct).toFixed(2)}%</td></tr>`; }).join("")}</tbody></table>
         <p class="ts-none" style="margin-top:10px">Source: the company's shareholding filing at NSE${filing?.url ? ` (<a href="${safeUrl(filing.url)}" target="_blank" rel="noopener">open the file</a>${filing.on ? `, filed ${dmy(filing.on)}` : ""})` : ""}. Holders under 1% are not named, so this is not total foreign ownership.</p>` : none(state.holdFailed ? "Shareholding filings did not load. Reload to try again." : p.symbol ? "No foreign holder of 1% or more in the filings we hold. We do not hold every company's filing." : "No shareholding filing held for this company.")}</section>${lockHtml()}${limitHtml(p, L)}</div></div>
       <footer class="ts-f">Sources: ${[p.deals.length && "news and exchange deal files", p.holds.length && "shareholding-pattern filings (NSE)", p.symbol && L?.length && "NSDL limit monitor"].filter(Boolean).join(", ")}. Grade A = filed or exchange record; Grade C = news report. Companies are matched by symbol, then by name, so a deal reported under another name may be missing. Not investment advice. indiancapitaltracker.com/companies/${esc(p.slug)}</footer></article>`;
   }
   const readFrame = () => (window.ictInvestor ? Promise.resolve() : loadScript("/investor-profile.js"));
   let limits = null;
   async function open(slug, o) {
-    o = o || {}; slug = String(slug).toLowerCase(); allDeals = false; locks = [];
+    o = o || {}; slug = String(slug).toLowerCase(); allDeals = false; locks = []; owned = [];
     if (!authAllowed("/companies/" + slug)) { ictGate("/companies/" + encodeURIComponent(slug)); return; }
     countPage("/companies/" + slug);
     try { await readFrame(); } catch (e) { const w = $("tear-wait"); if (w) w.querySelector("p").textContent = "The page did not load. Reload to try again."; throw e; }
@@ -347,6 +358,7 @@ Tynor Orthotics|Tynor`.split("\n").map((l) => l.split("|"));
     if (p.symbol) {
       limits ||= api("fpi_limits?select=list,as_of,company,raw&order=id.asc"); limits.then((r) => { L = r; draw(); }, () => { limits = null; L = null; draw(); });
       api(`lockin_calendar?select=holder_group,expiry_date,shares,pct_of_equity,basis,source_url,as_of&symbol=eq.${encodeURIComponent(p.symbol)}&expiry_date=gte.${dayStr(new Date())}&order=expiry_date.asc&limit=5`).then((r) => { if (Array.isArray(r) && r.length && f.live()) { locks = r; draw(); } }).catch(() => {});
+      api(`foreign_ownership?select=quarter_end,fpi_pct,foreign_promoter_pct,${OTHER_LINES.join(",")},source_url&symbol=eq.${encodeURIComponent(p.symbol)}&order=quarter_end.desc&limit=8`).then((r) => { if (Array.isArray(r) && r.length && f.live()) { owned = r; draw(); } }).catch(() => {});
       const H = holders(p);
       if (H.asOf) api(`shareholdings?select=source_file&symbol=eq.${encodeURIComponent(p.symbol)}&period_end=eq.${H.asOf}&source_file=like.https*&order=id.desc&limit=1`).then((r) => {
         const url = r[0]?.source_file, m = /_(\d\d)(\d\d)(20\d\d)\d{6}_WEB\.xml$/.exec(url || ""); if (url) { filing = { url, on: m && `${m[3]}-${m[2]}-${m[1]}` }; draw(); }   // NSE puts the filing time in the file's name
