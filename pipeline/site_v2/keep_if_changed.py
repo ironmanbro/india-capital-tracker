@@ -14,6 +14,7 @@ def main():
     real, same = [], []
     for f in sorted(os.listdir(d)):
         p = os.path.join(d, f).replace(os.sep, "/")
+        if os.path.isdir(p): continue      # site/data/pages is written and committed by its own job
         old = head(p); new = open(p, encoding="utf-8").read()
         if old is None or BUILT.sub("", old) != BUILT.sub("", new): real.append(f)
         else: same.append(f)

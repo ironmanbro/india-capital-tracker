@@ -80,12 +80,13 @@ async function api(path, opts = {}) {
   try { return await apiRaw(path, opts); } finally { busy.set(-1); }
 }
 // Public reads go through our own edge cache first (Cloudflare, same origin); if it is unavailable the database is asked directly.
+// A 5xx is one failed question, usually a busy database: only that one is asked again, and the rest keep using the cache.
 let edgeOk = true;
 async function apiRaw(path, opts = {}) {
   const init = { ...opts, headers: { apikey: KEY, "Content-Type": "application/json", ...(opts.headers || {}) } };
   let res;
   if (edgeOk && !init.headers.Authorization) {
-    try { res = await fetch(`/sbz/rest/v1/${path}`, init); if (res.status === 404 || res.status >= 500) { res = null; edgeOk = res !== null; } } catch { res = null; edgeOk = false; }
+    try { res = await fetch(`/sbz/rest/v1/${path}`, init); if (res.status === 404) edgeOk = false; if (res.status === 404 || res.status >= 500) res = null; } catch { res = null; edgeOk = false; }
   }
   if (!res) res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, init);
   if (!res.ok) { const err = new Error((await res.json().catch(() => ({}))).message || res.statusText); err.status = res.status; throw err; }
