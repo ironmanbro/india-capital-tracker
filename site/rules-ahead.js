@@ -30,7 +30,7 @@ var ictRules = (function () {
     const text = day ? `${!c && !e.effective_on ? "To be implemented by" : c?.effective.approx ? "From about" : "From"} <b>${esc(toDMY(day))}</b>` : `Effective date not given${/\beffect|into force/i.test(e.summary || "") ? ", see the summary" : ""}`;
     if (day > t) return { day, tone: "coming", pill: "Coming", text };
     if (label !== "Status not checked") return { day, tone: label === "In force" ? "on" : "none", pill: label, text };
-    return day ? { day, tone: "on", pill: "Took effect", text } : { tone: "none", pill: label, text };
+    return day ? { day, tone: "on", pill: "Took effect", text } : { tone: "none", pill: e.issued_on ? "Issued" : label, text };   // the open row still says the status is not checked
   }
   const due = (e) => { const w = when(e); return !!w.day && w.day >= today() && w.day <= in90() && (w.tone === "draft" || w.tone === "coming" || w.day === today()); };
 

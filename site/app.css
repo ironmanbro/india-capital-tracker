@@ -1932,7 +1932,7 @@ html:root[data-theme="light"]:not(#a):not(#b) :is(h1,h2,h3){color:var(--ink)}
   #tab-overview:not(#x1):not(#x2):not(#x3) .tc,#tab-overview:not(#x1):not(#x2):not(#x3) .k4{display:block}
   #tab-overview:not(#x1):not(#x2):not(#x3) #ov-tape .tape-h{padding:6px 14px!important;min-height:0!important}
   /* Room for the figures before they arrive, so the cards below do not jump. */
-  #ov-tape{min-height:198px}#tab-overview #ov-kpi4{min-height:114px}
+  #ov-tape{min-height:155px}#tab-overview #ov-kpi4{min-height:114px}
   #tab-overview:not(#x1):not(#x2):not(#x3) .k4 .s2,#tab-overview:not(#x1):not(#x2):not(#x3) .k4 .kg{display:inline!important;margin-right:6px}
   #tab-overview:not(#x1):not(#x2):not(#x3) .k4,#tab-overview:not(#x1):not(#x2):not(#x3) .tc{padding:6px 12px!important}
   #tab-overview:not(#x1):not(#x2):not(#x3) .tc .s2{font-size:.7rem!important}
@@ -2393,7 +2393,7 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){--band:#13234a;--band-2:#1d3a7a;--band-ink:#fff;--band-sub:#cdd8f0}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .topbar{background:var(--band)!important;border:0!important;-webkit-backdrop-filter:none;backdrop-filter:none}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ustrip{border:0!important;background:none!important;color:var(--band-sub)!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ustrip :is(.ub-k,.ub-sep){color:var(--band-sub)!important;white-space:nowrap}
-  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-dot{background:#4ade9a}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-sync{overflow:hidden}@media (max-width:419px){html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-sync :is(#ub-nsdl,.ub-sep){display:none}}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-sync *{white-space:nowrap!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-tools #theme{font-size:17px!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-dot:not(.stale){background:#4ade9a}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-dot.stale{background:#fbbf24}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-sync{overflow:hidden}@media (max-width:419px){html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-sync :is(#ub-nsdl,.ub-sep){display:none}}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-sync *{white-space:nowrap!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-tools #theme{font-size:17px!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-tools :is(select,button){background-color:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.2)!important;color:var(--band-ink)!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-tools select option{color:#12151c;background:#fff}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-tools #ccy{width:76px!important;min-width:0!important;max-width:76px!important}
@@ -2451,7 +2451,6 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #sct-t tr[aria-current] td{box-shadow:none}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #sct-t tr[aria-current]{background:color-mix(in srgb,var(--accent) 12%,var(--panel))!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) main table:not(.mcard):not(.t-fpi):not(.t-gift) td:last-child{white-space:normal!important;overflow-wrap:anywhere}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .tape-cells .tc:first-child .v,html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .tape-cells .tc:first-child .v *,html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ftile .v,html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ftile .v *{line-height:1.12!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .tape-cells .tc:first-child .v .inr{display:block}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) #tab-markets table:not(.mcard){min-width:0!important}
   /* Controls look like controls */
-  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) select{background-image:var(--select-arrow)!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:12px!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-tools{--select-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cdd8f0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-tools #theme{justify-content:center!important;padding:0!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .filterbar{position:static!important;background:none!important;border:0!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) :is(.ftoggle,.msheet-btn){background-image:var(--select-arrow)!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:12px!important;align-items:center}
@@ -2487,6 +2486,33 @@ html:root:not(#a):not(#b) #wbrief .wb :is(.m,th,.m *){color:#555!important}
   /* Bottom bar */
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .gnav{border-radius:20px!important;box-shadow:0 6px 24px rgba(10,20,45,.18)!important}
   html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .gnav button[aria-current],html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .gnav button.on,html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .gnav button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 14%,transparent)!important;color:var(--accent)!important}
+}
+/* ===== Design fixes, 24 Dec 2026 ===== */
+html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) select{background-image:var(--select-arrow)!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:12px!important}
+/* Small second-currency figures: big enough, and loose enough, for the decimal point to show on an ordinary screen */
+html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) :is(small.inr,.amt-tag span,.rstats small){font-size:.8125rem!important;letter-spacing:.02em!important}
+/* Selected choice: one look on every switch */
+html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) :is(.qviews,.secbar,.pp) button[aria-pressed="true"]{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) :is(.qviews,.secbar,.pp) button[aria-pressed="true"] :is(b,.c){color:inherit!important}
+html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6):not([data-theme="light"]) :is(.qviews,.secbar,.pp) button[aria-pressed="true"]{color:#0a0c11!important}
+/* Home: the day's net figure once, in the first sentence; three cells in the tape */
+.td-n{font-size:1.875rem;line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:4px 0;color:var(--ink)}.td-n.in{color:var(--sgn-pos)}.td-n.out{color:var(--sgn-neg)}.td :is(.td-n,.td-m) span[class]{display:inline}.td-n small.inr{display:inline-block;color:var(--muted);font-weight:400}
+@media (min-width:1001px){html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .tape-cells .tc:first-child .v{font-size:28px!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .tape-cells{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+/* The whole deal row opens its story; links inside keep their own target */
+#ov-deals .ovrow.dl{position:relative}#ov-deals .dl .t a::after{content:"";position:absolute;inset:0}#ov-deals .dl .sub a{position:relative;z-index:1;display:inline-block;min-height:24px;line-height:24px}
+#ov-deals .ovrow.dl:hover{background:var(--chip)}
+.ub-brand{display:none}
+@media (min-width:701px){
+  .iv-top{display:flex;gap:10px;align-items:center;margin-bottom:10px}.iv-top>#iq{flex:1;min-width:0;margin:0!important}.iv-top>#iview{flex:none;margin:0!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) :is(.filterbar.noq:not(.open):not(.on),.filterbar.noq #reset){display:none}
+}
+@media (max-width:700px){
+  #imf{display:none!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-sync{flex-wrap:wrap;row-gap:0}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-brand{display:flex;align-items:center;gap:7px;flex:0 0 100%;min-height:28px;color:var(--band-ink)!important;text-decoration:none;font-weight:600;font-size:.875rem}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .ub-brand .pl-mark{background:#fff!important;color:var(--band)!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .gnav button:is([aria-current],.on,[aria-pressed=true]){color:color-mix(in srgb,var(--accent) 80%,var(--ink))!important}
+  html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .tape-cells .tc:nth-child(2){grid-column:auto}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .tape-cells .tc:first-child .v{font-size:24px!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .tape-cells .tc:nth-child(2) .v{font-size:18px!important}
+  #ov-hero{display:flex;flex-direction:column}#ov-hero #ov-pager{order:-1}
 }
 #tear-wait:not([hidden]){position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg,#0b0d12);color:var(--ink,#e7eaf0)}#tear-wait a{color:inherit}
 #tear-wait:has(article){justify-content:flex-start;align-items:stretch;overflow:auto;padding:24px max(16px,calc(50vw - 360px));font-size:16px;line-height:1.55}#tear-wait article{order:-1}#tear-wait h1{font-size:28px;margin:0 0 8px}#tear-wait h2{font-size:18px;margin:24px 0 4px}#tear-wait ul{margin:0;padding-left:20px}

@@ -13,7 +13,7 @@ var ictToday = (function () {
   function happened(x, last) {
     if (!last) return x.loaded ? { text: "NSDL has no daily figures for foreign funds yet.", meta: "NSDL", go: FLOWS } : { text: "The latest figures for foreign funds did not load.", meta: "Tap to try again", retry: true };
     const t = last.Total, old = gap(last.day, x.today) > STALE, who = old ? `On ${dmy(last.day)}, foreign funds` : "Foreign funds";
-    return { text: t ? `${who} ${t > 0 ? "bought" : "sold"} ${x.amt(Math.abs(t))} more in Indian markets than they ${t > 0 ? "sold" : "bought"}.` : `${who} bought and sold equal amounts in Indian markets.`,
+    return { text: t ? `${who} ${t > 0 ? "bought" : "sold"} more in Indian markets than they ${t > 0 ? "sold" : "bought"}.` : `${who} bought and sold equal amounts in Indian markets.`, day: last,
       meta: `NSDL, reported ${dmy(last.day)}${old ? ". No newer figures yet" : ""}`, go: FLOWS };
   }
 
@@ -64,13 +64,15 @@ var ictToday = (function () {
 
   let extra = null, drawn = "";
   async function draw(failed) {
-    const box = $("today-l"); if (!box || !(failed || state.eventsLoaded)) return;   // still loading: the placeholder stays
+    const box = $("today-l"); if (!box || !(failed || flows.loaded || state.eventsLoaded)) return;   // still loading: the placeholder stays
     const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }), get = (p) => api(p).then((r) => Array.isArray(r) ? r : null).catch(() => null);
-    extra = extra || Promise.all([get("fpi_sector_latest?select=as_of,sector,net_equity_inr_cr,net_equity_usd_mn"), get(`index_events?select=day,provider,event,source&day=gte.${today}&order=day.asc&limit=20`), get(`mkt_holidays?select=day,description&segment=eq.CM&day=gte.${today}&order=day.asc&limit=10`)]);
-    const [sector, index, holidays] = await extra;
-    const rows = build({ daily: flows.daily, loaded: flows.loaded, sector, index, holidays, rules: state.eventsLoaded ? state.events.filter((e) => e.event_type === "regulation" && e.effective_on) : null, today, amt: (cr) => fmtUsd(usdMOf(cr)), usd: fmtUsd });
+    extra = extra || Promise.all([get("fpi_sector_latest?select=as_of,sector,net_equity_inr_cr,net_equity_usd_mn"), get(`index_events?select=day,provider,event,source&day=gte.${today}&order=day.asc&limit=20`), get(`mkt_holidays?select=day,description&segment=eq.CM&day=gte.${today}&order=day.asc&limit=10`),
+      get(`stories?select=url,title,regulator,effective_on&event_type=eq.regulation&effective_on=gte.${today}&order=effective_on.asc&limit=20`)]);
+    const [sector, index, holidays, rules] = await extra;
+    const rows = build({ daily: flows.daily, loaded: flows.loaded, sector, index, holidays, rules, today, amt: (cr) => fmtUsd(usdMOf(cr)), usd: fmtUsd });
+    const sg = (cr) => `${cr < 0 ? "−" : "+"}${fmtUsd(Math.abs(usdMOf(cr)))}`;
     const html = rows.map((r, i) => {
-      const body = `<span class="td-k">${esc(r.k)}</span><span class="td-t">${esc(r.text)}</span><span class="td-m">${esc(r.meta)}${r.retry ? "" : ` <span aria-hidden="true">${r.url ? "↗" : "→"}</span>`}</span>`;
+      const body = `<span class="td-k">${esc(r.k)}</span>${r.day ? `<span class="td-n ${r.day.Total < 0 ? "out" : "in"}">${crore(r.day.Total)}</span>` : ""}<span class="td-t">${esc(r.text)}</span>${r.day ? `<span class="td-m">Equity ${sg(r.day.Equity)} · Debt ${sg(r.day.Debt)}</span>` : ""}<span class="td-m">${esc(r.meta)}${r.retry ? "" : ` <span aria-hidden="true">${r.url ? "↗" : "→"}</span>`}</span>`;
       return `<li>${r.retry ? `<button type="button" data-i="${i}">${body}</button>` : r.url ? `<a href="${safeUrl(r.url)}" target="_blank" rel="noopener">${body}</a>` : `<a href="${r.sector ? `/sectors/${r.sector}` : `/?tab=${r.go.tab}`}" data-i="${i}">${body}</a>`}</li>`;
     }).join("");
     if (html === drawn) return;   // keeps keyboard focus when nothing changed

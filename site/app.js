@@ -78,7 +78,7 @@ async function apiRaw(path, opts = {}) {
 }
 
 // e.g. "26 Oct 2026, 1:15 am"
-const REVIEW_LATE = 36 * 36e5;   // the news review runs daily; past this the site says it is late
+const REVIEW_LATE = 26 * 36e5;   // the news review runs daily; past this the site says it is late
 const dealLine = (e) => e.investor && e.target ? (e.event_type === "exit" ? `${e.investor} sold ${e.target}` : `${e.investor} → ${e.target}`) : e.title;
 const istTime = (iso) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
 
@@ -175,7 +175,7 @@ async function refresh() {
     let events, runs, latest, reviewed;
     const useStories = (rows) => {
       // Older stories carry one category; newer ones can carry several.
-      state.events = rows.map((e) => ({ ...e, title: e.source && e.source.startsWith("nse") ? nseTitle(e.title) : e.title, investor: nameCase(e.investor), target: nameCase(e.target), investor_country: e.investor_country ? countryName(e.investor_country) : e.investor_country,
+      state.events = rows.map((e) => ({ ...e, title: e.source && e.source.startsWith("nse") ? nseTitle(e.title) : tidyTitle(e.title), investor: nameCase(e.investor), target: nameCase(e.target), investor_country: e.investor_country ? countryName(e.investor_country) : e.investor_country,
         event_types: e.event_types?.length ? e.event_types : [e.event_type], parties: (e.parties || []).map(nameCaseParty) }));
       state.events.forEach((e) => tidyStory(e, (a, b) => invKey(a) === invKey(b)));
       fillCountries(state.events);
@@ -186,6 +186,7 @@ async function refresh() {
     const flowsReady = loadFlows();
     // Drawing uses functions from scripts further down the page, so quick data waits until the whole page has been read.
     const pageRead = document.readyState === "loading" && new Promise((r) => document.addEventListener("DOMContentLoaded", r, { once: true }));
+    if (state.tab === "overview") flowsReady.then(() => pageRead).then(() => drawToday(true));   // the opening sentences need no stories
     let complete = false;
     const preview = state.eventsLoaded ? null : async (rows) => {
       await flowsReady; await pageRead;
@@ -242,7 +243,7 @@ async function refresh() {
 
 // The status line at the top. Every page needs it, so the loader calls it too: Today does not draw the story list.
 function showReviewed() {
-  $("updated").textContent = `News ${state.lastReview ? ago(state.lastReview) : "not yet"}`; $("updated").title = state.lastReview ? `News reviewed ${istTime(state.lastReview)} IST` : "";
+  $("updated").textContent = `News checked ${state.lastReview ? ago(state.lastReview) : "not yet"}`; $("updated").title = state.lastReview ? `News reviewed ${istTime(state.lastReview)} IST` : "";
 }
 // Once the first page has settled, fetch the other tabs' data one at a time, in menu order, while the browser is idle, so a later visit doesn't wait.
 // Skipped on data-saver and 2G connections.
@@ -465,6 +466,7 @@ function regStatusLabel(e) {
   if (s === "superseded") return v ? "Superseded" : "Possibly superseded";
   if (s === "amended") return v ? "As amended" : "Possibly amended";
   if (s === "current" && v) return "In force";
+  if (e.doc_type === "consultation paper") return "Draft, not a rule yet";
   return "Status not checked";
 }
 const regBadge = (e) => `<span class="src-tag" title="${esc(e.verified_on ? "Checked against the official document." : REG_TIP)}">${e.verified_on ? "Verified " + esc(toDMY(e.verified_on)) : "Auto-reviewed"}</span><span class="src-tag${regStatusLabel(e) === "Status not checked" ? " st-unchecked" : ""}" title="${esc(e.verified_on ? "Status confirmed by a person." : REG_TIP)}">${regStatusLabel(e)}</span>`;
@@ -1079,18 +1081,19 @@ function renderFlowTiles() {
 // Charts show bars, a line, or both (the Bars / Line / Both switch above them). The line is a second measure, chosen per chart:
 //  kind "cum": the running total, for flows that swing above and below zero (a percentage of a value near or below zero says little);
 //  kind "pct": the change on the previous period, for levels that stay positive (growth).
-// With Both, bars use the left axis and the line uses its own axis on the right.
+// With Both, the line gets its own panel under the bars, on the same dates: two scales never share one plot.
 const pctChg = (v, prev) => prev == null || prev === 0 || v == null ? null : (v - prev) / Math.abs(prev) * 100;
 const fmtPct = (c) => c == null ? "–" : `${c >= 0 ? "+" : "−"}${Math.abs(c) >= 100 ? Math.round(Math.abs(c)).toLocaleString("en-IN") : Math.abs(c).toFixed(1)}%`;
 const cumLine = (name = "Running total") => ({ kind: "cum", name, full: (m) => `${m < 0 ? "−" : "+"}${usdBr(Math.abs(m))}` });
 const pctLine = (name = "Change on previous") => ({ kind: "pct", name, full: fmtPct });
-function niceScale(vals) {
+function niceScale(vals, k = 1) {   // k turns the stored US$ into the currency on screen, so the ticks are round there
+  vals = vals.map((v) => v * k);
   // Round tick values (1, 2 or 5 times a power of ten); the scale is widened to the outer ticks.
   const raw = (Math.max(0, ...vals) - Math.min(0, ...vals)) / 4 || 1, pow = 10 ** Math.floor(Math.log10(raw));
   const tstep = [1, 2, 5, 10].map((m) => m * pow).find((s) => s >= raw);
   const max = Math.ceil(Math.max(0, ...vals) / tstep) * tstep, min = Math.floor(Math.min(0, ...vals) / tstep) * tstep;
-  const ticks = []; for (let v = min; v <= max + tstep / 2; v += tstep) ticks.push(Math.round(v));
-  return { min, max, ticks };
+  const ticks = []; for (let v = min; v <= max + tstep / 2; v += tstep) ticks.push(+v.toPrecision(12) / k);
+  return { min: min / k, max: max / k, ticks };
 }
 function barChart(el, points, opts) {
   const { height = 220, label, tip, axis } = opts, lineSpec = opts.line || pctLine();
@@ -1103,22 +1106,27 @@ function barChart(el, points, opts) {
   const canLine = lvals.length > 1;
   const mode = canLine ? el.dataset.mode || "both" : "bar";
   const showBars = mode !== "line", showLine = mode !== "bar", both = showBars && showLine;
-  const W = Math.max(320, el.clientWidth || 800), H = height, B = 26;
+  const W = Math.max(320, el.clientWidth || 800), H = height + (both ? Math.round(height * .7) : 0), B = 26;
   const fmt = (v) => v === 0 ? "0" : Math.abs(v) >= 1000 ? `${v < 0 ? "−" : ""}${(Math.abs(v) / 1000).toLocaleString("en-IN", { maximumFractionDigits: 1 })}k` : `${v < 0 ? "−" : ""}${Math.abs(v)}`;
   const lfmt = lineSpec.kind === "cum" ? (axis || fmt) : (v) => v === 0 ? "0" : `${v < 0 ? "−" : ""}${Math.abs(Math.round(v))}%`;
-  const sBar = niceScale(points.map((p) => p.v)), sLine = niceScale(lvals);
+  const k = opts.count ? 1 : effCcy() === "INR" ? usdInr() / 10 : effCcy() === "USD" ? 1 : CCY_R[effCcy()];
+  const sBar = niceScale(points.map((p) => p.v), k), sLine = niceScale(lvals, lineSpec.kind === "cum" ? k : 1);
   const main = showBars ? sBar : sLine, mainFmt = showBars ? (axis || fmt) : lfmt;
   // On a phone the axis takes only the room its longest label needs, so the bars get the rest.
   const room = (ticks, f) => Math.max(...ticks.map((v) => String(f(v)).length)) * 7.4 + 10;
-  const L = W < 480 ? room(main.ticks, mainFmt) : 72, R = !both ? 8 : W < 480 ? room(sLine.ticks, lfmt) : 88;
-  // Numbers sit on the bars when each bar has room for one (about 40px); crowded charts keep the hover.
+  const L = Math.max(room(main.ticks, mainFmt), both ? room(sLine.ticks, lfmt) : 0, W < 480 ? 0 : 72), R = 8;
+  // Numbers sit on the bars when each has room for its own; with less room only the biggest and the latest get one, and crowded charts keep the hover.
   const labelled = showBars && opts.vals !== false && (W - L - R) / points.length >= 40, T = labelled ? 22 : 10;
-  const span = (main.max - main.min) || 1, y = (v) => T + (main.max - v) / span * (H - T - B);
-  const span2 = (sLine.max - sLine.min) || 1, y2 = both ? (v) => T + (sLine.max - v) / span2 * (H - T - B) : y;
+  const vtxt = points.map((p) => p.v == null ? "" : String((axis || fmt)(p.v))), vw = Math.max(...vtxt.map((t) => t.length)) * 7.4 + 6, end = points.length - 1;
+  const peak = points.reduce((a, p, i) => Math.abs(p.v || 0) > Math.abs(points[a].v || 0) ? i : a, 0);
+  const vshow = (i) => labelled && points[i].v != null && ((W - L - R) / points.length >= vw || i === end || (i === peak && (end - peak) * (W - L - R) / points.length >= vw));
+  const b1 = both ? height - B : H - B, t2 = both ? b1 + 38 : T;   // foot of the bars, top of the line panel
+  const span = (main.max - main.min) || 1, y = (v) => T + (main.max - v) / span * (b1 - T);
+  const span2 = (sLine.max - sLine.min) || 1, y2 = both ? (v) => t2 + (sLine.max - v) / span2 * (H - B - t2) : y;
   const step = (W - L - R) / points.length, bw = Math.max(2, Math.min(28, step - 2));
   const every = Math.ceil(points.length / Math.max(1, Math.floor((W - L - R) / (Math.max(0, ...points.map((p, i) => String(label(p, i) || "").length)) * 7.4 + 10))));
   let g = main.ticks.map((v) => `<line class="${v === 0 ? "zero" : "grid"}" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${mainFmt(v)}</text>`).join("");
-  if (both) g += sLine.ticks.map((v) => `<text class="axis" x="${W - R + 6}" y="${y2(v) + 4}" text-anchor="start" style="fill:var(--accent)">${lfmt(v)}</text>`).join("");
+  if (both) g += `<text class="axis" x="${L}" y="${t2 - 11}">${esc(lineSpec.name)}</text>` + sLine.ticks.filter((v, i, a) => a.length < 5 || i % 2 === 0 || v === 0).map((v) => `<line class="${v === 0 ? "zero" : "grid"}" x1="${L}" x2="${W - R}" y1="${y2(v)}" y2="${y2(v)}"/><text class="axis" x="${L - 6}" y="${y2(v) + 4}" text-anchor="end">${lfmt(v)}</text>`).join("");
   points.forEach((p, i) => {
     const x = L + i * step + (step - bw) / 2, z = y(0);
     if (showBars) {
@@ -1128,20 +1136,20 @@ function barChart(el, points, opts) {
         ? `M${x},${z}V${z - h + r}Q${x},${z - h} ${x + r},${z - h}H${x + bw - r}Q${x + bw},${z - h} ${x + bw},${z - h + r}V${z}Z`
         : `M${x},${z}V${z + h - r}Q${x},${z + h} ${x + r},${z + h}H${x + bw - r}Q${x + bw},${z + h} ${x + bw},${z + h - r}V${z}Z`;
       g += `<path class="bar" d="${d}" fill="var(--c-${v >= 0 ? "in" : "out"})"${p.partial ? ' fill-opacity=".55"' : ""}/>`;
-      if (labelled && v != null) g += `<text class="vlab" x="${x + bw / 2}" y="${v >= 0 ? z - h - 4 : z + h + 12}" text-anchor="middle">${esc((axis || fmt)(v))}</text>`;
+      if (vshow(i)) g += `<text class="vlab" x="${Math.max(L + vw / 2, Math.min(W - vw / 2, x + bw / 2))}" y="${v >= 0 ? z - h - 4 : z + h + 12}" text-anchor="middle">${esc(vtxt[i])}</text>`;
     }
     g += `<rect class="hit" data-i="${i}" x="${L + i * step}" y="${T}" width="${step}" height="${H - T - B}"/>`;
     const lab = label(p, i);
     if (lab && i % every === 0) g += `<text class="axis" x="${L + i * step + step / 2}" y="${H - 8}" text-anchor="middle">${esc(lab)}</text>`;
   });
-  let keyColor = "var(--accent)"; // line colour, reused by the "Right axis" label below
+  let keyColor = "var(--accent)"; // line colour, reused by the key below
   if (showLine) {
     const cx = (i) => (L + i * step + step / 2).toFixed(1);
     const idx = lv.map((v, i) => [v, i]).filter(([v]) => v != null);
     // Running totals take the colour of where they ended (in or out); percentage lines stay the accent colour.
     const lc = lineSpec.kind === "cum" ? `var(--c-${idx[idx.length - 1][0] >= 0 ? "in" : "out"})` : "var(--accent)";
     keyColor = lc;
-    const gid = `lg${(barChart.n = (barChart.n || 0) + 1)}`, base = Math.min(H - B, Math.max(T, y2(0)));
+    const gid = `lg${(barChart.n = (barChart.n || 0) + 1)}`, base = Math.min(H - B, Math.max(t2, y2(0)));
     // Strongest at the line, fading toward the zero line: downward for a line above zero, upward below it.
     const below = idx.reduce((a, [v]) => a + v, 0) < 0;
     g = `<defs><linearGradient id="${gid}" x1="0" y1="${below ? 1 : 0}" x2="0" y2="${below ? 0 : 1}"><stop offset="0" stop-color="${lc}" stop-opacity=".22"/><stop offset="1" stop-color="${lc}" stop-opacity="0"/></linearGradient></defs>` + g;
@@ -1151,7 +1159,7 @@ function barChart(el, points, opts) {
   }
   // Line key and its latest value.
   const last = lv[lv.length - 1], lastLab = label(points[points.length - 1], points.length - 1) || "";
-  const key = canLine && showLine ? `<span style="color:${keyColor}">━ ${both ? "Right axis" : esc(lineSpec.name)}</span> · ` : "";
+  const key = canLine && showLine && !both ? `<span style="color:${keyColor}">━ ${esc(lineSpec.name)}</span> · ` : "";
   const latest = lineSpec.kind === "cum" ? `${esc(lineSpec.name)} to ${esc(lastLab)}: <b>${lineSpec.full(last)}</b>` : last == null ? "" : `Latest ${esc(lastLab)} against the one before: <b style="color:var(--${last >= 0 ? "in" : "out"})">${fmtPct(last)}</b>`;
   // The switch lives inside the chart box, so it never becomes a cell of the card's own grid.
   const tog = canLine ? `<div class="seg ctog" role="group" aria-label="Chart type">${[["bar", "Bars"], ["line", "Line"], ["both", "Both"]].map(([m, l]) => `<button data-m="${m}" aria-pressed="${m === mode}">${l}</button>`).join("")}</div>` : "";
@@ -2293,7 +2301,7 @@ function setTitle() {
     $("ptitle").textContent = nm ? (first ? `Welcome, ${nm}` : `Welcome back, ${nm}`) : "Today";
     const day = new Date().toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long" });
     const wk = state.events.filter((e) => Date.now() - new Date(e.published_at || e.fetched_at) < 7 * 864e5).length;
-    $("psub").textContent = `${day} · ${wk} stor${wk === 1 ? "y" : "ies"} in the last 7 days · foreign capital into and out of India`;
+    $("psub").textContent = `Tracks the foreign money moving in and out of India. ${day}, ${wk} stor${wk === 1 ? "y" : "ies"} in 7 days.`;
   } else {
     [$("ptitle").textContent, $("psub").textContent] = TITLES[t] || ["", ""];
   }
@@ -2807,11 +2815,8 @@ function tapeRule() {
 }
 function renderTape() {
   const box = $("tape-cells"); if (!box || !state.events.length) return;
-  const d = flows.daily, last = d[d.length - 1], cells = [];
+  const d = flows.daily, cells = [];
   const cell = (l, v, s, tone) => `<div class="tc"><div class="l">${l}</div><div class="v ${tone || ""}">${v}</div><div class="s2">${s}</div></div>`;
-  cells.push(last ? cell(`Net FPI flow · ${toDMY(last.day)}`, `${crore(last.Total)}`, `Equity ${crore(last.Equity)}<br>Debt ${crore(last.Debt)}${otherSeg(last, "<br>")} ${gradePill("A", "Grade A: NSDL daily FPI figures")}`, last.Total < 0 ? "out" : "in")
-    : flows.loaded ? cell("Net FPI flow", "–", "No NSDL figures yet")
-    : cell("Net FPI flow", "–", `The NSDL figures did not load. <button type="button" class="link" data-retry-flows>Try again</button>`));
   const dl = tapeDeal();
   cells.push(dl ? cell(`Largest disclosed ${dl.e.event_type === "exit" ? "sale" : "deal"} · ${dl.w}`, amtTag(dl.e), `${newPill(dl.e)}<a href="${safeUrl(dl.e.url)}" target="_blank" rel="noopener">${esc(dealLine(dl.e).replace(/^(.{90}\S*)\s.*$/, "$1…"))}</a> ${gradePill(srcOf(dl.e)[1] === "news" ? "C" : "A")}`)
     : cell("Largest disclosed deal", "–", "No agreed or completed deal with an amount in the last 7 days"));
@@ -2819,7 +2824,7 @@ function renderTape() {
   if (ru) {
     const days = ru.effective_on ? Math.ceil((new Date(ru.effective_on) - Date.now()) / 864e5) : null;
     const eff = ru.effective_on ? `Effective ${toDMY(String(ru.effective_on))}${days != null && days > 0 ? ` (in ${days} day${days === 1 ? "" : "s"})` : ""}` : "No effective date given";
-    cells.push(cell(`Latest rule update · ${esc(ru.regulator || "Regulator")}`, `${esc(ru.doc_type ? (DOC_TYPES[ru.doc_type] || ru.doc_type) : "Document")}${ru.issued_on ? ` · ${toDMY(String(ru.issued_on))}` : ""}`, `${newPill(ru)}<a href="${safeUrl(ru.url)}" target="_blank" rel="noopener">${esc(ru.title.replace(/^(.{80}\S*)\s.*$/, "$1…"))}</a><br>${eff} ${gradePill("A", "Grade A: the regulator's own document")} <span class="src-tag">${regStatusLabel(ru)}</span>`));
+    cells.push(cell(`Latest rule update · ${esc(ru.regulator || "Regulator")}`, `${esc(ru.doc_type ? (DOC_TYPES[ru.doc_type] || ru.doc_type) : "Document")}${ru.issued_on ? ` · ${toDMY(String(ru.issued_on))}` : ""}`, `${newPill(ru)}<a href="${safeUrl(ru.url)}" target="_blank" rel="noopener">${esc(ru.title.replace(/^(.{80}\S*)\s.*$/, "$1…"))}</a><br>${eff} ${gradePill("A", "Grade A: the regulator's own document")}${ru.verified_on || ru.doc_type === "consultation paper" ? ` <span class="src-tag">${regStatusLabel(ru)}</span>` : ""}`));
   } else cells.push(cell("Latest rule update", "–", "No SEBI, RBI or tax rule yet"));
   const st = streakOf(d);
   cells.push(st ? cell("FPI streak", `${st.n}${st.capped ? "+" : ""} session${st.n === 1 ? "" : "s"}`, `Net ${st.dir === "in" ? "inflow" : "outflow"}, ${crore(st.sum)} in total${st.capped ? "<br>At least this long: the loaded series starts here" : ""}`, st.dir)
@@ -2831,7 +2836,7 @@ function renderTape() {
   if (state.lastReview && Date.now() - new Date(state.lastReview) > REVIEW_LATE) $("tape-rev").textContent = `News review is late: last done ${istTime(state.lastReview)} IST`;
   $("tape-ts").textContent = `NSDL run ${t("nsdl_flows")} · News reviewed ${state.lastReview ? `${istTime(state.lastReview)} IST` : "–"}`;
   try { glossify(box); } catch {}
-  try { window.ictTick && ictTick(box, ["tape", ".tc:nth-child(1) .v", ".tc:nth-child(2) .v", ".tc:nth-child(4) .v"]); } catch {}
+  try { window.ictTick && ictTick(box, ["tape", ".tc:nth-child(1) .v", ".tc:nth-child(3) .v"]); } catch {}
 }
 const drawToday = (failed) => part("/today.js", () => ictToday.draw(failed), "today");   // the three opening sentences
 function renderHomeV3() {
@@ -2875,14 +2880,9 @@ function renderOverviewCore() {
     last && tile(`FPI net, ${monLabel(last.day)} so far`, crore(mon), "Month to date", Math.sign(mon)),
     tile("New FPIs, last 30 days", st.fpi_new_30d != null ? nfmt(st.fpi_new_30d) : "–", "NSDL register", 0),
   ].filter(Boolean).join("");
-  // Rings: the size of equity and debt flows against the larger of the two.
   if (last) {
-    const big = Math.max(Math.abs(last.Equity), Math.abs(last.Debt), 1), C1 = 2 * Math.PI * 60, C2 = 2 * Math.PI * 40;
-    const ring = (r, v, c, C) => `<circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--chip)" stroke-width="14"/><circle cx="75" cy="75" r="${r}" fill="none" stroke="${v < 0 ? "var(--out)" : "var(--in)"}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${Math.max(4, Math.abs(v) / big * C * .92)} ${C}" transform="rotate(-90 75 75)"/>`;
     $("ov-flow-sub").textContent = `NSDL · ${toDMY(last.day)}`;
-    $("ov-flow").innerHTML = `<div class="rings"><svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="Equity and debt flows">${ring(60, last.Equity, 0, C1)}${ring(40, last.Debt, 0, C2)}</svg>
-      <div class="rstats"><div style="border-color:${last.Equity < 0 ? "var(--out)" : "var(--in)"}"><span>Equity</span><b>${crore(last.Equity)}</b></div>
-      <div style="border-color:${last.Debt < 0 ? "var(--out)" : "var(--in)"}"><span>Debt</span><b>${crore(last.Debt)}</b></div></div></div>`;
+    $("ov-flow").innerHTML = "";
     // Drawn at the card's width, so wait until the layout has given it one.
     const wait = !$("ov-fpibars").clientWidth;
     if (wait && state.tab === "overview" && (state.ovTry = (state.ovTry || 0) + 1) < 30) requestAnimationFrame(renderOverview);
@@ -2891,7 +2891,7 @@ function renderOverviewCore() {
     const pts = d.slice(-20).map((x) => ({ ...x, v: usdMOf(x.Total) }));
     $("ov-fpibars").dataset.title = "FPI net investment, recent trading days";
     barChart($("ov-fpibars"), pts, {
-      height: 190, axis: usdAxis, line: cumLine(),
+      height: innerWidth >= 1200 ? 250 : 190, axis: usdAxis, line: cumLine(),
       label: (p) => `${p.day.slice(8, 10)} ${MON[+p.day.slice(5, 7) - 1]}`,
       tip: (p) => `<b>${toDMY(p.day)}</b><div class="row"><span>All segments</span><span>${crore(p.Total)}</span></div><div class="row"><span>Equity</span><span>${crore(p.Equity)}</span></div><div class="row"><span>Debt</span><span>${crore(p.Debt)}</span></div>`,
     });
@@ -2900,9 +2900,8 @@ function renderOverviewCore() {
   // Biggest deals of the week by reported amount.
   const deals = uniqueDeals(state.events.filter((e) => t7(e) && amountCr(e) && FIRM.has(e.deal_stage) && e.flow_kind !== "presence" && isNamedDeal(e))).sort((a, b) => amountCr(b).usd - amountCr(a).usd);
   asofStamps(deals);
-  const pk = personaGet(), pdeals = (pk === "pe" ? deals.filter((e) => typeOf(e) === "entry") : deals).slice(0, 10);
-  $("ov-deals").innerHTML = pdeals.length ? pdeals.map((e, i) => `<div class="ovrow dl${i >= 5 ? " pv-row" : ""}"><span class="rk">${i + 1}</span><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(dealLine(e))}</a></div><div class="sub">${newPill(e)}${window.ictCompany?.link(e.target, e.target)?.concat(" · ") || ""}<span class="dir dir-${typeOf(e)}">${TYPES[typeOf(e)]}</span> · ${ago(e.published_at || e.fetched_at)} ${srcTag(e)}</div></div>${amtTag(e)}</div>`).join("") +
-    (pdeals.length > 5 ? `<div class="pv-unlock"><b>Unlock deals 6 to ${pdeals.length}</b><span>Free. No subscription, just a login.</span><button type="button" data-login>Sign in</button></div>` : "")
+  const pk = personaGet(), pdeals = (pk === "pe" ? deals.filter((e) => typeOf(e) === "entry") : deals).slice(0, 5);
+  $("ov-deals").innerHTML = pdeals.length ? pdeals.map((e, i) => `<div class="ovrow dl"><span class="rk">${i + 1}</span><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(dealLine(e))}</a></div><div class="sub">${newPill(e)}${window.ictCompany?.link(e.target, e.target)?.concat(" · ") || ""}<span class="dir dir-${typeOf(e)}">${TYPES[typeOf(e)]}</span> · ${ago(e.published_at || e.fetched_at)} ${srcTag(e)}</div></div>${amtTag(e)}</div>`).join("")
     : `<div class="sub">No deals with a reported amount in the last 7 days.</div>`;
   renderFollowing();
   if (!moreOpen()) return;
@@ -3021,6 +3020,8 @@ function nameCaseRaw(t) {
   }).join("");
 }
 // "NORWEST VENTURE PARTNERS X MAURITIUS sold Amagi Media Labs…": only the client's name (before bought/sold) is in capitals.
+// Feeds print the rupee sign as a stray ` and sometimes cut a headline right after "Rs".
+const tidyTitle = (t) => String(t ?? "").replace(/`\s*(?=\d)/g, "₹").replace(/`/g, "'").replace(/(?: ahead)? (?:of|for|at|to|worth) Rs\.?\s*$/i, "");
 const nseTitle = (t) => { const m = /^(.+?)( (?:bought|sold) .*)$/.exec(String(t ?? "")); return m ? nameCase(m[1]) + m[2] : t; };
 const nameCaseParty = (p) => (p && p.name ? { ...p, name: nameCase(p.name) } : p);
 // SEBI's sub-category names are long; the table shows a short form and keeps the full name on hover.
@@ -3165,7 +3166,7 @@ async function drawGiftHub() {
     <div class="fcard"><div class="fhead"><div><h3>New fund managers and AIFs by month</h3><div class="sub">Registration date in IFSCA's directory of regulated entities · last 12 months</div></div></div><div class="fchart" id="gift-hub-chart"></div></div>
     <div class="fcard"><div class="fhead"><div><h3>Most recently registered</h3><div class="sub">Fund managers and AIFs, newest first</div></div></div>${mkTable(["Name", "Type", "Reg. no.", "Registered"], rows.slice(0, 15).map((r) => [r.name, typeRow(r), r.reg_no || "–", toDMY(r.reg_date)]), 2)}
       <p class="dsrc" data-src="ifsca_directory" data-what="IFSCA Directory of Regulated Entities"></p></div>`;
-  barChart($("gift-hub-chart"), pts, { height: 200, label: (p) => p.lab, axis: (v) => nfmt(v), line: { kind: "cum", name: "12-month running total", full: (v) => nfmt(v) },
+  barChart($("gift-hub-chart"), pts, { count: true, height: 200, label: (p) => p.lab, axis: (v) => nfmt(v), line: { kind: "cum", name: "12-month running total", full: (v) => nfmt(v) },
     tip: (p) => `<b>${esc(p.lab)}</b><div class="row"><span>Fund managers (FMEs)</span><span>${nfmt(p.fme)}</span></div><div class="row"><span>AIFs</span><span>${nfmt(p.aif)}</span></div>` });
   try { renderSources(); } catch {}
 }
@@ -3416,19 +3417,20 @@ document.querySelectorAll(".cal").forEach((b) => b.onclick = () => {
   const el = $(b.dataset.for);
   try { el.showPicker(); } catch { el.focus(); el.click(); }
 });
+$("imf").onclick = () => { $("ftoggle").click(); $("imf").setAttribute("aria-expanded", $("ftoggle").getAttribute("aria-expanded")); };
 $("ftoggle").addEventListener("click", () => {
   const open = document.querySelector(".filterbar").classList.toggle("open");
   $("ftoggle").setAttribute("aria-expanded", open);
 });
 $("reset").addEventListener("click", () => {
   $("q").value = ""; $("iq").value = ""; $("icat").value = ""; $("itype").value = ""; $("isort").value = "active"; $("source").value = ""; $("region").value = ""; $("stage").value = ""; $("flow").value = "capital";
-  $("preset").value = "all"; applyPreset(); state.types.clear(); state.itypes = null; state.sort = null; state.country = state.sector = state.story = null; setTab("feed"); render();
+  $("preset").value = "all"; applyPreset(); state.types.clear(); state.itypes = null; state.sort = null; state.country = state.sector = state.story = null; if (state.tab !== "investors") setTab("feed"); render();
 });
 $("to").max = $("from").max = $("fto").max = $("ffrom").max = dayStr(new Date());
 ["iq", "icat", "itype", "isort"].forEach((id) => $(id).addEventListener("input", () => { invShown = 60; renderInvestors(); }));
 $("imore").addEventListener("click", () => { invShown += 60; renderInvestors(); });
 $("ireset").addEventListener("click", () => {
-  $("iq").value = ""; $("gq").value = ""; $("icat").value = ""; $("itype").value = ""; $("isort").value = "active"; invShown = 60; renderInvestors();
+  $("gq").value = ""; invShown = 60; $("reset").click(); renderInvestors();
 });
 
 // Counts this page load once and shows the site's last-24-hour traffic.

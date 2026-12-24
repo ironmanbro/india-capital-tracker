@@ -63,8 +63,10 @@
   }
   // Reasons to get in touch, only from what we hold: a deal or bigger stake in the last 90 days, or a licence running out.
   function whyNow(p, today) {
+    // A story counts only when this firm leads it or its headline names it; a firm listed further down is not the reason to call.
+    var ours = function (x) { return invKey(((x.e || {}).investor || "").trim()) === p.key || [p.name].concat(p.aka || []).some(function (n) { return n && x.title.toLowerCase().indexOf(n.toLowerCase()) >= 0; }); };
     var recent = function (d) { var days = (Date.parse(today) - Date.parse(String(d).slice(0, 10))) / 864e5; return days >= 0 && days <= 90; };
-    var out = [], d = p.deals.find(function (x) { return recent(x.date); }), c = p.changes.find(function (x) { return recent(x.to) && x.now != null && (x.was == null || x.now > x.was); });
+    var out = [], d = p.deals.find(function (x) { return recent(x.date) && ours(x); }), c = p.changes.find(function (x) { return recent(x.to) && x.now != null && (x.was == null || x.now > x.was); });
     if (d) out.push("Deal on " + dmy(d.date) + ": " + d.title);
     if (c) out.push("Stake " + (c.was == null ? "newly named" : "up") + " in " + c.company + " (" + c.now.toFixed(2) + "%)");
     var left = p.fpi && p.fpi.validUpto ? Math.round((Date.parse(String(p.fpi.validUpto).slice(0, 10)) - Date.parse(today)) / 864e5) : NaN;
@@ -160,7 +162,7 @@
       fpi: reg ? { category: reg.category || "", sub: reg.sub_category || "", regNo: reg.reg_no || "", year: reg.reg_year || null, validUpto: reg.valid_upto || "", status: reg.status || "" } : null,
       metrics: { disclosed: disclosed.length, deals: deals.length, stakes: holds.length, topSector: top, since: since },
       holdings: holds.map(function (h) { return { company: titleCase(h.company), symbol: h.symbol || "", pct: +h.pct, asOf: h.period_end, category: h.category || "" }; }),
-      deals: deals, sectors: secs.slice(0, 7), sectorBasis: basis, coinvestors: co,
+      deals: deals, sectors: secs.filter(function (s) { return !valued || s.usd > 0; }).slice(0, 7), sectorBasis: basis, coinvestors: co,
       type: n ? (function () { var m = new Map(); Array.from(n.stories).forEach(function (e) { if (e.investor_type && lead(e) && sideOf(e, key)) m.set(e.investor_type, (m.get(e.investor_type) || 0) + 1); }); var t = Array.from(m.entries()).sort(function (a, b) { return b[1] - a[1]; })[0]; return t ? INV_TYPES[t[0]] || "" : ""; })() : ""
     };
   }

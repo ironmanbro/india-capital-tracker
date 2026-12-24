@@ -58,7 +58,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <div class="topbar" id="topbar">
   <div class="ustrip" role="region" aria-label="Data status and tools">
-    <div class="ub-sync"><span class="ub-dot" aria-hidden="true"></span><span id="ub-nsdl" class="ub-k">NSDL …</span><span class="ub-sep" aria-hidden="true">·</span><span id="updated" class="ub-k"><span class="skl-inline" aria-hidden="true"></span></span></div>
+    <div class="ub-sync"><a class="ub-brand" href="/"><span class="pl-mark">ICT</span> Capital Tracker</a><span class="ub-dot" aria-hidden="true"></span><span id="ub-nsdl" class="ub-k">NSDL …</span><span class="ub-sep" aria-hidden="true">·</span><span id="updated" class="ub-k"><span class="skl-inline" aria-hidden="true"></span></span></div>
     <div class="ub-tools"><select class="ccy" id="ccy" aria-label="Currency" title="Show every amount in this currency"><option value="USD">USD</option><option value="INR">INR</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="JPY">JPY</option><option value="AED">AED</option></select><button class="cmdk-btn" id="cmdk-open" type="button" aria-label="Quick search ⌘K" title="Quick search investors, firms or deals (Ctrl or Cmd + K)"><span>Search</span><kbd>⌘K</kbd></button><button class="cmdk-btn install-btn" id="install-app" type="button" hidden title="Install as an app on this device"><span>Install app</span></button><button class="ib" id="theme" type="button" aria-label="Switch light or dark" title="Light or dark">&#9788;</button></div>
   </div>
   <nav class="pillars" id="pillars" aria-label="Sections"></nav>
@@ -158,10 +158,6 @@
   <section id="tab-overview">
     <div class="newbar" id="newbar" role="status" hidden></div>
     <section class="td" id="today" aria-label="Today in three sentences"><ul id="today-l" aria-busy="true"><li><span class="td-k">What happened</span><span class="td-t">Loading…</span></li><li><span class="td-k">In context</span><span class="td-t">Loading…</span></li><li><span class="td-k">What’s next</span><span class="td-t">Loading…</span></li></ul></section>
-    <section class="tape" id="ov-tape" aria-label="Morning tape"><span class="tape-beam" aria-hidden="true"></span>
-      <div class="tape-h"><b>Morning tape</b><span id="tape-rev">Reviewed daily 9:00 AM IST</span><span id="tape-ts"></span></div>
-      <div class="tape-cells" id="tape-cells"><div class="tc"></div><div class="tc"></div><div class="tc"></div><div class="tc"></div></div>
-    </section>
     <div class="hero" id="ov-hero">
       <div class="pp" role="group" aria-label="Tailor Home to your role"><span class="pp-l">View for</span>
         <button type="button" class="pp-b" data-persona="fm" aria-pressed="false">Global Fund Manager</button>
@@ -172,6 +168,10 @@
       <button type="button" class="reset" id="ov-pager" style="width:100%;min-height:48px;margin:0 0 8px;border:1px solid var(--accent)!important;font-weight:700">Get an investor one-pager →</button>
       <div class="pp-go" id="pp-go" aria-live="polite"></div>
     </div>
+    <section class="tape" id="ov-tape" aria-label="Morning tape"><span class="tape-beam" aria-hidden="true"></span>
+      <div class="tape-h"><b>Morning tape</b><span id="tape-rev">Reviewed daily 9:00 AM IST</span><span id="tape-ts"></span></div>
+      <div class="tape-cells" id="tape-cells"><div class="tc"></div><div class="tc"></div><div class="tc"></div></div>
+    </section>
     <div class="ovc" id="ov-chart-card"><div class="ovh"><div><h3>Foreign capital flows</h3></div>
         <div class="seg" role="group" aria-label="Chart" id="ov-ctabs"><button type="button" data-c="fpi" aria-pressed="true">FPI</button><button type="button" data-c="fdi" aria-pressed="false">FDI</button></div>
         <span class="grade grade-a" title="Grade A: NSDL daily FPI flows and DPIIT FDI fact sheet">Grade A, official</span><button class="link" data-go="flows">Flows &#8599;</button></div>
@@ -214,12 +214,12 @@
 
   <section id="tab-investors" hidden>
     <div id="leads" hidden></div>
-    <div class="iv-main"><input type="search" id="iq" class="iv-q" placeholder="Find an investor, fund or company…" aria-label="Find an investor" autocomplete="off">
+    <div class="iv-main"><div class="iv-top"><input type="search" id="iq" class="iv-q" placeholder="Find an investor, fund or company…" aria-label="Find an investor" autocomplete="off">
     <div class="seg" id="iview" role="group" aria-label="Investors from" style="margin-bottom:10px">
       <button type="button" data-v="all" aria-pressed="true">All</button>
       <button type="button" data-v="news" aria-pressed="false">In the news</button>
       <button type="button" data-v="holders" aria-pressed="false">Filed holders</button>
-    </div>
+    </div></div>
     <div class="qviews" id="iqviews" role="group" aria-label="Quick views"></div>
     <div class="filters">
       <select id="icat" aria-label="Category">
@@ -237,6 +237,7 @@
         <option value="size">Biggest disclosed deal</option>
         <option value="name">Name, A to Z</option>
       </select>
+      <button class="reset" id="imf" type="button" aria-expanded="false">Country and dates</button>
       <button class="reset" id="ireset" type="button">Reset</button>
     </div>
     <div id="rq" hidden></div>
