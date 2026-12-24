@@ -94,14 +94,14 @@ const CR_UNIT = { "lakh crore": 1e5, "lakh cr": 1e5, "crore": 1, "crores": 1, "c
 // The rupee rate is FBIL's published USD/INR reference rate (the rate Indian banks, custodians and auditors use). It is used while it is
 // under 3 days old. FBIL's public feed runs about a week behind, so the ECB reference rate (Frankfurter, current to the previous working day) is normally
 // the one in use for today's figures; the footer says which one and gives FBIL's latest for comparison.
-function fbilFresh() { return CCY_R.usdinr > 60 && CCY_R.usdinr < 140 && CCY_R.day && Date.now() - new Date(CCY_R.day + "T00:00:00Z") < 3 * 864e5; }
+const fbilAt = { day: null, t: 0 };   // asked thousands of times per drawing, so the date is read once
+function fbilFresh() { if (!CCY_R.day) return false; if (fbilAt.day !== CCY_R.day) { fbilAt.day = CCY_R.day; fbilAt.t = +new Date(CCY_R.day + "T00:00:00Z"); } return CCY_R.usdinr > 60 && CCY_R.usdinr < 140 && Date.now() - fbilAt.t < 3 * 864e5; }
+const flowRate = { src: null, r: 0 };
 function usdInr() {
   if (fbilFresh()) return CCY_R.usdinr;
   if (window.__fx > 60 && window.__fx < 140) return window.__fx; // ECB reference rate (Frankfurter), once loaded
-  let d = null;
-  try { d = flows.daily.slice().reverse().find((x) => x.usd && Math.abs(x.Total) > 100); } catch {}
-  const r = d ? d.Total * 10 / d.usd : 0;
-  return r > 60 && r < 140 ? r : 88;
+  try { if (flowRate.src !== flows.daily) { const d = flows.daily.slice().reverse().find((x) => x.usd && Math.abs(x.Total) > 100); flowRate.src = flows.daily; flowRate.r = d ? d.Total * 10 / d.usd : 0; } } catch {}
+  return flowRate.r > 60 && flowRate.r < 140 ? flowRate.r : 88;
 }
 const RUPEES = /(?:rs\.?|₹|inr)\s*([\d,]*\.?\d+)[\s-]*(lakh\s+crore|lakh\s+cr|crores?|cr|billion|bn|million|mn|lakh)?\b/i;
 function amountCr(e) {
@@ -145,9 +145,10 @@ async function ccyLoadRates() {
     const day = Object.keys(by).sort().reverse().find((d) => by[d].USD && ["EUR", "GBP", "JPY", "AED"].every((c) => by[d][c]));
     if (!day) return false;
     const u = by[day].USD, r = {}; ["EUR", "GBP", "JPY", "AED"].forEach((c) => { r[c] = u / by[day][c]; });   // units of c per US$
-    const changed = CCY_R.usdinr !== u;
+    const before = JSON.stringify([usdInr(), CCY_R[CCY]]);
     CCY_R = { ...r, day, usdinr: u }; try { localStorage.setItem("ict-ccy-rates2", JSON.stringify(CCY_R)); } catch {}
-    if (changed) { try { render(); renderOverview(); fxNote(); } catch {} }
+    if (before !== JSON.stringify([usdInr(), CCY_R[CCY]])) { try { render(); } catch {} }
+    try { fxNote(); } catch {}
     return true;
   } catch { return false; }
 }
@@ -163,6 +164,7 @@ const usdAxis = (v) => v === 0 ? "0" : `${v < 0 ? "−" : ""}${fmtUsdS(Math.abs(
 
 // All stories are loaded once; every filter is applied in the page so the tiles, chips,
 // feed and investor list always describe the same set.
+const firstDraw = {}; firstDraw.p = new Promise((ok) => { firstDraw.done = ok; });
 async function refresh() {
   const cols0 = "id,source,source_name,url,title,summary,published_at,fetched_at,event_type,investor,investor_type,investor_country,origin_jurisdiction,target,amount_usd_m,amount_text,priority,classifier,reports,event_types,parties,deal_stage,flow_kind,region,regulator,instruments,doc_type,issued_on,effective_on,reg_doc_url,reg_doc_title";
   // The verification columns come from a database migration; until it is applied the request is repeated without them.
@@ -188,13 +190,16 @@ async function refresh() {
     const preview = state.eventsLoaded ? null : async (rows) => {
       await flowsReady; await pageRead;
       if (complete || rows.length < 1000) return;
-      useStories(rows); render(); xtOnce();
+      useStories(rows.map((e) => ({ ...e, url: `https://www.google.com/search?q=${encodeURIComponent(e.title)}` }))); render(); xtOnce(); firstDraw.done();
       $("updated").textContent = "Loading stories…";
     };
+    // The first drawing leaves out the story links: they are two thirds of the download (Google News addresses are very long).
+    // They arrive with the full list a moment later; until then a headline opens a search for itself.
+    if (preview) { const light = api(`stories?select=${cols.replace(",url,", ",")}&order=published_at.desc.nullslast,id&limit=1000`); light.then(preview).catch(() => {}); await light.catch(() => {}); }
     for (let attempt = 0; ; attempt++) {
       try {
         [events, runs, latest, reviewed] = await Promise.all([
-          apiAll(`stories?select=${cols}`, "published_at.desc.nullslast,id", preview).catch((err) => { if (cols === cols0 || err?.status !== 400) throw err; cols = cols0; return apiAll(`stories?select=${cols}`, "published_at.desc.nullslast,id"); }),
+          apiAll(`stories?select=${cols}`, "published_at.desc.nullslast,id").catch((err) => { if (cols === cols0 || err?.status !== 400) throw err; cols = cols0; return apiAll(`stories?select=${cols}`, "published_at.desc.nullslast,id"); }),
           api(`runs?select=*&order=started_at.desc&limit=60`),
           api(`runs_latest?select=source,finished_at`).catch(() => []),
           api(`runs?select=finished_at&source=eq.review&order=finished_at.desc&limit=1`),
@@ -207,7 +212,7 @@ async function refresh() {
       }
     }
     complete = true;
-    await pageRead;
+    await pageRead; await loadAliases.p;               // so one firm's two spellings are counted once from the first full drawing
     useStories(events);
     state.eventsAll = true;                            // the investor tear sheet redraws once older stories are in
     state.runs = runs;
@@ -220,7 +225,7 @@ async function refresh() {
     if (state.tab === "sector") openSector();
     if (state.tab === "regulation") { renderRegs(document.activeElement?.id === "reg-q"); part("/rules-ahead.js", () => ictAhead.draw(), "ahead"); }
     if (state.tab === "country") openCountry();   // the page may have been opened before the stories arrived
-    render(); showReviewed();
+    render(); showReviewed(); firstDraw.done();
     try { if (state.tab === "flows") { drawFxDesk(); drawMctx(); } } catch {}
     xtOnce();
     preloadTabs();
@@ -228,7 +233,7 @@ async function refresh() {
     // Say so plainly instead of showing zeros that look like real data, and offer a retry.
     $("updated").innerHTML = `Couldn't load the latest data. <button class="link" type="button" id="retry-load">Try again</button>`;
     $("retry-load").onclick = () => { $("updated").textContent = "Loading…"; refresh(); };
-    xtOnce();
+    xtOnce(); firstDraw.done();
     drawToday(true);   // the flow figures may be in even when the stories are not
     const k = $("kpis"); if (k && !state.events.length) k.innerHTML = "";
     state.eventsFailed = true; if (state.tab === "regulation") renderRegs();
@@ -245,7 +250,7 @@ async function preloadTabs() {
   const c = navigator.connection || {};
   if (preloadTabs.done || c.saveData || /2g/.test(c.effectiveType || "")) return;
   preloadTabs.done = true;
-  await new Promise((r) => setTimeout(r, 3000));
+  await new Promise((r) => setTimeout(r, matchMedia("(max-width:700px)").matches ? 10000 : 3000));   // later on a phone, where this work slows the first screen
   for (const warm of [renderFpiHistory, loadFxDesk, loadMacro, () => part("/part-markets.js", () => openMarkets()), () => part("/part-markets.js", () => openOdi()), openDirectory]) {   // menu order: Flows, Deals, Investors, GIFT City
     await new Promise((r) => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 4000 }) : setTimeout(r, 800));
     try { await warm(); } catch (e) { console.warn("preload", e); }
@@ -1536,7 +1541,7 @@ function oneCompany(rows) {
 async function loadHoldings() {
   try {
     // Pages and the two fact tables are asked for together: one after another took over 40 seconds on a slow line.
-    const aliases = loadAliases();
+    const aliases = loadAliases.p || loadAliases();
     const facts = Promise.all([api("holder_registry?select=*&limit=1000").catch(() => []), api("investor_profiles?select=*&limit=1000").catch(() => [])]);
     state.holdings = await apiAll("shareholdings?select=company,symbol,period_end,holder,category,pct,source", "period_end.desc,company,holder"); try { renderPresets(); } catch {}
     state.holdings = oneCompany(state.holdings);
@@ -1730,16 +1735,6 @@ function fpiLine() {
   let t = `FPIs <b>${cur < 0 ? "have taken out" : "have put in"} ${amt(cur)}</b> ${done ? "in" : "so far in"} ${mn(ym)} (to ${toDMY(last.day)})`;
   if (before.length) { const b = before.reduce((a, x) => a + x.Total, 0); t += `, against ${b < 0 ? "an outflow" : "an inflow"} of ${amt(b)} ${done ? "in" : "by the same date in"} ${mn(pym)}`; }
   return `${t}.`;
-}
-function renderTakeaways() {
-  const fresh = state.prevVisit ? state.events.filter((e) => (e.fetched_at || e.published_at) > state.prevVisit).length : 0;
-  $("ov-take").innerHTML = [dealsLine()].filter(Boolean).map((s) => `<span>${s}</span>`).join(" ") +
-    (fresh ? ` <button class="link" id="newsince">${fresh} new since your last visit →</button>` : "");
-  $("newsince")?.addEventListener("click", () => {
-    $("preset").value = "custom"; $("from").value = dayStr(new Date(state.prevVisit)); $("to").value = dayStr(new Date());
-    state.types.clear(); setTab("feed"); render(); toTop(true);
-  });
-  glossify($("ov-take"));
 }
 
 // ---------- Following: kept on this device only; follow.js owns the list, the daily email needs only the firm keys ----------
@@ -2148,7 +2143,7 @@ drawFlowsNav();
   const dots = (row) => {
     if (!row || row.nextElementSibling?.classList.contains("m-dots")) return;
     const d = document.createElement("div"); d.className = "m-dots"; row.after(d);
-    const draw = () => { const n = row.children.length; d.hidden = n < 2; if (n < 2) return; const i = Math.round(row.scrollLeft / (row.scrollWidth / n)); d.innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k === Math.min(i, n - 1) ? "on" : ""}"></i>`).join(""); };
+    const draw = () => { const n = row.children.length; d.hidden = n < 2; if (n < 2 || !phone() || !row.offsetParent) return; const i = Math.round(row.scrollLeft / (row.scrollWidth / n)); d.innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k === Math.min(i, n - 1) ? "on" : ""}"></i>`).join(""); };
     row.addEventListener("scroll", draw, { passive: true }); new MutationObserver(draw).observe(row, { childList: true }); draw();
   };
   ["ov-tiles", "ov-cross", "ftiles"].forEach((id) => dots($(id)));
@@ -2441,7 +2436,7 @@ async function loadOverviewRegs() {
     ]);
     ovRegs = { st: st[0] || {}, f };
   } catch { ovRegs = { st: {}, f: [] }; }
-  renderOverview();
+  if (moreOpen()) renderOverview(); else renderHomeV3();
 }
 // "Source · updated" lines: each names its dataset and when that source last ran successfully.
 function renderSources() {
@@ -2591,10 +2586,13 @@ async function loadHome() {
   try { home.data = await api("rpc/home_summary", { method: "POST", body: "{}" }); } catch { home.data = {}; }
   renderHome(); drawTabSums();
 }
+// "More on Home" starts closed. Its cards are drawn when it is opened; drawing them unseen was about a third of the start-up work on a phone.
+const moreOpen = () => $("ov-more").open;
+$("ov-more").addEventListener("toggle", () => { if (moreOpen()) renderOverview(); });
 function renderHome() {
   const box = $("hsum"); if (!box) return;
   if (!home.data) { loadHome(); return; }
-  if (!state.events.length) return;
+  if (!state.events.length || !moreOpen()) return;
   const H = home.data, CYr = new Date().getFullYear();
   const fx = usdInr();
   const chip = $("fxchip"); chip.hidden = false;
@@ -2906,6 +2904,8 @@ function renderOverviewCore() {
   $("ov-deals").innerHTML = pdeals.length ? pdeals.map((e, i) => `<div class="ovrow dl${i >= 5 ? " pv-row" : ""}"><span class="rk">${i + 1}</span><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(dealLine(e))}</a></div><div class="sub">${newPill(e)}${window.ictCompany?.link(e.target, e.target)?.concat(" · ") || ""}<span class="dir dir-${typeOf(e)}">${TYPES[typeOf(e)]}</span> · ${ago(e.published_at || e.fetched_at)} ${srcTag(e)}</div></div>${amtTag(e)}</div>`).join("") +
     (pdeals.length > 5 ? `<div class="pv-unlock"><b>Unlock deals 6 to ${pdeals.length}</b><span>Free. No subscription, just a login.</span><button type="button" data-login>Sign in</button></div>` : "")
     : `<div class="sub">No deals with a reported amount in the last 7 days.</div>`;
+  renderFollowing();
+  if (!moreOpen()) return;
   $("ov-stories").innerHTML = state.events.slice(0, 6).map((e) => `<div class="ovrow scard"><div style="min-width:0"><div class="t"><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a></div>
       <div class="meta" style="margin-top:5px">${typePill(typeOf(e))}${srcTag(e)}<span>${ago(e.published_at || e.fetched_at)}</span></div></div>${amtTag(e)}</div>`).join("");
   if (ovRegs) {
@@ -2934,7 +2934,7 @@ function renderOverviewCore() {
       <p class="note" style="margin:8px 0 0">Sum of amounts for agreed or completed capital deals only: plans, pledges, talks and business-presence news are left out. Many deals disclose no amount.</p></div>
     <div>${busiest.map((r, i) => `<div class="ovrow"><span class="rank">${i + 1}</span><div style="min-width:0"><div class="t">${esc(r.name)}</div><div class="meta" style="margin-top:4px">${[...r.types].map(tg).join("")}</div></div><span class="side">${r.n} stor${r.n === 1 ? "y" : "ies"}${r.cr ? `<br>${bothH(r.cr)}` : ""}</span></div>`).join("") || `<div class="sub">No named investors in the last 30 days.</div>`}</div></div>`;
   document.querySelectorAll("#ov-tiles .ftile, #ov-cross .ftile").forEach((t) => { t.hidden = t.querySelector(".n")?.textContent.trim() === "–"; });
-  renderTakeaways(); renderFollowing(); renderBreakdown();
+  renderBreakdown();
 }
 
 // ---------- Feed board: one column per category (desktop); the list stays on phones ----------
@@ -3043,13 +3043,10 @@ const term = (s) => s.trim().replace(/[,()"*\\:]/g, " ").replace(/\s+/g, " ");
 // All rows of a large table, a page at a time (the API caps one response); stable order so pages do not overlap.
 // Every row of a large table, 1,000 at a time. Pages are fetched four at a time (was one after another, which kept
 // Market data blank for about 10 seconds while the exchange-deal history paged in).
-async function apiAll(path, order = "key", first) {
+async function apiAll(path, order = "key") {
   const out = [], page = (o) => api(`${path}${path.includes("?") ? "&" : "?"}order=${order}&limit=1000&offset=${o}`);
   for (let o = 0; o < 100000; o += 4000) {
-    const head = page(o);
-    if (!o && first) { head.then(first, () => {}); await head.catch(() => {}); }   // the first page alone gets the whole connection, so it shows sooner
-    const reqs = [head, ...[1000, 2000, 3000].map((d) => page(o + d))];
-    const pages = await Promise.all(reqs);
+    const pages = await Promise.all([0, 1000, 2000, 3000].map((d) => page(o + d)));
     let short = false;
     for (const rows of pages) { if (short) break; out.push(...rows); if (rows.length < 1000) short = true; }
     if (short) break;
@@ -3940,8 +3937,10 @@ state.prevVisit = lvRead();
 authBoot();
 setTab("overview");
 renderFollowing();
+loadAliases.p = loadAliases();
 refresh();
-loadHoldings();
+// Home shows nothing from the share filings (about 250 KB), so there they wait until the page is drawn. Every other address may need them at once.
+if (location.pathname === "/" && !/[?&]tab=/.test(location.search) && !location.hash) firstDraw.p.then(loadHoldings); else loadHoldings();
 loadOverviewRegs();
 countVisit();
 setInterval(refresh, 5 * 60 * 1000);
@@ -4162,7 +4161,7 @@ function xtSources(X) {
 
 async function xtInit() {
   const X = await loadExtra(), fx = X.fx_usd_inr?.data?.slice(-1)[0]?.usd_inr;
-  if (fx > 60 && fx < 140 && window.__fx !== fx) { window.__fx = fx; try { render(); renderOverview(); } catch {} }
+  if (fx > 60 && fx < 140 && window.__fx !== fx) { const before = usdInr(); window.__fx = fx; if (usdInr() !== before) try { render(); } catch {} }
   const last = X.fx_usd_inr?.data?.slice(-1)[0];
   if (last && window.__fx) {
     window.__fxLast = last; fxNote();

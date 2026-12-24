@@ -13,7 +13,7 @@ async function load(browser, base, ccy, reduce) {
   await routeDb(ctx);
   // The page reads data through same-origin /sb/*; the local static server has no Worker, so forward those reads to the deployed one.
   await ctx.route(/\/sbz?\//, async (r) => { try { await r.fulfill({ response: await r.fetch({ url: WORKER + r.request().url().replace(/^https?:\/\/[^/]+\/sbz?\//, "") }) }); } catch { await r.abort(); } });
-  await ctx.addInitScript(() => { localStorage.setItem("ict-opener-last", String(Date.now())); window.__ticks = 0; new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.classList && n.classList.contains("tick")) window.__ticks++; }))).observe(document, { childList: true, subtree: true }); });
+  await ctx.addInitScript(() => { localStorage.setItem("ict-opener-last", String(Date.now())); window.__ticks = 0; new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.querySelector?.(".tick")) window.__ticks++; }))).observe(document, { childList: true, subtree: true }); });
   const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   await p.goto(`${base}/?currency=${ccy}`); await ready(p); await p.waitForTimeout(1500);
   return { ctx, p, errs };
@@ -31,7 +31,7 @@ async function load(browser, base, ccy, reduce) {
       if ((ta.length === 7 && JSON.stringify(ta) === JSON.stringify(tb) && await b.p.evaluate(() => !document.querySelector(".tick"))) || Date.now() > end) break;
       await b.p.waitForTimeout(1000);
     }
-    check(JSON.stringify(ta) === JSON.stringify(tb), `${c}: settled figures equal the untouched figures (${ta.length} checked)`);
+    check(JSON.stringify(ta) === JSON.stringify(tb), `${c}: settled figures equal the untouched figures (${ta.length} checked)${JSON.stringify(ta) === JSON.stringify(tb) ? "" : ` ${ta} / ${tb}`}`);
     check(mid > 0 && await b.p.evaluate(() => !document.querySelector(".tick")), `${c}: ${mid} tickers ran, none left behind`);
     check(await a.p.evaluate(() => window.__ticks === 0), `${c}: reduced motion never animates numbers`);
     check(!a.errs.length && !b.errs.length, `${c}: no script errors`);

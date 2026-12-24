@@ -10,5 +10,6 @@ let h = read("_headers"); const list = [...want].sort().join(" ");
 if (process.argv.includes("--fix")) { h = h.replace(/(script-src 'self')( HASHES| 'sha256-[^']+')+/, `$1 ${list}`); fs.writeFileSync(path.join(ROOT, "_headers"), h); }
 const got = (/script-src ([^;]*)/.exec(h) || ["", ""])[1], have = (got.match(/'sha256-[^']+'/g) || []).sort().join(" ");
 if (have !== list) { bad++; console.log("FAIL _headers does not match the inline scripts: run node csp.js --fix"); }
+if (/; ?[a-z-]+-src ?;/.test(h)) { bad++; console.log("FAIL a rule in _headers names no source, which blocks everything of that kind"); }
 if (/unsafe-inline|unsafe-eval/.test(got)) { bad++; console.log("FAIL script-src is loose"); }
 console.log(bad ? `${bad} problem(s)` : "csp test passed"); process.exit(bad ? 1 : 0);

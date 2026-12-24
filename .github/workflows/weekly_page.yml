@@ -1,0 +1,35 @@
+name: Weekly page
+
+# Saturday 10:40 am IST: writes the public page for the week just ended (site/weekly/) and commits it to main.
+# An incomplete week writes nothing, and a published week is never rewritten.
+on:
+  schedule:
+    - cron: "10 5 * * 6"
+  workflow_dispatch:
+
+concurrency:
+  group: refresh-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 test_weekly_page.py && python3 weekly_page.py
+        working-directory: pipeline/digest
+      - name: Commit and push
+        run: |
+          git add site/weekly site/weekly.html
+          if git diff --cached --quiet; then echo "nothing new to publish"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Weekly page ($(date -u +'%Y-%m-%d'))"
+          for i in 1 2 3; do git push origin HEAD:main && exit 0; git pull --rebase origin main; sleep 5; done
+          echo "could not push after 3 tries"; exit 1

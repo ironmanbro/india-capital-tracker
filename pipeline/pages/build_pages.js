@@ -70,7 +70,8 @@ function write(all) {
   // A half-loaded database must never publish a site full of "not found".
   if (n.investors < 500 || n.companies < 500 || n.countries < 10 || n.sectors < 10) throw new Error("too few pages, nothing written: " + JSON.stringify(n));
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
-  const urls = [["/", ""], ["/investors", ""], ["/companies", ""], ["/countries", ""], ["/sectors", ""], ["/rules", ""], ["/about", ""]];
+  const urls = [["/", ""], ["/investors", ""], ["/companies", ""], ["/countries", ""], ["/sectors", ""], ["/rules", ""], ["/about", ""], ["/weekly", ""],
+    ...fs.readdirSync(path.join(ROOT, "weekly")).filter((f) => f.endsWith(".html")).sort().reverse().map((f) => ["/weekly/" + f.slice(0, -5), ""])];
   for (const [kind, pages] of Object.entries(all)) {
     const shards = {};
     for (const slug of Object.keys(pages).sort()) {
@@ -88,7 +89,7 @@ function write(all) {
 <title>${title} · Indian Capital Tracker</title><meta name="description" content="${text} Each page lists holdings, deals and sources."><link rel="canonical" href="${SITE}/${kind}"><link rel="icon" href="/favicon.svg">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Indian Capital Tracker"><meta property="og:title" content="${title}"><meta property="og:description" content="${text}"><meta property="og:url" content="${SITE}/${kind}"><meta property="og:image" content="${SITE}/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/static.css"></head><body><main>
-<nav><a class="brand" href="/"><span class="mark" aria-hidden="true">ICT</span>Capital Tracker</a><a href="/investors">Investors</a><a href="/companies">Companies</a><a href="/countries">Countries</a><a href="/sectors">Sectors</a><a href="/rules">Rulebook</a></nav>
+<nav><a class="brand" href="/"><span class="mark" aria-hidden="true">ICT</span>Capital Tracker</a><a href="/weekly">Weekly</a><a href="/investors">Investors</a><a href="/companies">Companies</a><a href="/countries">Countries</a><a href="/sectors">Sectors</a><a href="/rules">Rulebook</a></nav>
 <h1>${title}</h1><p class="m">${text} ${list.length.toLocaleString("en-US")} in all.</p>
 <p class="az">${[...by.keys()].map((c) => `<a href="#l-${c}">${c}</a>`).join(" ")}</p>
 ${[...by].map(([c, l]) => `<h2 id="l-${c}">${c}</h2><ul class="cols">${l.map(([s, p]) => `<li><a href="/${kind}/${s}">${esc(p.n)}</a></li>`).join("")}</ul>`).join("\n")}

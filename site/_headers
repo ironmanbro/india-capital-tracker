@@ -4,7 +4,7 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-4DXF4GdJFriZGkPf5jgft4CGXg54PdiLGLy/dg9P/Dk=' 'sha256-JiDv61HDIoFKe/GgcBlQE1tDfKWByfVAIr6H9tbOtso=' 'sha256-hOvAk9omVtva7GcHX9XB2t5dbjS2Kb8YCaRZD7x4HCk=' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://static.cloudflareinsights.com https://clerk.indiancapitaltracker.com https://challenges.cloudflare.com https://cdn.protect.clerk.com https://*.protect.clerk.com:*; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://cloudflareinsights.com https://urpphqybqmxlwhjghsmf.supabase.co https://clerk.indiancapitaltracker.com https://cdn.protect.clerk.com https://*.protect.clerk.com:*; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-4DXF4GdJFriZGkPf5jgft4CGXg54PdiLGLy/dg9P/Dk=' 'sha256-JiDv61HDIoFKe/GgcBlQE1tDfKWByfVAIr6H9tbOtso=' 'sha256-hOvAk9omVtva7GcHX9XB2t5dbjS2Kb8YCaRZD7x4HCk=' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://static.cloudflareinsights.com https://clerk.indiancapitaltracker.com https://challenges.cloudflare.com https://cdn.protect.clerk.com https://*.protect.clerk.com:*; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self' https://cloudflareinsights.com https://urpphqybqmxlwhjghsmf.supabase.co https://clerk.indiancapitaltracker.com https://cdn.protect.clerk.com https://*.protect.clerk.com:*; worker-src 'self' blob:; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
 
 /
   Cache-Control: public, max-age=0, must-revalidate
@@ -34,3 +34,6 @@
   Cache-Control: public, max-age=3600
 /disclaimer
   Cache-Control: public, max-age=3600
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable

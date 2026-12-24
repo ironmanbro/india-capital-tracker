@@ -570,11 +570,11 @@ function drawWht() {
     if (from === val) return;
     var dec = (raw.split(".")[1] || "").length, grouped = raw.indexOf(",") > -1, indian = /,\d\d,/.test(raw);
     var parent = n.parentNode, a = document.createTextNode(pre), b = document.createTextNode(suf);
-    var wrap = document.createElement("span"), f = document.createElement("span"), t = document.createElement("span");
+    var box = document.createElement("data"), wrap = document.createElement("data"), f = document.createElement("data"), t = document.createElement("data");   // one box round the pieces: amount labels stack their children, and style their own <span>s
     wrap.className = "tick"; f.className = "tick-f"; f.textContent = raw; t.className = "tick-a"; t.setAttribute("aria-hidden", "true");
     t.textContent = fmtNum(from, dec, grouped, indian); wrap.appendChild(f); wrap.appendChild(t);
-    parent.insertBefore(a, n); parent.insertBefore(wrap, n); parent.insertBefore(b, n); parent.removeChild(n);
-    function done() { if (wrap.parentNode !== parent) return; parent.insertBefore(n, a); parent.removeChild(a); parent.removeChild(wrap); parent.removeChild(b); }
+    box.append(a, wrap, b); parent.replaceChild(box, n);
+    function done() { if (box.parentNode === parent) parent.replaceChild(n, box); }
     var t0 = performance.now() + (delay || 0);
     (function step(now) {
       if (!wrap.isConnected) return;
@@ -607,7 +607,8 @@ function drawWht() {
     if (still) { void g.offsetWidth; requestAnimationFrame(function () { g.classList.remove("pill-still"); }); }
   }
   function flush() { raf = 0; pend.forEach(function (g) { place(g, true); }); pend.clear(); }
-  function scan() { document.querySelectorAll(PG).forEach(function (g) { if (!pend.has(g)) place(g, false); }); }
+  // Only groups on the open tab: a hidden one has no size, and is placed by its own ResizeObserver when it shows.
+  function scan() { [].filter.call(document.querySelectorAll(PG), function (g) { return !pend.has(g) && (!g._ro || g.offsetWidth); }).forEach(function (g) { place(g, false); }); }
   var st = 0;
   function later() { clearTimeout(st); st = setTimeout(scan, 80); }
   function start() {

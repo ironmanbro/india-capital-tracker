@@ -34,7 +34,7 @@ jobs:
       - name: Inline scripts parse
         run: npm run syntax
       - name: Script policy, server routes and offline helper
-        run: node csp.js && node worker.js && node sw.js && node dedupe.js && node today.js
+        run: node csp.js && node worker.js && node sw.js && node dedupe.js && node today.js && (cd ../pipeline/digest && python3 test_weekly_page.py)
       - name: Every page opens cleanly (desktop and phone)
         run: npm run smoke
       - name: Accessibility scan (WCAG 2.1 AA, dark and light)

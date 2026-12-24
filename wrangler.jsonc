@@ -7,6 +7,8 @@
   "routes": [{ "pattern": "indiancapitaltracker.com", "custom_domain": true }],
   // Keeps the old workers.dev address on, so worker.js can forward it. The page paths in run_worker_first are here only for that:
   // files are otherwise served before the Worker runs, and the old address would show a second copy of the site.
+  // The release gate: these quick checks run before every deploy, and a failure stops it, so the live site stays as it was.
+  "build": { "command": "node tests/csp.js && node tests/worker.js && node tests/sw.js && node tests/dedupe.js && node tests/today.js" },
   "workers_dev": true,
   "preview_urls": false,
   "assets": {

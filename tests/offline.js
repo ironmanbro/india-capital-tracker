@@ -63,6 +63,7 @@ const T = {
   async gift(browser, base) {
     let { ctx, p, errs } = await open(browser, base, "/?tab=gift", { ent: ENT.slice().sort((a, b) => b.reg_date.localeCompare(a.reg_date)), types: TYPES });
     await p.waitForFunction(() => document.querySelectorAll("#gift-hub .ftile").length === 4 && document.querySelector("#gift-hub-chart svg"), null, { timeout: 30000 });
+    await p.waitForTimeout(1500);   // the figures count up first
     const r = await p.evaluate(() => ({ tiles: [...document.querySelectorAll("#gift-hub .ftile .n")].map((x) => x.textContent.trim()), subs: [...document.querySelectorAll("#gift-hub .ftile .s")].map((x) => x.textContent), rows: [...document.querySelectorAll("#gift-hub table.ftable tbody tr")].map((tr) => tr.cells[0].textContent) }));
     const fmeN = ENT.filter((e) => FME.includes(e.sub_category)).length, d30 = day(30);
     check(r.tiles[0] === String(fmeN) && r.tiles[1] === String(ENT.length - fmeN), `FME ${r.tiles[0]} and AIF ${r.tiles[1]} tiles match the entity list`);
