@@ -92,6 +92,11 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
   await p.evaluate(() => { document.getElementById("iq").value = "Test Fund"; setTab("investors"); renderInvestors(); ictBrief.panel(document.getElementById("rq")); });
   await p.waitForTimeout(800);
   check((await text("#investors tbody tr")).includes("Researched " + d1), "the profile row shows the research date: " + (await text("#investors tbody tr")).slice(0, 80));
+  await p.evaluate(() => { document.getElementById("iq").value = "ZZ Unseen Capital"; renderInvestors(); });
+  check(/ZZ Unseen Capital/.test(await text("#investors tbody tr")) && /Research brief only/.test(await text("#investors tbody tr")), "search finds a firm that only has a brief: " + await text("#investors"));
+  await p.click("#investors tbody tr td >> nth=0"); await p.waitForFunction(() => /^\/investors\//.test(location.pathname), null, { timeout: 30000 }).catch(() => {});
+  check(await p.evaluate(() => /^\/investors\/(zz-unseen|test-fund)$/.test(location.pathname) && document.querySelector("#tear") !== null), "and a click opens its one-pager: " + await p.evaluate(() => location.pathname));
+  await p.evaluate(() => { ictInvestor.close(); document.getElementById("iq").value = ""; });
   check(indexCalls === 1, "the research list is asked for once: " + indexCalls);
   await p.evaluate(() => { setTab("onepager"); const b = document.querySelector('#op-res [data-k="zz unseen capital"]'); if (b) b.click(); }); await p.waitForTimeout(2000);
   check(await p.evaluate(() => location.pathname === "/investors/test-fund" || location.pathname === "/investors/zz-unseen"), "opening it goes to its page: " + await p.evaluate(() => location.pathname));

@@ -848,7 +848,7 @@ function alongHtml(key, max) {
 function openInvestor(key) {
   ensureNet();
   const d = $("ivp"), node = net.g.nodes.get(key), n = buildInvestors().find((x) => x.key === key), h = buildHolders().get(key), reg = state.registry.get(key);
-  const name = n?.name || h?.name || node?.name; if (!name) { if (state.groups.has(key)) openTearSheet(key, { push: true }); else location.hash = `#firm/${encodeURIComponent(key)}`; return; }
+  const name = n?.name || h?.name || node?.name; if (!name) { if (state.groups.has(key) || researched(key)) openTearSheet(key, { push: true }); else location.hash = `#firm/${encodeURIComponent(key)}`; return; }
   const facts = [n?.country || (reg && countryName(reg.country)), INV_TYPES[n?.type] || reg?.sub_category].filter(Boolean).map(esc).join(" · ");
   const held = [...(h?.cos || [])].sort((a, b) => b.pct - a.pct), tag = researched(key);
   d.innerHTML = `<button type="button" class="reset x" aria-label="Close">✕</button><h2 id="ivp-t" tabindex="-1">${esc(name)}</h2><div class="sub">${facts}${tag ? ` · ${tag}` : ""}</div>
@@ -915,6 +915,7 @@ function renderInvestors() {
   const all = new Map(news.map((r) => [r.key, { key: r.key, name: r.name, news: r, hold: null }]));
   holders.forEach((h, k) => { const x = all.get(k); if (x) x.hold = h; else all.set(k, { key: k, name: h.name, news: null, hold: h }); });
   if (q) state.groups.forEach((g, k) => { if (!all.has(k)) all.set(k, { key: k, name: g.name, news: null, hold: null }); });   // a group with no deal or stake yet can still be found
+  if (q) (window.ictIndex || []).forEach((b) => { if (!all.has(b.holder_key)) all.set(b.holder_key, { key: b.holder_key, name: b.name, news: null, hold: null }); });   // so can a firm we only have a research brief for
   const nm = (r) => [...(r.news?.names.keys() || []), ...(r.hold?.names.keys() || [])];
   const stories = (r) => r.news?.stories.length || 0, held = (r) => r.hold?.cos.length || 0, last = (r) => r.news?.last || "";
   let rows = [...all.values()].filter((r) => (src === "all" || (src === "news" ? r.news : r.hold)) && (!cat || r.news?.cats[cat]) && (!ty || r.news?.type === ty))
@@ -944,7 +945,7 @@ function renderInvestors() {
     : "";
   if (!rows.length) { $("investors").innerHTML = `${state.holdings.length ? `<div class="empty">${q ? `“${esc(q)}” is not in the tracker with these filters. ${$("rq").hidden ? "Sign in to ask for it to be researched." : "Press “Deep research the name typed above” to ask for it."}` : "No investors match these filters."}</div>` : `<div class="skel"></div><div class="skel"></div><div class="skel"></div>`}`; $("imore").hidden = true; return; }
   $("investors").innerHTML = `<table class="ivt"><thead><tr><th scope="col">Investor</th><th scope="col" class="w-w">Country</th><th scope="col">Last 12 months</th><th scope="col" class="num w-w">Stakes of 1%+</th><th scope="col">Last deal</th></tr></thead><tbody>` + rows.slice(0, invShown).map((r) => {
-    const n = r.news, h = r.hold, g = state.registry.get(r.key), country = n?.country || (g ? countryName(g.country) : ""), type = (n && INV_TYPES[n.type]) || g?.sub_category || (n ? "" : h ? "Holder named in filings" : "Group of registered funds");
+    const n = r.news, h = r.hold, g = state.registry.get(r.key), country = n?.country || (g ? countryName(g.country) : ""), type = (n && INV_TYPES[n.type]) || g?.sub_category || (n ? "" : h ? "Holder named in filings" : state.groups.has(r.key) ? "Group of registered funds" : "Research brief only");
     const e = n?.stories.find((x) => x.target) || n?.stories[0], tags = [n && n.first >= monthAgo ? "New" : "", researched(r.key)].filter(Boolean);
     return `<tr data-k="${esc(r.key)}"><td><a class="nm" href="#firm/${encodeURIComponent(r.key)}">${esc(r.name)}</a>${tags.map((t) => `<span class="new">${t}</span>`).join("")}<small class="w-w">${esc(type)}</small><small class="w-n">${[esc(country), h ? `${h.cos.length} stake${h.cos.length === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ") || esc(type)}</small></td>
       <td class="w-w">${esc(country || "–")}</td><td>${yearHtml(investorYear(r.key))}</td>
