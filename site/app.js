@@ -944,7 +944,11 @@ function renderInvestors() {
     }[sort]);
   let guess = false;
   if (q) {
-    const f = nameFind(q, rows, (r) => [r.name, ...nm(r), ...aliasesOf(r.key), ...(state.groups.get(r.key)?.members.filter((m) => m.relation === "fund_of").map((m) => m.name) || [])]), from = rows.filter((r) => (r.news?.country || "").toLowerCase().includes(q.toLowerCase()));
+    const names = (r) => [r.name, ...nm(r), ...aliasesOf(r.key), ...(state.groups.get(r.key)?.members.filter((m) => m.relation === "fund_of").map((m) => m.name) || [])];
+    let f = nameFind(q, rows, names);
+    // "Goldman Sachs Asset Management" is not listed, but its first two words are: offer those as close names.
+    for (let w = q.split(/\s+/).slice(0, -1); !f.rows.length && w.length > 1; w = w.slice(0, -1)) f = { ...nameFind(w.join(" "), rows, names), guess: true };
+    const from = rows.filter((r) => (r.news?.country || "").toLowerCase().includes(q.toLowerCase()));
     guess = f.guess && !from.length;
     const keep = new Set([...(f.guess && from.length ? [] : f.rows), ...from]);
     rows = sort === "active" ? [...keep] : rows.filter((r) => keep.has(r));   // the best name comes first, unless the reader chose an order
@@ -953,7 +957,7 @@ function renderInvestors() {
   $("isum").textContent = rows.length
     ? `${guess ? `No exact match for “${q}”. Close names: ` : ""}${rows.length.toLocaleString("en-IN")} investor${rows.length === 1 ? "" : "s"} · ${rows.filter((r) => r.news).length.toLocaleString("en-IN")} in the news · ${rows.filter((r) => r.hold).length.toLocaleString("en-IN")} with filed stakes of 1% or more${both ? ` · ${both} in both` : ""}`
     : "";
-  if (!rows.length) { $("investors").innerHTML = `${state.holdings.length ? `<div class="empty">No investors match these filters.</div>` : `<div class="skel"></div><div class="skel"></div><div class="skel"></div>`}`; $("imore").hidden = true; return; }
+  if (!rows.length) { $("investors").innerHTML = `${state.holdings.length ? `<div class="empty">${q ? `“${esc(q)}” is not in the tracker with these filters. ${$("rq").hidden ? "Sign in to ask for it to be researched." : "Press “Deep research the name typed above” to ask for it."}` : "No investors match these filters."}</div>` : `<div class="skel"></div><div class="skel"></div><div class="skel"></div>`}`; $("imore").hidden = true; return; }
   $("investors").innerHTML = `<table class="ivt"><thead><tr><th scope="col">Investor</th><th scope="col" class="w-w">Country</th><th scope="col">Last 12 months</th><th scope="col" class="num w-w">Stakes of 1%+</th><th scope="col">Last deal</th></tr></thead><tbody>` + rows.slice(0, invShown).map((r) => {
     const n = r.news, h = r.hold, g = state.registry.get(r.key), country = n?.country || (g ? countryName(g.country) : ""), type = (n && INV_TYPES[n.type]) || g?.sub_category || (n ? "" : h ? "Holder named in filings" : "Group of registered funds");
     const e = n?.stories.find((x) => x.target) || n?.stories[0], tags = [n && n.first >= monthAgo ? "New" : "", researched(r.key)].filter(Boolean);

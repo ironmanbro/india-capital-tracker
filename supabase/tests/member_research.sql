@@ -11,6 +11,14 @@ begin
   if out->0->>'status' <> 'done' or out->0->'brief' ? 'talking_points' then raise exception 'bad my_research: %', out; end if;
   if public.request_research('Zzfund One', 'zzfund one', 'zzfund-one') <> 'Already on your list.' then raise exception 'duplicate counted twice'; end if;
   perform public.request_research('Zzfund Two', 'zzfund two', 'zzfund-two');
+  if public.request_research('Zzfund Two', 'zzfund two', 'zzfund-two') <> 'Already on your list.' then raise exception 'a waiting request was queued twice'; end if;
+  update public.research_requests set status = 'failed', done_at = now() where holder_key = 'zzfund two';
+  if public.request_research('Zzfund Two', 'zzfund two', 'zzfund-two') not like 'Queued%' then raise exception 'a failed request cannot be asked for again'; end if;
+  update public.research_requests set created_at = created_at - interval '1 hour' where holder_key = 'zzfund two' and status = 'failed';
+  if not public.my_research() @> '[{"holder_key":"zzfund two","status":"queued"}]' then raise exception 'asked again but not shown as waiting: %', public.my_research(); end if;
+  update public.research_requests set status = 'failed' where holder_key = 'zzfund two';
+  insert into public.research_requests (name, holder_key, slug, status) values ('Zzfund Two', 'zzfund two', 'zzfund-two', 'failed');
+  if public.request_research('Zzfund Two', 'zzfund two', 'zzfund-two') <> 'Already on your list.' then raise exception 'asked for after 3 failures in a day'; end if;
   perform public.request_research('Zzfund Three', 'zzfund three', 'zzfund-three');
   foreach k in array array['four', 'bad'] loop
     begin
