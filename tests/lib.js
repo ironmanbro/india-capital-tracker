@@ -22,8 +22,9 @@ function serve() {
 }
 // ICT_VIA_WORKER=1 sends the page's direct database calls through the deployed Worker's cache. Use it on machines that cannot reach the database.
 const DB = /urpphqybqmxlwhjghsmf\.supabase\.co/, WORKER = "https://indiancapitaltracker.com/sb/";
-// ICT_CACHE=<folder> keeps each real answer on disk the first time and replays it after that, so several tests can run
-// side by side without loading the database or a slow line. Delete the folder to read fresh data.
+// Each real answer is kept on disk the first time and replayed for the rest of the day, so test runs do not slow the live database
+// down for visitors. ICT_CACHE=<folder> picks the folder; delete it, or set ICT_CACHE= (empty), to read fresh data.
+if (!process.env.ICT_VIA_WORKER) process.env.ICT_CACHE ??= path.join(require("os").tmpdir(), "ict-cache-" + new Date().toISOString().slice(0, 10));
 async function recorded(r) {
   const q = r.request(), h = q.headers(), dir = process.env.ICT_CACHE;
   const f = path.join(dir, require("crypto").createHash("sha1").update([q.method(), q.url(), q.postData() || "", h.range || "", h.prefer || ""].join("|")).digest("hex"));
