@@ -34,3 +34,5 @@ section,.box{background:var(--card);border:1px solid var(--line);border-radius:1
 section h2{margin-top:0}
 
 @media (max-width:700px){nav a{display:inline-flex;align-items:center;min-height:44px}}
+.az{display:flex;flex-wrap:wrap;gap:4px 12px}.az a{min-width:24px;min-height:24px;text-align:center}
+ul.cols{columns:3 220px;padding-left:20px}ul.cols li{break-inside:avoid;margin:0;padding:4px 0}

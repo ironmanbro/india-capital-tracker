@@ -38,7 +38,7 @@ var ictCountry = (function () {
     // Countries beyond the first ten are known only once the stories are in, and those redraw this page: do not open another country meanwhile.
     if (!hit && !state.events.length) { box.innerHTML = `<div class="skl" aria-busy="true"><i></i><i></i><i></i></div>`; return; }
     c = hit || START[0];
-    cur = c; cty.c = slug(c); syncUrl(); const my = ++seq, cn = esc(c);
+    cur = c; cty.c = slug(c); syncUrl(); if (state.tab === "country") document.title = `${c} and India: FDI, FPI and outbound investment · Indian Capital Tracker`; const my = ++seq, cn = esc(c);
     const pick = `<div class="cb-pick"><label class="cb-lbl" for="cty-c">Country</label><select id="cty-c" style="min-height:40px">${all.map((x) => `<option${x === c ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>
       <div class="qviews cb-chips" role="group" aria-label="Main countries">${START.map((x) => `<button type="button" data-cc="${esc(x)}" aria-pressed="${x === c}">${esc(x)}</button>`).join("")}</div></div>`;
     const wire = () => { $("cty-c").onchange = (e) => go(e.target.value); box.querySelectorAll("[data-cc]").forEach((b) => b.onclick = () => go(b.dataset.cc)); };

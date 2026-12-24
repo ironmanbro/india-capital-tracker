@@ -10,7 +10,7 @@ class Stop(Exception): """Do not build: the reason is the message."""
 dmy = lambda d: f"{d.day} {d:%b %Y}"
 day = lambda s: date.fromisoformat(s[:10])
 
-# Same rules as the site (TENTATIVE, GENERIC_PARTY, isNamedDeal, isOneDeal in site/index.html): no "eyeing", no totals, no bids.
+# Same rules as the site (TENTATIVE, GENERIC_PARTY, isNamedDeal, isOneDeal in site/app.js): no "eyeing", no totals, no bids.
 TENTATIVE = re.compile(r"\b(eyes|eyeing|mulls?|weighs?|explor(es|ing)|consider(s|ing)|in talks|final leg|up for sale|may (buy|sell|invest|acquire|change))\b", re.I)
 GENERIC = re.compile(r"^(indian|overseas|foreign|resident|non-resident|domestic|global(?! infrastructure partners)|total|all)\b|\b(entities|investors|residents|aifs|remittances|companies)$", re.I)
 NOT_ONE = re.compile(r"\b(rises?|falls?|jumps?|surges?|declines?)\b.{0,40}\d(\.\d+)?\s?%|\b(anchor demand|demand for|bids worth|oversubscri\w+|remittances|net fdi|fdi (in|out)flows?|(indian|india's) (firms|companies) invest)\b", re.I)

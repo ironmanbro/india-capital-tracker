@@ -1,8 +1,8 @@
 // Offline support for the installed app. Pages and data load from the network first, so they are always current;
 // when there is no signal the last copy is shown. Only public GET requests are kept; nothing else is stored.
-const CACHE = "ict-v5";   // v5 drops v4, whose data copies had been overwritten by their own timestamps (see dataFetch)
+const CACHE = "ict-v6";   // v5 drops v4, whose data copies had been overwritten by their own timestamps (see dataFetch)
 const STAMPS = "ict-stamps-v1";
-const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png"];
+const SHELL = ["/", "/app.css", "/app.js", "/extras.js", "/company.js", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png"];
 const DATA = "https://urpphqybqmxlwhjghsmf.supabase.co/rest/v1/";
 const EDGE = "/sbz/rest/v1/";
 
@@ -32,7 +32,7 @@ async function networkFirst(req, key) {
   const cache = await caches.open(CACHE);
   try {
     const res = await fetch(req);
-    if (res.ok) cache.put(key || req, res.clone());
+    if (res.ok && (!key || key === new URL(req.url).pathname)) cache.put(key || req, res.clone());   // only the home page itself becomes the offline home page
     return res;
   } catch {
     const hit = await cache.match(key || req);

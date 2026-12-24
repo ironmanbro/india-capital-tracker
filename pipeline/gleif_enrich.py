@@ -171,7 +171,7 @@ def lookup(name, hint=None):
 
 def names_from_supabase(limit_top=400):
     base = "https://indiancapitaltracker.com/sb/rest/v1/"
-    key = re.search(r'const KEY = "([^"]+)"', open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()).group(1)
+    key = re.search(r'const KEY = "([^"]+)"', open(os.path.join(ROOT, "site", "app.js"), encoding="utf-8").read()).group(1)
 
     def page(q):
         out, off = [], 0
@@ -204,7 +204,7 @@ def write_out(cache, out):
 def hints_from_supabase():
     """norm_name(investor) -> country as the database writes it. Register first, then Wikidata profiles, then the most common country in the stories."""
     base = "https://indiancapitaltracker.com/sb/rest/v1/"
-    key = re.search(r'const KEY = "([^"]+)"', open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8").read()).group(1)
+    key = re.search(r'const KEY = "([^"]+)"', open(os.path.join(ROOT, "site", "app.js"), encoding="utf-8").read()).group(1)
 
     def page(q):
         out, off = [], 0

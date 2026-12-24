@@ -321,7 +321,7 @@
         return (p.fpi ? Promise.resolve(Object.assign({ country: p.country }, p.fpi)) : ictBrief.registry(p.name, key)).then(function (fpi) {
           if (current !== p) return; extra = function () { return ictBrief.html(row, fpi); }; draw(); el.querySelector("#ts-research").textContent = "Research again";
         });
-      }); document.title = (lei ? smartCase(lei.legalName) : p.name) + " · Investor tear sheet · Indian Capital Tracker";
+      }); document.title = p.name + ": India investments, holdings and deals · Indian Capital Tracker";
       if (o.push) history.pushState({ tear: p.key }, "", "/investors/" + p.slug);
       el.scrollTop = 0; var h1 = body.querySelector("h1"); if (h1) h1.focus({ preventScroll: true });
       if (p.fpi && p.fpi.regNo && !p.updated.fpi) api("fpi_registry?select=last_seen&limit=1&reg_no=eq." + encodeURIComponent(p.fpi.regNo))
@@ -332,8 +332,8 @@
     });
   }
   function close(push) {
-    if (!el || el.hidden) return; el.hidden = true; document.body.classList.remove("tear-on"); current = null; document.title = "Indian Capital Tracker";
-    if (push && /^\/(investors|companies)\//.test(location.pathname)) history.pushState(null, "", "/" + (location.search || "")); if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} } lastFocus = null;
+    if (!el || el.hidden) return; el.hidden = true; document.body.classList.remove("tear-on"); current = null; document.title = SITE_TITLE;
+    if (push && /^\/(investors|companies)\//.test(location.pathname)) { history.pushState(null, "", "/" + (location.search || "")); syncUrl(); } if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} } lastFocus = null;
   }
   window.ictInvestor = { _clean: cleanName, profile: profile, slugOf: slugOf, keyOfSlug: keyOfSlug, open: open, close: close, frame: frame, html: html, _lei: function () { return loadLei(); } };
   addEventListener("popstate", function () { var m = location.pathname.match(/^\/investors\/([^/]+)/); if (m) open(decodeURIComponent(m[1]), { slug: true }); else if (!/^\/companies\//.test(location.pathname)) close(false); });

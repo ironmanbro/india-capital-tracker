@@ -7,9 +7,9 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
     const ctx = await browser.newContext({ viewport: { width, height: 860 } }); await routeDb(ctx); await ctx.addInitScript(() => localStorage.setItem("ict-member", "1"));
     const p = await ctx.newPage(), errs = []; p.on("pageerror", (e) => errs.push(e.message));
     await p.route(/\/stories\?/, async (r) => { await new Promise((f) => setTimeout(f, 3000)); await r.fallback(); });   // stories last, as on a slow line
-    await p.goto(`${base}/?tab=country&c=${slug}`); await p.waitForSelector(".cty-lead", { timeout: 45000 });
-    const v = await p.evaluate(() => ({ h: document.querySelector(".cty-h h2").textContent, c: new URLSearchParams(location.search).get("c"), cards: document.querySelectorAll(".cty-in .cb-g > div").length, wide: document.documentElement.scrollWidth > innerWidth }));
-    check(v.h.startsWith(name) && v.c === name.toLowerCase().replace(/ /g, "-"), `${slug}: opens ${name} (${v.h}, c=${v.c})`);
+    await p.goto(`${base}/countries/${slug}`); await p.waitForSelector(".cty-lead", { timeout: 45000 });
+    const v = await p.evaluate(() => ({ h: document.querySelector(".cty-h h2").textContent, c: location.pathname.replace("/countries/", ""), t: document.title, wait: !!document.getElementById("tear-wait"), cards: document.querySelectorAll(".cty-in .cb-g > div").length, wide: document.documentElement.scrollWidth > innerWidth }));
+    check(v.h.startsWith(name) && v.c === name.toLowerCase().replace(/ /g, "-") && v.t.startsWith(name) && !v.wait, `${slug}: opens ${name} (${v.h}, c=${v.c})`);
     check(v.cards > 1 && !v.wide && !errs.length, `${slug}: figures shown, no sideways scrolling, no script errors ${errs[0] || ""}`); await ctx.close();
   }));
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 860 } }); await routeDb(ctx); await ctx.addInitScript(() => localStorage.setItem("ict-member", "1"));
@@ -20,5 +20,8 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
   check(m.lines === m.rows && m.first === m.want && m.cur === "Japan", "map: a line for every row, the largest first, the open country marked " + JSON.stringify(m));
   await p.click('.fm [data-d="out"]'); await p.waitForFunction(() => /Indian companies invest/.test(document.getElementById("cty-map-t").textContent), null, { timeout: 15000 }); await p.click(".fm li:nth-child(1) button"); await p.waitForTimeout(800);
   check(await p.evaluate(() => document.querySelector(".cty-h h2").textContent.startsWith(document.querySelector(".fm li button").dataset.m)) && !errs.length, "map: a click opens that country " + (errs[0] || ""));
+  // Leaving the page gives its address back, and Back returns to it.
+  await p.evaluate(() => setTab("flows")); await p.waitForTimeout(300); const away = new URL(p.url()); await p.goBack(); await p.waitForFunction(() => state.tab === "country");
+  check(away.pathname === "/" && away.searchParams.get("tab") === "flows" && /\/countries\//.test(p.url()), `the address follows between pages (${away.pathname}${away.search}, then ${new URL(p.url()).pathname})`);
   await browser.close(); srv.close(); console.log(bad ? `${bad} problem(s)` : "country test passed"); process.exit(bad ? 1 : 0);
 })();

@@ -6,14 +6,16 @@ const TABS = ["overview", "feed", "investors", "directory", "gift", "flows", "ma
 // Static pages that must open and carry the shared legal/about content.
 const STATIC_PAGES = ["about.html", "rules.html", "privacy.html", "terms.html", "disclaimer.html"];
 
+// The live script policy, so a page that breaks it fails here first.
+const CSP = /Content-Security-Policy: (.*)/.exec(fs.readFileSync(path.join(ROOT, "_headers"), "utf8"))[1].trim();
 function serve() {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
-      let p = decodeURIComponent(req.url.split("?")[0]); if (p === "/" || /^\/(investors|companies)\//.test(p)) p = "/index.html";   // /investors/<slug> and /companies/<slug> are served by the Worker in production
+      let p = decodeURIComponent(req.url.split("?")[0]); if (p === "/" || /^\/(investors|companies|countries|sectors)\//.test(p) || p === "/sectors") p = "/index.html";   // these pages are served by the Worker in production
       let f = path.join(ROOT, p); if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
       if (!fs.existsSync(f) && fs.existsSync(f + ".html")) f += ".html";
       if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end("not found"); }
-      res.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
+      res.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream", ...(f.endsWith(".html") && { "content-security-policy": CSP }) }); fs.createReadStream(f).pipe(res);
     });
     srv.listen(0, "127.0.0.1", () => resolve({ srv, base: `http://127.0.0.1:${srv.address().port}` }));
   });

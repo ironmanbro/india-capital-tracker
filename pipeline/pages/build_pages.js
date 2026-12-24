@@ -13,12 +13,13 @@ async function collect() {
   const day = (d) => String(d || "").slice(0, 10), plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
   const money = (e) => { const a = amountCr(e); return a && a.usd != null && FIRM.has(e.deal_stage) && isOneDeal(e) ? fmtUsd(a.usd) : ""; };
   const out = { investors: {}, companies: {}, countries: {}, sectors: {} };
-  // Private people appear in filings too. Their pages work, but they are never offered to search engines.
+  // Private people appear in filings too. Their pages open, but no text about them is written here or offered to search engines.
   const ORG = /\b(llc|ltd|limited|inc|corp\w*|company|co|plc|lp|llp|fund\w*|trust|capital|partners?|bank|group|holdings?|invest\w*|asset|management|ventures?|equity|pension|insurance|sicav|icav|ucits|gmbh|ag|sa|nv|bv|b v|s a|pte|pvt|pcc|vcc|etf|authority|government|ministry|fpi|global|securities|finance|financial|international|mauritius|singapore|advis\w*|portfolio|master|opportunities)\b/i;
   const keys = new Set(); ensureNet(); net.g.nodes.forEach((n, k) => { if (!isCompany(n)) keys.add(k); }); state.holdings.forEach((h) => keys.add(invKey(h.holder))); state.groups.forEach((g, k) => keys.add(k));
   for (const k of keys) {
     const p = ictInvestor.profile(k); if (!p || !p.name) continue;
     const slug = p.slug, person = p.holdings.some((h) => /individual/i.test(h.category)) || !(ORG.test(p.name) || p.type || (p.group && p.group.members.length > 1) || state.profiles.has(k));
+    if (person) continue;
     const facts = [p.metrics.deals && plural(p.metrics.deals, "reported deal"), p.metrics.stakes && plural(p.metrics.stakes, "stake") + " of 1% or more"].filter(Boolean);
     const who = p.country && !/^india/i.test(p.country) ? ` from ${/^(united|uae|netherlands|cayman)/i.test(p.country) ? "the " : ""}${p.country}` : "";
     out.investors[slug] = {
@@ -26,15 +27,15 @@ async function collect() {
       p: `${p.name} is an investor${who} followed by Indian Capital Tracker: ${facts.join(" and ") || "named in official registers"}.`,
       h: [["Stakes of 1% or more", p.holdings.slice(0, 12).map((h) => [h.company, `${h.pct.toFixed(2)}%, filing of ${day(h.asOf)}`, ictCompany.slugFor(h.company)])],
         ["Latest deals", p.deals.slice(0, 10).map((d) => [d.title, [day(d.date), money(d.e)].filter(Boolean).join(", "), d.target ? ictCompany.slugFor(d.target) : null])]].filter((x) => x[1].length),
-      ix: !person && p.metrics.deals + p.metrics.stakes >= 2 ? 1 : 0, m: [p.updated.deals, p.updated.holdings].filter(Boolean).sort().pop() || "" };
+      ix: p.metrics.deals + p.metrics.stakes >= 2 ? 1 : 0, m: [p.updated.deals, p.updated.holdings].filter(Boolean).sort().pop() || "" };
   }
   for (const p of ictCompany.list()) {
     const H = ictCompany.holders(p), n = p.deals.length, facts = [n && plural(n, "report") + " of foreign deals", H.rows.length && plural(H.rows.length, "foreign holder") + " of 1% or more"].filter(Boolean);
-    const inv = (x) => { const k = invKey(String(x || "").trim()); return ictInvestor.profile(k) ? ictInvestor.slugOf(k) : null; };
+    const inv = (x) => { const k = invKey(String(x || "").trim()); const s = ictInvestor.profile(k) ? ictInvestor.slugOf(k) : null; return s && out.investors[s] ? s : null; };
     out.companies[p.slug] = {
       n: p.name, d: `Foreign money in ${p.name}${p.symbol ? ` (NSE: ${p.symbol})` : ""}: ${facts.join(" and ") || "foreign deals and holders"}, each with its date and source.`,
       p: `${p.name}${p.symbol ? ` (NSE: ${p.symbol})` : ""}: ${facts.join(" and ") || "no foreign deal or holder on file"}.`,
-      h: [["Foreign holders of 1% or more", H.rows.slice(0, 12).map((h) => [nameCase(h.holder), `${(+h.pct).toFixed(2)}%, filing of ${day(H.asOf)}`, inv(h.holder)])],
+      h: [["Foreign holders of 1% or more", H.rows.filter((h) => inv(h.holder)).slice(0, 12).map((h) => [nameCase(h.holder), `${(+h.pct).toFixed(2)}%, filing of ${day(H.asOf)}`, inv(h.holder)])],
         ["Latest foreign deals", p.deals.slice(0, 10).map((e) => [e.title, [day(e.published_at || e.fetched_at), money(e)].filter(Boolean).join(", "), e.investor ? inv(e.investor) : null])]].filter((x) => x[1].length),
       ix: n + H.rows.length >= 2 ? 1 : 0, m: [n && day(p.deals[0].published_at || p.deals[0].fetched_at), H.asOf].filter(Boolean).sort().pop() || "" };
   }

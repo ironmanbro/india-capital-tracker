@@ -17,7 +17,7 @@ var ictSector = (function () {
 
   // The opening page: sectors ranked by net buying of shares in the latest fortnight, and what stands out. Shares only; a sector's own page covers bonds and hybrids too.
   async function list() {
-    const box = $("sector-body"), my = ++seq; sct.s = null; syncUrl();
+    const box = $("sector-body"), my = ++seq; sct.s = null; syncUrl(); if (state.tab === "sector") document.title = "Which sectors foreign funds are buying in India · Indian Capital Tracker";
     if (!top) {
       box.innerHTML = `<div class="skl" style="min-height:100vh" aria-busy="true"><i></i><i></i><i></i></div>`;
       const [rows, alerts] = await Promise.all([api("fpi_sector_latest?select=*&order=net_equity_rank,sector").catch(() => null), api("fpi_sector_alerts?select=*&order=kind.desc,size_rank").catch(() => null)]);
@@ -49,7 +49,7 @@ var ictSector = (function () {
     const by = new Map(); data.forEach((r) => { if (r.s !== "Grand Total") (by.get(r.s) || by.set(r.s, []).get(r.s)).push(r); });
     const now = [...by].map(([s, rows]) => ({ s, rows, r: rows.find((x) => x.d === last) })).filter((x) => x.r).sort((a, b) => b.r.auc_usd - a.r.auc_usd);
     const cur = now.find((x) => slug(x.s) === want); if (!cur) return list();
-    const { s, rows, r } = cur; sct.s = slug(s); syncUrl();
+    const { s, rows, r } = cur; sct.s = slug(s); syncUrl(); if (state.tab === "sector") document.title = `${s}: foreign investor flows and holdings in India · Indian Capital Tracker`;
     const recent = rows.slice(-6), six = recent.reduce((t, x) => t + (x.net_usd || 0), 0), [group, fdi] = MAP[s] || [];
     const at = (d) => rows.find((x) => x.d === d), W = innerWidth < 700 ? 330 : 600;
     const net = vbars(dates.map((d, i) => { const x = at(d); return { v: x ? x.net_usd : null, l: i % 3 === 0 || i === dates.length - 1 ? toDMY(d).replace(/ \d{4}$/, "") : "", t: x ? `Fortnight to ${toDMY(d)}: ${signed(x.net_usd)}` : `${toDMY(d)}: not available` }; }), { signed: true, W, money: true });

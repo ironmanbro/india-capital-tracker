@@ -5,7 +5,7 @@ const { serve } = require("./lib");
 const { execFileSync } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
 const fails = []; const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL ") + msg); if (!ok) fails.push(msg); };
 const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const axeRun = async (p, sel) => { await p.addScriptTag({ content: axeSrc }); return p.evaluate(async (s) => (await axe.run(s ? document.querySelector(s) : document, { resultTypes: ['violations'], runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } })).violations.map((x) => x.id + '(' + x.nodes.length + '): ' + x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' ; ')), sel || null); };
+const axeRun = async (p, sel) => { await p.evaluate(axeSrc); return p.evaluate(async (s) => (await axe.run(s ? document.querySelector(s) : document, { resultTypes: ['violations'], runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } })).violations.map((x) => x.id + '(' + x.nodes.length + '): ' + x.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' ; ')), sel || null); };
 const day = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 
 // ---- fixtures (TEST ONLY) ----

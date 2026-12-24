@@ -1,6 +1,6 @@
 // uniqueDeals(): a deal reported by both news and an exchange is counted once. Run: node dedupe.js
 const assert = require("assert"), fs = require("fs"), path = require("path");
-const html = fs.readFileSync(path.join(__dirname, "../site/index.html"), "utf8").replace(/\r\n/g, "\n");
+const html = fs.readFileSync(path.join(__dirname, "../site/app.js"), "utf8").replace(/\r\n/g, "\n");
 const src = html.slice(html.indexOf("const DEAL_PARENT"), html.indexOf("const srcOf = (e) => {"));
 const uniqueDeals = new Function("srcOf", "typeOf", "amountCr", `${src}; return uniqueDeals;`)(
   (e) => ["", e.source === "news" ? "news" : "exch"], (e) => e.type, (e) => ({ usd: e.usd }));

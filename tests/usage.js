@@ -37,7 +37,7 @@ const MOCK = { as_of: new Date().toISOString(), this_week: day(0), tracking_sinc
     check(/did not load: not allowed/.test(await p.locator("#usage-body").innerText()) && !(await p.locator("#usage-body .ftile").count()), "a refusal shows an error, never zeros");
     check(!errors.length, "no page errors " + errors.join("; ")); await ctx.close();
   }
-  const key = /const KEY *= *"([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"))[1];
+  const key = /const KEY *= *"([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, "app.js"), "utf8"))[1];
   const a = await fetch("https://urpphqybqmxlwhjghsmf.supabase.co/rest/v1/rpc/usage_summary", { method: "POST", headers: { apikey: key, "content-type": "application/json" }, body: "{}" }), body = await a.json();
   check(a.status === 401 && body.code === "42501" && !("weeks" in body), "the live database refuses the public key: " + a.status);
   await browser.close(); srv.close(); process.exit(bad ? 1 : 0);

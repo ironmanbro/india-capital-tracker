@@ -10,7 +10,7 @@ const axeSrc = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
     for (const u of urls) {
       await page.goto(base + u, { waitUntil: "load" }).catch(() => {}); await page.waitForTimeout(u.includes("markets") ? 10000 : 6500);
       if (scheme === "light") { await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light")); await page.waitForTimeout(500); }
-      await page.waitForTimeout(2500); await page.addScriptTag({ content: axeSrc });
+      await page.waitForTimeout(2500); await page.evaluate(axeSrc);
       const v = await page.evaluate(async () => (await axe.run(document, { resultTypes: ["violations"], runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"] } })).violations.map((x) => ({ id: x.id, impact: x.impact, n: x.nodes.length, help: x.help, eg: x.nodes.slice(0, 2).map((n) => n.target.join(" ")) })));
       total += v.reduce((a, x) => a + x.n, 0);
       console.log(`${scheme.padEnd(5)} ${u.padEnd(22)} ${v.length ? v.map((x) => `${x.id}(${x.n})`).join(" ") : "ok"}`);

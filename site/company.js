@@ -338,7 +338,7 @@ Tynor Orthotics|Tynor`.split("\n").map((l) => l.split("|"));
       const all = body.querySelector("#co-all"); if (all) all.onclick = () => { allDeals = true; const n = body.querySelectorAll(".ts-d>li").length; draw(); body.querySelectorAll(".ts-d>li")[n]?.querySelector("a")?.focus(); };
       if (first) { first = false; body.querySelector("h1").focus({ preventScroll: true }); }
     };
-    document.title = `${p.name} · Foreign deals and holders · Indian Capital Tracker`;
+    document.title = `${p.name}: foreign investors, holdings and deals · Indian Capital Tracker`;
     if (location.pathname !== "/companies/" + p.slug) history.replaceState(history.state, "", "/companies/" + p.slug + location.search);
     draw(); if (o.push) track("open", "company", p.name);
     part("/follow.js", () => { if (f.live() && $("ts-follow")) $("ts-follow").innerHTML = ictFollow.button("company", p.slug, p.name); });
