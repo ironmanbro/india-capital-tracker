@@ -3,6 +3,7 @@ const fs = require("fs"), path = require("path"), crypto = require("crypto"), { 
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8").replace(/\r\n/g, "\n"), want = new Set(); let bad = 0;
 for (const f of fs.readdirSync(ROOT).filter((x) => /\.(html|js)$/.test(x))) {
   const s = read(f);
+  if (/<link[^>]*rel="stylesheet"[^>]*href="(https?:)?\/\//.test(s) || /<link[^>]*href="https?:[^"]*"[^>]*rel="stylesheet"/.test(s)) { bad++; console.log(`FAIL ${f} loads a stylesheet from another site, which the rules block`); }
   if (f.endsWith(".html")) for (const m of s.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*ld\+json)[^>]*>([\s\S]*?)<\/script>/g)) want.add(`'sha256-${crypto.createHash("sha256").update(m[1]).digest("base64")}'`);
   if (/[ "'`]on(click|load|error|change|input|submit|toggle|key\w+|focus|blur|mouse\w+|pointer\w+)=\\?["']/.test(s)) { bad++; console.log(`FAIL ${f} has an inline event handler`); }
 }

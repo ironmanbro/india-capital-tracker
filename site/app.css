@@ -2499,7 +2499,7 @@ html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6):not([data-theme=
 .td-n{font-size:1.875rem;line-height:1.15;font-weight:600;letter-spacing:-.01em;margin:4px 0;color:var(--ink)}.td-n.in{color:var(--sgn-pos)}.td-n.out{color:var(--sgn-neg)}.td :is(.td-n,.td-m) span[class]{display:inline}.td-n small.inr{display:inline-block;color:var(--muted);font-weight:400}
 @media (min-width:1001px){html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .tape-cells .tc:first-child .v{font-size:28px!important}html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6) .tape-cells{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 /* The whole deal row opens its story; links inside keep their own target */
-#ov-deals .ovrow.dl{position:relative}#ov-deals .dl .t a::after{content:"";position:absolute;inset:0}#ov-deals .dl .sub a{position:relative;z-index:1;display:inline-block;min-height:24px;line-height:24px}
+#ov-deals .ovrow.dl{position:relative}#ov-deals .dl .t a{display:inline-block;padding-block:3px}#ov-deals .dl .t a::after{content:"";position:absolute;inset:0}#ov-deals .dl .sub a{position:relative;z-index:1;display:inline-block;min-height:24px;line-height:24px}
 #ov-deals .ovrow.dl:hover{background:var(--chip)}
 .ub-brand{display:none}
 @media (min-width:701px){
