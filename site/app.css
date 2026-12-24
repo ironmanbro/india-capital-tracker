@@ -2527,3 +2527,11 @@ html:root:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6):not([data-theme=
   :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5):not(#r6) :is(.fcard,.hc,.kpi,.card,.ovc,.ftile):hover{
     background-image:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%)!important}
 }
+/* Why money came in or went out (why.js) */
+.wy{scroll-margin-top:90px}.wy:empty{display:none}.wy h4{margin:16px 0 6px;font-size:1rem}.wy h5{margin:12px 0 4px;font-size:.875rem}.wy h4 .sub{font-weight:400}.wy p{margin:0 0 6px;max-width:80ch}.wy ul{margin:0;padding:0;list-style:none}
+.wy-g h4:first-child{margin-top:8px}@media (min-width:1000px){.wy-g{display:grid;grid-template:auto 1fr/1fr 1fr;gap:0 40px}.wy-l{grid-column:2;grid-row:1/3}.wy-n{grid-column:1;grid-row:2}.wy-n h4:first-child{margin-top:16px}.wy-g+.note{margin-top:14px}}
+.wy-nav{display:flex;gap:6px;align-items:center}.wy-nav :is(button,select){min-height:44px}.wy-nav button{min-width:44px}
+.wy-c li{padding:6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.wy-c li:last-child{border:0}
+.wy-parts li{display:grid;grid-template-columns:9.5em minmax(40px,1fr) auto;gap:10px;align-items:center;padding:4px 0}.wy-parts i{height:8px;border-radius:2px;background:var(--c-in)}.wy-parts i.wy-o{background:var(--c-out)}.wy-parts b{text-align:right;font-variant-numeric:tabular-nums}
+.wy-m li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.wy-m li:last-child{border:0}.wy-m em{font-style:normal;color:var(--muted);white-space:nowrap}.wy-m em.on{color:var(--ink);font-weight:600}
+@media (max-width:700px){.wy-parts li{grid-template-columns:1fr auto;gap:4px 10px}.wy-parts i{grid-column:1/-1;grid-row:2}}

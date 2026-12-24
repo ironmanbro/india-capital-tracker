@@ -56,6 +56,10 @@ export const NEWS_QUERIES: NewsQuery[] = [
   { tag: "planning", q: `"to invest" India "$" billion global investor`, edition: "US" },
   { tag: "planning", q: `"India allocation" fund increase`, edition: "US" },
 
+  // --- Why foreign money came in or went out: read by the "Why" box on the Flows page (view flow_news) ---
+  { tag: "flows", q: `FPIs OR FIIs OR "foreign investors" "net sellers" OR "net buyers" OR outflow OR inflow Indian equities`, edition: "IN" },
+  { tag: "flows", q: `why FIIs OR FPIs selling OR buying Indian stocks today`, edition: "IN" },
+
   // --- More launch / move coverage ---
   { tag: "fund", q: `"GIFT City" fund "India" launch OR registers OR licence`, edition: "US" },
   { tag: "relocation", q: `fund "India" redomicile OR relocate OR "shift base"`, edition: "US" },

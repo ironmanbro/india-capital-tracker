@@ -1310,6 +1310,7 @@ function renderFlows() {
   ["ffrom", "fto"].forEach((id) => { if (document.activeElement !== $(`${id}-txt`)) $(`${id}-txt`).value = toDMY($(id).value); });
   $("fcover").textContent = `Data available: FPI daily from ${flows.daily.length ? toDMY(flows.daily[0].day) : "—"}, FPI monthly from ${flows.monthly.length ? monLabel(flows.monthly[0].month) : "—"}. Earlier dates show nothing yet; history grows every trading day.`;
   renderFlowTiles(); renderFlowCharts(); renderDpiit();
+  part("/why.js", () => { ictWhy.draw("d"); ictWhy.draw("m"); }, "why-d");
   const ft = fpiLine();
   $("fl-take").hidden = !ft; $("fl-take").innerHTML = ft;
   try { syncUrl(); } catch {}
@@ -2902,7 +2903,10 @@ function renderOverviewCore() {
   ].filter(Boolean).join("");
   if (last) {
     $("ov-flow-sub").textContent = `NSDL · ${toDMY(last.day)}`;
-    $("ov-flow").innerHTML = "";
+    // One line on what drove the day; the full reasons are on the Flows page.
+    const big = [["Shares", last.Equity], ["Bonds", last.Debt]].filter(([, v]) => Math.sign(v) === Math.sign(last.Total)).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+    $("ov-flow").innerHTML = big ? `<p class="sub">${big[0]} ${Math.abs(big[1]) >= Math.abs(last.Total) / 2 ? "drove most of it" : "were the biggest part"}: ${crore(big[1])}. <button type="button" class="link" id="ov-why">See why ↗</button></p>` : "";
+    if (big) $("ov-why").onclick = () => { setTab("flows"); part("/why.js", () => $("why-d").scrollIntoView({ block: "start" }), "why-d"); };
     // Drawn at the card's width, so wait until the layout has given it one.
     const wait = !$("ov-fpibars").clientWidth;
     if (wait && state.tab === "overview" && (state.ovTry = (state.ovTry || 0) + 1) < 30) requestAnimationFrame(renderOverview);
