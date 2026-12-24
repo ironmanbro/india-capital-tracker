@@ -2,6 +2,7 @@
 //   POST /functions/v1/flows          (both)
 //   POST /functions/v1/flows?only=nsdl
 //   POST /functions/v1/flows?only=rbi
+//   POST /functions/v1/flows?only=archive&from=2025-11&to=2026-01   (older daily rows, one month at a time, at most 6 months a call)
 //   POST /functions/v1/flows?only=dpiit          (loads the newest fact sheet DPIIT lists; &u=<PDF> to choose one)
 // Requires header x-ingest-key = app_secrets.ingest_key. NSDL refuses requests from outside
 // India, so callers send x-region: ap-south-1 (Mumbai).
@@ -71,6 +72,7 @@ function parseDaily(html: string): Flow[] {
   for (const tr of body.split(/<tr/i).slice(1)) {
     let cells = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((m) => cellText(m[1]));
     if (!cells.length) continue;
+    if (/^Total for /i.test(cells[0])) break;   // the archive page adds month and year totals after the last day
     const d = cells[0].match(/^(\d{2})-([A-Za-z]{3})-(\d{4})$/);
     if (d) { day = iso(+d[3], monthIndex(d[2]), +d[1]); cells = cells.slice(1); }
     const rate = cells.findIndex((c) => /^Rs\.\s*[\d.]+$/.test(c));
@@ -86,6 +88,56 @@ function parseDaily(html: string): Flow[] {
     out.push({ day, segment: segment || route, route: segment === "Total" ? "Total" : route, gross_buy: buy, gross_sell: sell, net_cr: net, net_usd_m: usd, fx });
   }
   return out;
+}
+
+// ---------- NSDL: older daily rows (Archive.aspx) ----------
+
+// The archive's own "Total for <month>" figure, to check the days against.
+function archiveMonthTotal(html: string) {
+  const block = html.slice(html.search(/>Total for [A-Z][a-z]+</));
+  const row = block.match(/<td[^>]*>Total<\/td>((?:\s*<td[^>]*>[^<]*<\/td>){4})/i);
+  return row ? num([...row[1].matchAll(/<td[^>]*>([^<]*)<\/td>/gi)][2][1]) : null;
+}
+
+// One month of daily rows, or an error: a month whose days do not add up to NSDL's own total is never returned.
+function parseArchive(html: string, month: string) {
+  const flows = parseDaily(html), days = flows.filter((f) => f.segment === "Total"), want = archiveMonthTotal(html);
+  if (!days.length || flows.some((f) => !f.day.startsWith(month))) throw new Error(`${month}: the page did not return this month`);
+  const sum = days.reduce((a, f) => a + (f.net_cr ?? 0), 0);
+  if (want == null || Math.abs(sum - want) > 1) throw new Error(`${month}: days add up to ${sum.toFixed(2)}, NSDL's total is ${want}`);
+  return flows;
+}
+
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function runArchive(from: string, to: string) {
+  const started = new Date(), done: Record<string, number> = {};
+  try {
+    const at = (m: string) => +m.slice(0, 4) * 12 + +m.slice(5, 7) - 1, now = started.toISOString().slice(0, 7);
+    if (![from, to].every((m) => /^\d{4}-(0[1-9]|1[0-2])$/.test(m)) || at(to) < at(from) || at(to) - at(from) > 5 || to >= now) throw new Error("give from and to as YYYY-MM: finished months, at most 6");
+    for (let i = at(from); i <= at(to); i++) {
+      const y = Math.floor(i / 12), m = i % 12, month = iso(y, m).slice(0, 7);
+      const last = `${new Date(Date.UTC(y, m + 1, 0)).getUTCDate()}-${MONTHS[m][0].toUpperCase()}${MONTHS[m].slice(1)}-${y}`;
+      const html = await retry(async () => {
+        const page = await get(`${NSDL}/Archive.aspx`), body = new URLSearchParams();
+        for (const [tag] of (await page.text()).matchAll(/<input[^>]*type="hidden"[^>]*>/gi)) body.set(tag.match(/name="([^"]*)"/)?.[1] ?? "", tag.match(/value="([^"]*)"/)?.[1] ?? "");
+        body.set("__EVENTTARGET", "btnSubmit1"); body.set("txtDate", last); body.set("hdnDate", last);
+        const res = await fetch(page.url, { method: "POST", body, headers: { "user-agent": UA, referer: page.url }, signal: AbortSignal.timeout(45_000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status} for ${month}`);
+        return await res.text();
+      });
+      const flows = parseArchive(html, month).map((f) => ({ ...f, fetched_at: new Date().toISOString() }));
+      const { error } = await db.from("fpi_flows").upsert(flows, { onConflict: "day,segment,route" });
+      if (error) throw new Error(error.message);
+      done[month] = new Set(flows.map((f) => f.day)).size;
+      await pause(3000);
+    }
+    await logRun("nsdl_archive", started, true, Object.keys(done).length, Object.values(done).reduce((a, b) => a + b, 0));
+    return { days: done };
+  } catch (e) {
+    await logRun("nsdl_archive", started, false, Object.keys(done).length, 0, (e as Error).message);
+    return { days: done, error: (e as Error).message };
+  }
 }
 
 // ---------- NSDL: month-by-month totals for the current calendar year ----------
@@ -242,6 +294,7 @@ Deno.serve(async (req) => {
   if (!secret || req.headers.get("x-ingest-key") !== secret.value) return new Response("unauthorized", { status: 401 });
   const params = new URL(req.url).searchParams, only = params.get("only");
   if (only === "dpiit") return Response.json({ dpiit: await runDpiit(params.get("u") || "") });
+  if (only === "archive") return Response.json({ archive: await runArchive(params.get("from") || "", params.get("to") || "") });
   const [nsdl, rbi] = await Promise.all([only === "rbi" ? null : runNsdl(), only === "nsdl" ? null : runRbi()]);
   return Response.json({ nsdl, rbi });
 });

@@ -193,3 +193,4 @@ body.tear-on{overflow:hidden}
 /* On phones the page theme turns table rows into white cards, and darkens the website badge: both unreadable on this dark sheet. */
 @media screen{:root:not(#r1):not(#r2) #tear .ts table.mcard tr{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.12)!important}
 :root:not(#r1):not(#r2):not(#r3):not(#r4):not(#r5) #tear .ts a.ts-b.link{color:#CBD5E1!important}}
+@media (max-width:700px){.ts table[data-plain]{width:100%;table-layout:fixed}.ts table[data-plain] th{white-space:normal!important;vertical-align:bottom;letter-spacing:0!important;font-size:12px}}

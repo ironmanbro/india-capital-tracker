@@ -31,6 +31,27 @@ var ictCountry = (function () {
   const tile = (k, l) => `<div><b>${k}</b><span>${l}</span></div>`;
   const none = (t) => `<p class="sub">${t}</p>`;
 
+  // How a fund from this country registers, in our own words from SEBI's master circular for FPIs of 30 May 2024 (KYC table 4) and SEBI's circulars since.
+  const MC = "https://www.sebi.gov.in/legal/master-circulars/may-2024/master-circular-for-foreign-portfolio-investors-designated-depository-participants-and-eligible-foreign-investors-_83689.html";
+  const PAPERS = [["Constitution papers (or the prospectus)", 1, 1], ["Proof of address", 1, 1], ["PAN, India's tax number", 1, 1], ["FATCA and CRS tax forms", 1, 1], ["KYC form", 1, 1], ["List of people who can sign", 1, 1], ["List of ultimate owners", 1, 1], ["Board resolution", 0, 1], ["Proof of identity of the ultimate owners", 0, 1]];
+  const NEWER = [["20 Aug 2026", "A power of attorney can be signed digitally, with no notary or apostille", "https://www.sebi.gov.in/legal/circulars/aug-2026/acceptance-of-digitally-signed-power-of-attorney-from-fpis_103824.html"],
+    ["7 Jul 2026", "Fees move from dollars to rupee amounts, from the 180th day after the gazette notice", "https://www.sebi.gov.in/legal/regulations/jul-2026/securities-and-exchange-board-of-india-foreign-portfolio-investors-amendment-regulations-2026_102684.html"],
+    ["16 Jan 2026", "SWAGAT-FI, a single window for trusted foreign investors", "https://www.sebi.gov.in/legal/circulars/jan-2026/single-window-automatic-and-generalised-access-for-trusted-foreign-investors-swagat-fi-framework-for-fpis-and-fvcis_99107.html"]];
+  function enter(c, B) {
+    const a = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`, n = B.fpis || 0;
+    return `<section class="watch cty-go" aria-labelledby="cty-hg"><h3 id="cty-hg">How to enter India from ${esc(the(c))}</h3><ol>
+      <li><b>Pick the way in.</b> Listed shares and bonds, with less than 10% of any one company: register as an FPI. A bigger stake, or a company that is not listed: FDI rules apply. <button type="button" class="link" id="cty-cap">Check your sector's FDI limit</button>${LAND.test(c) ? " <b>Land-border rule:</b> FDI from here may need government approval even in open sectors." : ""}</li>
+      <li><b>Check the fund can register.</b> SEBI looks at the home country: its securities regulator must have signed the IOSCO agreement or one with SEBI, its central bank must belong to the BIS if the applicant is a bank, and the country must not be on the FATF's public warning list. ${n ? `${nfmt(n)} FPI${n === 1 ? " is" : "s are"} registered from ${esc(the(c))} today.` : `We hold no FPI registered from ${esc(the(c))}, so ask a custodian first.`} One Indian or overseas Indian must put in under 25% of the fund, and all of them together under 50%.</li>
+      <li><b>Get a legal entity identifier (LEI).</b> Every applicant that is not a person needs one. If it lapses, buying is blocked.</li>
+      <li><b>Apply through a custodian.</b> One form covers SEBI registration, PAN and KYC. It goes, with the fees, to a designated depository participant (DDP), usually a custodian bank. Scanned papers are enough to register; trading starts after the originals are checked.
+        <details><summary>Papers needed</summary><table class="ivt cty-emt" data-plain><thead><tr><th scope="col">Paper</th><th scope="col">Category I</th><th scope="col">Category II</th></tr></thead><tbody>${PAPERS.map(([t, x, y]) => `<tr><td>${t}</td><td>${x ? "Yes" : "No"}</td><td>${y ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table>
+        <p class="note">Category I is mainly governments, central banks, pension funds and regulated funds. From a high-risk country, most Category I funds give the Category II papers. A power of attorney to the custodian can stand in for the address proof and the board resolution. Government bodies do not list ultimate owners. A custodian may ask for more.</p></details></li>
+      <li><b>Know the tax.</b> <button type="button" class="link" id="cty-rules">See the tax held back on payments</button>. Those are India's own rates. Treaty rates are not listed here: check the treaty text with a tax adviser.</li>
+      <li><b>Stay registered.</b> Registration runs in blocks of three years. Pay the next fee at least 15 days before it ends; after it ends, the fund must apply afresh.</li></ol>
+      <h4>Changed since</h4>${NEWER.map(([d, t, u]) => `<div class="cty-r"><span>${a(u, t)}<small class="sub">SEBI, ${d}</small></span></div>`).join("")}
+      <p class="note">Source: ${a(MC, "SEBI's master circular for FPIs, 30 May 2024")}, in our words. SEBI may have changed other points since. Not legal advice.</p></section>`;
+  }
+
   async function draw(c) {
     const box = $("country-body"); if (!box) return;
     const all = names();
@@ -86,16 +107,16 @@ var ictCountry = (function () {
           <p class="note">Amounts are the full size reported for each deal, including co-investors. Where the news names no country, exchange deals use the country the fund is registered in.</p>
           <button type="button" class="csvbtn" id="cty-deals">All deals from ${cn} →</button></section>
       </div>
-      <section class="watch"><h3>Rules and tax for ${cn} investors</h3>
-        ${LAND.test(c) ? `<p><b>Land-border rule.</b> Investors from countries sharing a land border with India, or with owners there, may need government approval even in open sectors. Check the exact case with the sector tool.</p>` : ""}
-        ${rules.map((e) => `<div class="cty-r"><span><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a><small class="sub">${toDMY(dayStr(when(e)))} · ${esc(e.source_name || "")}</small></span></div>`).join("") || none(`No rule document held here names ${cn}.`)}
-        <p class="note"><button type="button" class="link" id="cty-rules">Sector limits and withholding tax rates</button>. Treaty rates are not listed here: check the treaty text with a tax adviser.</p></section>`;
+      ${enter(c, B)}
+      <section class="watch"><h3>Rules that name ${cn}</h3>
+        ${rules.map((e) => `<div class="cty-r"><span><a href="${safeUrl(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a><small class="sub">${toDMY(dayStr(when(e)))} · ${esc(e.source_name || "")}</small></span></div>`).join("") || none(`No rule document held here names ${cn}.`)}</section>`;
     box.insertAdjacentHTML("beforeend", `<section class="watch" id="cty-em" hidden></section>`);
     part("/follow.js", () => { if (my === seq && $("cty-follow")) $("cty-follow").innerHTML = ictFollow.button("country", slug(c), c); });
     wire(); map(c); peers(); newFpis(c, my);
     $("cty-link").onclick = () => copyLink(`${location.origin}/countries/${slug(c)}`, $("cty-link"));
     $("cty-deals").onclick = () => { clearView(); state.country = c; render(); setTab("feed"); toTop(); };
-    $("cty-rules").onclick = () => { setTab("regulation"); toTop(); };
+    $("cty-rules").onclick = () => goSpec({ tab: "regulation", open: "acc-wht" });
+    $("cty-cap").onclick = () => { document.querySelector('#fdiview [data-v="4"]').click(); goSpec({ tab: "flows", open: "acc-fdi", at: "fdicap" }); };
   }
   // The map of all countries. It is extra: the page works without it.
   const map = (c) => Promise.all([loadScript("/world.js"), loadScript("/flowmap.js")]).then(() => ictMap.draw($("cty-map"), c, go)).catch((e) => console.error(e));
@@ -110,11 +131,12 @@ var ictCountry = (function () {
   async function peers() {
     try {
       em ||= fetch("/data/em-fdi.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }); const E = await em, el = $("cty-em"); if (!el) return;
-      const y = Object.keys(E.rows[0].y).sort().filter((k) => E.rows.every((r) => r.y[k] != null)), Y = y.at(-1), show = y.slice(-5), rows = [...E.rows].sort((a, b) => b.y[Y] - a.y[Y]), i = rows.findIndex((r) => r.c === "IND");
       const v = (n) => `${n < 0 ? "−" : ""}${fmtUsd(Math.abs(n))}`;
-      el.innerHTML = `<h3>India next to other emerging markets</h3><p class="sub">In ${Y} India took in ${v(rows[i].y[Y])} of foreign direct investment, number ${i + 1} of these ${rows.length} countries.</p>
-        <div class="scroll"><table class="ivt cty-emt"><thead><tr><th scope="col">Country</th>${show.map((k, n) => `<th scope="col" class="num${n < show.length - 2 ? " w-w" : ""}">${k}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr${r.c === "IND" ? ' class="me"' : ""}><td>${esc(r.name)}</td>${show.map((k, n) => `<td class="num${n < show.length - 2 ? " w-w" : ""}">${v(r.y[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-        <p class="note">Net inflows, after money taken back out, by calendar year (World Bank, updated ${toDMY(E.updated)}, CC BY 4.0). So these are lower than DPIIT's figures above, which count equity received. A chosen group, not all emerging markets.</p>`;
+      const table = (R, said) => { const y = Object.keys(R[0].y).sort().filter((k) => R.every((r) => r.y[k] != null)), Y = y.at(-1), show = y.slice(-5), rows = [...R].sort((a, b) => b.y[Y] - a.y[Y]), i = rows.findIndex((r) => r.c === "IND"); return `<p class="sub">${said(Y, rows[i].y[Y])}, number ${i + 1} of these ${rows.length} countries.</p>
+        <div class="scroll"><table class="ivt cty-emt" data-plain><thead><tr><th scope="col">Country</th>${show.map((k, n) => `<th scope="col" class="num${n < show.length - 2 ? " w-w" : ""}">${k}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr${r.c === "IND" ? ' class="me"' : ""}><td>${esc(r.name)}</td>${show.map((k, n) => `<td class="num${n < show.length - 2 ? " w-w" : ""}">${v(r.y[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; };
+      el.innerHTML = `<h3>India next to other emerging markets</h3><h4>Direct investment (FDI)</h4>${table(E.rows, (Y, n) => `In ${Y} India took in ${v(n)} of foreign direct investment`)}
+        ${E.equity ? `<h4>Money into shares (portfolio equity)</h4>${table(E.equity, (Y, n) => n < 0 ? `In ${Y} foreigners took ${v(-n)} more out of Indian shares than they put in` : `In ${Y} foreigners put ${v(n)} more into Indian shares than they took out`)}` : ""}
+        <p class="note">Net inflows, after money taken back out, by calendar year (World Bank, updated ${toDMY(E.updated)}, CC BY 4.0). So the FDI figures are lower than DPIIT's above, which count equity received. The share figures follow balance-of-payments rules, so they differ from NSDL's. A chosen group, not all emerging markets.</p>`;
       el.hidden = false;
     } catch (e) { em = null; console.error(e); }
   }

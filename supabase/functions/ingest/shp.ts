@@ -21,6 +21,30 @@ export function parseFeed(xml: string): FeedItem[] {
   });
 }
 
+// foreign_ownership column -> the filing's own subtotal line (same map as pipeline/shp_parser.py).
+const FOREIGN_LINES: Record<string, string> = {
+  fpi_cat1_pct: "InstitutionsForeignPortfolioInvestorCategoryOne", fpi_cat2_pct: "InstitutionsForeignPortfolioInvestorCategoryTwo",
+  fdi_pct: "ForeignDirectInvestment", fvci_pct: "ForeignVentureCapitalInvestors", foreign_swf_pct: "SovereignWealthFundsForeign",
+  overseas_depositories_pct: "OverseasDepositories", other_foreign_inst_pct: "OtherInstitutionsForeign", foreign_companies_pct: "ForeignCompanies",
+  foreign_nationals_pct: "ForeignNationals", nri_pct: "NonResidentIndians", foreign_promoter_pct: "Foreign",
+};
+
+// Category subtotals of one filing in percent, or null when the file is not a full quarter-end pattern. A line the filing omits stays null.
+export function parseForeignTotals(xml: string) {
+  const pct: Record<string, number> = {}, shares: Record<string, number> = {}, main: Record<string, string> = {};
+  for (const [, name, ref, val] of xml.matchAll(/<(?:[\w-]+:)?(\w+)\b[^>]*\bcontextRef="([^"]+)"[^>]*>([^<]*)<\//g)) {
+    const v = decode(val); if (!v) continue;
+    if (name === "ShareholdingAsAPercentageOfTotalNumberOfShares") pct[ref] = parseFloat(v.replace(/,/g, ""));
+    else if (name === "NumberOfShares") shares[ref] = parseFloat(v.replace(/,/g, ""));
+    else if (/^(Symbol|NameOfTheCompany|DateOfReport)$/.test(name)) main[name] = v;
+  }
+  // The grand total says whether the file writes 0.05 or 5 for 5%.
+  const whole = pct.ShareholdingPattern_ContextI, day = (main.DateOfReport ?? "").slice(0, 10);
+  if ((whole !== 1 && whole !== 100) || !main.Symbol || !main.NameOfTheCompany || !/-(03-31|06-30|09-30|12-31)$/.test(day)) return null;
+  const row = Object.fromEntries(Object.entries(FOREIGN_LINES).map(([c, k]) => { const v = pct[`${k}_ContextI`]; return [c, Number.isFinite(v) ? +(v * 100 / whole).toFixed(4) : null]; }));
+  return { symbol: main.Symbol, company: main.NameOfTheCompany.slice(0, 200), quarter_end: day, total_shares: shares.ShareholdingPattern_ContextI || null, ...row };
+}
+
 // Same reading as the site's upload panel, without a DOM: facts are grouped by context, and a context with a
 // shareholder name and a percentage is one holder. Element names differ between taxonomy versions, so they
 // are matched by pattern.

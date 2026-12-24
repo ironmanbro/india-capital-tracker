@@ -116,6 +116,24 @@
     var left = list("Own funds and holdings", "counted in the totals above", of("vehicle_of")), managed = list("Funds it manages", "not in the totals above", of("fund_of")), other = list("Same name, link not stated", "not in the totals above", of("related"));
     return '<section class="ts-group" aria-label="The whole group"><h2>The whole group <small>names we found, not a full list</small></h2><div class="ts-grid"><div class="ts-col">' + (fundStakes || fundDeals ? fundStakes + fundDeals + left + '</div><div class="ts-col">' + managed + other + cos + into : cos || into ? left + managed + other + '</div><div class="ts-col">' + cos + into : left + '</div><div class="ts-col">' + managed + other) + "</div></div></section>";
   }
+  // Fund sizes as reported in the news: the firm's own fund, with an amount. The same size reported again within 200 days is one fund.
+  function fundSizes(stories, key) {
+    var out = [];
+    stories.filter(function (e) {
+      var a = amountCr(e), first = String(e.investor || "").toLowerCase().split(/[^a-z0-9]+/)[0], t = e.title || "";
+      return a && a.usd && (e.event_types || []).includes("fund_launch") && first && invKey(e.investor.trim()) === key && t.toLowerCase().includes(first) && /\bfunds?\b|\brais/i.test(t) && !/\binvestment\b|\bbacking\b|\binvests (rs|inr|usd|₹|\$)/i.test(t);
+    }).sort(function (a, b) { return (a.published_at || a.fetched_at) < (b.published_at || b.fetched_at) ? 1 : -1; }).forEach(function (e) {
+      var usd = amountCr(e).usd, day = Date.parse(e.published_at || e.fetched_at);
+      if (!out.some(function (x) { return Math.abs(x.usd / usd - 1) < 0.03 && Math.abs(Date.parse(x.date) - day) < 200 * 864e5; })) out.push({ usd: usd, date: e.published_at || e.fetched_at, title: e.title, url: e.url, planned: !FIRM.has(e.deal_stage) || /\bplans?\b/i.test(e.title) });
+    });
+    return out;
+  }
+  // "Appropriately Regulated Fund (12) · Pension Fund (1)", most common first.
+  function typeList(rows) {
+    var m = new Map(); rows.forEach(function (r) { if (r.sub_category) m.set(r.sub_category, (m.get(r.sub_category) || 0) + 1); });
+    var l = Array.from(m.entries()).sort(function (a, b) { return b[1] - a[1]; }), rest = l.slice(3).reduce(function (n, x) { return n + x[1]; }, 0);
+    return l.slice(0, 3).map(function (x) { return x[0] + (rows.length > 1 ? " (" + nfmt(x[1]) + ")" : ""); }).join(" · ") + (rest ? " · other types (" + nfmt(rest) + ")" : "");
+  }
   function profile(key) {
     ensureNet();
     var n = net.g.nodes.get(key), reg = state.registry.get(key), w = state.profiles.get(key);
@@ -162,7 +180,7 @@
       fpi: reg ? { category: reg.category || "", sub: reg.sub_category || "", regNo: reg.reg_no || "", year: reg.reg_year || null, validUpto: reg.valid_upto || "", status: reg.status || "" } : null,
       metrics: { disclosed: disclosed.length, deals: deals.length, stakes: holds.length, topSector: top, since: since },
       holdings: holds.map(function (h) { return { company: titleCase(h.company), symbol: h.symbol || "", pct: +h.pct, asOf: h.period_end, category: h.category || "" }; }),
-      deals: deals, sectors: secs.filter(function (s) { return !valued || s.usd > 0; }).slice(0, 7), sectorBasis: basis, coinvestors: co,
+      funds: fundSizes(n ? Array.from(n.stories) : [], key), deals: deals, sectors: secs.filter(function (s) { return !valued || s.usd > 0; }).slice(0, 7), sectorBasis: basis, coinvestors: co,
       type: n ? (function () { var m = new Map(); Array.from(n.stories).forEach(function (e) { if (e.investor_type && lead(e) && sideOf(e, key)) m.set(e.investor_type, (m.get(e.investor_type) || 0) + 1); }); var t = Array.from(m.entries()).sort(function (a, b) { return b[1] - a[1]; })[0]; return t ? INV_TYPES[t[0]] || "" : ""; })() : ""
     };
   }
@@ -195,7 +213,7 @@
     var kpis = kpi("Disclosed deals", nfmt(m.disclosed), nfmt(m.deals) + " stor" + (m.deals === 1 ? "y" : "ies") + " in all") + kpi("Listed stakes (1%+)", nfmt(m.stakes), m.stakes ? "Filed shareholding patterns" : byFunds ? "In its own name; " + byFunds + " held by its funds" : "None filed") +
       kpi("Top sector", m.topSector ? esc(m.topSector) : "–", p.sectorBasis === "value" ? "By disclosed value" : "By number of deals") + kpi("Active since", m.since ? m.since.year : "–", m.since ? esc(m.since.basis) : "No registration or deal found");
     var hold = p.holdings.length ? '<table class="ts-t" data-csv="skip"><thead><tr><th>Company</th><th class="n">Stake</th><th class="n">As of</th><th><span class="ts-vh">Grade</span></th></tr></thead><tbody>' + p.holdings.slice(0, 12).map(function (h) { return "<tr><td>" + coLink(h.company) + (h.symbol ? ' <span class="ts-sym">' + esc(h.symbol) + "</span>" : "") + '</td><td class="n">' + h.pct.toFixed(2) + '%</td><td class="n">' + dmy(h.asOf) + "</td><td>" + grade("A") + "</td></tr>"; }).join("") + "</tbody></table>" + (p.holdings.length > 12 ? '<p class="ts-more">+ ' + (p.holdings.length - 12) + " more in the app</p>" : "") : '<p class="ts-none">' + (byFunds ? "None in its own name. Stakes held by its funds (" + byFunds + ") are listed under The whole group." : "No holding of 1% or more found in the shareholding filings we read.") + "</p>";
-    var deals = p.deals.length ? '<ul class="ts-d">' + p.deals.slice(0, 8).map(function (d) { return "<li><div class=\"d1\"><span class=\"ts-role " + d.role.toLowerCase() + "\">" + d.role + "</span><span class=\"dt\">" + dmy(d.date) + "</span>" + grade(d.grade) + '<span class="amt">' + (d.usd != null && d.firm ? money(d.usd) : "") + "</span></div><a href=\"" + safeUrl(d.url) + '" target="_blank" rel="noopener">' + esc(d.title) + '</a><div class="src">' + esc(d.source) + (d.target ? " · " + coLink(d.target) : "") + "</div></li>"; }).join("") + "</ul>" : '<p class="ts-none">No deals naming this investor in our stories.</p>';
+    var deals = p.deals.length ? '<ul class="ts-d">' + p.deals.slice(0, 8).map(function (d) { return "<li><div class=\"d1\"><span class=\"ts-role " + d.role.toLowerCase() + "\">" + d.role + "</span><span class=\"dt\">" + dmy(d.date) + "</span>" + grade(d.grade) + '<span class="amt">' + (d.usd != null && d.firm ? money(d.usd) : "") + "</span></div><a href=\"" + safeUrl(d.url) + '" target="_blank" rel="noopener">' + esc(d.title) + '</a><div class="src">' + esc(d.source) + (d.target ? " · " + coLink(d.target) : "") + termsOf(d.e).map(function (x) { return " · " + esc(x); }).join("") + "</div></li>"; }).join("") + "</ul>" : '<p class="ts-none">No deals naming this investor in our stories.</p>';
     var max = Math.max.apply(null, p.sectors.map(function (s) { return p.sectorBasis === "value" ? s.usd : s.n; }).concat([1]));
     var sec = p.sectors.length ? p.sectors.map(function (s) { var v = p.sectorBasis === "value" ? s.usd : s.n; return '<div class="ts-s"><span class="nm">' + esc(s.sector) + '</span><span class="bar"><i style="width:' + Math.max(3, v / max * 100) + '%"></i></span><span class="vl">' + (p.sectorBasis === "value" ? money(s.usd) : nfmt(s.n) + " deal" + (s.n === 1 ? "" : "s")) + "</span></div>"; }).join("") : '<p class="ts-none">No sector to show.</p>';
     var co = p.coinvestors.length ? '<ul class="ts-co">' + p.coinvestors.map(function (c) { return '<li><a href="/investors/' + esc(c.slug) + '" data-ts="' + esc(c.key) + '">' + esc(c.name) + "</a><span>" + c.stories + " shared stor" + (c.stories === 1 ? "y" : "ies") + "</span></li>"; }).join("") + "</ul>" : '<p class="ts-none">No co-investors named on the same stories.</p>';
@@ -208,14 +226,15 @@
     }).join("") + "</ul>" : '<p class="ts-none">No earlier filing to compare yet, or no change in the filings we hold.</p>';
     var facts = [["Legal name", lei ? esc(lei.legalName) : ""], ["Registered address", lei ? esc(addrLine(lei.legalAddress)) : ""], ["Headquarters", lei && lei.headquarters ? esc(addrLine(lei.headquarters)) : ""], ["Jurisdiction", lei ? esc(lei.jurisdiction || "") : ""],
       ["Parent (GLEIF)", lei && lei.directParent ? esc(smartCase(lei.directParent.legalName)) + " · " + esc(lei.directParent.lei) : ""], ["Ultimate parent (GLEIF)", lei && lei.ultimateParent ? esc(smartCase(lei.ultimateParent.legalName)) : ""], ["Owner or parent (Wikidata)", esc(p.parent)],
-      ["NSDL registration", f && f.regNo ? esc(f.regNo) + (f.validUpto ? " · valid to " + dmy(f.validUpto) : "") : ""], ["Founded", esc(p.founded)], ["GIFT City (IFSC)", giftText(p.gift, p.group)]].filter(function (r) { return r[1]; });
+      ["NSDL registration", f && f.regNo ? esc(f.regNo) + (f.validUpto ? " · valid to " + dmy(f.validUpto) : "") : ""], ["Fund type (NSDL)", esc(p.fundTypes || (f && f.sub) || "")], ["Founded", esc(p.founded)], ["GIFT City (IFSC)", giftText(p.gift, p.group)]].filter(function (r) { return r[1]; });
     var fx = facts.length ? "<dl class=\"ts-dl\">" + facts.map(function (r) { return "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>"; }).join("") + "</dl>" : '<p class="ts-none">No registry facts found.</p>';
+    var funds = !p.funds.length ? "" : '<section><h2>Fund sizes reported <small>newest first</small></h2><ul class="ts-co">' + p.funds.slice(0, 6).map(function (x) { return '<li><a href="' + safeUrl(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + "</a><span>" + money(x.usd) + (x.planned ? " · planned" : "") + " · " + dmy(x.date) + "</span></li>"; }).join("") + '</ul><p class="ts-none">From news reports, as stated. A first close is part of the final size. A fund may invest outside India too.</p></section>';
     return '<article class="ts" id="ts-sheet" aria-label="Investor tear sheet for ' + esc(legal) + '">' +
       '<header class="ts-h"><div class="ts-av" aria-hidden="true">' + esc(initials) + '</div><div class="ts-id"><h1 tabindex="-1">' + esc(legal) + '</h1><div class="ts-badges">' + badges + "</div>" + (p.aka.length ? '<div class="ts-aka">Also written as ' + p.aka.map(esc).join(" · ") + "</div>" : "") + (p.type ? '<div class="ts-aka">' + esc(p.type) + "</div>" : "") + '</div><div class="ts-brand"><b>Indian Capital Tracker</b><span>Investor tear sheet · ' + dmy(now) + "</span></div></header>" +
       (why.length ? '<p class="ts-why"><b>Why call now</b> ' + why.map(esc).join(" · ") + "</p>" : "") +
       '<section class="ts-kpis" aria-label="Key figures">' + kpis + "</section>" +
       '<div class="ts-grid"><div class="ts-col"><section><h2>Listed Indian holdings <small>1%+ stakes · ' + at("latest filing", p.updated.holdings) + '</small></h2>' + hold + "</section><section><h2>What changed <small>between filings</small></h2>" + changed + "</section><section><h2>Recent deals <small>newest first · " + at("latest", p.updated.deals) + "</small></h2>" + deals + "</section></div>" +
-      '<div class="ts-col"><section><h2>Sector allocation</h2>' + sec + "</section><section><h2>Top co-investors</h2>" + co + "</section><section><h2>Identity &amp; registration <small>" + at("FPI register seen", p.updated.fpi) + "</small></h2>" + fx + "</section></div></div>" + groupHtml(p) +
+      '<div class="ts-col"><section><h2>Sector allocation</h2>' + sec + "</section><section><h2>Top co-investors</h2>" + co + "</section><section><h2>Identity &amp; registration <small>" + at("FPI register seen", p.updated.fpi) + "</small></h2>" + fx + "</section>" + funds + "</div></div>" + groupHtml(p) +
       '<footer class="ts-f">Sources: ' + ["news and exchange stories", p.holdings.length ? "shareholding-pattern filings (NSE/BSE XBRL)" : "", f ? "SEBI/NSDL FPI register" : "", lei ? "GLEIF (lei " + esc(lei.checkedOn || "") + ")" : "", p.parent || p.hq ? "Wikidata" : ""].filter(Boolean).join(", ") + ". Grade A = filed or exchange record; Grade C = news report. Deals marked disclosed have an amount and an agreed or completed stage. Links between firms are not ownership records. Not investment advice. <span class='ts-ponly'>Lists are cut to fit one page; the full page is on the site. </span>indiancapitaltracker.com/investors/" + esc(p.slug) + "</footer></article>";
   }
 
@@ -309,13 +328,16 @@
         api("group_regs?select=list,name,reg_no,on:on_date,gone&order=reg_no&limit=1000&canonical=eq." + encodeURIComponent(p.group.name)).then(function (r) {
           if (!current || current.key !== p.key || !p.group) return;
           addRegs(p, r); draw();
+          var mine = new Set(p.group.members.filter(function (m) { return m.relation !== "related"; }).map(function (m) { return baseKey(m.name); })), nos = r.filter(function (x) { return x.list === "NSDL" && !x.gone && mine.has(baseKey(x.name)); }).map(function (x) { return x.reg_no; }), parts = [];
+          for (var i = 0; i < nos.length; i += 100) parts.push(api("fpi_registry?select=sub_category&reg_no=in.(" + nos.slice(i, i + 100).map(encodeURIComponent).join(",") + ")"));
+          return Promise.all(parts).then(function (x) { if (current && current.key === p.key && nos.length) { p.fundTypes = typeList([].concat.apply([], x)); draw(); } });
         }).catch(function () {});   // the names stay, without numbers
       }
-      if (!p.fpi && !(p.group && p.group.members.length > 1) && p.name.length > 2) api("fpi_registry?select=reg_no&status=eq.Registered&limit=1000&name=ilike." + encodeURIComponent(p.name.replace(/[*%_,()]/g, " ").trim() + " *"))
-        .then(function (rows) { if (current && current.key === p.key && Array.isArray(rows) && rows.length) { p.fpiGroup = rows.length; draw(); } }).catch(function () {});
+      if (!p.fpi && !(p.group && p.group.members.length > 1) && p.name.length > 2) api("fpi_registry?select=reg_no,sub_category&status=eq.Registered&limit=1000&name=ilike." + encodeURIComponent(p.name.replace(/[*%_,()]/g, " ").trim() + " *"))
+        .then(function (rows) { if (current && current.key === p.key && Array.isArray(rows) && rows.length) { p.fpiGroup = rows.length; p.fundTypes = typeList(rows); draw(); } }).catch(function () {});
       if (!state.eventsAll) ready(true).then(function (ok) {
         if (!ok || current !== p) return;
-        var q = profile(p.key); if (q) { q.gift = p.gift; q.fpiGroup = p.fpiGroup; if (q.group && p.group && p.group.regs) addRegs(q, p.group.regs); q.updated.fpi = q.updated.fpi || p.updated.fpi; p = current = q; }
+        var q = profile(p.key); if (q) { q.gift = p.gift; q.fpiGroup = p.fpiGroup; q.fundTypes = p.fundTypes; if (q.group && p.group && p.group.regs) addRegs(q, p.group.regs); q.updated.fpi = q.updated.fpi || p.updated.fpi; p = current = q; }
         draw();
       });
       brief(key, p.slug).then(function (row) {

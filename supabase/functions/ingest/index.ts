@@ -11,7 +11,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { googleNewsUrl, indiaCapital, NEWS_QUERIES, NSE_FILES, RSS_FEEDS, SHP_FEED, type NewsQuery } from "./sources.ts";
-import { parseFeed, parseShp } from "./shp.ts";
+import { parseFeed, parseForeignTotals, parseShp } from "./shp.ts";
 import { classifyLLM, classifyRules, INR_PER_USD, PRIORITY, type Classified, type RawItem } from "./classify.ts";
 import { dedupe } from "./dedupe.ts";
 
@@ -398,6 +398,10 @@ async function runNse() {
 
 // ---------- shareholding patterns ----------
 
+// Foreign % per company and quarter, from the same filings. DISABLED BY DEFAULT: NSE's terms ask for written permission before its
+// data is collected and stored by a program, so the owner switches this on (function setting SHP_TOTALS=1).
+const SHP_TOTALS = Deno.env.get("SHP_TOTALS") === "1";
+
 const NSE_HEADERS = { "user-agent": UA, referer: "https://www.nseindia.com/" };
 
 // New filings from NSE's shareholding-pattern feed, oldest first and a few per run. Only foreign holders
@@ -423,7 +427,11 @@ async function runShp(deadline: number) {
         try {
           const r = await fetch(it.xbrl, { headers: { ...NSE_HEADERS, accept: "application/xml,*/*" } });
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
-          const f = parseShp(await r.text(), FOREIGN, DOMESTIC);
+          const xml = await r.text(), f = parseShp(xml, FOREIGN, DOMESTIC), totals = SHP_TOTALS && parseForeignTotals(xml);
+          if (totals) {
+            const { error } = await db.from("foreign_ownership").upsert({ ...totals, source_url: it.xbrl }, { onConflict: "symbol,quarter_end" });
+            if (error) throw new Error(error.message);
+          }
           const company = (f.company || it.title).slice(0, 200);
           const rows = f.rows.filter((x) => x.foreign).map((x) => ({
             company, symbol: f.symbol || null, period_end: f.period_end, holder: x.holder.slice(0, 200),
