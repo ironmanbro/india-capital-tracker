@@ -6,7 +6,7 @@ const { serve, routeDb } = require("./lib");
 const fails = []; const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL ") + msg); if (!ok) fails.push(msg); };
 const WORKER = "https://indiancapitaltracker.com/sb/";
 const CCYS = process.env.CCYS?.split(",") || ["USD", "INR", "EUR", "GBP", "JPY", "AED"];
-const SEL = "#tape-cells .tc:nth-child(1) .v, #tape-cells .tc:nth-child(2) .v, #tape-cells .tc:nth-child(4) .v, #ov-kpi4 .k4 .n";
+const SEL = "#tape-cells .tc:nth-child(1) .v, #tape-cells .tc:nth-child(3) .v, #ov-kpi4 .k4 .n";
 const ready = (p) => p.waitForFunction(() => typeof state !== "undefined" && state.events.length > 0 && document.querySelectorAll("#ov-kpi4 .k4 .n").length === 4, null, { timeout: 60000 });
 async function load(browser, base, ccy, reduce) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: reduce ? "reduce" : "no-preference" });
@@ -28,7 +28,7 @@ async function load(browser, base, ccy, reduce) {
     let ta, tb;
     for (const end = Date.now() + 40000; ;) {
       ta = await a.p.$$eval(SEL, (e) => e.map((x) => x.textContent)); tb = await b.p.$$eval(SEL, (e) => e.map((x) => x.textContent));
-      if ((ta.length === 7 && JSON.stringify(ta) === JSON.stringify(tb) && await b.p.evaluate(() => !document.querySelector(".tick"))) || Date.now() > end) break;
+      if ((ta.length === 6 && JSON.stringify(ta) === JSON.stringify(tb) && await b.p.evaluate(() => !document.querySelector(".tick"))) || Date.now() > end) break;
       await b.p.waitForTimeout(1000);
     }
     check(JSON.stringify(ta) === JSON.stringify(tb), `${c}: settled figures equal the untouched figures (${ta.length} checked)`);

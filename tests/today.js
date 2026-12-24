@@ -6,13 +6,14 @@ const say = (x) => build({ ...base, daily: [], ...x }), T = (x, i) => say(x)[i].
 const dec = [day("2026-12-21", 500), day("2026-12-22", -100), day("2026-12-23", -50)];
 
 // 1. What happened
-assert.equal(T({ daily: dec }, 0), "Foreign funds sold ₹50 cr more in Indian markets than they bought.");
-assert.equal(T({ daily: [day("2026-12-23", 70)] }, 0), "Foreign funds bought ₹70 cr more in Indian markets than they sold.");
+assert.equal(T({ daily: dec }, 0), "Foreign funds sold more in Indian markets than they bought.");
+assert.equal(T({ daily: [day("2026-12-23", 70)] }, 0), "Foreign funds bought more in Indian markets than they sold.");
 assert.equal(T({ daily: [day("2026-12-23", 0)] }, 0), "Foreign funds bought and sold equal amounts in Indian markets.");
 assert.equal(say({ daily: dec })[0].meta, "NSDL, reported 23 Dec 2026");
 assert.ok(say({ loaded: false })[0].retry && !/0/.test(T({ loaded: false }, 0)), "a failed load is not a zero");
 assert.match(T({}, 0), /no daily figures/);
-assert.match(T({ daily: [...dec.slice(0, 2), day("2026-12-23", 0, -400, 20)] }, 0), /sold ₹100 cr/, "a day without a total is left out");
+assert.equal(say({ daily: dec })[0].day.Total, -50, "the figure shown above the sentence");
+assert.equal(say({ daily: [...dec.slice(0, 2), day("2026-12-23", 0, -400, 20)] })[0].day.Total, -100, "a day without a total is left out");
 const old = say({ daily: dec, today: "2026-12-29" }); assert.match(old[0].text, /^On 23 Dec 2026, foreign funds sold/); assert.match(old[0].meta, /No newer figures yet/);
 assert.ok(!/newer/.test(say({ daily: dec, today: "2026-12-28" })[0].meta), "a long weekend is not stale");
 

@@ -25,10 +25,10 @@ const ready = (p) => p.waitForFunction(() => typeof state !== "undefined" && sta
   check(bar.hidden === !(exp.deals || exp.rules), `new-since bar shows exactly when something is new (${exp.deals} deals, ${exp.rules} rules)`);
   if (!bar.hidden) check(bar.text.includes(String(exp.deals)) || !exp.deals, "bar names the real deal count");
   const cells = await p.evaluate(() => [...document.querySelectorAll("#tape-cells .tc")].map((c) => c.innerText));
-  check(cells.length === 4 && cells.every((t) => t.trim().length > 4), "morning tape has four filled cells");
+  check(cells.length === 3 && cells.every((t) => t.trim().length > 4), "morning tape has three filled cells");
   const sg = Math.sign(exp.last.Total); let n = 0; const all = await p.evaluate(() => flows.daily.map((x) => x.Total));
   for (let i = all.length - 1; i >= 0 && Math.sign(all[i]) === sg; i--) n++;
-  check(cells[3].includes(String(n)), `streak equals the raw series (${n} sessions)`);
+  check(cells[2].includes(String(n)), `streak equals the raw series (${n} sessions)`);
   check(/NSDL run/.test(await p.textContent("#tape-ts")), "tape shows the real pipeline run times");
   const dismissed = await p.evaluate(() => { const b = document.querySelector("#newbar [data-a=x]"); if (!b) return true; b.click(); return document.getElementById("newbar").hidden; });
   check(dismissed, "counter can be dismissed");

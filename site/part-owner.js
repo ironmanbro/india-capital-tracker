@@ -77,7 +77,7 @@ function drawUsers() {
         <tbody>${rows.map((u) => `<tr class="us-prow" data-u="${esc(u.id)}" tabindex="0" role="button" aria-expanded="${u.id === usSel}" style="cursor:pointer${u.id === usSel ? ";background:var(--chip)" : ""}">${cols.map(([k]) => `<td${["events", "n", "sessions", "time", "days", "distinct", "searches", "opens"].includes(k) ? ' class="num"' : ""}>${cell(u, k)}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${cols.length}" class="note">Nobody matches.</td></tr>`}</tbody></table></div></div>
       <div id="us-line" style="margin-top:10px"></div></div>`;
   document.querySelectorAll("#us-days button").forEach((b) => b.onclick = () => { usDays = +b.dataset.d; renderUsers(); });
-  const chart = (id, m, days) => { const pts = []; for (let i = days - 1; i >= 0; i--) { const d = new Date(now - i * 864e5 + 330 * 6e4).toISOString().slice(0, 10); pts.push({ day: d, v: m(d) }); } barChart($(id), pts, { height: 160, label: (p) => p.day.slice(5), axis: (v) => String(Math.round(v)), line: { kind: "cum", name: "Running total", full: (v) => String(Math.round(v)) }, tip: (p) => `<b>${esc(p.day)}</b><div class="row"><span>Count</span><span>${nfmt(p.v)}</span></div>` }); };
+  const chart = (id, m, days) => { const pts = []; for (let i = days - 1; i >= 0; i--) { const d = new Date(now - i * 864e5 + 330 * 6e4).toISOString().slice(0, 10); pts.push({ day: d, v: m(d) }); } barChart($(id), pts, { count: true, height: 160, label: (p) => p.day.slice(5), axis: (v) => String(Math.round(v)), line: { kind: "cum", name: "Running total", full: (v) => String(Math.round(v)) }, tip: (p) => `<b>${esc(p.day)}</b><div class="row"><span>Count</span><span>${nfmt(p.v)}</span></div>` }); };
   const span = Math.min(usDays, 90);
   chart("us-chart", (d) => perDay.get(d) || 0, span); chart("us-dau", (d) => dauDay.get(d)?.size || 0, span); chart("us-new", (d) => signups.get(d) || 0, span);
   $("us-q").oninput = (e) => { usQ = e.target.value; drawUsers(); const i = $("us-q"); i.focus(); i.setSelectionRange(usQ.length, usQ.length); };
@@ -202,7 +202,7 @@ function drawOps() {
       <div class="fcard"><h3>Investor types</h3>${top(cnt((e) => e.investor_type).filter(([k]) => k), 8)}</div></div>
     <div class="fcard" style="margin-top:12px"><div class="fhead"><div><h3>Stories saved per day</h3><div class="sub">Last 45 days, by when the collector saved them</div></div></div><div class="fchart" id="ops-chart"></div></div>`;
   const pts = []; for (let i = 44; i >= 0; i--) { const d = dayStr(new Date(now - i * D)); pts.push({ day: d, v: perDay.get(d) || 0 }); }
-  barChart($("ops-chart"), pts, { height: 170, label: (p) => p.day.slice(5), axis: (v) => String(Math.round(v)), line: { kind: "cum", name: "Running total", full: (v) => String(Math.round(v)) }, tip: (p) => `<b>${esc(p.day)}</b><div class="row"><span>Stories</span><span>${nfmt(p.v)}</span></div>` });
+  barChart($("ops-chart"), pts, { count: true, height: 170, label: (p) => p.day.slice(5), axis: (v) => String(Math.round(v)), line: { kind: "cum", name: "Running total", full: (v) => String(Math.round(v)) }, tip: (p) => `<b>${esc(p.day)}</b><div class="row"><span>Stories</span><span>${nfmt(p.v)}</span></div>` });
   $("ops-src").onchange = (e) => { opsF.source = e.target.value; opsF.n = 50; drawOps(); };
   $("ops-st").onchange = (e) => { opsF.status = e.target.value; opsF.n = 50; drawOps(); };
   const mb2 = $("ops-more-btn"); if (mb2) mb2.onclick = () => { opsF.n += 100; drawOps(); };

@@ -17,6 +17,14 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
     return { changes: x.changes.map((c) => [c.company, c.was, c.now].join()).sort(), why: (page.querySelector(".ts-why") || {}).textContent || "", text: page.textContent, updated: x.updated || {}, heads: Array.from(page.querySelectorAll("h2"), (h) => h.textContent), newest: dmy(now), today: dmy(new Date().toISOString().slice(0, 10)) };
   }, [day(120), day(20)]);
   check(got.changes.join("|") === "Alpha,2,3|Beta,1.5," || got.changes.join("|") === "Alpha Limited,2,3|Beta Limited,1.5,", "a bigger stake and a dropped name are listed; a single filing is not " + got.changes.join("|"));
+  const call = await p.evaluate((d) => {
+    const ev = (id, title, investor, parties) => ({ id, title, investor, parties, target: "Zed Limited", event_type: "entry", event_types: ["entry"], flow_kind: "capital", status: "approved", stage: "completed", published_at: d + "T00:00:00Z", fetched_at: d + "T00:00:00Z", source: "gdelt", source_name: "TEST", url: "https://example.com/" + id, summary: "" });
+    const keep = [state.events, state.eventsAll, state.holdings], P = (n) => ({ name: n, role: "investor" });
+    const why = (e) => { state.events = state.eventsAll = [e]; state.holdings = []; const x = ictInvestor.profile(invKey("Test Fund")); return x ? { n: x.deals.length, w: ictInvestor.html(x, null, null) } : null; };
+    const a = why(ev(1, "Other Firm behind Zed block deal", "Other Firm", [P("Other Firm"), P("Test Fund")])), b = why(ev(2, "Test Fund and Other Firm back Zed", "Other Firm", [P("Other Firm"), P("Test Fund")]));
+    [state.events, state.eventsAll, state.holdings] = keep; const t = (x) => x && [x.n, /Deal on /.test(x.w)]; return [t(a), t(b)];
+  }, day(5));
+  check(JSON.stringify(call) === "[[1,false],[1,true]]", "why call now skips a story led by another firm: " + JSON.stringify(call));
   check(/Stake up in Alpha/.test(got.why), "why call now names the bigger stake: " + got.why);
   check(/may only be under 1%/.test(got.text) && !/sold/i.test(got.text), "a dropped name is never called a sale");
   const head = (t) => got.heads.find((h) => h.startsWith(t)) || "";
