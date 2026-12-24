@@ -11,6 +11,9 @@ const { chromium } = require("playwright"), { serve, routeDb } = require("./lib"
     check(await p.evaluate(() => state.tab === "investors" && new URLSearchParams(location.search).get("tab") === "investors"), `${label}: an old address opens Investors`);
     check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: no sideways scrolling`);
     if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/inv-${label}.png` });
+    const find = async (q) => { await p.fill("#iq", q); await p.waitForTimeout(400); return p.evaluate(() => [document.getElementById("isum").textContent, document.getElementById("investors").textContent]); };
+    const long = await find("Goldman Sachs Asset Management"); check(/Close names/.test(long[0]) && /Goldman Sachs/.test(long[1]), `${label}: a longer name offers the firm it starts with`);
+    const none = await find("Zzqx <b>Capital"); check(!none[0] && /“Zzqx <b>Capital” is not in the tracker.*Sign in to ask/.test(none[1]), `${label}: an unknown name says what to do next: ${none[1]}`);
     await p.fill("#iq", "Temasek"); await p.waitForTimeout(400);
     await p.click("#investors tbody tr >> nth=0"); await p.waitForTimeout(500);
     const d = await p.evaluate(() => { const x = document.getElementById("ivp"), r = x.getBoundingClientRect(); return { open: x.open, t: x.textContent, fits: r.left >= 0 && Math.round(r.right) <= innerWidth, focus: x.contains(document.activeElement) }; });
