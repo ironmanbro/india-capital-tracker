@@ -70,12 +70,14 @@ window.ictWhy = (() => {
   const WHO = "(?:FPIs?|FIIs?|foreign (?:portfolio |institutional )?(?:investors?|funds?|money))";
   const OUT = /\b(sell(s|ing|ers?)?|sold|dump(s|ed)?|offload(s|ed)?|outflows?|pull(s|ed)? out|withdr[ae]w\w*|exit(s|ed)?|exodus|flee|fled)\b/i;
   const IN = /\b(buy(s|ing|ers?)?|bought|pump(s|ed)?|inflows?|pour(s|ed)?|invest(s|ed)?|return(s|ed)?|lap(s|ped)? up)\b/i;
-  const NOT = /\b(kospi|hcmc|vietnam|korean?|taiwan|china|chinese|japan|indonesia|pakistan|bangladesh|sebi|disclosures?|norms?|rules?|tax|ltcg|stakes?|bulk deal|block deal|sips?|mutual funds?|psus?|stocks? to|likely|may|could|might|should|can|will|says|explain(s|ed)|myths?|onboarding|promoters?|quarters?)\b|\?\s*$/i;
+  const NOT = /\b(kospi|hcmc|vietnam|korean?|taiwan|china|chinese|japan|indonesia|pakistan|bangladesh|sebi|disclosures?|norms?|rules?|tax|ltcg|stakes?|bulk deal|block deal|sips?|mutual funds?|psus?|stocks? to|likely|may|could|might|should|can|will|says|explain(s|ed)|myths?|onboarding|promoters?|quarters?|allows?|permits?|urged|expected|nfo)\b|\?\s*$/i;
+  // "Foreign investors" can be about any country, so the headline must also name something Indian. FPI and FII are Indian terms already.
+  const INDIA = /\b(FPIs?|FIIs?|Indian?|RBI|Sensex|Nifty|Dalal|rupee|crore|cr|Rs)\b|₹/i;
   const CAUSE = /\b(as (?!foreign|fpis?\b|fiis?\b)|amid|amidst|due to|because|ahead of|on back of|led by|driven by|triggered by|following|fears?|worr(y|ies)|why|on (weak|strong|global|tariff|war|valuation|profit|rate|crude|oil|us|earnings)|after (?!\d|a |one|two|three|four|five|six|seven|eight|nine|ten))\b/i;
   const MNAME = ["jan(?:uary)?", "feb(?:ruary)?", "mar(?:ch)?", "apr(?:il)?", "may", "june?", "july?", "aug(?:ust)?", "sep(?:t|tember)?", "oct(?:ober)?", "nov(?:ember)?", "dec(?:ember)?"];
   function read(t) {
     const x = String(t || "").replace(/\b(AI|tech|global|bond)( \w+)? sell-?off\b/gi, "");
-    if (!new RegExp(`\\b${WHO}\\b`, "i").test(x) || NOT.test(x)) return null;
+    if (!new RegExp(`\\b${WHO}\\b`, "i").test(x) || NOT.test(x) || !INDIA.test(x)) return null;
     const o = OUT.exec(x), i = IN.exec(x); if (!o === !i) return null;   // says both, or neither
     const w = new RegExp(`\\b${WHO}\\b`, "i").exec(x), at = Math.max(w.index, (o || i).index);
     const own = x.replace(/\bsince (mid-)?[a-z]+/gi, "");   // "highest since Sept" is not about September
@@ -87,7 +89,7 @@ window.ictWhy = (() => {
   function news(rows, sel, sign) {
     const seen = new Set(), out = [];
     rows.forEach((n) => {
-      const r = read(n.title); if (!r || r.dir !== sign) return;
+      const r = read(n.title); if (!r || r.dir !== sign || /\.(id|vn)$/.test(n.source_name)) return;   // copy sites from other countries
       const at = new Date(Date.parse(n.published_at) + 5.5 * 36e5).toISOString(), d = at.slice(0, 10);
       if (sel.day) { if (r.long || at < sel.trade + "T09:15" || at > sel.day + "T15:30") return; }
       else { const m = +sel.month.slice(5), end = addDays(sel.month + "-28", 4).slice(0, 8) + "07"; if (r.months.length ? !r.months.includes(m) || r.months.length > 1 || d < sel.month || d > end : d.slice(0, 7) !== sel.month) return; }
