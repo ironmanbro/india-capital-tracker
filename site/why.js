@@ -111,11 +111,11 @@ window.ictWhy = (() => {
     const from = sel.day ? sel.trade : sel.month + "-01", to = sel.day ? sel.trade : addDays(addDays(sel.month + "-28", 4).slice(0, 8) + "01", -1);
     const rows = sel.day ? api(`fpi_flows?select=segment,route,net_cr&day=eq.${sel.day}&limit=100`)
       : sel.partial ? apiAll(`fpi_flows?select=day,segment,route,net_cr&day=gte.${from}&day=lte.${to}`, "day.asc,segment.asc,route.asc") : api(`fpi_monthly?select=segment,net_cr&month=eq.${from}&limit=50`);
-    const [r, M, X, deals, ipo, said] = await Promise.all([rows, soft(macro()), soft(loadExtra()),
+    const [r, M, X, deals, ipo, said] = await Promise.all([rows, soft(macro()), loadFx(),
       soft(api(`stories?select=amount_text,event_type,investor,target,published_at&source=in.(nse_bulk,nse_block)&published_at=gte.${from}&published_at=lt.${addDays(to, 1)}&order=amount_usd_m.desc.nullslast&limit=500`)),
       soft(get("ipo", () => api("feed_records?select=data&dataset=in.(ipo_current,ipo_upcoming)&limit=1000"))),
       soft(api(`flow_news?select=title,url,source_name,published_at&published_at=gte.${from}&published_at=lt.${addDays(to, sel.day ? 6 : 9)}&order=published_at.desc&limit=300`))]);
-    const s = split(r), sign = Math.sign(s.total), fx = (X?.fx_usd_inr?.data || []).map((p) => [p.date, +p.usd_inr]);
+    const s = split(r), sign = Math.sign(s.total), fx = X.map((p) => [p.date, +p.usd_inr]);
     const pts = { fx: null, vix: M?.mkt?.vix, us10y: M?.mkt?.us10y, dxy: M?.mkt?.dxy };
     const end = sel.partial ? sel.last : to, moves = MOVES.map((m) => m.k === "fx" ? move(m, M?.usdinr, from, end, sign) || move(m, fx, from, end, sign) : move(m, pts[m.k], from, end, sign)).filter(Boolean);
     return { s, sign, moves, deals: bigDeals(deals || [], s.equity), ipos: ipo ? ipos(ipo, sel.day ? addDays(from, -7) : from, to) : [], news: said && news(said, sel, sign), from, to };

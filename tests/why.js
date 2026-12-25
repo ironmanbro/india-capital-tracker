@@ -44,5 +44,19 @@ const NEWS = [["FIIs dump Rs 10,230 crore of Indian stocks in biggest single-day
     await p.evaluate(() => { setTab("overview"); scrollTo(0, 0); }); await p.waitForSelector("#ov-why", { timeout: 60000 }); await shot("ov-chart-card", "home"); await p.click("#ov-why"); await p.waitForFunction(() => state.tab === "flows"); check(true, `${width}: the home line opens the box`);
     check(!errs.length, `${width}: no script errors ${errs.join("; ").slice(0, 300)}`); await ctx.close();
   }
+  { // The other tabs' big files are held back: Flows must not wait for them, and they must still arrive.
+    const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: "block" }); await routeDb(ctx);
+    let free; const gate = new Promise((ok) => { free = ok; });
+    await ctx.route(/\/stories\?select=id|shareholdings|dataset=eq\.extra&limit=50/, async (r) => { await gate; await r.fallback(); });
+    await ctx.addInitScript(() => { const f = window.fetch; window.__early = []; window.fetch = (u, o) => { if (/\/stories\?select=id|shareholdings|dataset=eq\.extra&limit=50/.test(u) && !document.querySelector("#why-d .wy-parts")) window.__early.push(String(u)); return f(u, o); }; });
+    const p = await ctx.newPage(), errs = []; p.on("pageerror", (e) => errs.push(e.message));
+    await p.goto(base + "/?tab=flows"); const ok = await p.waitForSelector("#why-d .wy-parts", { timeout: 30000 }).then(() => true, () => false);
+    check(ok && await p.evaluate(() => /FPI net, /.test($("tab-flows").innerText) && !state.eventsLoaded), "Flows and the Why box draw before any story has arrived");
+    check(await p.evaluate(() => window.__fx > 60), "the exchange rate is there from the first drawing");
+    const early = await p.evaluate(() => window.__early); check(!early.length, "no big file is asked for before the box is drawn " + early.join().slice(0, 200));
+    free(); await p.evaluate(() => setTab("feed"));
+    check(await p.waitForFunction(() => state.eventsAll && state.holdReady && document.querySelector("#feed .card, #feed article, #feed li, #feed .row"), null, { timeout: 90000 }).then(() => true, () => false), "stories and holdings still load afterwards, and Deals shows them");
+    check(!errs.length, "no script errors " + errs.join("; ").slice(0, 300)); await ctx.close();
+  }
   await b.close(); srv.close(); console.log(fails.length ? fails.length + " failed" : "all passed"); process.exit(fails.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

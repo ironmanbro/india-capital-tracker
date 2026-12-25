@@ -181,6 +181,10 @@ const usdAxis = (v) => v === 0 ? "0" : `${v < 0 ? "−" : ""}${fmtUsdS(Math.abs(
 // All stories are loaded once; every filter is applied in the page so the tiles, chips,
 // feed and investor list always describe the same set.
 const firstDraw = {}; firstDraw.p = new Promise((ok) => { firstDraw.done = ok; });
+// Opening straight on Flows: its own figures and the Why box come first. The stories, holdings and extra records (about 1.5 MB, for other tabs)
+// wait for them, for at most 6 seconds, or until another tab is opened.
+const flowsFirst = { p: null, done() {} };
+const loadFx = () => loadFx.p ||= api("feed_records?select=data&dataset=eq.extra&key=eq.fx_usd_inr&limit=1").then((r) => r[0]?.data || []).catch(() => { loadFx.p = null; return []; });
 async function refresh() {
   const cols0 = "id,source,source_name,url,title,summary,published_at,fetched_at,event_type,investor,investor_type,investor_country,origin_jurisdiction,target,amount_usd_m,amount_text,priority,classifier,reports,event_types,parties,deal_stage,flow_kind,region,regulator,instruments,doc_type,issued_on,effective_on,reg_doc_url,reg_doc_title";
   // The verification columns come from a database migration; until it is applied the request is repeated without them.
@@ -200,9 +204,18 @@ async function refresh() {
     };
     // The flows charts load alongside the stories instead of after them.
     const flowsReady = loadFlows();
+    if (!state.eventsLoaded && !flowsFirst.p && /[?&]tab=flows\b/.test(location.search)) {
+      flowsFirst.p = new Promise((ok) => { flowsFirst.done = ok; setTimeout(ok, 6000); });
+      loadScript("/why.js").catch(() => {}); loadFx();
+    }
     // Drawing uses functions from scripts further down the page, so quick data waits until the whole page has been read.
     const pageRead = document.readyState === "loading" && new Promise((r) => document.addEventListener("DOMContentLoaded", r, { once: true }));
     if (state.tab === "overview") flowsReady.then(() => pageRead).then(() => drawToday(true));   // the opening sentences need no stories
+    if (flowsFirst.p && !state.eventsLoaded) {
+      // The exchange rate comes with it, so the US$ amounts do not change a moment later.
+      Promise.all([loadFx(), flowsReady, pageRead]).then(([fx]) => { const r = fx.slice(-1)[0]?.usd_inr; if (r > 60 && r < 140) window.__fx = r; return renderFlows(); }).catch(console.error).then(flowsFirst.done);
+      await flowsFirst.p;
+    }
     let complete = false;
     const preview = state.eventsLoaded ? null : async (rows) => {
       await flowsReady; await pageRead;
@@ -1311,10 +1324,11 @@ function renderFlows() {
   ["ffrom", "fto"].forEach((id) => { if (document.activeElement !== $(`${id}-txt`)) $(`${id}-txt`).value = toDMY($(id).value); });
   $("fcover").textContent = `Data available: FPI daily from ${flows.daily.length ? toDMY(flows.daily[0].day) : "—"}, FPI monthly from ${flows.monthly.length ? monLabel(flows.monthly[0].month) : "—"}. Earlier dates show nothing yet; history grows every trading day.`;
   renderFlowTiles(); renderFlowCharts(); renderDpiit();
-  part("/why.js", () => { ictWhy.draw("d"); ictWhy.draw("m"); }, "why-d");
+  const why = part("/why.js", () => { const d = ictWhy.draw("d"); ictWhy.draw("m"); return d; }, "why-d");
   const ft = fpiLine();
   $("fl-take").hidden = !ft; $("fl-take").innerHTML = ft;
   try { syncUrl(); } catch {}
+  return why;
 }
 document.querySelectorAll("#fseg button").forEach((b) => b.onclick = () => {
   flows.seg = b.dataset.s;
@@ -2226,6 +2240,7 @@ const part = (file, run, box) => loadScript(file).then(run).catch((e) => { conso
 const OLD_TABS = { onepager: "investors", network: "investors" };
 function setTab(t) {
   t = OLD_TABS[t] || t;
+  if (t !== "flows") flowsFirst.done();
   document.documentElement.dataset.tab = t;
   [700, 2200, 5000].forEach((ms) => setTimeout(() => { try { buildJump(t); } catch {} }, ms));
   if (t === "country") openCountry();
@@ -2709,7 +2724,7 @@ function renderAlerts() {
 function fixHeadingLevels() {
   document.querySelectorAll("section[id^=tab-]").forEach((sec) => {
     let last = 1, shift = null;
-    sec.querySelectorAll("h1,h2,h3,h4").forEach((h) => {
+    sec.querySelectorAll("h1,h2,h3,h4,h5").forEach((h) => {
       if (h.closest("[hidden]")) return;
       const lv = +h.tagName[1];
       if (shift === null && lv > 2) shift = lv - 2;   // the first heading below the page title skips a level: lower every level from there by the same amount
@@ -3967,7 +3982,7 @@ renderFollowing();
 loadAliases.p = loadAliases();
 refresh();
 // Home shows nothing from the share filings (about 250 KB), so there they wait until the page is drawn. Every other address may need them at once.
-if (location.pathname === "/" && !/[?&]tab=/.test(location.search) && !location.hash) firstDraw.p.then(loadHoldings); else loadHoldings();
+if (location.pathname === "/" && !/[?&]tab=/.test(location.search) && !location.hash) firstDraw.p.then(loadHoldings); else if (flowsFirst.p) flowsFirst.p.then(loadHoldings); else loadHoldings();
 loadOverviewRegs();
 countVisit();
 setInterval(refresh, 5 * 60 * 1000);
