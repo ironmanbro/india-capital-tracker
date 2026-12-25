@@ -45,7 +45,8 @@ window.ictWhy = (() => {
   function bigDeals(rows, equity) {
     const seen = new Set(), by = new Map(); let net = 0;
     rows.forEach((e) => {
-      const cr = +(/worth ₹([\d.,]+) cr/.exec(e.title || "")?.[1] || "").replace(/,/g, ""); if (!cr || !/^(entry|exit)$/.test(e.event_type)) return;
+      // Not from the title: a deal the papers also covered carries their headline.
+      const cr = +(/^₹([\d.,]+) cr$/.exec(e.amount_text || "")?.[1] || "").replace(/,/g, ""); if (!cr || !/^(entry|exit)$/.test(e.event_type)) return;
       const k = [e.investor, e.target, cr, e.event_type, (e.published_at || "").slice(0, 10)].join("|").toUpperCase(); if (seen.has(k)) return; seen.add(k);
       const v = e.event_type === "entry" ? cr : -cr, t = by.get(e.target) || { target: e.target, net: 0, who: new Map() }; net += v;
       t.net += v; t.who.set(e.investor, (t.who.get(e.investor) || 0) + v); by.set(e.target, t);
@@ -111,7 +112,7 @@ window.ictWhy = (() => {
     const rows = sel.day ? api(`fpi_flows?select=segment,route,net_cr&day=eq.${sel.day}&limit=100`)
       : sel.partial ? apiAll(`fpi_flows?select=day,segment,route,net_cr&day=gte.${from}&day=lte.${to}`, "day.asc,segment.asc,route.asc") : api(`fpi_monthly?select=segment,net_cr&month=eq.${from}&limit=50`);
     const [r, M, X, deals, ipo, said] = await Promise.all([rows, soft(macro()), soft(loadExtra()),
-      soft(api(`stories?select=title,event_type,investor,target,published_at&source=in.(nse_bulk,nse_block)&published_at=gte.${from}&published_at=lt.${addDays(to, 1)}&order=amount_usd_m.desc.nullslast&limit=500`)),
+      soft(api(`stories?select=amount_text,event_type,investor,target,published_at&source=in.(nse_bulk,nse_block)&published_at=gte.${from}&published_at=lt.${addDays(to, 1)}&order=amount_usd_m.desc.nullslast&limit=500`)),
       soft(get("ipo", () => api("feed_records?select=data&dataset=in.(ipo_current,ipo_upcoming)&limit=1000"))),
       soft(api(`flow_news?select=title,url,source_name,published_at&published_at=gte.${from}&published_at=lt.${addDays(to, sel.day ? 6 : 9)}&order=published_at.desc&limit=300`))]);
     const s = split(r), sign = Math.sign(s.total), fx = (X?.fx_usd_inr?.data || []).map((p) => [p.date, +p.usd_inr]);

@@ -15,7 +15,7 @@ const NEWS = [["FIIs dump Rs 10,230 crore of Indian stocks in biggest single-day
       const r = await p.evaluate(() => {
         const W = ictWhy, s = W.split([["Equity", "Sub-total", -8097], ["Equity", "Stock Exchange", -8000], ["Equity", "Primary market & others", -97], ["Debt-FAR", "Sub-total", -347], ["Debt-VRR", "Sub-total", -78], ["Debt-General Limit", "Sub-total", -243], ["Mutual Funds", "Sub-total", 1176], ["Mutual Funds", "Equity schemes", 1176], ["Hybrid", "Sub-total", 14], ["Total", "Total", -7575]].map(([segment, route, net_cr]) => ({ segment, route, net_cr })));
         const flat = Array.from({ length: 40 }, (_, i) => [new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10), i % 2 ? 100 : 100.1]), jump = [...flat, ["2026-11-10", 103], ["2026-11-11", 103.05]], vix = W.MOVES[1], us = W.MOVES[2];
-        const deal = (investor, target, cr, event_type) => ({ investor, target, event_type, published_at: "2026-12-21", title: `${investor} x ${target} shares worth ₹${cr} cr (bulk deal)` });
+        const deal = (investor, target, cr, event_type) => ({ investor, target, event_type, published_at: "2026-12-21", title: "A newspaper headline", amount_text: `₹${cr} cr` });
         const N = (title, published_at) => ({ title, published_at }), day = { day: "2026-12-22", trade: "2026-12-21" };
         return {
           split: [s.total, s.lead.map((x) => x[0]).join(), s.against.map((x) => x[0]).join(), Math.round(s.parts.find((x) => x[0] === "Bonds")[1]), s.direct],
