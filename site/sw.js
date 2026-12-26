@@ -1,5 +1,5 @@
-// Offline support for the installed app. Pages and data load from the network first, so they are always current;
-// when there is no signal the last copy is shown. Only public GET requests are kept; nothing else is stored.
+// Offline support for the installed app. Pages and data load from the network first, so they are current;
+// when there is no signal, or the line is stuck, the last copy is shown. Only public GET requests are kept; nothing else is stored.
 const CACHE = "ict-v7";   // v5 drops v4, whose data copies had been overwritten by their own timestamps (see dataFetch)
 const STAMPS = "ict-stamps-v1";
 const SHELL = ["/", "/app.css", "/app.js", "/extras.js", "/company.js", "/fonts/geist-latin.woff2", "/fonts/geist-mono-latin.woff2", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png"];
@@ -28,12 +28,16 @@ async function dataFetch(req) {
   } catch { if (hit) return hit; throw new Error("offline"); }
 }
 
-async function networkFirst(req, key) {
-  const cache = await caches.open(CACHE);
+async function networkFirst(e, key) {
+  const req = e.request, cache = await caches.open(CACHE), own = !key || key === new URL(req.url).pathname;   // only the home page itself becomes the offline home page
+  let saved;
+  const net = fetch(req).then((res) => { if (res.ok && own) saved = cache.put(key || req, res.clone()); return res; });
+  e.waitUntil(net.then(() => saved).catch(() => {}));
   try {
-    const res = await fetch(req);
-    if (res.ok && (!key || key === new URL(req.url).pathname)) cache.put(key || req, res.clone());   // only the home page itself becomes the offline home page
-    return res;
+    // A stuck line must not hold up files the phone already has: after 1.5 seconds the saved copy is used, and the new one is kept for next time.
+    // Other pages (/terms, /investors/...) keep waiting, because their saved copy is the home page.
+    const late = own && new Promise((ok) => setTimeout(() => cache.match(key || req).then(ok, () => ok()), 1500));
+    return late && await Promise.race([net, late]) || await net;
   } catch {
     const hit = await cache.match(key || req);
     if (hit) return hit;
@@ -49,12 +53,12 @@ self.addEventListener("fetch", (e) => {
   if (url.origin === location.origin && /^\/data(\/|$)/.test(url.pathname)) return;
   if (url.pathname === "/unsubscribe") return;   // its address carries a private code: never keep a copy, and never as the offline home page
   // The site itself: any page address opens the cached app shell when offline.
-  if (req.mode === "navigate") { e.respondWith(networkFirst(req, "/")); return; }
+  if (req.mode === "navigate") { e.respondWith(networkFirst(e, "/")); return; }
   // Public data reads (stories, flows): latest from the network, last copy when offline.
   // Requests carrying a sign-in token (a signed-in user's own lists) are never stored.
   if ((req.url.startsWith(DATA) || url.pathname.startsWith(EDGE)) && !req.headers.has("authorization")) { e.respondWith(dataFetch(req)); return; }
   // The site's own scripts and styles: network first, so an update shows on the first visit. Offline, the last copy.
-  if (url.origin === location.origin && /\.(js|css)$/.test(url.pathname) && !url.pathname.startsWith("/vendor/")) { e.respondWith(networkFirst(req)); return; }
+  if (url.origin === location.origin && /\.(js|css)$/.test(url.pathname) && !url.pathname.startsWith("/vendor/")) { e.respondWith(networkFirst(e)); return; }
   // Other same-origin files (icons, scripts in /vendor): cached copy first, refreshed in the background.
   if (url.origin === location.origin) {
     e.respondWith(caches.open(CACHE).then(async (c) => {
